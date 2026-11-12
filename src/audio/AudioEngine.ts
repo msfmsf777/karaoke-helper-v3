@@ -374,6 +374,10 @@ export class DualAudioEngine implements AudioEngine {
   private headphoneOutputGain = 1.0;
   private streamDeviceId: string | null = null;
   private headphoneDeviceId: string | null = null;
+  private outputDevices: MediaDeviceInfo[] = [];
+  private deviceRefreshPromise: Promise<MediaDeviceInfo[]> | null = null;
+  private deviceChangeHandler: (() => void) | null = null;
+  private isDisposed = false;
   private offsetMs = 0;
   private smoothedDrift = 0;
   private driftInitialized = false;
@@ -456,7 +460,15 @@ export class DualAudioEngine implements AudioEngine {
       }
     };
 
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices?.addEventListener) {
+      this.deviceChangeHandler = () => {
+        void this.refreshOutputDevices();
+      };
+      navigator.mediaDevices.addEventListener('devicechange', this.deviceChangeHandler);
+    }
+
     this.applyTrackVolumes();
+    void this.refreshOutputDevices();
   }
 
   private toFileUrl(filePath: string): string {
@@ -834,12 +846,31 @@ export class DualAudioEngine implements AudioEngine {
   }
 
   async enumerateOutputDevices(): Promise<MediaDeviceInfo[]> {
-    if (!navigator.mediaDevices?.enumerateDevices) return [];
-    try {
-      const devices = await navigator.mediaDevices.enumerateDevices();
-      return devices.filter((d) => d.kind === 'audiooutput');
-    } catch (err) {
-      return [];
+    if (typeof navigator === 'undefined' || !navigator.mediaDevices?.enumerateDevices) return [];
+    if (this.deviceRefreshPromise) return this.deviceRefreshPromise;
+
+    this.deviceRefreshPromise = (async () => {
+      try {
+        const devices = await navigator.mediaDevices.enumerateDevices();
+        const audioOutputs = devices.filter((d) => d.kind === 'audiooutput');
+        if (!this.isDisposed) {
+          this.outputDevices = audioOutputs;
+        }
+        return audioOutputs;
+      } catch (err) {
+        return [];
+      } finally {
+        this.deviceRefreshPromise = null;
+      }
+    })();
+
+    return this.deviceRefreshPromise;
+  }
+
+  private async refreshOutputDevices(): Promise<void> {
+    await this.enumerateOutputDevices();
+    if (!this.isDisposed) {
+      this.applyTrackVolumes();
     }
   }
 
@@ -854,6 +885,13 @@ export class DualAudioEngine implements AudioEngine {
       await this.headphonePlayer.setSinkId(deviceId);
       await this.nativeHeadphonePlayer.setSinkId(deviceId);
     }
+    if (
+      this.outputDevices.length === 0
+      || (deviceId && deviceId !== 'default' && deviceId !== 'communications' && !this.outputDevices.some((d) => d.deviceId === deviceId))
+    ) {
+      await this.enumerateOutputDevices();
+    }
+    if (this.isDisposed) return;
     this.applyTrackVolumes();
     if (restartNativePlayback) this.seek(this.getCurrentTime());
   }
@@ -916,6 +954,11 @@ export class DualAudioEngine implements AudioEngine {
   }
 
   dispose() {
+    this.isDisposed = true;
+    if (this.deviceChangeHandler && typeof navigator !== 'undefined' && navigator.mediaDevices?.removeEventListener) {
+      navigator.mediaDevices.removeEventListener('devicechange', this.deviceChangeHandler);
+      this.deviceChangeHandler = null;
+    }
     this.streamPlayer.dispose();
     this.headphonePlayer.dispose();
     this.nativeStreamPlayer.dispose();
@@ -944,6 +987,7 @@ export class DualAudioEngine implements AudioEngine {
       headphoneDeviceId: this.headphoneDeviceId,
       streamOutputGain: this.streamOutputGain,
       headphoneOutputGain: this.headphoneOutputGain,
+      outputDevices: this.outputDevices,
     });
   }
 

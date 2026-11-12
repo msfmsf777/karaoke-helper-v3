@@ -188,8 +188,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         };
     }, [overlayEditor]);
 
-    const refreshDevices = async () => {
-        setLoading(true);
+    const refreshDevices = async (showLoading = true) => {
+        if (showLoading) setLoading(true);
         setError(null);
         try {
             const list = await audioEngine.enumerateOutputDevices();
@@ -201,7 +201,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             console.error('[Settings] Failed to enumerate devices', err);
             setError(t('settings.audio.loadError'));
         } finally {
-            setLoading(false);
+            if (showLoading) setLoading(false);
         }
     };
 
@@ -213,7 +213,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             setCurrentOffset(getAudioOffset(streamDeviceId, headphoneDeviceId)); // refresh offset
             setStreamEnabled(prefs.isStreamEnabled ?? true);
         }
-    }, []);
+    }, []); useEffect(() => { const handleDeviceChange = () => { void refreshDevices(false); }; navigator.mediaDevices?.addEventListener?.('devicechange', handleDeviceChange); return () => { navigator.mediaDevices?.removeEventListener?.('devicechange', handleDeviceChange); }; }, []);
 
     useEffect(() => {
         if (focusRequest?.section === 'overlayTemplates') {
@@ -261,7 +261,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     };
 
     const overlappingOutputs = streamEnabled
-        && areOutputDevicesOverlapping(streamDeviceId, headphoneDeviceId);
+        && areOutputDevicesOverlapping(streamDeviceId, headphoneDeviceId, devices);
     const calibrationEnabled = streamEnabled && !overlappingOutputs;
 
     useEffect(() => {
@@ -481,7 +481,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 <span>{t('settings.audio.title')}</span>
                             </h2>
                             <button
-                                onClick={refreshDevices}
+                                onClick={() => refreshDevices(true)}
                                 disabled={loading}
                                 style={{
                                     padding: '6px 14px',
