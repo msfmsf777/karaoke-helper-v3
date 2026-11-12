@@ -75,7 +75,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   })();
   useEnsureYoutubeThumbnail(currentSong);
 
-  if (playbackMode === 'stream' && isStreamWaiting) {
+  if (isStreamWaiting) {
     isWaiting = true;
     const nextId = queue[currentIndex]; // In waiting state, currentIndex is the next song
     if (nextId) {

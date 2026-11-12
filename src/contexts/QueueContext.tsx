@@ -59,6 +59,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setPlaybackModeState(prevMode => {
             if (prevMode === 'stream' && mode !== 'stream' && isStreamWaiting) {
                 // Leaving Stream Mode while waiting -> Load the song but don't play
+                shouldEnterStreamWait.current = false;
                 setIsStreamWaiting(false);
                 shouldAutoPlay.current = false;
             }
@@ -193,6 +194,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     const playSong = useCallback(async (songId: string) => {
+        shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        setIsStreamWaiting(false);
         setQueue((prev) => {
             const existingIndex = prev.indexOf(songId);
             if (existingIndex !== -1) {
@@ -248,6 +254,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const addToQueue = useCallback((songId: string) => {
         // Use current state to calculate new state
+        const existingIndex = queue.indexOf(songId);
         const currentSongId = queue[currentIndex];
 
         // Remove existing instance if any
@@ -257,8 +264,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         setQueue(newQueue);
 
-        // Update currentIndex if current song moved
-        if (currentSongId) {
+        // Update currentIndex if an earlier song was moved to the end or current song moved
+        if (existingIndex !== -1 && existingIndex < currentIndex) {
+            setCurrentIndex(currentIndex - 1);
+        } else if (currentSongId) {
             const newIndex = newQueue.indexOf(currentSongId);
             if (newIndex !== -1 && newIndex !== currentIndex) {
                 setCurrentIndex(newIndex);
@@ -276,9 +285,20 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return;
         }
 
-        // Manual Next in Stream Mode (Resume)
-        if (playbackMode === 'stream' && !auto && isStreamWaiting) {
-            setIsStreamWaiting(false);
+        // Manual Next / Play while in Stream Waiting state (Resume regardless of current playbackMode)
+        if (!auto && isStreamWaiting) {
+            if (currentIndex >= 0 && currentIndex < queue.length) {
+                shouldEnterStreamWait.current = false;
+                setIsStreamWaiting(false);
+                return;
+            }
+            if (currentIndex === -1 && queue.length > 0) {
+                shouldEnterStreamWait.current = false;
+                setIsStreamWaiting(false);
+                setCurrentIndex(0);
+                return;
+            }
+            // If currentIndex >= queue.length (all songs in setlist finished), stay in waiting state
             return;
         }
 
@@ -330,9 +350,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setIsStreamWaiting(true);
         }
 
-    }, [queue.length, playbackMode, isStreamWaiting]);
+    }, [queue.length, playbackMode, isStreamWaiting, currentIndex]);
 
     const playPrev = useCallback(() => {
+        shouldEnterStreamWait.current = false;
         if (playbackMode === 'random') {
             setHistoryStack(h => {
                 if (h.length === 0) return h;
@@ -356,6 +377,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const playQueueIndex = useCallback((index: number) => {
         if (index >= 0 && index < queue.length) {
+            shouldAutoPlay.current = true;
+            shouldEnterStreamWait.current = false;
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
+            setIsStreamWaiting(false);
             setCurrentIndex(index);
         }
     }, [queue.length]);
@@ -415,6 +441,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const filteredQueue = queue.filter(id => !uniqueNewIds.includes(id));
         const newQueue = [...filteredQueue, ...uniqueNewIds];
 
+        shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        setIsStreamWaiting(false);
         setQueue(newQueue);
 
         // Jump to the first of the new songs
@@ -429,6 +460,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         const safeIndex = Math.max(0, Math.min(startIndex, uniqueIds.length - 1));
         shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
         lastPlayedIndex.current = -1;
         lastPlayedSongId.current = null;
         setIsStreamWaiting(false);
@@ -451,33 +483,45 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         // Stop any currently playing song first
         await audioEngine.stop();
 
-        // We need to access the current state to make decisions.
-        // Since we are inside a callback, we can't easily get the fresh state without adding it to deps.
-        // But adding 'queue' to deps is fine.
+        shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
+        setIsStreamWaiting(false);
 
         const existingIndex = queue.indexOf(songId);
 
         if (existingIndex !== -1) {
-            if (existingIndex === currentIndex) {
-                // If it's the same song, force replay manually because state won't change
+            if (existingIndex === currentIndex && !isStreamWaiting) {
+                // If it's the same song and already active, force replay manually because state won't change
                 playSongInternal(songId);
                 // Ensure we don't double play if state somehow updates later
                 lastPlayedIndex.current = existingIndex;
                 lastPlayedSongId.current = songId;
             } else {
-                // Different song in queue, jump to it. Effect will handle playback.
+                // Different song in queue (or resuming from stream wait at currentIndex), jump to it.
+                lastPlayedIndex.current = -1;
+                lastPlayedSongId.current = null;
                 setCurrentIndex(existingIndex);
             }
         } else {
-            // New song, insert at front and play. Effect will handle playback.
-            setQueue((prev) => [songId, ...prev]);
-            setCurrentIndex(0);
+            // New song: insert at current active slot (preserving already-played songs before currentIndex)
+            const insertIndex = currentIndex >= 0
+                ? Math.min(isStreamWaiting ? currentIndex : currentIndex + 1, queue.length)
+                : 0;
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
+            setQueue((prev) => {
+                const next = [...prev];
+                next.splice(insertIndex, 0, songId);
+                return next;
+            });
+            setCurrentIndex(insertIndex);
         }
-    }, [queue, currentIndex]);
+    }, [queue, currentIndex, isStreamWaiting]);
 
     const playAtFront = useCallback(async (songId: string) => {
         await audioEngine.stop();
         shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
         lastPlayedIndex.current = -1;
         lastPlayedSongId.current = null;
         setIsStreamWaiting(false);
@@ -491,20 +535,14 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         // Set flag to skip auto-play in the effect
         shouldAutoPlay.current = false;
-
-        // Reuse playImmediate logic to handle queue updates
-        // We can't call playImmediate directly because it's a dependency of this callback
-        // So we duplicate the queue logic here.
-
-        // Note: We need to access the current state to make decisions.
-        // Since we are inside a callback, we can't easily get the fresh state without adding it to deps.
-        // But adding 'queue' to deps is fine.
+        shouldEnterStreamWait.current = false;
+        setIsStreamWaiting(false);
 
         const existingIndex = queue.indexOf(songId);
 
         if (existingIndex !== -1) {
-            if (existingIndex === currentIndex) {
-                // If it's the same song, force load manually because state won't change
+            if (existingIndex === currentIndex && !isStreamWaiting) {
+                // If it's the same song and already active, force load manually because state won't change
                 playSongInternal(songId, false);
                 // Ensure we don't double play if state somehow updates later
                 lastPlayedIndex.current = existingIndex;
@@ -512,16 +550,31 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 shouldAutoPlay.current = true; // Reset
             } else {
                 // Different song in queue, jump to it. Effect will handle loading (and skip play).
+                lastPlayedIndex.current = -1;
+                lastPlayedSongId.current = null;
                 setCurrentIndex(existingIndex);
             }
         } else {
-            // New song, insert at front and load. Effect will handle loading (and skip play).
-            setQueue((prev) => [songId, ...prev]);
-            setCurrentIndex(0);
+            // New song: insert at current active slot (preserving already-played songs before currentIndex)
+            const insertIndex = currentIndex >= 0
+                ? Math.min(isStreamWaiting ? currentIndex : currentIndex + 1, queue.length)
+                : 0;
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
+            setQueue((prev) => {
+                const next = [...prev];
+                next.splice(insertIndex, 0, songId);
+                return next;
+            });
+            setCurrentIndex(insertIndex);
         }
-    }, [queue, currentIndex]);
+    }, [queue, currentIndex, isStreamWaiting]);
 
     const clearQueue = useCallback(() => {
+        shouldEnterStreamWait.current = false;
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        setIsStreamWaiting(false);
         setQueue([]);
         setCurrentIndex(-1);
         audioEngine.stop();
@@ -530,6 +583,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const replaceQueue = useCallback((songIds: string[]) => {
         if (songIds.length === 0) return;
         const uniqueIds = Array.from(new Set(songIds));
+        shouldAutoPlay.current = true;
+        shouldEnterStreamWait.current = false;
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        setIsStreamWaiting(false);
         setQueue(uniqueIds);
         setCurrentIndex(0);
         // The useEffect [currentIndex, queue] will handle the playback trigger
@@ -537,15 +595,24 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, []);
 
     const resetStream = useCallback(() => {
-        // Reset to first song but in waiting state
-        shouldEnterStreamWait.current = true;
-        setCurrentIndex(0);
-        if (playbackMode === 'stream') {
-            setIsStreamWaiting(true);
-        } else {
-            audioEngine.stop();
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        loadTokenRef.current += 1;
+        setLoadingSongId(null);
+        audioEngine.stop();
+
+        if (queue.length === 0) {
+            shouldEnterStreamWait.current = false;
+            setIsStreamWaiting(false);
+            setCurrentIndex(-1);
+            return;
         }
-    }, [playbackMode]);
+
+        // Reset to first song in waiting state
+        shouldEnterStreamWait.current = true;
+        setIsStreamWaiting(true);
+        setCurrentIndex(0);
+    }, [queue.length]);
 
     const togglePlayPause = useCallback(() => {
         if (audioEngine.isPlaying()) {

@@ -28,7 +28,7 @@ const IconDelete = () => (
 
 const StreamSetlist: React.FC = () => {
     const { t } = useTranslation();
-    const { queue, currentIndex, moveQueueItem, removeFromQueue, addToQueue, isStreamWaiting } = useQueue();
+    const { queue, currentIndex, moveQueueItem, removeFromQueue, addToQueue, playQueueIndex, isStreamWaiting } = useQueue();
     const { getSongById } = useLibrary();
     const [activeTab, setActiveTab] = useState<'up_next' | 'played'>('up_next');
 
@@ -213,6 +213,10 @@ const StreamSetlist: React.FC = () => {
                                                             ref={provided.innerRef}
                                                             {...provided.draggableProps}
                                                             {...provided.dragHandleProps}
+                                                            onDoubleClick={() => {
+                                                                const offset = isStreamWaiting ? currentIndex : currentIndex + 1;
+                                                                playQueueIndex(offset + idx);
+                                                            }}
                                                             style={{
                                                                 padding: '8px 12px',
                                                                 backgroundColor: snapshot.isDragging ? '#2a2a2a' : 'transparent',
@@ -221,6 +225,7 @@ const StreamSetlist: React.FC = () => {
                                                                 alignItems: 'center',
                                                                 gap: '12px',
                                                                 position: 'relative',
+                                                                cursor: 'pointer',
                                                                 ...provided.draggableProps.style
                                                             }}
                                                             className="stream-list-item"

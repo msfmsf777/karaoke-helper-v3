@@ -193,10 +193,12 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     showControls = false
 }) => {
     const { t } = useTranslation();
-    const activeLineRef = useRef<HTMLDivElement>(null);
+    const activeLineRef = useRef<HTMLDivElement | null>(null);
+    const firstLineRef = useRef<HTMLDivElement | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
     const isUserScrolling = useRef(false);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+    const fontSize = styleConfig.fontSize;
 
     const detectedLang = useMemo(() => {
         const fullText = lines.map(l => l.text).join('\n');
@@ -251,31 +253,77 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
         }, 3000); // Resume auto-scroll after 3 seconds of no scrolling
     };
 
-    // Auto-scroll for synced lyrics
+    // Reset scroll when new song lyrics load or status changes
     useEffect(() => {
-        if (status === 'synced' && activeLineRef.current && containerRef.current && !isUserScrolling.current) {
+        if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+        isUserScrolling.current = false;
+
+        if (!containerRef.current) return;
+
+        if (status === 'synced') {
             const container = containerRef.current;
-            const activeLine = activeLineRef.current;
-
-            const containerRect = container.getBoundingClientRect();
-            const activeLineRect = activeLine.getBoundingClientRect();
-
-            // Calculate the center of the container relative to the viewport
-            const containerCenter = containerRect.top + (containerRect.height / 2);
-            // Calculate the center of the active line relative to the viewport
-            const activeLineCenter = activeLineRect.top + (activeLineRect.height / 2);
-
-            // The distance we need to scroll is the difference between the line center and the container center
-            const scrollDelta = activeLineCenter - containerCenter;
-
-            if (Math.abs(scrollDelta) > 5) { // Only scroll if difference is significant to avoid jitter
+            if (firstLineRef.current) {
+                const line = firstLineRef.current;
+                const containerRect = container.getBoundingClientRect();
+                const lineRect = line.getBoundingClientRect();
+                const lineCenterInContainer = (lineRect.top - containerRect.top) + (lineRect.height / 2);
+                const scrollDelta = lineCenterInContainer - (container.clientHeight / 2);
                 container.scrollTo({
-                    top: container.scrollTop + scrollDelta,
-                    behavior: 'smooth'
+                    top: Math.max(0, container.scrollTop + scrollDelta),
+                    behavior: 'auto'
                 });
+            } else {
+                container.scrollTop = 0;
+            }
+        } else {
+            containerRef.current.scrollTop = 0;
+            if (status === 'text_only') {
+                onScrollChange?.({ scrollTop: 0, anchorLineIndex: 0, anchorRatio: 0 });
             }
         }
-    }, [currentIdx, status]); // Only scroll when the active line changes
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [lines, status]);
+
+    // Auto-scroll for synced lyrics
+    useEffect(() => {
+        if (status === 'synced' && containerRef.current && !isUserScrolling.current) {
+            const container = containerRef.current;
+            if (currentIdx < 0) {
+                if (firstLineRef.current) {
+                    const line = firstLineRef.current;
+                    const containerRect = container.getBoundingClientRect();
+                    const lineRect = line.getBoundingClientRect();
+                    const lineCenterInContainer = (lineRect.top - containerRect.top) + (lineRect.height / 2);
+                    const scrollDelta = lineCenterInContainer - (container.clientHeight / 2);
+                    container.scrollTo({
+                        top: Math.max(0, container.scrollTop + scrollDelta),
+                        behavior: 'auto'
+                    });
+                } else {
+                    container.scrollTop = 0;
+                }
+            } else if (activeLineRef.current) {
+                const activeLine = activeLineRef.current;
+                const containerRect = container.getBoundingClientRect();
+                const activeLineRect = activeLine.getBoundingClientRect();
+
+                // Calculate the center of the container relative to the viewport
+                const containerCenter = containerRect.top + (containerRect.height / 2);
+                // Calculate the center of the active line relative to the viewport
+                const activeLineCenter = activeLineRect.top + (activeLineRect.height / 2);
+
+                // The distance we need to scroll is the difference between the line center and the container center
+                const scrollDelta = activeLineCenter - containerCenter;
+
+                if (Math.abs(scrollDelta) > 5) { // Only scroll if difference is significant to avoid jitter
+                    container.scrollTo({
+                        top: container.scrollTop + scrollDelta,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+        }
+    }, [currentIdx, lines, status, fontSize, enrichedLines, furiganaEnabled, romajiEnabled]);
 
     // External Scroll Sync (Text Only)
     useEffect(() => {
@@ -396,25 +444,37 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                 }
             `}</style>
                 <div style={{ height: '50vh', flexShrink: 0 }} />
-                {lines.map((line, idx) => (
-                    <div
-                        key={line.id}
-                        ref={idx === currentIdx ? activeLineRef : null}
-                        data-lyric-line-index={idx}
-                        style={{ marginBottom: status === 'text_only' ? '16px' : undefined, flexShrink: 0 }}
-                    >
-                        <LyricLine
-                            line={line}
-                            enriched={enrichedLines?.[idx]}
-                            isActive={idx === currentIdx}
-                            isPast={idx < currentIdx}
-                            styleConfig={styleConfig}
-                            furiganaEnabled={furiganaEnabled}
-                            romajiEnabled={romajiEnabled}
-                            onLineClick={onLineClick}
-                        />
-                    </div>
-                ))}
+                {lines.map((line, index) => {
+                    const isCurrent = index === currentIdx;
+                    return (
+                        <div
+                            key={line.id}
+                            ref={(node) => {
+                                if (index === 0) {
+                                    firstLineRef.current = node;
+                                }
+                                if (isCurrent) {
+                                    activeLineRef.current = node;
+                                } else if (activeLineRef.current === node) {
+                                    activeLineRef.current = null;
+                                }
+                            }}
+                            data-lyric-line-index={index}
+                            style={{ marginBottom: status === 'text_only' ? '16px' : undefined, flexShrink: 0 }}
+                        >
+                            <LyricLine
+                                line={line}
+                                enriched={enrichedLines?.[index]}
+                                isActive={isCurrent}
+                                isPast={index < currentIdx}
+                                styleConfig={styleConfig}
+                                furiganaEnabled={furiganaEnabled}
+                                romajiEnabled={romajiEnabled}
+                                onLineClick={onLineClick}
+                            />
+                        </div>
+                    );
+                })}
                 <div style={{ height: '50vh', flexShrink: 0 }} />
             </div>
         </div>

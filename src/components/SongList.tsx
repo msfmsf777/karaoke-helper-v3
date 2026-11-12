@@ -542,8 +542,6 @@ const SongList: React.FC<SongListProps> = ({
                                     showLyricStatus={showLyricStatus}
                                     showDuration={showDuration}
                                     customActions={renderCustomActions ? renderCustomActions(song) : undefined}
-                                    playContextSongIds={visibleSongIds}
-                                    playContextIndex={index}
                                 />
                             );
                         }}

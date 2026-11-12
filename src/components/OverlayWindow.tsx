@@ -202,6 +202,8 @@ const OverlayWindow: React.FC = () => {
     }, [currentTrackId, baseUrl, designId, applyExternalScrollUpdate]);
 
     useEffect(() => {
+        setExternalScrollTop(0);
+        setExternalScrollAnchor(null);
         if (!currentTrackId) {
             setLines([]);
             setLyricsStatus('none');

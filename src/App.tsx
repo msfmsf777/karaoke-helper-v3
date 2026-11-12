@@ -61,7 +61,7 @@ function AppContent() {
   const mainContentRef = useRef<HTMLDivElement>(null);
   const streamModeReportedRef = useRef(false);
 
-  const { currentSongId, playNext, playPrev, queue, currentIndex, isStreamWaiting, isPlaybackLoading, playbackMode } = useQueue();
+  const { currentSongId, playNext, playPrev, playQueueIndex, queue, currentIndex, isStreamWaiting, isPlaybackLoading, playbackMode } = useQueue();
   const { getSongById } = useLibrary();
   const { hotkeys } = useUserData();
   const [focusSearchRequest, setFocusSearchRequest] = useState(0);
@@ -170,9 +170,16 @@ function AppContent() {
   }, [queue, currentIndex, isStreamWaiting, playbackMode]);
 
   const handlePlayPause = () => {
+    if (isStreamWaiting) {
+      playNext(false);
+      return;
+    }
+
     if (!currentTrack) {
-      // If no track loaded, maybe try to play the first one in queue?
-      // For now, just warn.
+      if (queue.length > 0) {
+        playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
+        return;
+      }
       console.warn('[AudioEngine] Play requested but no track is loaded');
       return;
     }

@@ -50,8 +50,7 @@ export default function MiniPlayerSync() {
         removeFromQueue,
         playQueueIndex,
         isStreamWaiting, // Destructure from hook
-        isPlaybackLoading,
-        playbackMode // Need mode for logic
+        isPlaybackLoading
     } = useQueue();
 
     const { isFavorite, toggleFavorite } = useUserData();
@@ -99,16 +98,15 @@ export default function MiniPlayerSync() {
     };
 
     // Calculate Waiting State Logic (Match PlayerBar)
-    let isWaiting = false;
-    if (playbackMode === 'stream' && isStreamWaiting) {
-        isWaiting = true;
-    }
+    const isWaiting = isStreamWaiting;
 
     const handlePlayPauseLogic = () => {
         if (isPlaybackLoading) return;
         if (isWaiting) {
             // In Waiting State, Play button acts as "Start Next Song"
             playNext(false);
+        } else if (!currentSongId && queue.length > 0) {
+            playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
         } else {
             togglePlayPause();
         }
@@ -208,7 +206,7 @@ export default function MiniPlayerSync() {
         let displayTitle = song ? song.title : t('lyrics.stream.notPlaying');
         let displayArtist = song ? (song.artist || '') : t('shell.topBar.miniPlayer');
 
-        if (playbackMode === 'stream' && isStreamWaiting) {
+        if (isStreamWaiting) {
             const nextId = queue[currentIndex];
             if (nextId) {
                 const nextSong = getSongById(nextId);
@@ -257,7 +255,7 @@ export default function MiniPlayerSync() {
         };
 
         window.khelper.miniPlayer.sendStateUpdate(state);
-    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, playbackMode, t]);
+    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, t]);
 
     useEffect(() => {
         const unsubTime = audioEngine.onTimeUpdate(() => broadcastState(false));
@@ -276,7 +274,7 @@ export default function MiniPlayerSync() {
     // React to state changes immediately
     useEffect(() => {
         broadcastState(true);
-    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, playbackMode, broadcastState]);
+    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, broadcastState]);
 
     return null;
 }

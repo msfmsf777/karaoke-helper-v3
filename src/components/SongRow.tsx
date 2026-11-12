@@ -35,8 +35,6 @@ interface SongRowProps {
     showLyricStatus?: boolean;
     showDuration?: boolean;
     customActions?: React.ReactNode;
-    playContextSongIds?: string[];
-    playContextIndex?: number;
 }
 
 const formatDuration = (seconds?: unknown) => {
@@ -57,11 +55,9 @@ const SongRow: React.FC<SongRowProps> = ({
     showLyricStatus = true,
     showDuration = true,
     customActions,
-    playContextSongIds,
-    playContextIndex
 }) => {
     const { t } = useTranslation();
-    const { playImmediate, playVisibleList } = useQueue();
+    const { playImmediate } = useQueue();
     const { isFavorite, toggleFavorite } = useUserData();
     const { allSongs, refreshSongs } = useLibrary();
     const downloadJobs = useDownloadJobs();
@@ -76,20 +72,12 @@ const SongRow: React.FC<SongRowProps> = ({
     useEnsureYoutubeThumbnail(song);
 
     const handleDoubleClick = () => {
-        if (playContextSongIds && playContextIndex !== undefined) {
-            playVisibleList(playContextSongIds, playContextIndex);
-        } else {
-            playImmediate(song.id);
-        }
+        playImmediate(song.id);
     };
 
     const handleArtworkClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        if (playContextSongIds && playContextIndex !== undefined) {
-            playVisibleList(playContextSongIds, playContextIndex);
-        } else {
-            playImmediate(song.id);
-        }
+        playImmediate(song.id);
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
