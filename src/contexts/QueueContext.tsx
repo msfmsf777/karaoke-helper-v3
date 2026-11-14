@@ -246,7 +246,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             shouldEnterStreamWait.current = false;
             if (!isStreamWaiting) setIsStreamWaiting(true); // Ensure state catches up
             // Update references so we don't trigger playback later
-            // logic removed to fix resumption issue
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
             loadTokenRef.current += 1;
             setLoadingSongId(null);
             audioEngine.stop();
@@ -255,6 +256,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         if (isStreamWaiting) {
             // If waiting, ensure player is stopped
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
             loadTokenRef.current += 1;
             setLoadingSongId(null);
             audioEngine.stop();
@@ -263,13 +266,15 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         if (currentIndex >= 0 && currentIndex < queue.length) {
             const songId = queue[currentIndex];
-            // Play if index changed OR song ID changed (e.g. replaced song at same index)
-            if (currentIndex !== lastPlayedIndex.current || songId !== lastPlayedSongId.current) {
+            // Play only if song ID changed (or was explicitly reset for replay); if the same active song merely shifted index, sync lastPlayedIndex
+            if (songId !== lastPlayedSongId.current) {
                 playSongInternal(songId, shouldAutoPlay.current);
                 lastPlayedIndex.current = currentIndex;
                 lastPlayedSongId.current = songId;
                 // Reset auto-play to true for subsequent normal interactions
                 shouldAutoPlay.current = true;
+            } else if (currentIndex !== lastPlayedIndex.current) {
+                lastPlayedIndex.current = currentIndex;
             }
         }
     }, [currentIndex, queue, getSongById, isStreamWaiting]);
@@ -409,6 +414,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [queue.length]);
 
     const removeFromQueue = useCallback((index: number) => {
+        if (queue.length === 1 && index === 0) {
+            loadTokenRef.current += 1;
+            setLoadingSongId(null);
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
+            audioEngine.stop();
+        }
         setQueue((prev) => {
             const newQueue = [...prev];
             newQueue.splice(index, 1);
