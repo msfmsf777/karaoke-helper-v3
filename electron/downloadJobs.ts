@@ -2,7 +2,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { app } from 'electron';
 import { spawn } from 'node:child_process';
-import { getSongsBaseDir } from './songLibrary';
+import { getSongsBaseDir, writeMeta } from './songLibrary';
+import { writeAtomic } from './userData';
 import type { SongMeta, SongType } from '../shared/songTypes';
 import { trackAnalytics } from './analytics';
 import { categorizeAnalyticsFailure, durationBucketFromMilliseconds } from '../shared/analytics';
@@ -170,43 +171,73 @@ class DownloadJobManager {
         return path.join(app.getPath('userData'), 'downloadJobs.json');
     }
 
-    private async saveJobs() {
+    private get jobsFilePath(): string {
+        return this.getJobsFilePath();
+    }
+
+    private saveJobsTimer: NodeJS.Timeout | null = null;
+
+    private async saveJobs(immediate = true) {
+        if (!immediate) {
+            if (!this.saveJobsTimer) {
+                this.saveJobsTimer = setTimeout(() => {
+                    this.saveJobsTimer = null;
+                    void this.saveJobs(true);
+                }, 500);
+            }
+            return;
+        }
+
+        if (this.saveJobsTimer) {
+            clearTimeout(this.saveJobsTimer);
+            this.saveJobsTimer = null;
+        }
+
         try {
-            await fs.writeFile(this.getJobsFilePath(), JSON.stringify(this.jobs, null, 2));
+            await writeAtomic(this.jobsFilePath, JSON.stringify(Array.from(this.jobs.values()), null, 2));
         } catch (err) {
             console.error('[DownloadJobs] Failed to save jobs', err);
         }
     }
 
     private async loadJobs() {
+        let mutatedOnLoad = false;
         try {
-            const data = await fs.readFile(this.getJobsFilePath(), 'utf-8');
-            this.jobs = JSON.parse(data);
-            // Reset any 'downloading' or 'processing' jobs to 'failed' or 'queued' on startup?
-            // For now, let's mark them as failed if they were interrupted.
-            let changed = false;
-            this.jobs = this.jobs.map(j => {
-                if (j.status === 'downloading' || j.status === 'processing') {
-                    changed = true;
-                    return { ...j, status: 'failed', error: 'Interrupted by app restart' };
-                }
-                return j;
-            });
-            if (changed) this.saveJobs();
+            const data = await fs.readFile(this.jobsFilePath, 'utf-8');
+            const parsed = JSON.parse(data);
+            if (!Array.isArray(parsed)) {
+                console.error('[DownloadJobs] Jobs file is not an array, quarantining');
+                await fs.copyFile(this.jobsFilePath, `${this.jobsFilePath}.corrupt-${Date.now()}`).catch(() => {});
+                this.jobs = [];
+            } else {
+                this.jobs = parsed.map((j: DownloadJob) => {
+                    if (j.status === 'downloading' || j.status === 'processing') {
+                        mutatedOnLoad = true;
+                        return { ...j, status: 'failed' as const, error: 'Interrupted by app restart', updatedAt: new Date().toISOString() };
+                    }
+                    return j;
+                });
+            }
         } catch (err: any) {
             if (err.code !== 'ENOENT') {
-                console.error('[DownloadJobs] Failed to load jobs', err);
+                console.error('[DownloadJobs] Failed to load jobs, quarantining corrupt file', err);
+                await fs.copyFile(this.jobsFilePath, `${this.jobsFilePath}.corrupt-${Date.now()}`).catch(() => {});
             }
+            this.jobs = [];
         } finally {
+            if (mutatedOnLoad) {
+                await this.saveJobs(true);
+            }
             // Notify subscribers that initial load is complete
-            this.notify();
+            const snapshot = [...this.jobs];
+            this.subscribers.forEach(sub => sub(snapshot));
         }
     }
 
-    private notify() {
+    private notify(immediateSave = true) {
         const snapshot = [...this.jobs];
         this.subscribers.forEach(sub => sub(snapshot));
-        this.saveJobs();
+        void this.saveJobs(immediateSave);
     }
 
     subscribe(callback: (jobs: DownloadJob[]) => void) {
@@ -386,9 +417,9 @@ class DownloadJobManager {
         this.processQueue();
     }
 
-    private updateJob(id: string, updates: Partial<DownloadJob>) {
+    private updateJob(id: string, updates: Partial<DownloadJob>, immediateSave = true) {
         this.jobs = this.jobs.map(j => j.id === id ? { ...j, ...updates, updatedAt: new Date().toISOString() } : j);
-        this.notify();
+        this.notify(immediateSave);
     }
 
     private async runJob(job: DownloadJob) {
@@ -440,7 +471,7 @@ class DownloadJobManager {
                     const match = line.match(/\[download\]\s+(\d+\.\d+)%/);
                     if (match) {
                         const percent = parseFloat(match[1]);
-                        this.updateJob(job.id, { progress: percent });
+                        this.updateJob(job.id, { progress: percent }, false);
                     }
                 });
 
@@ -545,7 +576,7 @@ class DownloadJobManager {
                  };
             }
 
-            await fs.writeFile(metaFile, JSON.stringify(meta, null, 2));
+            await writeMeta(songDir, meta);
 
             this.updateJob(job.id, { status: 'completed', progress: 100, songId });
             void trackAnalytics({

@@ -211,7 +211,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         const prefs = loadOutputDevicePreferences();
         if (prefs) {
             setCurrentOffset(getAudioOffset(streamDeviceId, headphoneDeviceId)); // refresh offset
-            setStreamEnabled(prefs.isStreamEnabled ?? true);
+            const enabled = prefs.isStreamEnabled ?? true;
+            setStreamEnabled(enabled);
         }
     }, []); useEffect(() => { const handleDeviceChange = () => { void refreshDevices(false); }; navigator.mediaDevices?.addEventListener?.('devicechange', handleDeviceChange); return () => { navigator.mediaDevices?.removeEventListener?.('devicechange', handleDeviceChange); }; }, []);
 

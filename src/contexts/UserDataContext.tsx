@@ -118,6 +118,9 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const { currentSongId } = useQueue();
     const isInitialized = useRef(false);
     const loadedSettingsSnapshot = useRef<string | null>(null);
+    const loadedFavoritesSnapshot = useRef<string | null>(null);
+    const loadedHistorySnapshot = useRef<string | null>(null);
+    const loadedPlaylistsSnapshot = useRef<string | null>(null);
     const unsafeSettingsLoad = useRef(false);
 
     const [recentSearches, setRecentSearches] = useState<string[]>([]);
@@ -156,13 +159,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
         const load = async () => {
             try {
+                const userDataApi = (window as any).electronAPI?.userData ?? window.khelper?.userData;
                 const [favs, hist, pl, settingsResult] = await Promise.all([
-                    window.khelper?.userData.loadFavorites() || [],
-                    window.khelper?.userData.loadHistory() || [],
-                    window.khelper?.userData.loadPlaylists() || [],
-                    (window.khelper?.userData.loadSettingsWithMeta
-                        ? window.khelper.userData.loadSettingsWithMeta()
-                        : (window.khelper?.userData.loadSettings() || Promise.resolve({ separationQuality: 'normal' }))
+                    (userDataApi?.loadFavorites() as Promise<string[]> | undefined) || Promise.resolve<string[]>([]),
+                    (userDataApi?.loadHistory() as Promise<string[]> | undefined) || Promise.resolve<string[]>([]),
+                    (userDataApi?.loadPlaylists() as Promise<Playlist[]> | undefined) || Promise.resolve<Playlist[]>([]),
+                    (userDataApi?.loadSettingsWithMeta
+                        ? userDataApi.loadSettingsWithMeta()
+                        : (userDataApi?.loadSettings() || Promise.resolve({ separationQuality: 'normal' }))
                             .then((settings: LoadedSettings) => ({
                                 settings,
                                 status: 'ok',
@@ -171,9 +175,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                             }))) as Promise<SettingsLoadResult>
                 ]);
                 const settings = settingsResult.settings;
-                setFavorites(Array.from(new Set(favs)));
-                setHistory(Array.from(new Set(hist)));
+                const dedupedFavs = Array.from(new Set<string>(favs));
+                const dedupedHist = Array.from(new Set<string>(hist));
+                setFavorites(dedupedFavs);
+                setHistory(dedupedHist);
                 setPlaylists(pl);
+                loadedFavoritesSnapshot.current = JSON.stringify(dedupedFavs);
+                loadedHistorySnapshot.current = JSON.stringify(dedupedHist);
+                loadedPlaylistsSnapshot.current = JSON.stringify(pl);
                 const nextLanguage = normalizeLanguage(settings.language ?? i18n.language);
                 const nextSeparationQuality = (settings.separationQuality as 'high' | 'normal' | 'fast') || 'normal';
                 const nextLyricStyles = settings.lyricStyles ? { ...DEFAULT_LYRIC_STYLES, ...settings.lyricStyles } : DEFAULT_LYRIC_STYLES;
@@ -262,6 +271,9 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 console.log('[UserData] Loaded', favs.length, 'favorites,', hist.length, 'history items,', pl.length, 'playlists, quality:', settings.separationQuality);
             } catch (err) {
                 console.error('[UserData] Failed to load user data', err);
+                if (loadedFavoritesSnapshot.current === null) loadedFavoritesSnapshot.current = '[]';
+                if (loadedHistorySnapshot.current === null) loadedHistorySnapshot.current = '[]';
+                if (loadedPlaylistsSnapshot.current === null) loadedPlaylistsSnapshot.current = '[]';
             } finally {
                 isInitialized.current = true;
                 setSettingsLoaded(true);
@@ -273,25 +285,58 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     // Save favorites on change
     useEffect(() => {
         if (!isInitialized.current) return;
-        window.khelper?.userData.saveFavorites(favorites).catch(err =>
-            console.error('[UserData] Failed to save favorites', err)
-        );
+        const serialized = JSON.stringify(favorites);
+        if (serialized === loadedFavoritesSnapshot.current) return;
+        loadedFavoritesSnapshot.current = serialized;
+        const electronUserData = (window as any).electronAPI?.userData;
+        if (electronUserData?.saveFavorites) {
+            electronUserData.saveFavorites(favorites)?.catch?.((err: any) =>
+                console.error('[UserData] Failed to save favorites', err)
+            );
+        }
+        if (window.khelper?.userData?.saveFavorites && window.khelper.userData.saveFavorites !== electronUserData?.saveFavorites) {
+            window.khelper.userData.saveFavorites(favorites).catch(err =>
+                console.error('[UserData] Failed to save favorites', err)
+            );
+        }
     }, [favorites]);
 
     // Save history on change
     useEffect(() => {
         if (!isInitialized.current) return;
-        window.khelper?.userData.saveHistory(history).catch(err =>
-            console.error('[UserData] Failed to save history', err)
-        );
+        const serialized = JSON.stringify(history);
+        if (serialized === loadedHistorySnapshot.current) return;
+        loadedHistorySnapshot.current = serialized;
+        const electronUserData = (window as any).electronAPI?.userData;
+        if (electronUserData?.saveHistory) {
+            electronUserData.saveHistory(history)?.catch?.((err: any) =>
+                console.error('[UserData] Failed to save history', err)
+            );
+        }
+        if (window.khelper?.userData?.saveHistory && window.khelper.userData.saveHistory !== electronUserData?.saveHistory) {
+            window.khelper.userData.saveHistory(history).catch(err =>
+                console.error('[UserData] Failed to save history', err)
+            );
+        }
     }, [history]);
 
     // Save playlists on change
     useEffect(() => {
         if (!isInitialized.current) return;
-        window.khelper?.userData.savePlaylists(playlists).catch(err =>
-            console.error('[UserData] Failed to save playlists', err)
-        );
+        const serialized = JSON.stringify(playlists);
+        if (serialized === loadedPlaylistsSnapshot.current) return;
+        loadedPlaylistsSnapshot.current = serialized;
+        const electronUserData = (window as any).electronAPI?.userData;
+        if (electronUserData?.savePlaylists) {
+            electronUserData.savePlaylists(playlists)?.catch?.((err: any) =>
+                console.error('[UserData] Failed to save playlists', err)
+            );
+        }
+        if (window.khelper?.userData?.savePlaylists && window.khelper.userData.savePlaylists !== electronUserData?.savePlaylists) {
+            window.khelper.userData.savePlaylists(playlists).catch(err =>
+                console.error('[UserData] Failed to save playlists', err)
+            );
+        }
     }, [playlists]);
 
     // Save settings (quality + in-app lyrics styles + songPrefs + hotkeys + song list views + overlay templates) on change
@@ -415,6 +460,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...p,
             songIds: p.songIds.filter(id => id !== songId)
         })));
+        setSongPreferences(prev => {
+            if (!prev || !(songId in prev)) return prev;
+            const nextPrefs = { ...prev };
+            delete nextPrefs[songId];
+            return nextPrefs;
+        });
     }, []);
 
     const addRecentSearch = useCallback((term: string) => {

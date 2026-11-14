@@ -26,7 +26,7 @@ import { enrichLyrics } from './lyricEnrichment'
 import { startVocalRangeAutoQueue, vocalRangeAutoQueue } from './vocalRangeQueue'
 import {
   loadFavorites, loadHistory, loadPlaylists, loadSettings, loadSettingsWithMeta,
-  saveFavorites, saveHistory, savePlaylists, saveSettings
+  saveFavorites, saveHistory, savePlaylists, saveSettings, flushPendingUserDataWrites
 } from './userData'
 import {
   initUpdater,
@@ -513,12 +513,34 @@ function createMiniPlayerWindow() {
     }
   }
 
+  let miniMoveTimer: NodeJS.Timeout | null = null
+
   miniWin.on('move', () => {
-    saveMiniState()
+    if (miniMoveTimer) {
+      clearTimeout(miniMoveTimer)
+    }
+    miniMoveTimer = setTimeout(() => {
+      miniMoveTimer = null
+      saveMiniState()
+    }, 300)
+  })
+
+  miniWin.on('close', () => {
+    if (miniMoveTimer) {
+      clearTimeout(miniMoveTimer)
+      miniMoveTimer = null
+    }
+    if (miniWin && !miniWin.isDestroyed()) {
+      saveMiniState()
+    }
   })
 
   // Clean up
   miniWin.on('closed', () => {
+    if (miniMoveTimer) {
+      clearTimeout(miniMoveTimer)
+      miniMoveTimer = null
+    }
     miniWin = null
   })
 
@@ -665,6 +687,7 @@ app.on('window-all-closed', () => {
 app.on('before-quit', () => {
   isQuitting = true
   cleanupUpdaterOnQuit()
+  void flushPendingUserDataWrites().catch(() => {})
   vocalRangeAutoQueue.destroy()
   separationEnvManager.cancelInstallation()
   if (miniWin && !miniWin.isDestroyed()) {
@@ -674,6 +697,10 @@ app.on('before-quit', () => {
   killActiveSeparation()
   unregisterGlobalHotkeys()
   void shutdownAnalytics()
+})
+
+app.on('will-quit', async () => {
+  await flushPendingUserDataWrites().catch(() => {})
 })
 
 
@@ -947,7 +974,7 @@ ipcMain.handle('lyrics:enrich', async (_event, lines: string[], lang?: LyricLang
   return enrichLyrics(lines, lang)
 })
 
-ipcMain.handle('queue:save', async (_event, payload: { songIds: string[]; currentIndex: number }) => {
+ipcMain.handle('queue:save', async (_event, payload: { songIds: string[]; currentIndex: number } | string[]) => {
   return saveQueue(payload)
 })
 
@@ -1136,9 +1163,10 @@ if (!gotTheLock) {
 
     // Initialize Updater
     registerUpdaterLifecycleHooks({
-      prepareForInstall: () => {
+      prepareForInstall: async () => {
         isQuitting = true
         cleanupUpdaterOnQuit()
+        await flushPendingUserDataWrites().catch(() => {})
         vocalRangeAutoQueue.destroy()
         killActiveSeparation()
         separationEnvManager.cancelInstallation()

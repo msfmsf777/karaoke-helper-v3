@@ -10,7 +10,7 @@ import { isModelAvailable, downloadModel, getModelCacheDir, QualityPreset } from
 import { trackAnalytics } from './analytics';
 import { categorizeAnalyticsFailure, durationBucketFromMilliseconds } from '../shared/analytics';
 import { spawn, execSync, ChildProcess } from 'node:child_process';
-import { loadSettings } from './userData';
+import { loadSettings, writeAtomic } from './userData';
 import { separationEnvManager } from './separationEnvManager';
 import { existsSync } from 'node:fs';
 
@@ -186,6 +186,10 @@ class SeparationJobManager {
     return path.join(app.getPath('userData'), 'separationJobs.json');
   }
 
+  private get jobsFilePath(): string {
+    return this.getJobsFilePath();
+  }
+
   private saveScheduled = false;
   private async saveJobs() {
     if (this.saveScheduled) return; // Coalesce rapid saves
@@ -194,36 +198,51 @@ class SeparationJobManager {
     await new Promise(r => setTimeout(r, 0));
     this.saveScheduled = false;
     try {
-      await fs.writeFile(this.getJobsFilePath(), JSON.stringify(this.jobs, null, 2));
+      await writeAtomic(this.jobsFilePath, JSON.stringify(this.jobs, null, 2));
     } catch (err) {
       console.error('[Separation] Failed to save jobs', err);
     }
   }
 
   private async loadJobs() {
+    let mutatedOnLoad = false;
     try {
-      const data = await fs.readFile(this.getJobsFilePath(), 'utf-8');
-      this.jobs = JSON.parse(data);
+      const data = await fs.readFile(this.jobsFilePath, 'utf-8');
+      const parsed = JSON.parse(data);
 
-      // Reset interrupted 'running' jobs to 'queued' for auto-retry
-      let changed = false;
-      this.jobs = this.jobs.map(j => {
-        if (j.status === 'running') {
-          changed = true;
-          return { ...j, status: 'queued' as const, progress: 0, errorMessage: undefined, updatedAt: new Date().toISOString() };
-        }
-        return j;
-      });
-
-      if (changed) {
-        console.log('[Separation] Reset interrupted running jobs to queued for auto-retry');
-        await this.saveJobs();
+      if (!Array.isArray(parsed)) {
+        console.error('[Separation] Jobs file is not an array, quarantining');
+        await fs.copyFile(this.jobsFilePath, `${this.jobsFilePath}.corrupt-${Date.now()}`).catch(() => {});
+        this.jobs = [];
+      } else {
+        // Reset interrupted 'running' jobs to 'queued' for auto-retry
+        this.jobs = parsed.map((j: SeparationJob) => {
+          if (j.status === 'running') {
+            mutatedOnLoad = true;
+            return { ...j, status: 'queued' as const, progress: 0, errorMessage: undefined, updatedAt: new Date().toISOString() };
+          }
+          return j;
+        });
       }
     } catch (err: unknown) {
       if ((err as { code?: string })?.code !== 'ENOENT') {
-        console.error('[Separation] Failed to load jobs', err);
+        console.error('[Separation] Failed to load jobs, quarantining corrupt file', err);
+        await fs.copyFile(this.jobsFilePath, `${this.jobsFilePath}.corrupt-${Date.now()}`).catch(() => {});
       }
-      // No file = first run, jobs stays empty
+      this.jobs = [];
+    } finally {
+      if (mutatedOnLoad) {
+        console.log('[Separation] Reset interrupted running jobs to queued for auto-retry');
+        await this.saveJobs();
+      }
+      const current = this.snapshot();
+      this.subscribers.forEach((fn) => {
+        try {
+          fn(current);
+        } catch (err) {
+          console.warn('[Separation] subscriber threw', err);
+        }
+      });
     }
   }
 

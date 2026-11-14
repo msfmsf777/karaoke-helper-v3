@@ -279,9 +279,9 @@ async function handleStartupPostUpdateCheck() {
 
         if (hasUpdatedArg || (targetVersion && targetVersion === currentVersion)) {
             if (targetVersion || fromVersion || savedReleaseNotes) {
-                delete settings.pendingUpdateTargetVersion;
-                delete settings.pendingUpdateFromVersion;
-                delete settings.pendingUpdateReleaseNotes;
+                settings.pendingUpdateTargetVersion = undefined;
+                settings.pendingUpdateFromVersion = undefined;
+                settings.pendingUpdateReleaseNotes = undefined;
                 await saveSettings(settings);
             }
             await cleanupPartialUpdateDownloads({ removeAll: true });
@@ -294,9 +294,9 @@ async function handleStartupPostUpdateCheck() {
 
         if (targetVersion && targetVersion !== currentVersion && (!fromVersion || fromVersion === currentVersion)) {
             console.warn(`[Updater] Previous update install to v${targetVersion} did not complete (still on v${currentVersion}).`);
-            delete settings.pendingUpdateTargetVersion;
-            delete settings.pendingUpdateFromVersion;
-            delete settings.pendingUpdateReleaseNotes;
+            settings.pendingUpdateTargetVersion = undefined;
+            settings.pendingUpdateFromVersion = undefined;
+            settings.pendingUpdateReleaseNotes = undefined;
             await saveSettings(settings);
 
             setState({

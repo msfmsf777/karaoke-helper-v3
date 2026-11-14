@@ -62,29 +62,75 @@ export default function MiniPlayerSync() {
 
     // Debounce refs for persistence
     const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-    const currentSpeedRef = useRef(1.0);
-    const currentPitchRef = useRef(0);
+    const pendingSaveSongIdRef = useRef<string | null>(null);
+    const loadedSongIdRef = useRef<string | null>(null);
+    const latestSettingsRef = useRef({ speed: 1.0, transpose: 0 });
+
+    const flushPendingSave = useCallback(() => {
+        if (saveTimeoutRef.current) {
+            clearTimeout(saveTimeoutRef.current);
+            saveTimeoutRef.current = null;
+        }
+        const targetSongId = pendingSaveSongIdRef.current;
+        if (targetSongId) {
+            pendingSaveSongIdRef.current = null;
+            updateSong(targetSongId, {
+                playback: {
+                    speed: latestSettingsRef.current.speed,
+                    transpose: latestSettingsRef.current.transpose,
+                },
+            });
+        }
+    }, [updateSong]);
 
     // Sync refs for persistence
     useEffect(() => {
+        const songChanged = loadedSongIdRef.current !== currentSongId;
+        if (songChanged) {
+            flushPendingSave();
+            loadedSongIdRef.current = currentSongId;
+        } else if (currentSongId && pendingSaveSongIdRef.current === currentSongId) {
+            return;
+        }
+
         const song = currentSongId ? getSongById(currentSongId) : null;
         if (song?.playback) {
-            currentSpeedRef.current = song.playback.speed;
-            currentPitchRef.current = song.playback.transpose;
+            latestSettingsRef.current = {
+                speed: song.playback.speed,
+                transpose: song.playback.transpose,
+            };
         } else {
-            currentSpeedRef.current = 1.0;
-            currentPitchRef.current = 0;
+            latestSettingsRef.current = {
+                speed: 1.0,
+                transpose: 0,
+            };
         }
-    }, [currentSongId, getSongById]);
+    }, [currentSongId, getSongById, flushPendingSave]);
+
+    useEffect(() => {
+        window.addEventListener('beforeunload', flushPendingSave);
+        return () => {
+            window.removeEventListener('beforeunload', flushPendingSave);
+            flushPendingSave();
+        };
+    }, [flushPendingSave]);
 
     const savePlaybackSettings = () => {
+        if (!currentSongId) return;
+        pendingSaveSongIdRef.current = currentSongId;
         if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+        const targetSongId = currentSongId;
         saveTimeoutRef.current = setTimeout(() => {
-            if (currentSongId) {
-                updateSong(currentSongId, {
-                    playback: { speed: currentSpeedRef.current, transpose: currentPitchRef.current }
-                });
+            saveTimeoutRef.current = null;
+            if (pendingSaveSongIdRef.current === targetSongId) {
+                pendingSaveSongIdRef.current = null;
             }
+            updateSong(targetSongId, {
+                playback: {
+                    speed: latestSettingsRef.current.speed,
+                    transpose: latestSettingsRef.current.transpose,
+                },
+            });
         }, 1000);
     };
 
@@ -136,13 +182,13 @@ export default function MiniPlayerSync() {
                     break;
                 case 'setSpeed':
                     const [speed] = args;
-                    currentSpeedRef.current = speed;
+                    latestSettingsRef.current.speed = speed;
                     audioEngine.setPlaybackTransform({ ...audioEngine.getPlaybackTransform(), speed });
                     savePlaybackSettings();
                     break;
                 case 'setPitch':
                     const [pitch] = args;
-                    currentPitchRef.current = pitch;
+                    latestSettingsRef.current.transpose = pitch;
                     audioEngine.setPlaybackTransform({ ...audioEngine.getPlaybackTransform(), transpose: pitch });
                     savePlaybackSettings();
                     break;

@@ -123,8 +123,44 @@ function normalizeMeta(meta: SongMeta): SongMeta {
   return normalized;
 }
 
-async function writeMeta(songDir: string, meta: SongMeta) {
-  await fs.writeFile(path.join(songDir, 'meta.json'), JSON.stringify(meta, null, 2), 'utf-8');
+let metaTempCounter = 0;
+
+export async function writeMeta(songDir: string, meta: SongMeta): Promise<void> {
+  const metaPath = path.join(songDir, 'meta.json');
+  const bakPath = path.join(songDir, 'meta.json.bak');
+  const tmpPath = `${metaPath}.${process.pid}.${Date.now()}.${++metaTempCounter}.tmp`;
+  const payload = JSON.stringify(meta, null, 2);
+
+  let handle: fs.FileHandle | null = null;
+  try {
+    handle = await fs.open(tmpPath, 'w');
+    await handle.writeFile(payload, 'utf-8');
+    try {
+      await handle.sync();
+    } catch (syncErr) {
+      console.warn('[Library] Failed to sync meta temp file', tmpPath, syncErr);
+    }
+    await handle.close();
+    handle = null;
+
+    const st = await fs.stat(metaPath).catch(() => null);
+    if (st && st.size > 0) {
+      await fs.copyFile(metaPath, bakPath).catch(() => {});
+    }
+
+    await fs.rename(tmpPath, metaPath);
+  } catch (err) {
+    if (handle) {
+      try { await handle.close(); } catch { /* ignore close errors */ }
+      handle = null;
+    }
+    try { await fs.unlink(tmpPath); } catch { /* ignore unlink errors */ }
+    throw err;
+  }
+}
+
+function sanitizeSongMeta(_songDir: string, meta: SongMeta): SongMeta {
+  return normalizeMeta(meta);
 }
 
 function getThumbnailCandidates(youtubeId: string, preferredUrl?: string) {
@@ -188,20 +224,53 @@ export async function downloadYoutubeThumbnailToSongDir(
 }
 
 async function readMeta(songDir: string): Promise<SongMeta | null> {
+  const metaPath = path.join(songDir, 'meta.json');
+  const bakPath = path.join(songDir, 'meta.json.bak');
+
+  let corruptMetaExisted = false;
   try {
-    const metaRaw = await fs.readFile(path.join(songDir, 'meta.json'), 'utf-8');
-    const parsed = JSON.parse(metaRaw) as SongMeta;
-    const normalized = normalizeMeta(parsed);
-    if (!Object.is((parsed as { duration?: unknown }).duration, normalized.duration)) {
-      await writeMeta(songDir, normalized);
+    const metaRaw = await fs.readFile(metaPath, 'utf-8');
+    if (!metaRaw.trim()) {
+      corruptMetaExisted = true;
+    } else {
+      const parsed = JSON.parse(metaRaw) as SongMeta;
+      if (parsed && typeof parsed === 'object' && parsed.id) {
+        const normalized = sanitizeSongMeta(songDir, parsed);
+        if (!Object.is((parsed as { duration?: unknown }).duration, normalized.duration)) {
+          await writeMeta(songDir, normalized).catch(() => {});
+        }
+        return normalized;
+      }
+      corruptMetaExisted = true;
     }
-    return normalized;
   } catch (err: unknown) {
-    if ((err as { code?: string })?.code !== 'ENOENT') {
+    if ((err as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+      corruptMetaExisted = true;
       console.warn('[Library] Failed to read meta.json from', songDir, err);
     }
-    return null;
   }
+
+  // If meta.json is missing, empty, or throws a parse error, check meta.json.bak
+  try {
+    const bakRaw = await fs.readFile(bakPath, 'utf-8');
+    if (bakRaw.trim()) {
+      const bakParsed = JSON.parse(bakRaw) as SongMeta;
+      if (bakParsed && typeof bakParsed === 'object' && bakParsed.id) {
+        if (corruptMetaExisted) {
+          await fs.copyFile(metaPath, path.join(songDir, `meta.corrupt-${Date.now()}.json`)).catch(() => {});
+        }
+        console.warn('[Library] Restored meta.json from .bak for', songDir);
+        await writeMeta(songDir, bakParsed).catch(() => {});
+        return sanitizeSongMeta(songDir, bakParsed);
+      }
+    }
+  } catch (bakErr: unknown) {
+    if ((bakErr as NodeJS.ErrnoException)?.code !== 'ENOENT') {
+      console.warn('[Library] Failed to read meta.json.bak from', songDir, bakErr);
+    }
+  }
+
+  return null;
 }
 
 function generateSongId(): string {
@@ -465,25 +534,47 @@ export async function getSongMeta(id: string): Promise<SongMeta | null> {
   return readMeta(songDir);
 }
 
-export async function updateSongMeta(id: string, mutate: (meta: SongMeta) => SongMeta): Promise<SongMeta | null> {
+const songMetaMutexes = new Map<string, Promise<unknown>>();
+
+export async function updateSongMeta(
+  id: string,
+  mutateOrPartial: ((meta: SongMeta) => SongMeta) | Partial<SongMeta>
+): Promise<SongMeta | null> {
   if (!id) return null;
-  const songsDir = await ensureSongsDir();
-  const songDir = path.join(songsDir, id);
-  const current = await readMeta(songDir);
-  if (!current) return null;
 
-  const nextRaw = mutate(current);
-  const next: SongMeta = normalizeMeta({
-    ...current,
-    ...nextRaw,
-    id: current.id,
-    created_at: current.created_at,
-    updated_at: new Date().toISOString(),
-  } as SongMeta);
+  const previous = songMetaMutexes.get(id) ?? Promise.resolve();
 
-  await writeMeta(songDir, next);
-  invalidateCache();
-  return next;
+  const runUpdate = async (): Promise<SongMeta | null> => {
+    const songsDir = await ensureSongsDir();
+    const songDir = path.join(songsDir, id);
+    const current = await readMeta(songDir);
+    if (!current) return null;
+
+    const nextRaw = typeof mutateOrPartial === 'function' ? mutateOrPartial(current) : mutateOrPartial;
+    const next: SongMeta = normalizeMeta({
+      ...current,
+      ...nextRaw,
+      id: current.id,
+      created_at: current.created_at,
+      updated_at: new Date().toISOString(),
+    } as SongMeta);
+
+    await writeMeta(songDir, next);
+    invalidateCache();
+    return next;
+  };
+
+  const nextPromise = previous
+    .catch(() => {})
+    .then(runUpdate)
+    .finally(() => {
+      if (songMetaMutexes.get(id) === nextPromise) {
+        songMetaMutexes.delete(id);
+      }
+    });
+
+  songMetaMutexes.set(id, nextPromise);
+  return nextPromise;
 }
 
 export async function getSongFilePath(id: string): Promise<string | null> {

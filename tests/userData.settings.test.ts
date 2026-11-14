@@ -23,7 +23,9 @@ vi.mock('electron', () => ({
 
 import {
   __resetSettingsPersistenceForTests,
+  loadFavorites,
   loadSettingsWithMeta,
+  saveFavorites,
   saveSettings,
 } from '../electron/userData';
 
@@ -260,6 +262,55 @@ describe('fail-safe settings persistence', () => {
     expect(result.settings.volumeNormalization).toBe(true);
     expect(result.settings.targetLoudnessPreset).toBe('voice_priority');
     expect(result.settings.targetLoudnessCustom).toBe(-16.5);
+  });
+
+  it('preserves ignoredVersion and pendingUpdate fields on frontend save and allows explicit undefined to clear them', async () => {
+    const initial = customSettings('with-updater');
+    initial.ignoredVersion = '3.4.0';
+    initial.pendingUpdateTargetVersion = '3.5.0';
+    initial.pendingUpdateFromVersion = '3.4.0';
+    initial.pendingUpdateReleaseNotes = 'Bug fixes';
+    await writeJson(settingsPath(), initial);
+
+    // Frontend save omits updater fields
+    const frontendPayload = customSettings('frontend-update');
+    await saveSettings(frontendPayload);
+
+    const savedAfterFrontend = await readJson<UserSettings>(settingsPath());
+    expect(savedAfterFrontend.ignoredVersion).toBe('3.4.0');
+    expect(savedAfterFrontend.pendingUpdateTargetVersion).toBe('3.5.0');
+    expect(savedAfterFrontend.pendingUpdateFromVersion).toBe('3.4.0');
+    expect(savedAfterFrontend.pendingUpdateReleaseNotes).toBe('Bug fixes');
+
+    // Updater clears pendingUpdate fields via explicit undefined
+    savedAfterFrontend.pendingUpdateTargetVersion = undefined;
+    savedAfterFrontend.pendingUpdateFromVersion = undefined;
+    savedAfterFrontend.pendingUpdateReleaseNotes = undefined;
+    await saveSettings(savedAfterFrontend);
+
+    const savedAfterClear = await readJson<UserSettings>(settingsPath());
+    expect(savedAfterClear.ignoredVersion).toBe('3.4.0');
+    expect(savedAfterClear.pendingUpdateTargetVersion).toBeUndefined();
+    expect(savedAfterClear.pendingUpdateFromVersion).toBeUndefined();
+    expect(savedAfterClear.pendingUpdateReleaseNotes).toBeUndefined();
+  });
+
+  it('quarantines corrupt favorites.json instead of silently losing it without backup', async () => {
+    const favPath = path.join(tempRoot, 'favorites.json');
+    await fs.writeFile(favPath, '{ corrupt favorites', 'utf-8');
+
+    const loaded = await loadFavorites();
+    expect(loaded).toEqual([]);
+
+    const backups = await fs.readdir(backupDir());
+    expect(backups.some((file) => file.startsWith('favorites-corrupt-'))).toBe(true);
+
+    await Promise.all([
+      saveFavorites(['song-1']),
+      saveFavorites(['song-1', 'song-2']),
+      saveFavorites(['song-1', 'song-2', 'song-3']),
+    ]);
+    expect(await loadFavorites()).toEqual(['song-1', 'song-2', 'song-3']);
   });
 });
 

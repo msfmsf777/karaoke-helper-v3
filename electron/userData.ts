@@ -34,11 +34,19 @@ export interface SettingsLoadResult {
     unsafeToAutoPersist: boolean;
 }
 
-let settingsTempCounter = 0;
 let settingsBackupCounter = 0;
 let didCreatePreSaveBackup = false;
-let settingsSaveInFlight: Promise<void> | null = null;
-let pendingSettings: UserSettings | null = null;
+let atomicWriteCounter = 0;
+const fileWriteQueues = new Map<string, Promise<void>>();
+
+interface PendingSettingsSave {
+    timer?: NodeJS.Timeout | null;
+    settings: UserSettings;
+    waiters: Array<{ resolve: () => void; reject: (err: unknown) => void }>;
+}
+
+let pendingSettingsSave: PendingSettingsSave | null = null;
+let settingsWriteChain: Promise<void> = Promise.resolve();
 
 function getUserDataPath(filename: string): string {
     return path.join(app.getPath('userData'), filename);
@@ -48,12 +56,12 @@ function getSettingsBackupDir(): string {
     return path.join(app.getPath('userData'), SETTINGS_BACKUP_DIR);
 }
 
-function isMissingFileError(err: unknown): boolean {
-    return Boolean(err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'ENOENT');
+function getSettingsBackupDirPath(): string {
+    return getSettingsBackupDir();
 }
 
-function isExpectedMissingOrJsonError(err: unknown): boolean {
-    return isMissingFileError(err) || err instanceof SyntaxError || (err instanceof Error && err.message.includes('JSON'));
+function isMissingFileError(err: unknown): boolean {
+    return Boolean(err && typeof err === 'object' && 'code' in err && (err as { code?: string }).code === 'ENOENT');
 }
 
 function createTimestamp(): string {
@@ -111,31 +119,17 @@ function normalizeSettings(settings: Partial<UserSettings> | null | undefined): 
     };
 }
 
-async function writeAtomic(filename: string, data: unknown) {
-    const filePath = getUserDataPath(filename);
-    const tmpPath = filePath + '.tmp';
-    try {
-        await fs.writeFile(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
-        await fs.rename(tmpPath, filePath);
-    } catch (err) {
-        // If rename fails (e.g. file locked), try to unlink tmp
-        try { await fs.unlink(tmpPath); } catch { /* ignore tmp cleanup errors */ }
-        throw err;
-    }
-}
-
-async function writeSettingsAtomic(data: UserSettings) {
-    const filePath = getUserDataPath(SETTINGS_FILE);
-    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${settingsTempCounter += 1}.tmp`;
+async function writeAtomicOnce(filePath: string, data: string): Promise<void> {
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${++atomicWriteCounter}.tmp`;
     let handle: fs.FileHandle | null = null;
-
     try {
         handle = await fs.open(tmpPath, 'w');
-        await handle.writeFile(JSON.stringify(data, null, 2), 'utf-8');
+        await handle.writeFile(data, 'utf-8');
         try {
             await handle.sync();
-        } catch (err) {
-            console.warn('[UserData] Failed to flush settings temp file before rename', err);
+        } catch (syncErr) {
+            console.warn('[UserData] Failed to flush atomic temp file before rename', tmpPath, syncErr);
         }
         await handle.close();
         handle = null;
@@ -143,10 +137,32 @@ async function writeSettingsAtomic(data: UserSettings) {
     } catch (err) {
         if (handle) {
             try { await handle.close(); } catch { /* ignore close errors during cleanup */ }
+            handle = null;
         }
         try { await fs.unlink(tmpPath); } catch { /* ignore tmp cleanup errors */ }
         throw err;
     }
+}
+
+export function writeAtomic(filePath: string, data: string): Promise<void> {
+    const resolvedPath = path.isAbsolute(filePath) ? filePath : getUserDataPath(filePath);
+    const content = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    const previous = fileWriteQueues.get(resolvedPath) ?? Promise.resolve();
+    const current = previous
+        .catch(() => {})
+        .then(() => writeAtomicOnce(resolvedPath, content))
+        .finally(() => {
+            if (fileWriteQueues.get(resolvedPath) === current) {
+                fileWriteQueues.delete(resolvedPath);
+            }
+        });
+    fileWriteQueues.set(resolvedPath, current);
+    return current;
+}
+
+async function writeSettingsAtomic(data: UserSettings): Promise<void> {
+    const filePath = getUserDataPath(SETTINGS_FILE);
+    await writeAtomic(filePath, JSON.stringify(data, null, 2));
 }
 
 async function readSettingsFile(filePath: string): Promise<UserSettings> {
@@ -278,6 +294,17 @@ async function saveSettingsNow(settings: UserSettings): Promise<void> {
         } else if (normalized.separationEngine && !normalized.separationEngine.customRuntimePath && (current.separationEngine?.customRuntimePath || current.customRuntimePath)) {
             normalized.separationEngine.customRuntimePath = current.separationEngine?.customRuntimePath || current.customRuntimePath;
         }
+        const preservedKeys = [
+            'ignoredVersion',
+            'pendingUpdateTargetVersion',
+            'pendingUpdateFromVersion',
+            'pendingUpdateReleaseNotes',
+        ] as const;
+        for (const key of preservedKeys) {
+            if (!(key in settings) && current[key] !== undefined) {
+                (normalized as any)[key] = current[key];
+            }
+        }
     } catch {
         // Ignore if settings file does not exist or cannot be read
     }
@@ -286,52 +313,73 @@ async function saveSettingsNow(settings: UserSettings): Promise<void> {
     await pruneSettingsBackups();
 }
 
-async function runSettingsSaveQueue(): Promise<void> {
-    while (pendingSettings) {
-        const nextSettings = pendingSettings;
-        pendingSettings = null;
-        await saveSettingsNow(nextSettings);
+async function quarantineCorruptDataFile(filePath: string, label: string): Promise<string | undefined> {
+    try {
+        const backupDir = getSettingsBackupDirPath();
+        await fs.mkdir(backupDir, { recursive: true });
+        const quarantinedPath = path.join(backupDir, `${label}-corrupt-${Date.now()}.json`);
+        await fs.copyFile(filePath, quarantinedPath);
+        return quarantinedPath;
+    } catch (err) {
+        console.warn(`[UserData] Failed to quarantine corrupt ${label} file`, err);
+        return undefined;
     }
 }
 
 export async function saveFavorites(songIds: string[]): Promise<void> {
     try {
-        await writeAtomic(FAVORITES_FILE, songIds);
+        await writeAtomic(getUserDataPath(FAVORITES_FILE), JSON.stringify(songIds, null, 2));
     } catch (err) {
         console.error('[UserData] Failed to save favorites', err);
     }
 }
 
 export async function loadFavorites(): Promise<string[]> {
+    const filePath = getUserDataPath(FAVORITES_FILE);
     try {
-        const filePath = getUserDataPath(FAVORITES_FILE);
         const content = await fs.readFile(filePath, 'utf-8');
-        return JSON.parse(content) as string[];
-    } catch (err) {
-        if (!isExpectedMissingOrJsonError(err)) {
-            console.error('[UserData] Failed to load favorites', err);
+        const parsed = JSON.parse(content);
+        if (!Array.isArray(parsed)) {
+            console.warn('[UserData] favorites.json is not an array; quarantining');
+            await quarantineCorruptDataFile(filePath, 'favorites');
+            return [];
         }
+        return parsed as string[];
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+            return [];
+        }
+        console.error('[UserData] Failed to load favorites', err);
+        await quarantineCorruptDataFile(filePath, 'favorites');
         return [];
     }
 }
 
 export async function saveHistory(songIds: string[]): Promise<void> {
     try {
-        await writeAtomic(HISTORY_FILE, songIds);
+        await writeAtomic(getUserDataPath(HISTORY_FILE), JSON.stringify(songIds, null, 2));
     } catch (err) {
         console.error('[UserData] Failed to save history', err);
     }
 }
 
 export async function loadHistory(): Promise<string[]> {
+    const filePath = getUserDataPath(HISTORY_FILE);
     try {
-        const filePath = getUserDataPath(HISTORY_FILE);
         const content = await fs.readFile(filePath, 'utf-8');
-        return JSON.parse(content) as string[];
-    } catch (err) {
-        if (!isExpectedMissingOrJsonError(err)) {
-            console.error('[UserData] Failed to load history', err);
+        const parsed = JSON.parse(content);
+        if (!Array.isArray(parsed)) {
+            console.warn('[UserData] history.json is not an array; quarantining');
+            await quarantineCorruptDataFile(filePath, 'history');
+            return [];
         }
+        return parsed as string[];
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+            return [];
+        }
+        console.error('[UserData] Failed to load history', err);
+        await quarantineCorruptDataFile(filePath, 'history');
         return [];
     }
 }
@@ -374,23 +422,62 @@ export interface UserSettings {
     pendingUpdateReleaseNotes?: string | Array<{ note?: string }>;
 }
 
-export async function saveSettings(settings: UserSettings): Promise<void> {
-    pendingSettings = settings;
-    if (!settingsSaveInFlight) {
-        settingsSaveInFlight = runSettingsSaveQueue()
-            .catch((err) => {
+export function saveSettings(settings: UserSettings): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+        const waiter = { resolve, reject };
+        if (pendingSettingsSave) {
+            pendingSettingsSave.settings = settings;
+            pendingSettingsSave.waiters.push(waiter);
+            return;
+        }
+
+        pendingSettingsSave = {
+            timer: null,
+            settings,
+            waiters: [waiter],
+        };
+
+        const executeSave = async () => {
+            if (!pendingSettingsSave) return;
+            const currentSave = pendingSettingsSave;
+            pendingSettingsSave = null;
+            if (currentSave.timer) {
+                clearTimeout(currentSave.timer);
+                currentSave.timer = null;
+            }
+
+            try {
+                await saveSettingsNow(currentSave.settings);
+                currentSave.waiters.forEach((w) => w.resolve());
+            } catch (err) {
                 console.error('[UserData] Failed to save settings', err);
-            })
-            .finally(async () => {
-                settingsSaveInFlight = null;
-                if (pendingSettings) {
-                    const latestSettings = pendingSettings;
-                    pendingSettings = null;
-                    await saveSettings(latestSettings);
-                }
-            });
+                currentSave.waiters.forEach((w) => w.reject(err));
+            }
+        };
+
+        settingsWriteChain = settingsWriteChain
+            .then(executeSave, executeSave)
+            .catch(() => {});
+    });
+}
+
+export async function flushPendingUserDataWrites(): Promise<void> {
+    if (pendingSettingsSave) {
+        if (pendingSettingsSave.timer) {
+            clearTimeout(pendingSettingsSave.timer);
+            pendingSettingsSave.timer = null;
+        }
+        const current = pendingSettingsSave;
+        pendingSettingsSave = null;
+        try {
+            await saveSettingsNow(current.settings);
+            current.waiters.forEach((w) => w.resolve());
+        } catch (err) {
+            current.waiters.forEach((w) => w.reject(err));
+        }
     }
-    await settingsSaveInFlight;
+    await settingsWriteChain.catch(() => {});
+    await Promise.allSettled(Array.from(fileWriteQueues.values()));
 }
 
 export async function loadSettingsWithMeta(): Promise<SettingsLoadResult> {
@@ -447,11 +534,15 @@ export async function loadSettings(): Promise<UserSettings> {
 }
 
 export function __resetSettingsPersistenceForTests(): void {
-    settingsTempCounter = 0;
     settingsBackupCounter = 0;
     didCreatePreSaveBackup = false;
-    settingsSaveInFlight = null;
-    pendingSettings = null;
+    atomicWriteCounter = 0;
+    fileWriteQueues.clear();
+    if (pendingSettingsSave?.timer) {
+        clearTimeout(pendingSettingsSave.timer);
+    }
+    pendingSettingsSave = null;
+    settingsWriteChain = Promise.resolve();
 }
 
 export interface Playlist {
@@ -465,21 +556,29 @@ const PLAYLISTS_FILE = 'playlists.json';
 
 export async function savePlaylists(playlists: Playlist[]): Promise<void> {
     try {
-        await writeAtomic(PLAYLISTS_FILE, playlists);
+        await writeAtomic(getUserDataPath(PLAYLISTS_FILE), JSON.stringify(playlists, null, 2));
     } catch (err) {
         console.error('[UserData] Failed to save playlists', err);
     }
 }
 
 export async function loadPlaylists(): Promise<Playlist[]> {
+    const filePath = getUserDataPath(PLAYLISTS_FILE);
     try {
-        const filePath = getUserDataPath(PLAYLISTS_FILE);
         const content = await fs.readFile(filePath, 'utf-8');
-        return JSON.parse(content) as Playlist[];
-    } catch (err) {
-        if (!isExpectedMissingOrJsonError(err)) {
-            console.error('[UserData] Failed to load playlists', err);
+        const parsed = JSON.parse(content);
+        if (!Array.isArray(parsed)) {
+            console.warn('[UserData] playlists.json is not an array; quarantining');
+            await quarantineCorruptDataFile(filePath, 'playlists');
+            return [];
         }
+        return parsed as Playlist[];
+    } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
+            return [];
+        }
+        console.error('[UserData] Failed to load playlists, quarantining', err);
+        await quarantineCorruptDataFile(filePath, 'playlists');
         return [];
     }
 }

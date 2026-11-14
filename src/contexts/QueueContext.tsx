@@ -42,6 +42,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
     const { getSongById, loading: libraryLoading, updateSong } = useLibrary();
     const isInitialized = useRef(false);
+    const loadedQueueSnapshot = useRef<string | null>(null);
     const shouldAutoPlay = useRef(true);
     const shouldEnterStreamWait = useRef(false);
     const loadTokenRef = useRef(0);
@@ -76,15 +77,26 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
         const load = async () => {
             try {
-                const saved = await window.khelper?.queue.load();
+                const queueApi = (window as any).electronAPI?.queue ?? window.khelper?.queue;
+                const saved = await queueApi?.load();
                 if (saved) {
-                    setQueue(saved.songIds);
+                    const savedIds: string[] = Array.isArray(saved) ? saved : (saved.songIds ?? []);
+                    setQueue(prev => {
+                        const merged = prev.length > 0 ? [...savedIds, ...prev.filter(id => !savedIds.includes(id))] : savedIds;
+                        loadedQueueSnapshot.current = prev.length > 0 ? null : JSON.stringify(savedIds);
+                        return merged;
+                    });
                     setCurrentIndex(-1); // Always unload on startup as requested
 
-                    console.log('[QueueContext] Restored queue', saved.songIds.length, 'Current index reset to -1');
+                    console.log('[QueueContext] Restored queue', savedIds.length, 'Current index reset to -1');
+                } else {
+                    loadedQueueSnapshot.current = JSON.stringify([]);
                 }
             } catch (err) {
                 console.error('[QueueContext] Failed to load queue', err);
+                if (loadedQueueSnapshot.current === null) {
+                    loadedQueueSnapshot.current = JSON.stringify([]);
+                }
             } finally {
                 isInitialized.current = true;
             }
@@ -101,15 +113,25 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     useEffect(() => {
         if (!isInitialized.current) return;
 
+        const serialized = JSON.stringify(queue);
+        if (serialized === loadedQueueSnapshot.current) return;
+        loadedQueueSnapshot.current = serialized;
+
         const save = async () => {
             try {
-                await window.khelper?.queue.save({ songIds: queue, currentIndex });
+                const electronQueue = (window as any).electronAPI?.queue;
+                if (electronQueue?.save) {
+                    await electronQueue.save(queue);
+                }
+                if (window.khelper?.queue?.save && window.khelper.queue.save !== electronQueue?.save) {
+                    await window.khelper.queue.save({ songIds: queue, currentIndex });
+                }
             } catch (err) {
                 console.error('[QueueContext] Failed to save queue', err);
             }
         };
         save();
-    }, [queue, currentIndex]);
+    }, [queue]);
 
     const playSongInternal = async (songId: string, autoPlay = true) => {
         const loadToken = ++loadTokenRef.current;

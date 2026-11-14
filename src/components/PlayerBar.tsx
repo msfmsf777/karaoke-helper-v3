@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueue } from '../contexts/QueueContext';
 import { useLibrary } from '../contexts/LibraryContext';
@@ -138,15 +138,32 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   const [showPitchPopup, setShowPitchPopup] = useState(false);
 
   // Refs for debounced saving
-  const speedRef = useRef(1.0);
-  const pitchRef = useRef(0);
+  const latestSettingsRef = useRef({ speed: 1.0, transpose: 0 });
+  const pendingSaveSongIdRef = useRef<string | null>(null);
+  const loadedSongIdRef = useRef<string | null>(null);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   // Sync refs
   useEffect(() => {
-    speedRef.current = speed;
-    pitchRef.current = pitch;
+    latestSettingsRef.current = { speed, transpose: pitch };
   }, [speed, pitch]);
+
+  const flushPendingSave = useCallback(() => {
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current);
+      saveTimeoutRef.current = null;
+    }
+    const targetSongId = pendingSaveSongIdRef.current;
+    if (targetSongId) {
+      pendingSaveSongIdRef.current = null;
+      updateSong(targetSongId, {
+        playback: {
+          speed: latestSettingsRef.current.speed,
+          transpose: latestSettingsRef.current.transpose,
+        },
+      });
+    }
+  }, [updateSong]);
 
   // Broadcast pitch popup open/close state for stream HUD
   useEffect(() => {
@@ -157,37 +174,71 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
 
   // Sync with current song
   useEffect(() => {
+    const songChanged = loadedSongIdRef.current !== currentSongId;
+    if (songChanged) {
+      flushPendingSave();
+      loadedSongIdRef.current = currentSongId;
+    } else if (currentSongId && pendingSaveSongIdRef.current === currentSongId) {
+      return;
+    }
+
     if (currentSongId) {
       const song = getSongById(currentSongId);
       if (song && song.playback) {
+        latestSettingsRef.current = {
+          speed: song.playback.speed,
+          transpose: song.playback.transpose,
+        };
         setSpeed(song.playback.speed);
         setPitch(song.playback.transpose);
       } else {
+        latestSettingsRef.current = {
+          speed: 1.0,
+          transpose: 0,
+        };
         setSpeed(1.0);
         setPitch(0);
       }
     }
-  }, [currentSongId, getSongById]);
+  }, [currentSongId, getSongById, flushPendingSave]);
+
+  useEffect(() => {
+    window.addEventListener('beforeunload', flushPendingSave);
+    return () => {
+      window.removeEventListener('beforeunload', flushPendingSave);
+      flushPendingSave();
+    };
+  }, [flushPendingSave]);
 
   const savePlaybackSettings = () => {
+    if (!currentSongId) return;
+    pendingSaveSongIdRef.current = currentSongId;
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+    const targetSongId = currentSongId;
     saveTimeoutRef.current = setTimeout(() => {
-      if (currentSongId) {
-        updateSong(currentSongId, {
-          playback: { speed: speedRef.current, transpose: pitchRef.current }
-        });
+      saveTimeoutRef.current = null;
+      if (pendingSaveSongIdRef.current === targetSongId) {
+        pendingSaveSongIdRef.current = null;
       }
+      updateSong(targetSongId, {
+        playback: {
+          speed: latestSettingsRef.current.speed,
+          transpose: latestSettingsRef.current.transpose,
+        },
+      });
     }, 1000);
   };
 
   const handleSpeedChange = (newSpeed: number) => {
     setSpeed(newSpeed);
+    latestSettingsRef.current.speed = newSpeed;
     audioEngine.setPlaybackTransform({ speed: newSpeed, transpose: pitch });
     savePlaybackSettings();
   };
 
   const handlePitchChange = (newPitch: number) => {
     setPitch(newPitch);
+    latestSettingsRef.current.transpose = newPitch;
     audioEngine.setPlaybackTransform({ speed: speed, transpose: newPitch });
     savePlaybackSettings();
   };

@@ -7,7 +7,7 @@ import TopBar from './components/TopBar';
 import QueuePanel from './components/QueuePanel';
 import AddSongSidebar from './components/AddSongSidebar';
 import audioEngine, { OutputRole } from './audio/AudioEngine';
-import { loadOutputDevicePreferences, saveOutputDevicePreferences, getAudioOffset } from './settings/devicePreferences';
+import { loadOutputDevicePreferences, updateOutputDevicePreference, getAudioOffset } from './settings/devicePreferences';
 import './App.css';
 import { LibraryProvider, useLibrary } from './contexts/LibraryContext';
 import { QueueProvider, useQueue } from './contexts/QueueContext';
@@ -256,18 +256,17 @@ function AppContent() {
   };
 
   const handleDeviceChange = async (role: OutputRole, deviceId: string | null) => {
-    const next = {
-      ...outputDevices,
-      [role === 'stream' ? 'streamDeviceId' : 'headphoneDeviceId']: deviceId ?? null,
-    };
-    setOutputDevices(next);
-    saveOutputDevicePreferences(next);
+    const updated = updateOutputDevicePreference(role, deviceId ?? null);
+    setOutputDevices({
+      streamDeviceId: updated.streamDeviceId ?? null,
+      headphoneDeviceId: updated.headphoneDeviceId ?? null,
+    });
 
     try {
       await audioEngine.setOutputDevice(role, deviceId);
 
       // Update offset for the new pair
-      const offset = getAudioOffset(next.streamDeviceId, next.headphoneDeviceId);
+      const offset = getAudioOffset(updated.streamDeviceId, updated.headphoneDeviceId);
       audioEngine.setOffset(offset);
     } catch (err) {
       console.error(`[Settings] Failed to set output device for ${role}`, deviceId, err);

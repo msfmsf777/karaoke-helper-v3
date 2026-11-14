@@ -27,6 +27,8 @@ export function loadOutputDevicePreferences(): OutputDevicePreferences | null {
   }
 }
 
+export const readOutputDevicePreferences = loadOutputDevicePreferences;
+
 export function saveOutputDevicePreferences(preferences: OutputDevicePreferences): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(preferences));
