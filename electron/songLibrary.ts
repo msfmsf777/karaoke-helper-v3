@@ -143,12 +143,41 @@ export async function writeMeta(songDir: string, meta: SongMeta): Promise<void> 
     await handle.close();
     handle = null;
 
-    const st = await fs.stat(metaPath).catch(() => null);
-    if (st && st.size > 0) {
-      await fs.copyFile(metaPath, bakPath).catch(() => {});
+    let rotatedValidExisting = false;
+    try {
+      const existingRaw = await fs.readFile(metaPath, 'utf-8');
+      if (existingRaw.trim()) {
+        const existingParsed = JSON.parse(existingRaw) as SongMeta;
+        if (existingParsed && typeof existingParsed === 'object' && existingParsed.id) {
+          const bakTmpPath = `${bakPath}.${process.pid}.${Date.now()}.${++metaTempCounter}.tmp`;
+          await fs.writeFile(bakTmpPath, existingRaw, 'utf-8');
+          await fs.rename(bakTmpPath, bakPath).catch(async () => {
+            await fs.unlink(bakTmpPath).catch(() => {});
+          });
+          rotatedValidExisting = true;
+        }
+      }
+    } catch {
+      // meta.json missing or corrupt — do NOT overwrite a valid meta.json.bak!
     }
 
     await fs.rename(tmpPath, metaPath);
+
+    if (!rotatedValidExisting) {
+      try {
+        await fs.access(bakPath);
+      } catch {
+        const bakTmpPath = `${bakPath}.${process.pid}.${Date.now()}.${++metaTempCounter}.tmp`;
+        try {
+          await fs.writeFile(bakTmpPath, payload, 'utf-8');
+          await fs.rename(bakTmpPath, bakPath).catch(async () => {
+            await fs.unlink(bakTmpPath).catch(() => {});
+          });
+        } catch {
+          await fs.unlink(bakTmpPath).catch(() => {});
+        }
+      }
+    }
   } catch (err) {
     if (handle) {
       try { await handle.close(); } catch { /* ignore close errors */ }

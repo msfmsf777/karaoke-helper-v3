@@ -229,6 +229,93 @@ function updateTrayMenu(updaterStatus?: string) {
   tray.setContextMenu(contextMenu)
 }
 
+function readJsonSyncWithBak<T>(
+  filePath: string,
+  validate: ((val: any) => val is T) | ((val: any) => boolean)
+): T | null {
+  const bakPath = `${filePath}.bak`
+  try {
+    if (fs.existsSync(filePath)) {
+      const raw = fs.readFileSync(filePath, 'utf-8')
+      if (raw.trim()) {
+        const parsed = JSON.parse(raw)
+        if (validate(parsed)) {
+          return parsed as T
+        }
+      }
+    }
+  } catch (e) {
+    console.warn(`[State] Failed to read ${filePath}`, e)
+  }
+
+  try {
+    if (fs.existsSync(bakPath)) {
+      const bakRaw = fs.readFileSync(bakPath, 'utf-8')
+      if (bakRaw.trim()) {
+        const bakParsed = JSON.parse(bakRaw)
+        if (validate(bakParsed)) {
+          console.warn(`[State] Restored ${filePath} from .bak`)
+          try {
+            fs.copyFileSync(bakPath, filePath)
+          } catch {
+            // best-effort restore
+          }
+          return bakParsed as T
+        }
+      }
+    }
+  } catch (e) {
+    console.warn(`[State] Failed to read backup ${bakPath}`, e)
+  }
+
+  return null
+}
+
+function writeJsonSyncAtomicWithBak(
+  filePath: string,
+  data: unknown,
+  validate: (val: any) => boolean
+): void {
+  const bakPath = `${filePath}.bak`
+  const tmpPath = `${filePath}.tmp`
+  const payload = JSON.stringify(data)
+
+  try {
+    fs.writeFileSync(tmpPath, payload, 'utf-8')
+
+    if (fs.existsSync(filePath)) {
+      try {
+        const existingRaw = fs.readFileSync(filePath, 'utf-8')
+        if (existingRaw.trim()) {
+          const existingParsed = JSON.parse(existingRaw)
+          if (validate(existingParsed)) {
+            fs.copyFileSync(filePath, bakPath)
+          }
+        }
+      } catch {
+        // filePath missing or corrupt — do not overwrite a valid .bak
+      }
+    }
+
+    fs.renameSync(tmpPath, filePath)
+
+    if (!fs.existsSync(bakPath)) {
+      try {
+        fs.copyFileSync(filePath, bakPath)
+      } catch {
+        // best-effort initial seed
+      }
+    }
+  } catch (err) {
+    try {
+      if (fs.existsSync(tmpPath)) {
+        fs.unlinkSync(tmpPath)
+      }
+    } catch {}
+    throw err
+  }
+}
+
 const WINDOW_STATE_FILE = 'window-state.json'
 
 interface WindowState {
@@ -242,9 +329,12 @@ interface WindowState {
 function loadWindowState(): WindowState {
   try {
     const statePath = path.join(app.getPath('userData'), WINDOW_STATE_FILE)
-    if (fs.existsSync(statePath)) {
-      const data = fs.readFileSync(statePath, 'utf-8')
-      return JSON.parse(data)
+    const state = readJsonSyncWithBak<WindowState>(
+      statePath,
+      (val: any): val is WindowState => typeof val?.width === 'number' && typeof val?.height === 'number'
+    )
+    if (state) {
+      return state
     }
   } catch (e) {
     console.error('Failed to load window state', e)
@@ -256,7 +346,11 @@ function loadWindowState(): WindowState {
 function saveWindowState(state: WindowState) {
   try {
     const statePath = path.join(app.getPath('userData'), WINDOW_STATE_FILE)
-    fs.writeFileSync(statePath, JSON.stringify(state))
+    writeJsonSyncAtomicWithBak(
+      statePath,
+      state,
+      (val: any) => typeof val?.width === 'number' && typeof val?.height === 'number'
+    )
   } catch (e) {
     console.error('Failed to save window state', e)
   }
@@ -451,8 +545,12 @@ function createMiniPlayerWindow() {
   const miniStatePath = path.join(app.getPath('userData'), 'mini-player-state.json')
   let miniState = { x: undefined as number | undefined, y: undefined as number | undefined }
   try {
-    if (fs.existsSync(miniStatePath)) {
-      miniState = JSON.parse(fs.readFileSync(miniStatePath, 'utf-8'))
+    const loadedState = readJsonSyncWithBak<{ x: number; y: number }>(
+      miniStatePath,
+      (val: any): val is { x: number; y: number } => typeof val?.x === 'number' && typeof val?.y === 'number'
+    )
+    if (loadedState) {
+      miniState = loadedState
     }
   } catch (e) {
     console.error('Failed to load mini player state', e)
@@ -507,7 +605,11 @@ function createMiniPlayerWindow() {
     if (!miniWin || miniWin.isDestroyed()) return
     const bounds = miniWin.getBounds()
     try {
-      fs.writeFileSync(miniStatePath, JSON.stringify({ x: bounds.x, y: bounds.y }))
+      writeJsonSyncAtomicWithBak(
+        miniStatePath,
+        { x: bounds.x, y: bounds.y },
+        (val: any) => typeof val?.x === 'number' && typeof val?.y === 'number'
+      )
     } catch (e) {
       console.error('Failed to save mini player state', e)
     }

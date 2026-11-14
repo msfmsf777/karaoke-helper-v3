@@ -24,10 +24,16 @@ vi.mock('electron', () => ({
 import {
   __resetSettingsPersistenceForTests,
   loadFavorites,
+  loadHistory,
+  loadPlaylists,
   loadSettingsWithMeta,
   saveFavorites,
+  saveHistory,
+  savePlaylists,
   saveSettings,
+  type Playlist,
 } from '../electron/userData';
+import { loadQueue, saveQueue } from '../electron/queue';
 
 const BACKUP_DIR = 'settings-backups';
 
@@ -311,6 +317,123 @@ describe('fail-safe settings persistence', () => {
       saveFavorites(['song-1', 'song-2', 'song-3']),
     ]);
     expect(await loadFavorites()).toEqual(['song-1', 'song-2', 'song-3']);
+  });
+
+  it('seeds favorites.json.bak on first save and restores from .bak when primary is corrupt', async () => {
+    const favPath = path.join(tempRoot, 'favorites.json');
+    const favBakPath = path.join(tempRoot, 'favorites.json.bak');
+
+    // First save seeds .bak
+    await saveFavorites(['song-1', 'song-2']);
+
+    expect(await readJson<string[]>(favPath)).toEqual(['song-1', 'song-2']);
+    expect(await readJson<string[]>(favBakPath)).toEqual(['song-1', 'song-2']);
+
+    // Corrupt primary
+    await fs.writeFile(favPath, '{ broken favorites', 'utf-8');
+
+    // loadFavorites should restore from .bak
+    const loaded = await loadFavorites();
+    expect(loaded).toEqual(['song-1', 'song-2']);
+
+    // Primary should be restored on disk
+    expect(await readJson<string[]>(favPath)).toEqual(['song-1', 'song-2']);
+
+    // Corrupt file should be quarantined
+    const backups = await fs.readdir(backupDir());
+    expect(backups.some((file) => file.startsWith('favorites-corrupt-'))).toBe(true);
+  });
+
+  it('restores favorites, history, and playlists from rolling pre-save backups when primary and .bak are both deleted or corrupt', async () => {
+    // 1. Favorites: save multiple times to ensure pre-save backup is created
+    await saveFavorites(['fav-v1']);
+    await saveFavorites(['fav-v2']);
+
+    const favPath = path.join(tempRoot, 'favorites.json');
+    const favBakPath = path.join(tempRoot, 'favorites.json.bak');
+
+    // Destroy primary and .bak
+    await fs.writeFile(favPath, '{ corrupt primary', 'utf-8');
+    await fs.writeFile(favBakPath, '{ corrupt bak', 'utf-8');
+
+    // Should restore from rolling pre-save backup (which captured fav-v1)
+    const restoredFavs = await loadFavorites();
+    expect(restoredFavs).toEqual(['fav-v1']);
+    expect(await readJson<string[]>(favPath)).toEqual(['fav-v1']);
+
+    // 2. History: save multiple times
+    await saveHistory(['hist-v1']);
+    await saveHistory(['hist-v2']);
+
+    const histPath = path.join(tempRoot, 'history.json');
+    const histBakPath = path.join(tempRoot, 'history.json.bak');
+
+    await fs.unlink(histPath);
+    await fs.unlink(histBakPath);
+
+    const restoredHistory = await loadHistory();
+    expect(restoredHistory).toEqual(['hist-v1']);
+    expect(await readJson<string[]>(histPath)).toEqual(['hist-v1']);
+
+    // 3. Playlists: save multiple times
+    const initialPlaylists: Playlist[] = [{ id: 'p1', name: 'My List', songIds: ['s1'] }];
+    const updatedPlaylists: Playlist[] = [{ id: 'p1', name: 'My List Updated', songIds: ['s1', 's2'] }];
+    await savePlaylists(initialPlaylists);
+    await savePlaylists(updatedPlaylists);
+
+    const playPath = path.join(tempRoot, 'playlists.json');
+    const playBakPath = path.join(tempRoot, 'playlists.json.bak');
+
+    await fs.writeFile(playPath, '{ corrupt playlist', 'utf-8');
+    await fs.unlink(playBakPath);
+
+    const restoredPlaylists = await loadPlaylists();
+    expect(restoredPlaylists).toEqual(initialPlaylists);
+    expect(await readJson<Playlist[]>(playPath)).toEqual(initialPlaylists);
+  });
+
+  it('does not overwrite .bak with corrupt existing content during save', async () => {
+    const favPath = path.join(tempRoot, 'favorites.json');
+    const favBakPath = path.join(tempRoot, 'favorites.json.bak');
+
+    await saveFavorites(['old-1', 'old-2']);
+    expect(await readJson<string[]>(favBakPath)).toEqual(['old-1', 'old-2']);
+
+    // Corrupt primary file externally
+    await fs.writeFile(favPath, '{ broken json', 'utf-8');
+
+    // Save new favorites
+    await saveFavorites(['new-song']);
+
+    // Primary should now be new-song
+    expect(await readJson<string[]>(favPath)).toEqual(['new-song']);
+
+    // .bak should NOT have been overwritten with broken json; it should retain old-1, old-2
+    expect(await readJson<string[]>(favBakPath)).toEqual(['old-1', 'old-2']);
+  });
+
+  it('provides multi-tier backup and auto-recovery for queue', async () => {
+    const queuePath = path.join(tempRoot, 'playback_queue.json');
+    const queueBakPath = path.join(tempRoot, 'playback_queue.json.bak');
+
+    // First save seeds .bak
+    await saveQueue({ songIds: ['q1', 'q2'], currentIndex: 0 });
+    expect(await readJson(queueBakPath)).toEqual({ songIds: ['q1', 'q2'], currentIndex: 0 });
+
+    // Second save generates rolling pre-save backup
+    await saveQueue({ songIds: ['q1', 'q2', 'q3'], currentIndex: 1 });
+
+    // Corrupt primary; should restore from .bak (which had { songIds: ['q1', 'q2'], currentIndex: 0 })
+    await fs.writeFile(queuePath, '{ broken queue', 'utf-8');
+    const restoredFromBak = await loadQueue();
+    expect(restoredFromBak).toEqual({ songIds: ['q1', 'q2'], currentIndex: 0 });
+    expect(await readJson(queuePath)).toEqual({ songIds: ['q1', 'q2'], currentIndex: 0 });
+
+    // Corrupt both primary and .bak; should restore from rolling pre-save backup
+    await fs.writeFile(queuePath, '{ broken primary', 'utf-8');
+    await fs.writeFile(queueBakPath, '{ broken bak', 'utf-8');
+    const restoredFromRoll = await loadQueue();
+    expect(restoredFromRoll).toEqual({ songIds: ['q1', 'q2'], currentIndex: 0 });
   });
 });
 

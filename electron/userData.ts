@@ -22,6 +22,7 @@ const SETTINGS_PRE_SAVE_PREFIX = 'settings-pre-save-';
 const SETTINGS_CORRUPT_PREFIX = 'settings-corrupt-';
 const MAX_PRE_SAVE_BACKUPS = 50;
 const MAX_CORRUPT_BACKUPS = 10;
+const MAX_LIST_PRE_SAVE_BACKUPS = 20;
 
 export type SettingsLoadStatus = 'ok' | 'missing' | 'restored-from-backup' | 'corrupt-defaulted';
 
@@ -34,8 +35,22 @@ export interface SettingsLoadResult {
     unsafeToAutoPersist: boolean;
 }
 
+export interface WriteAtomicOptions {
+    backupLabel?: string;
+    maxPreSaveBackups?: number;
+    validateExisting?: (parsed: unknown) => boolean;
+}
+
+export interface RecoveryReadResult<T> {
+    data: T | null;
+    status: SettingsLoadStatus;
+    sourcePath: string;
+    backupPath?: string;
+    quarantinedPath?: string;
+}
+
 let settingsBackupCounter = 0;
-let didCreatePreSaveBackup = false;
+const didCreatePreSaveBackupByLabel = new Set<string>();
 let atomicWriteCounter = 0;
 const fileWriteQueues = new Map<string, Promise<void>>();
 
@@ -54,10 +69,6 @@ function getUserDataPath(filename: string): string {
 
 function getSettingsBackupDir(): string {
     return path.join(app.getPath('userData'), SETTINGS_BACKUP_DIR);
-}
-
-function getSettingsBackupDirPath(): string {
-    return getSettingsBackupDir();
 }
 
 function isMissingFileError(err: unknown): boolean {
@@ -119,13 +130,13 @@ function normalizeSettings(settings: Partial<UserSettings> | null | undefined): 
     };
 }
 
-async function writeAtomicOnce(filePath: string, data: string): Promise<void> {
-    await fs.mkdir(path.dirname(filePath), { recursive: true });
-    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${++atomicWriteCounter}.tmp`;
+async function writeRawAtomicFile(targetPath: string, content: string): Promise<void> {
+    await fs.mkdir(path.dirname(targetPath), { recursive: true });
+    const tmpPath = `${targetPath}.${process.pid}.${Date.now()}.${++atomicWriteCounter}.tmp`;
     let handle: fs.FileHandle | null = null;
     try {
         handle = await fs.open(tmpPath, 'w');
-        await handle.writeFile(data, 'utf-8');
+        await handle.writeFile(content, 'utf-8');
         try {
             await handle.sync();
         } catch (syncErr) {
@@ -133,7 +144,7 @@ async function writeAtomicOnce(filePath: string, data: string): Promise<void> {
         }
         await handle.close();
         handle = null;
-        await fs.rename(tmpPath, filePath);
+        await fs.rename(tmpPath, targetPath);
     } catch (err) {
         if (handle) {
             try { await handle.close(); } catch { /* ignore close errors during cleanup */ }
@@ -144,13 +155,91 @@ async function writeAtomicOnce(filePath: string, data: string): Promise<void> {
     }
 }
 
-export function writeAtomic(filePath: string, data: string): Promise<void> {
+async function writeAtomicOnce(filePath: string, content: string, options?: WriteAtomicOptions): Promise<void> {
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${++atomicWriteCounter}.tmp`;
+    let handle: fs.FileHandle | null = null;
+
+    // Step 1: Stage & fsync new payload to .tmp
+    try {
+        handle = await fs.open(tmpPath, 'w');
+        await handle.writeFile(content, 'utf-8');
+        try {
+            await handle.sync();
+        } catch (syncErr) {
+            console.warn('[UserData] Failed to flush atomic temp file before rename', tmpPath, syncErr);
+        }
+        await handle.close();
+        handle = null;
+    } catch (err) {
+        if (handle) {
+            try { await handle.close(); } catch {}
+            handle = null;
+        }
+        try { await fs.unlink(tmpPath); } catch {}
+        throw err;
+    }
+
+    // Step 2: Validated Rotation of Current filePath -> ${filePath}.bak & Rolling Pre-Save Snapshot
+    try {
+        const existingContent = await fs.readFile(filePath, 'utf-8');
+        const parsed = JSON.parse(existingContent);
+        const isValid = options?.validateExisting
+            ? options.validateExisting(parsed)
+            : (parsed !== null && typeof parsed === 'object');
+
+        if (isValid) {
+            try {
+                await writeRawAtomicFile(`${filePath}.bak`, existingContent);
+            } catch (bakErr) {
+                console.warn('[UserData] Failed to write backup file', `${filePath}.bak`, bakErr);
+            }
+
+            if (options?.backupLabel && !didCreatePreSaveBackupByLabel.has(options.backupLabel)) {
+                didCreatePreSaveBackupByLabel.add(options.backupLabel);
+                try {
+                    const backupDir = getSettingsBackupDir();
+                    await fs.mkdir(backupDir, { recursive: true });
+                    const backupPath = path.join(backupDir, `${options.backupLabel}-pre-save-${createTimestamp()}.json`);
+                    await writeRawAtomicFile(backupPath, existingContent);
+                    const maxBackups = options.maxPreSaveBackups ?? (options.backupLabel === 'settings' ? MAX_PRE_SAVE_BACKUPS : MAX_LIST_PRE_SAVE_BACKUPS);
+                    await pruneBackupsByPrefix(`${options.backupLabel}-pre-save-`, maxBackups);
+                } catch (preSaveErr) {
+                    console.warn('[UserData] Failed to create rolling pre-save backup', options.backupLabel, preSaveErr);
+                }
+            }
+        }
+    } catch {
+        // Current file does not exist, cannot be read, or is invalid JSON; do not rotate to .bak or create pre-save backup
+    }
+
+    // Step 3: Atomic Commit
+    try {
+        await fs.rename(tmpPath, filePath);
+    } catch (renameErr) {
+        try { await fs.unlink(tmpPath); } catch {}
+        throw renameErr;
+    }
+
+    // Step 4: First-Save .bak Seeding
+    try {
+        await fs.access(`${filePath}.bak`);
+    } catch {
+        try {
+            await writeRawAtomicFile(`${filePath}.bak`, content);
+        } catch (seedErr) {
+            console.warn('[UserData] Failed to seed backup file', `${filePath}.bak`, seedErr);
+        }
+    }
+}
+
+export function writeAtomic(filePath: string, data: string, options?: WriteAtomicOptions): Promise<void> {
     const resolvedPath = path.isAbsolute(filePath) ? filePath : getUserDataPath(filePath);
     const content = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
     const previous = fileWriteQueues.get(resolvedPath) ?? Promise.resolve();
     const current = previous
         .catch(() => {})
-        .then(() => writeAtomicOnce(resolvedPath, content))
+        .then(() => writeAtomicOnce(resolvedPath, content, options))
         .finally(() => {
             if (fileWriteQueues.get(resolvedPath) === current) {
                 fileWriteQueues.delete(resolvedPath);
@@ -162,7 +251,11 @@ export function writeAtomic(filePath: string, data: string): Promise<void> {
 
 async function writeSettingsAtomic(data: UserSettings): Promise<void> {
     const filePath = getUserDataPath(SETTINGS_FILE);
-    await writeAtomic(filePath, JSON.stringify(data, null, 2));
+    await writeAtomic(filePath, JSON.stringify(data, null, 2), {
+        backupLabel: 'settings',
+        maxPreSaveBackups: MAX_PRE_SAVE_BACKUPS,
+        validateExisting: (p) => Boolean(p && typeof p === 'object' && !Array.isArray(p)),
+    });
 }
 
 async function readSettingsFile(filePath: string): Promise<UserSettings> {
@@ -185,14 +278,16 @@ async function pruneBackupsByPrefix(prefix: string, keep: number) {
                 }),
         );
 
-        files
-            .sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name))
-            .slice(keep)
-            .forEach((file) => {
-                void fs.unlink(file.filePath).catch((err) => {
-                    console.warn('[UserData] Failed to prune settings backup', file.filePath, err);
-                });
-            });
+        await Promise.all(
+            files
+                .sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name))
+                .slice(keep)
+                .map((file) =>
+                    fs.unlink(file.filePath).catch((err) => {
+                        console.warn('[UserData] Failed to prune settings backup', file.filePath, err);
+                    }),
+                ),
+        );
     } catch (err) {
         if (!isMissingFileError(err)) {
             console.warn('[UserData] Failed to prune settings backups', err);
@@ -207,73 +302,124 @@ async function pruneSettingsBackups() {
     ]);
 }
 
-async function createPreSaveBackupIfNeeded() {
-    if (didCreatePreSaveBackup) return;
-    didCreatePreSaveBackup = true;
+export async function readJsonWithRecovery<T>(
+    filePath: string,
+    options: {
+        label: string;
+        validate: (parsed: unknown) => parsed is T;
+        restoreOnRecover?: boolean;
+    },
+): Promise<RecoveryReadResult<T>> {
+    const resolvedPath = path.isAbsolute(filePath) ? filePath : getUserDataPath(filePath);
+    let corruptPrimary = false;
+    let quarantinedPath: string | undefined;
 
-    const filePath = getUserDataPath(SETTINGS_FILE);
+    // Tier 1 (Primary filePath)
     try {
-        const content = await fs.readFile(filePath, 'utf-8');
-        JSON.parse(content);
-        const backupDir = getSettingsBackupDir();
-        await fs.mkdir(backupDir, { recursive: true });
-        const backupPath = path.join(backupDir, `${SETTINGS_PRE_SAVE_PREFIX}${createTimestamp()}.json`);
-        await fs.writeFile(backupPath, content, 'utf-8');
-        await pruneSettingsBackups();
+        const content = await fs.readFile(resolvedPath, 'utf-8');
+        const parsed = JSON.parse(content);
+        if (options.validate(parsed)) {
+            return {
+                data: parsed,
+                status: 'ok',
+                sourcePath: resolvedPath,
+            };
+        }
+        corruptPrimary = true;
     } catch (err) {
-        if (!isMissingFileError(err)) {
-            console.warn('[UserData] Skipping pre-save settings backup because current settings are not readable', err);
+        if (isMissingFileError(err)) {
+            corruptPrimary = false;
+        } else {
+            corruptPrimary = true;
         }
     }
-}
 
-async function quarantineCorruptSettings(filePath: string): Promise<string | undefined> {
-    try {
-        const backupDir = getSettingsBackupDir();
-        await fs.mkdir(backupDir, { recursive: true });
-        const quarantinedPath = path.join(backupDir, `${SETTINGS_CORRUPT_PREFIX}${createTimestamp()}.json`);
-        await fs.copyFile(filePath, quarantinedPath);
-        await pruneSettingsBackups();
-        return quarantinedPath;
-    } catch (err) {
-        console.warn('[UserData] Failed to quarantine corrupt settings', err);
-        return undefined;
+    if (corruptPrimary) {
+        try {
+            const backupDir = getSettingsBackupDir();
+            await fs.mkdir(backupDir, { recursive: true });
+            quarantinedPath = path.join(backupDir, `${options.label}-corrupt-${createTimestamp()}.json`);
+            await fs.copyFile(resolvedPath, quarantinedPath);
+            await pruneBackupsByPrefix(`${options.label}-corrupt-`, MAX_CORRUPT_BACKUPS);
+        } catch (quarantineErr) {
+            console.warn(`[UserData] Failed to quarantine corrupt ${options.label} file`, quarantineErr);
+        }
     }
-}
 
-async function findNewestValidSettingsBackup(): Promise<{ filePath: string; settings: UserSettings } | null> {
+    // Tier 2 (Companion ${filePath}.bak)
+    const bakPath = `${resolvedPath}.bak`;
+    try {
+        const bakContent = await fs.readFile(bakPath, 'utf-8');
+        const bakParsed = JSON.parse(bakContent);
+        if (options.validate(bakParsed)) {
+            if (options.restoreOnRecover !== false) {
+                await writeRawAtomicFile(resolvedPath, JSON.stringify(bakParsed, null, 2)).catch((err) => {
+                    console.warn(`[UserData] Failed to restore ${options.label} from .bak`, err);
+                });
+            }
+            return {
+                data: bakParsed,
+                status: 'restored-from-backup',
+                sourcePath: resolvedPath,
+                backupPath: bakPath,
+                quarantinedPath,
+            };
+        }
+    } catch {
+        // Companion .bak missing or invalid
+    }
+
+    // Tier 3 (Rolling Session Backups settings-backups/${options.label}-pre-save-*.json, newest to oldest)
     const backupDir = getSettingsBackupDir();
-
     try {
         const entries = await fs.readdir(backupDir, { withFileTypes: true });
+        const prefix = `${options.label}-pre-save-`;
         const candidates = await Promise.all(
             entries
-                .filter((entry) => entry.isFile() && entry.name.startsWith(SETTINGS_PRE_SAVE_PREFIX) && entry.name.endsWith('.json'))
+                .filter((entry) => entry.isFile() && entry.name.startsWith(prefix) && entry.name.endsWith('.json'))
                 .map(async (entry) => {
-                    const filePath = path.join(backupDir, entry.name);
-                    const stat = await fs.stat(filePath);
-                    return { filePath, name: entry.name, mtimeMs: stat.mtimeMs };
+                    const candidatePath = path.join(backupDir, entry.name);
+                    const stat = await fs.stat(candidatePath);
+                    return { filePath: candidatePath, name: entry.name, mtimeMs: stat.mtimeMs };
                 }),
         );
 
         candidates.sort((a, b) => b.mtimeMs - a.mtimeMs || b.name.localeCompare(a.name));
         for (const candidate of candidates) {
             try {
-                return {
-                    filePath: candidate.filePath,
-                    settings: await readSettingsFile(candidate.filePath),
-                };
-            } catch (err) {
-                console.warn('[UserData] Ignoring invalid settings backup', candidate.filePath, err);
+                const candidateContent = await fs.readFile(candidate.filePath, 'utf-8');
+                const candidateParsed = JSON.parse(candidateContent);
+                if (options.validate(candidateParsed)) {
+                    if (options.restoreOnRecover !== false) {
+                        await writeRawAtomicFile(resolvedPath, JSON.stringify(candidateParsed, null, 2)).catch((err) => {
+                            console.warn(`[UserData] Failed to restore ${options.label} from rolling backup`, err);
+                        });
+                    }
+                    return {
+                        data: candidateParsed,
+                        status: 'restored-from-backup',
+                        sourcePath: resolvedPath,
+                        backupPath: candidate.filePath,
+                        quarantinedPath,
+                    };
+                }
+            } catch {
+                // Invalid candidate, try next
             }
         }
     } catch (err) {
         if (!isMissingFileError(err)) {
-            console.warn('[UserData] Failed to inspect settings backups', err);
+            console.warn(`[UserData] Failed to inspect backups for ${options.label}`, err);
         }
     }
 
-    return null;
+    // Fallback (No Valid Tier Found)
+    return {
+        data: null,
+        status: corruptPrimary ? 'corrupt-defaulted' : 'missing',
+        sourcePath: resolvedPath,
+        quarantinedPath,
+    };
 }
 
 async function saveSettingsNow(settings: UserSettings): Promise<void> {
@@ -308,27 +454,16 @@ async function saveSettingsNow(settings: UserSettings): Promise<void> {
     } catch {
         // Ignore if settings file does not exist or cannot be read
     }
-    await createPreSaveBackupIfNeeded();
     await writeSettingsAtomic(normalized);
     await pruneSettingsBackups();
 }
 
-async function quarantineCorruptDataFile(filePath: string, label: string): Promise<string | undefined> {
-    try {
-        const backupDir = getSettingsBackupDirPath();
-        await fs.mkdir(backupDir, { recursive: true });
-        const quarantinedPath = path.join(backupDir, `${label}-corrupt-${Date.now()}.json`);
-        await fs.copyFile(filePath, quarantinedPath);
-        return quarantinedPath;
-    } catch (err) {
-        console.warn(`[UserData] Failed to quarantine corrupt ${label} file`, err);
-        return undefined;
-    }
-}
-
 export async function saveFavorites(songIds: string[]): Promise<void> {
     try {
-        await writeAtomic(getUserDataPath(FAVORITES_FILE), JSON.stringify(songIds, null, 2));
+        await writeAtomic(getUserDataPath(FAVORITES_FILE), JSON.stringify(songIds, null, 2), {
+            backupLabel: 'favorites',
+            validateExisting: Array.isArray,
+        });
     } catch (err) {
         console.error('[UserData] Failed to save favorites', err);
     }
@@ -337,27 +472,23 @@ export async function saveFavorites(songIds: string[]): Promise<void> {
 export async function loadFavorites(): Promise<string[]> {
     const filePath = getUserDataPath(FAVORITES_FILE);
     try {
-        const content = await fs.readFile(filePath, 'utf-8');
-        const parsed = JSON.parse(content);
-        if (!Array.isArray(parsed)) {
-            console.warn('[UserData] favorites.json is not an array; quarantining');
-            await quarantineCorruptDataFile(filePath, 'favorites');
-            return [];
-        }
-        return parsed as string[];
+        const res = await readJsonWithRecovery<string[]>(filePath, {
+            label: 'favorites',
+            validate: (p): p is string[] => Array.isArray(p),
+        });
+        return res.data ?? [];
     } catch (err) {
-        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
-            return [];
-        }
         console.error('[UserData] Failed to load favorites', err);
-        await quarantineCorruptDataFile(filePath, 'favorites');
         return [];
     }
 }
 
 export async function saveHistory(songIds: string[]): Promise<void> {
     try {
-        await writeAtomic(getUserDataPath(HISTORY_FILE), JSON.stringify(songIds, null, 2));
+        await writeAtomic(getUserDataPath(HISTORY_FILE), JSON.stringify(songIds, null, 2), {
+            backupLabel: 'history',
+            validateExisting: Array.isArray,
+        });
     } catch (err) {
         console.error('[UserData] Failed to save history', err);
     }
@@ -366,20 +497,13 @@ export async function saveHistory(songIds: string[]): Promise<void> {
 export async function loadHistory(): Promise<string[]> {
     const filePath = getUserDataPath(HISTORY_FILE);
     try {
-        const content = await fs.readFile(filePath, 'utf-8');
-        const parsed = JSON.parse(content);
-        if (!Array.isArray(parsed)) {
-            console.warn('[UserData] history.json is not an array; quarantining');
-            await quarantineCorruptDataFile(filePath, 'history');
-            return [];
-        }
-        return parsed as string[];
+        const res = await readJsonWithRecovery<string[]>(filePath, {
+            label: 'history',
+            validate: (p): p is string[] => Array.isArray(p),
+        });
+        return res.data ?? [];
     } catch (err) {
-        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
-            return [];
-        }
         console.error('[UserData] Failed to load history', err);
-        await quarantineCorruptDataFile(filePath, 'history');
         return [];
     }
 }
@@ -482,50 +606,35 @@ export async function flushPendingUserDataWrites(): Promise<void> {
 
 export async function loadSettingsWithMeta(): Promise<SettingsLoadResult> {
     const sourcePath = getUserDataPath(SETTINGS_FILE);
+    const result = await readJsonWithRecovery<UserSettings>(sourcePath, {
+        label: 'settings',
+        validate: (p): p is UserSettings => Boolean(p && typeof p === 'object' && !Array.isArray(p)),
+    });
 
-    try {
+    if (result.data) {
+        const normalized = normalizeSettings(result.data);
+        if (result.status === 'restored-from-backup') {
+            await writeRawAtomicFile(sourcePath, JSON.stringify(normalized, null, 2)).catch((err) => {
+                console.warn('[UserData] Failed to write normalized restored settings', err);
+            });
+        }
         return {
-            settings: await readSettingsFile(sourcePath),
-            status: 'ok',
+            settings: normalized,
+            status: result.status,
             sourcePath,
+            backupPath: result.backupPath,
+            quarantinedPath: result.quarantinedPath,
             unsafeToAutoPersist: false,
         };
-    } catch (err) {
-        if (isMissingFileError(err)) {
-            console.warn('[UserData] settings.json is missing; using defaults without auto-persist');
-            return {
-                settings: createDefaultSettings(),
-                status: 'missing',
-                sourcePath,
-                unsafeToAutoPersist: true,
-            };
-        }
-
-        console.warn('[UserData] Failed to load settings.json; attempting backup restore', err);
-        const quarantinedPath = await quarantineCorruptSettings(sourcePath);
-        const backup = await findNewestValidSettingsBackup();
-        if (backup) {
-            await writeSettingsAtomic(backup.settings);
-            console.warn('[UserData] Restored settings.json from backup', backup.filePath);
-            return {
-                settings: backup.settings,
-                status: 'restored-from-backup',
-                sourcePath,
-                backupPath: backup.filePath,
-                quarantinedPath,
-                unsafeToAutoPersist: false,
-            };
-        }
-
-        console.warn('[UserData] No valid settings backup found; using defaults without auto-persist');
-        return {
-            settings: createDefaultSettings(),
-            status: 'corrupt-defaulted',
-            sourcePath,
-            quarantinedPath,
-            unsafeToAutoPersist: true,
-        };
     }
+
+    return {
+        settings: createDefaultSettings(),
+        status: result.status,
+        sourcePath,
+        quarantinedPath: result.quarantinedPath,
+        unsafeToAutoPersist: true,
+    };
 }
 
 export async function loadSettings(): Promise<UserSettings> {
@@ -535,7 +644,7 @@ export async function loadSettings(): Promise<UserSettings> {
 
 export function __resetSettingsPersistenceForTests(): void {
     settingsBackupCounter = 0;
-    didCreatePreSaveBackup = false;
+    didCreatePreSaveBackupByLabel.clear();
     atomicWriteCounter = 0;
     fileWriteQueues.clear();
     if (pendingSettingsSave?.timer) {
@@ -556,7 +665,10 @@ const PLAYLISTS_FILE = 'playlists.json';
 
 export async function savePlaylists(playlists: Playlist[]): Promise<void> {
     try {
-        await writeAtomic(getUserDataPath(PLAYLISTS_FILE), JSON.stringify(playlists, null, 2));
+        await writeAtomic(getUserDataPath(PLAYLISTS_FILE), JSON.stringify(playlists, null, 2), {
+            backupLabel: 'playlists',
+            validateExisting: Array.isArray,
+        });
     } catch (err) {
         console.error('[UserData] Failed to save playlists', err);
     }
@@ -565,20 +677,13 @@ export async function savePlaylists(playlists: Playlist[]): Promise<void> {
 export async function loadPlaylists(): Promise<Playlist[]> {
     const filePath = getUserDataPath(PLAYLISTS_FILE);
     try {
-        const content = await fs.readFile(filePath, 'utf-8');
-        const parsed = JSON.parse(content);
-        if (!Array.isArray(parsed)) {
-            console.warn('[UserData] playlists.json is not an array; quarantining');
-            await quarantineCorruptDataFile(filePath, 'playlists');
-            return [];
-        }
-        return parsed as Playlist[];
+        const res = await readJsonWithRecovery<Playlist[]>(filePath, {
+            label: 'playlists',
+            validate: (p): p is Playlist[] => Array.isArray(p),
+        });
+        return res.data ?? [];
     } catch (err) {
-        if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {
-            return [];
-        }
-        console.error('[UserData] Failed to load playlists, quarantining', err);
-        await quarantineCorruptDataFile(filePath, 'playlists');
+        console.error('[UserData] Failed to load playlists', err);
         return [];
     }
 }
