@@ -1,4 +1,4 @@
-import type { SongMeta } from '../../shared/songTypes';
+import type { SongMeta, SongPronunciationOverrides } from '../../shared/songTypes';
 export type {
   AlignedEnrichedLyricLine,
   EditableLyricLine,
@@ -33,4 +33,18 @@ export async function writeRawLyrics(songId: string, content: string): Promise<{
 
 export async function writeSyncedLyrics(songId: string, content: string): Promise<{ path: string; meta: SongMeta }> {
   return getApi().writeSyncedLyrics({ songId, content });
+}
+
+export async function readPronunciationOverrides(songId: string): Promise<SongPronunciationOverrides> {
+  if (getApi().readPronunciationOverrides) {
+    return getApi().readPronunciationOverrides(songId);
+  }
+  return { version: 1, lines: {} };
+}
+
+export async function writePronunciationOverrides(
+  songId: string,
+  overrides: SongPronunciationOverrides,
+): Promise<SongPronunciationOverrides> {
+  return getApi().writePronunciationOverrides({ songId, overrides });
 }

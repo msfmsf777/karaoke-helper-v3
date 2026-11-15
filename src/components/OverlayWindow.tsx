@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { SongMeta } from '../../shared/songTypes';
 import type { TextOnlyLyricScrollAnchor, TextOnlyLyricScrollPayload } from '../../shared/lyricsScrollSync';
 import {
@@ -52,6 +52,8 @@ const OverlayWindow: React.FC = () => {
     const [furiganaEnabled, setFuriganaEnabled] = useState(false);
     const [romajiEnabled, setRomajiEnabled] = useState(false);
     const [missingDesignId, setMissingDesignId] = useState<string | null>(null);
+    const [lyricsVersion, setLyricsVersion] = useState(0);
+    const prevTrackIdRef = useRef<string | null>(null);
     const designId = new URLSearchParams(window.location.search).get('design');
     const baseUrl = window.location.port === '5173' ? 'http://localhost:10001' : '';
 
@@ -131,6 +133,12 @@ const OverlayWindow: React.FC = () => {
                     }
                     return;
                 }
+                if (payload.type === 'lyrics-updated') {
+                    if (!payload.songId || payload.songId === currentTrackId) {
+                        setLyricsVersion((prev) => prev + 1);
+                    }
+                    return;
+                }
                 if (payload.type === 'setlist') return;
                 if (payload.type === 'scroll' && typeof payload.scrollTop === 'number') {
                     applyExternalScrollUpdate(payload);
@@ -187,6 +195,12 @@ const OverlayWindow: React.FC = () => {
                 return;
             }
 
+            if (payload.type === 'lyrics-updated') {
+                if (!payload.songId || payload.songId === currentTrackId) {
+                    setLyricsVersion((prev) => prev + 1);
+                }
+                return;
+            }
             if (payload.type === 'setlist') return;
             if (payload.type === 'scroll' && typeof payload.scrollTop === 'number') {
                 applyExternalScrollUpdate(payload);
@@ -202,8 +216,11 @@ const OverlayWindow: React.FC = () => {
     }, [currentTrackId, baseUrl, designId, applyExternalScrollUpdate]);
 
     useEffect(() => {
-        setExternalScrollTop(0);
-        setExternalScrollAnchor(null);
+        if (prevTrackIdRef.current !== currentTrackId) {
+            prevTrackIdRef.current = currentTrackId;
+            setExternalScrollTop(0);
+            setExternalScrollAnchor(null);
+        }
         if (!currentTrackId) {
             setLines([]);
             setLyricsStatus('none');
@@ -244,7 +261,7 @@ const OverlayWindow: React.FC = () => {
                     const detectedLang = detectLyricLanguage(rawText);
                     const compactLines = compactLyricLinesForEnrichment(parsedLines);
                     if (detectedLang !== 'none' && compactLines.texts.length > 0 && window.khelper.lyrics.enrichLyrics) {
-                        window.khelper.lyrics.enrichLyrics(compactLines.texts, detectedLang)
+                        window.khelper.lyrics.enrichLyrics(compactLines.texts, detectedLang, currentTrackId)
                             .then(enriched => {
                                 if (active) setEnrichedLines(alignEnrichedLyricLines(parsedLines, enriched));
                             })
@@ -293,7 +310,7 @@ const OverlayWindow: React.FC = () => {
         return () => {
             active = false;
         };
-    }, [currentTrackId]);
+    }, [currentTrackId, lyricsVersion]);
 
     return (
         <div

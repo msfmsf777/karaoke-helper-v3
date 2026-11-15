@@ -8,11 +8,28 @@ import {
     formatLrc,
     linesFromRawText,
     parseLrc,
+    readPronunciationOverrides,
     readRawLyrics,
     readSyncedLyrics,
+    writePronunciationOverrides,
     writeRawLyrics,
     writeSyncedLyrics,
 } from '../library/lyrics';
+import type {
+    EnrichedLyricLine,
+    LinePronunciationOverride,
+    RubySegment,
+    SongPronunciationOverrides,
+} from '../../shared/songTypes';
+import { detectLyricLanguage, type LyricLanguage } from '../../shared/lyricsLanguage';
+import {
+    areRubySegmentsEqual,
+    carryOverPronunciationOverride,
+    cloneRubySegments,
+    deriveRomajiFromRuby,
+    isPronunciationOverrideEmpty,
+    mergePronunciationOverride,
+} from '../../shared/kanaToRomaji';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel } from '../i18n/domainLabels';
 
 import FitText from './FitText';
@@ -50,6 +67,32 @@ interface LyricEditorViewProps {
     onConfirmLeave: () => void;
     onCancelLeave: () => void;
 }
+
+type InlineEditTarget =
+    | { kind: 'ruby'; lineIdx: number; tokenIdx: number }
+    | { kind: 'romaji'; lineIdx: number }
+    | { kind: 'text'; lineIdx: number; lineId: string; originalText: string };
+
+interface PendingCarryOver {
+    targetText: string;
+    oldOverride: LinePronunciationOverride;
+    oldBase?: EnrichedLyricLine;
+    lang: LyricLanguage;
+}
+
+const createEmptyOverrides = (): SongPronunciationOverrides => ({ version: 1, lines: {} });
+
+const serializeOverridesSnapshot = (overrides: SongPronunciationOverrides): string => {
+    const entries = Object.entries(overrides.lines)
+        .filter(([, val]) => !isPronunciationOverrideEmpty(val))
+        .sort(([a], [b]) => a.localeCompare(b));
+    return JSON.stringify(entries);
+};
+
+const getEnrichCacheKey = (lang: LyricLanguage, text: string) => `${lang}\0${text}`;
+
+const isEditableRubySegment = (seg: RubySegment): boolean =>
+    Boolean((seg.furigana && seg.furigana.length > 0) || /[\u4e00-\u9faf\u3400-\u4dbf々]/.test(seg.surface));
 
 const formatDisplayTime = (seconds: number | null) => {
     if (seconds === null || Number.isNaN(seconds)) return '--:--.--';
@@ -118,6 +161,21 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [hoveredLineIndex, setHoveredLineIndex] = useState<number | null>(null);
     const [originalLinesSnapshot, setOriginalLinesSnapshot] = useState<string>(JSON.stringify([]));
 
+    // Pronunciation & Inline Edit State
+    const [pronunciationOverrides, setPronunciationOverrides] = useState<SongPronunciationOverrides>(createEmptyOverrides);
+    const [originalPronunciationSnapshot, setOriginalPronunciationSnapshot] = useState<string>(
+        serializeOverridesSnapshot(createEmptyOverrides()),
+    );
+    const [autoEnrichedMap, setAutoEnrichedMap] = useState<Record<string, EnrichedLyricLine>>({});
+    const [showEditorFurigana, setShowEditorFurigana] = useState(true);
+    const [showEditorRomaji, setShowEditorRomaji] = useState(true);
+    const [editingTarget, setEditingTarget] = useState<InlineEditTarget | null>(null);
+    const [editingDraft, setEditingDraft] = useState('');
+    const [hoveredRubyChip, setHoveredRubyChip] = useState<{ lineIdx: number; tokenIdx: number } | null>(null);
+    const [hoveredRomajiLineIdx, setHoveredRomajiLineIdx] = useState<number | null>(null);
+    const ignoreBlurRef = useRef(false);
+    const pendingCarryOversRef = useRef<Record<string, PendingCarryOver>>({});
+
     // Round 2 Enhancements
     const [pendingSongId, setPendingSongId] = useState<string | null>(null);
     const [deleteConfirmLineId, setDeleteConfirmLineId] = useState<string | null>(null);
@@ -130,10 +188,107 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     // Dirty Check Effect
     useEffect(() => {
         const currentSnapshot = JSON.stringify(lines.map(l => ({ text: l.text, timeSeconds: l.timeSeconds })));
-        const isDirty = currentSnapshot !== originalLinesSnapshot;
+        const currentOverridesSnapshot = serializeOverridesSnapshot(pronunciationOverrides);
+        const isDirty = (
+            currentSnapshot !== originalLinesSnapshot
+            || currentOverridesSnapshot !== originalPronunciationSnapshot
+        );
         setIsDirty(isDirty);
         setIsDirtyInternal(isDirty);
-    }, [lines, originalLinesSnapshot, setIsDirty]);
+    }, [lines, originalLinesSnapshot, pronunciationOverrides, originalPronunciationSnapshot, setIsDirty]);
+
+    const detectedLang = useMemo(
+        () => detectLyricLanguage(lines.map((l) => l.text).join('\n')),
+        [lines],
+    );
+
+    useEffect(() => {
+        ignoreBlurRef.current = false;
+    }, [editingTarget]);
+
+    // Fetch baseline (un-overridden) CJK enrichment cleanly with short debounce
+    useEffect(() => {
+        if (!selectedSongId || detectedLang === 'none' || !window.khelper?.lyrics?.enrichLyrics) {
+            return;
+        }
+        const uniqueTexts = Array.from(
+            new Set(lines.map((l) => l.text).filter((text) => text.trim().length > 0)),
+        );
+        const missingTexts = uniqueTexts.filter(
+            (text) => !autoEnrichedMap[getEnrichCacheKey(detectedLang, text)],
+        );
+        if (missingTexts.length === 0) return;
+
+        let cancelled = false;
+        const timer = setTimeout(() => {
+            window.khelper!.lyrics.enrichLyrics!(missingTexts, detectedLang)
+                .then((enriched) => {
+                    if (cancelled || !Array.isArray(enriched)) return;
+                    setAutoEnrichedMap((prev) => {
+                        let changed = false;
+                        const next = { ...prev };
+                        for (let i = 0; i < missingTexts.length; i += 1) {
+                            const item = enriched[i];
+                            const sourceText = missingTexts[i];
+                            if (item && sourceText !== undefined) {
+                                const key = getEnrichCacheKey(detectedLang, sourceText);
+                                next[key] = item;
+                                changed = true;
+                            }
+                        }
+                        return changed ? next : prev;
+                    });
+                })
+                .catch((err) => {
+                    console.error('[Lyrics] Editor CJK enrichment failed', err);
+                });
+        }, 160);
+
+        return () => {
+            cancelled = true;
+            clearTimeout(timer);
+        };
+    }, [selectedSongId, lines, detectedLang, autoEnrichedMap]);
+
+    // Resolve any pending token-level carry-over after lyric text edits
+    useEffect(() => {
+        const pendingEntries = Object.entries(pendingCarryOversRef.current);
+        if (pendingEntries.length === 0) return;
+
+        const updates: Array<{ lineKey: string; override: LinePronunciationOverride | null }> = [];
+        const activeKeys = new Set(lines.map((l) => l.text.trim()).filter(Boolean));
+        for (const [lineKey, pending] of pendingEntries) {
+            if (!activeKeys.has(lineKey)) {
+                delete pendingCarryOversRef.current[lineKey];
+                continue;
+            }
+            const newBase = autoEnrichedMap[getEnrichCacheKey(pending.lang, pending.targetText)];
+            if (!newBase) continue;
+
+            const carried = carryOverPronunciationOverride(
+                pending.oldOverride,
+                pending.oldBase,
+                newBase,
+                pending.lang,
+            );
+            updates.push({ lineKey, override: carried });
+            delete pendingCarryOversRef.current[lineKey];
+        }
+
+        if (updates.length > 0) {
+            setPronunciationOverrides((prev) => {
+                const nextLines = { ...prev.lines };
+                for (const { lineKey, override } of updates) {
+                    if (override && !isPronunciationOverrideEmpty(override)) {
+                        nextLines[lineKey] = override;
+                    } else {
+                        delete nextLines[lineKey];
+                    }
+                }
+                return { version: 1, lines: nextLines };
+            });
+        }
+    }, [autoEnrichedMap, lines]);
 
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
@@ -175,7 +330,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         setLoadingLyrics(true);
         setErrorMessage(null);
         try {
-            const [synced, raw] = await Promise.all([readSyncedLyrics(song.id), readRawLyrics(song.id)]);
+            const [synced, raw, overrides] = await Promise.all([
+                readSyncedLyrics(song.id),
+                readRawLyrics(song.id),
+                readPronunciationOverrides(song.id),
+            ]);
             if (token !== lyricsLoadTokenRef.current) return;
 
             let nextLines: EditableLyricLine[] = [];
@@ -199,12 +358,17 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             if (nextLines.length === 0) {
                 nextLines = [{ id: `line-${Date.now()}`, text: '', timeSeconds: null }];
             }
+            const loadedOverrides = overrides ?? createEmptyOverrides();
+            pendingCarryOversRef.current = {};
+            setEditingTarget(null);
             setLines(nextLines);
             setRawTextDraft(nextLines.map((l) => l.text).join('\n'));
             setLastSavedRawText(nextLines.map((l) => l.text).join('\n'));
+            setPronunciationOverrides(loadedOverrides);
 
             // Take snapshot for dirty check
             setOriginalLinesSnapshot(JSON.stringify(nextLines.map(l => ({ text: l.text, timeSeconds: l.timeSeconds }))));
+            setOriginalPronunciationSnapshot(serializeOverridesSnapshot(loadedOverrides));
 
             showTempMessage(synced ? t('lyrics.editor.messages.loadedLrc') : raw ? t('lyrics.editor.messages.loadedPlain') : t('lyrics.editor.messages.noLyrics'));
 
@@ -212,9 +376,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             if (token !== lyricsLoadTokenRef.current) return;
             console.error('[Lyrics] Failed to load lyrics', song.id, err);
             setErrorMessage(t('lyrics.editor.errors.readFailed'));
+            const emptyOverrides = createEmptyOverrides();
             setLines([{ id: `line-${Date.now()}`, text: '', timeSeconds: null }]);
             setRawTextDraft('');
             setLastSavedRawText('');
+            setPronunciationOverrides(emptyOverrides);
+            setOriginalPronunciationSnapshot(serializeOverridesSnapshot(emptyOverrides));
         } finally {
             if (token === lyricsLoadTokenRef.current) {
                 setLoadingLyrics(false);
@@ -387,6 +554,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     // Auto-scroll logic (Standard)
     useEffect(() => {
         if (smartAlignStep > 0) return; // Disable standard auto-scroll in smart align
+        if (editingTarget !== null) return;
         if (currentLineIndex < 0) return;
         const line = lines[currentLineIndex];
         if (!line) return;
@@ -394,7 +562,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
-    }, [currentLineIndex, lines, smartAlignStep]);
+    }, [currentLineIndex, lines, smartAlignStep, editingTarget]);
 
     const handleResetAlignment = useCallback(() => {
         if (!window.confirm(t('lyrics.editor.confirmResetTimes'))) return;
@@ -409,6 +577,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     const handleSaveRawLyrics = useCallback(async (isAuto = false) => {
         if (!selectedSongId) return;
+
+        // Prevent background autosave from downgrading synced status in meta.json
+        if (isAuto && selectedSong?.lyrics_status === 'synced') return;
 
         // Only save if content changed
         if (rawTextDraft === lastSavedRawText) return;
@@ -468,37 +639,241 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         showTempMessage(t('lyrics.editor.messages.emptyLinesCleared'));
     }, [rawTextDraft, showTempMessage, t]);
 
+    const commitRubyEdit = useCallback((lineIdx: number, tokenIdx: number, rawValue: string) => {
+        const line = lines[lineIdx];
+        const lineKey = line?.text.trim() ?? '';
+        if (!line || !lineKey) return;
+        const base = autoEnrichedMap[getEnrichCacheKey(detectedLang, line.text)];
+        const trimmed = rawValue.trim();
+
+        setPronunciationOverrides((prev) => {
+            const existingOverride = prev.lines[lineKey];
+            const resolved = base
+                ? mergePronunciationOverride(base, existingOverride, detectedLang)
+                : { original: line.text, romaji: '', ruby: existingOverride?.ruby ? cloneRubySegments(existingOverride.ruby) : [] };
+            if (tokenIdx < 0 || tokenIdx >= resolved.ruby.length) return prev;
+
+            const nextRuby = cloneRubySegments(resolved.ruby);
+            nextRuby[tokenIdx] = {
+                ...nextRuby[tokenIdx],
+                furigana: trimmed.length > 0 ? trimmed : null,
+            };
+
+            const matchesBase = Boolean(base && areRubySegmentsEqual(nextRuby, base.ruby));
+            const nextOverride: LinePronunciationOverride = existingOverride ? { ...existingOverride } : {};
+            if (matchesBase) {
+                delete nextOverride.ruby;
+            } else {
+                nextOverride.ruby = nextRuby;
+            }
+
+            if (!nextOverride.romajiCustom) {
+                if (detectedLang === 'ja' && !matchesBase) {
+                    nextOverride.romaji = deriveRomajiFromRuby(nextRuby);
+                } else {
+                    delete nextOverride.romaji;
+                }
+            }
+
+            const nextLines = { ...prev.lines };
+            if (isPronunciationOverrideEmpty(nextOverride)) {
+                delete nextLines[lineKey];
+            } else {
+                nextLines[lineKey] = nextOverride;
+            }
+            return { version: 1, lines: nextLines };
+        });
+    }, [lines, autoEnrichedMap, detectedLang]);
+
+    const commitRomajiEdit = useCallback((lineIdx: number, rawValue: string) => {
+        const line = lines[lineIdx];
+        const lineKey = line?.text.trim() ?? '';
+        if (!line || !lineKey) return;
+        const base = autoEnrichedMap[getEnrichCacheKey(detectedLang, line.text)];
+        const trimmed = rawValue.trim();
+
+        setPronunciationOverrides((prev) => {
+            const existingOverride = prev.lines[lineKey];
+            const nextOverride: LinePronunciationOverride = existingOverride ? { ...existingOverride } : {};
+            const autoFallback = nextOverride.ruby && detectedLang === 'ja'
+                ? deriveRomajiFromRuby(nextOverride.ruby)
+                : (base?.romaji ?? '');
+
+            if (!trimmed || trimmed === autoFallback) {
+                delete nextOverride.romajiCustom;
+                if (nextOverride.ruby && detectedLang === 'ja') {
+                    nextOverride.romaji = deriveRomajiFromRuby(nextOverride.ruby);
+                } else {
+                    delete nextOverride.romaji;
+                }
+            } else {
+                nextOverride.romaji = trimmed;
+                nextOverride.romajiCustom = true;
+            }
+
+            const nextLines = { ...prev.lines };
+            if (isPronunciationOverrideEmpty(nextOverride)) {
+                delete nextLines[lineKey];
+            } else {
+                nextLines[lineKey] = nextOverride;
+            }
+            return { version: 1, lines: nextLines };
+        });
+    }, [lines, autoEnrichedMap, detectedLang]);
+
+    const commitTextEdit = useCallback((lineIdx: number, lineId: string, originalText: string, rawValue: string) => {
+        const nextText = rawValue.replace(/\r?\n/g, '');
+        if (nextText === originalText) return;
+
+        const oldKey = originalText.trim();
+        const nextKey = nextText.trim();
+        const oldOverride = oldKey ? pronunciationOverrides.lines[oldKey] : undefined;
+        const oldBase = autoEnrichedMap[getEnrichCacheKey(detectedLang, originalText)];
+        const oldStillUsedElsewhere = Boolean(
+            oldKey && lines.some((l, i) => i !== lineIdx && l.text.trim() === oldKey),
+        );
+
+        updateLineText(lineId, nextText);
+
+        if (!nextKey) {
+            if (oldOverride && !oldStillUsedElsewhere && oldKey) {
+                setPronunciationOverrides((prev) => {
+                    const nextLines = { ...prev.lines };
+                    delete nextLines[oldKey];
+                    return { version: 1, lines: nextLines };
+                });
+            }
+            return;
+        }
+
+        if (oldKey === nextKey) return;
+
+        if (oldOverride?.ruby && oldOverride.ruby.length > 0) {
+            const newBase = autoEnrichedMap[getEnrichCacheKey(detectedLang, nextText)];
+            if (newBase) {
+                delete pendingCarryOversRef.current[nextKey];
+                const carried = carryOverPronunciationOverride(oldOverride, oldBase, newBase, detectedLang);
+                setPronunciationOverrides((prev) => {
+                    const nextLines = { ...prev.lines };
+                    if (oldKey && !oldStillUsedElsewhere) {
+                        delete nextLines[oldKey];
+                    }
+                    if (carried && !isPronunciationOverrideEmpty(carried)) {
+                        nextLines[nextKey] = carried;
+                    }
+                    return { version: 1, lines: nextLines };
+                });
+            } else {
+                pendingCarryOversRef.current[nextKey] = {
+                    targetText: nextText,
+                    oldOverride,
+                    oldBase,
+                    lang: detectedLang,
+                };
+                if (oldKey && !oldStillUsedElsewhere) {
+                    setPronunciationOverrides((prev) => {
+                        const nextLines = { ...prev.lines };
+                        delete nextLines[oldKey];
+                        return { version: 1, lines: nextLines };
+                    });
+                }
+            }
+        } else if (oldOverride && oldKey && !oldStillUsedElsewhere) {
+            setPronunciationOverrides((prev) => {
+                const nextLines = { ...prev.lines };
+                delete nextLines[oldKey];
+                return { version: 1, lines: nextLines };
+            });
+        }
+    }, [autoEnrichedMap, detectedLang, lines, pronunciationOverrides.lines, updateLineText]);
+
+    const resetLinePronunciationOverride = useCallback((lineIdx: number) => {
+        const lineKey = lines[lineIdx]?.text.trim() ?? '';
+        if (!lineKey) return;
+        delete pendingCarryOversRef.current[lineKey];
+        setPronunciationOverrides((prev) => {
+            if (!prev.lines[lineKey]) return prev;
+            const nextLines = { ...prev.lines };
+            delete nextLines[lineKey];
+            return { version: 1, lines: nextLines };
+        });
+    }, [lines]);
+
+    const handleInsertLineBelow = useCallback((idx: number) => {
+        setLines((prev) => {
+            const next = [...prev];
+            next.splice(idx + 1, 0, { id: `line-${Date.now()}-${idx}`, text: '', timeSeconds: null });
+            setRawTextDraft(next.map((l) => l.text).join('\n'));
+            return next;
+        });
+    }, []);
+
+    const handleDeleteLine = useCallback((idx: number) => {
+        const removedKey = lines[idx]?.text.trim() ?? '';
+        const stillUsed = Boolean(removedKey && lines.some((l, i) => i !== idx && l.text.trim() === removedKey));
+        setLines((prev) => {
+            const next = [...prev];
+            next.splice(idx, 1);
+            setRawTextDraft(next.map((l) => l.text).join('\n'));
+            return next;
+        });
+        if (removedKey && !stillUsed) {
+            setPronunciationOverrides((prev) => {
+                if (!prev.lines[removedKey]) return prev;
+                const nextLines = { ...prev.lines };
+                delete nextLines[removedKey];
+                return { version: 1, lines: nextLines };
+            });
+        }
+    }, [lines]);
+
     const handleSaveLrc = useCallback(async () => {
         if (!selectedSongId || !selectedSong) return;
         const hasTimed = lines.some((line) => line.timeSeconds !== null);
-        if (!hasTimed) {
+        const rawText = lines.map((l) => l.text).join('\n');
+        const hasAnyText = rawText.trim().length > 0;
+        const hasAnyOverride = serializeOverridesSnapshot(pronunciationOverrides) !== serializeOverridesSnapshot(createEmptyOverrides());
+        if (!hasTimed && !hasAnyText && !hasAnyOverride) {
             setErrorMessage(t('lyrics.editor.errors.tapFirst'));
             return;
         }
         setSavingLrc(true);
         setErrorMessage(null);
         try {
-            const lrcText = formatLrc(lines, { title: selectedSong.title, artist: selectedSong.artist });
-            const result = await writeSyncedLyrics(selectedSongId, lrcText);
+            // Save raw TXT first so synced LRC write keeps lyrics_status = 'synced' on disk
+            const rawResult = await writeRawLyrics(selectedSongId, rawText);
+            let finalMeta = rawResult.meta;
 
-            // Auto-sync TXT file
-            const rawText = lines.map(l => l.text).join('\n');
-            await writeRawLyrics(selectedSongId, rawText);
+            if (hasTimed) {
+                const lrcText = formatLrc(lines, { title: selectedSong.title, artist: selectedSong.artist });
+                const syncedResult = await writeSyncedLyrics(selectedSongId, lrcText);
+                finalMeta = { ...syncedResult.meta, lyrics_status: 'synced' };
+            }
 
-            showTempMessage(t('lyrics.editor.messages.savedLrc'));
-            updateSongMetaInList({ ...result.meta, lyrics_status: 'synced' });
+            const savedOverrides = await writePronunciationOverrides(selectedSongId, pronunciationOverrides);
+            setPronunciationOverrides(savedOverrides);
 
-            // Update snapshot
+            showTempMessage(
+                hasTimed
+                    ? t('lyrics.editor.messages.savedLrc')
+                    : t('lyrics.editor.messages.savedLyricsAndPronunciation', { defaultValue: '已儲存歌詞與注音設定' }),
+            );
+            updateSongMetaInList(finalMeta);
+
+            // Update snapshots
             setOriginalLinesSnapshot(JSON.stringify(lines.map(l => ({ text: l.text, timeSeconds: l.timeSeconds }))));
+            setOriginalPronunciationSnapshot(serializeOverridesSnapshot(savedOverrides));
             setLastSavedRawText(rawText);
-            trackLyricsAction('lrc_save');
+            if (hasTimed) {
+                trackLyricsAction('lrc_save');
+            }
         } catch (err) {
             console.error('[Lyrics] Failed to save synced lyrics', err);
             setErrorMessage(t('lyrics.editor.errors.saveFailed'));
         } finally {
             setSavingLrc(false);
         }
-    }, [lines, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage, t, trackLyricsAction]);
+    }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage, t, trackLyricsAction]);
 
     const handleLyricsImport = useCallback(async (content: string, type: 'lrc' | 'txt') => {
         if (!selectedSongId || !selectedSong) return;
@@ -1117,16 +1492,66 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                         );
                                     }
 
+                                    const lineKey = line.text.trim();
+                                    const lineOverride = lineKey ? pronunciationOverrides.lines[lineKey] : undefined;
+                                    const hasLineOverride = !isPronunciationOverrideEmpty(lineOverride);
+                                    const baseEnriched = detectedLang !== 'none' && line.text.trim().length > 0
+                                        ? autoEnrichedMap[getEnrichCacheKey(detectedLang, line.text)]
+                                        : undefined;
+                                    const mergedEnriched = baseEnriched
+                                        ? mergePronunciationOverride(baseEnriched, lineOverride, detectedLang)
+                                        : (hasLineOverride
+                                            ? {
+                                                original: line.text,
+                                                romaji: lineOverride?.romaji ?? '',
+                                                ruby: lineOverride?.ruby ?? [],
+                                            }
+                                            : undefined);
+                                    const isEditingText = editingTarget?.kind === 'text' && editingTarget.lineIdx === idx;
+                                    const isEditingRomaji = editingTarget?.kind === 'romaji' && editingTarget.lineIdx === idx;
+                                    const showRubyRow = (detectedLang === 'ja' || detectedLang === 'zh')
+                                        && showEditorFurigana
+                                        && Boolean(mergedEnriched?.ruby && mergedEnriched.ruby.length > 0);
+                                    const showRomajiRow = (detectedLang === 'ja' || detectedLang === 'ko')
+                                        && showEditorRomaji
+                                        && line.text.trim().length > 0
+                                        && Boolean(mergedEnriched?.romaji || isEditingRomaji || hoveredLineIndex === idx || hasLineOverride);
+
+                                    const handleRubyTabKey = (tokenIdx: number, reverse: boolean, currentValue: string) => {
+                                        if (!mergedEnriched?.ruby) return;
+                                        ignoreBlurRef.current = true;
+                                        commitRubyEdit(idx, tokenIdx, currentValue);
+                                        const step = reverse ? -1 : 1;
+                                        let nextIdx = -1;
+                                        for (let j = tokenIdx + step; j >= 0 && j < mergedEnriched.ruby.length; j += step) {
+                                            if (isEditableRubySegment(mergedEnriched.ruby[j])) {
+                                                nextIdx = j;
+                                                break;
+                                            }
+                                        }
+                                        if (nextIdx !== -1) {
+                                            setEditingTarget({ kind: 'ruby', lineIdx: idx, tokenIdx: nextIdx });
+                                            setEditingDraft(mergedEnriched.ruby[nextIdx].furigana ?? '');
+                                        } else {
+                                            setEditingTarget(null);
+                                        }
+                                    };
+
                                     return (
                                         <div
                                             key={line.id}
+                                            data-editor-line-index={idx}
                                             ref={(el) => (lineRefs.current[line.id] = el)}
                                             onMouseEnter={() => setHoveredLineIndex(idx)}
-                                            onMouseLeave={() => setHoveredLineIndex(null)}
+                                            onMouseLeave={() => {
+                                                setHoveredLineIndex(null);
+                                                setHoveredRubyChip((prev) => (prev?.lineIdx === idx ? null : prev));
+                                                setHoveredRomajiLineIdx((prev) => (prev === idx ? null : prev));
+                                            }}
                                             onClick={(e) => {
                                                 if (smartAlignStep > 0) return; // Disable seek click in smart align
                                                 const target = e.target as HTMLElement;
-                                                if (target.tagName === 'INPUT' || target.tagName === 'BUTTON') return;
+                                                if (target.closest('input, button, [data-no-seek="true"]')) return;
                                                 if (line.timeSeconds !== null) {
                                                     onSeek(line.timeSeconds);
                                                 }
@@ -1134,15 +1559,15 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             style={{
                                                 display: 'grid',
                                                 gridTemplateColumns: '140px 1fr', // Reverted to 2 columns
-                                                gap: '10px',
-                                                padding: '10px',
+                                                gap: '12px',
+                                                padding: '10px 12px',
                                                 borderRadius: '10px',
                                                 background: isCurrent ? '#1e1e1e' : '#151515',
                                                 border: isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
                                                 cursor: (line.timeSeconds !== null && smartAlignStep === 0) ? 'pointer' : 'default',
                                                 opacity: isDimmed ? 0.2 : 1,
                                                 pointerEvents: isDimmed ? 'none' : 'auto',
-                                                transition: 'opacity 0.3s'
+                                                transition: 'opacity 0.3s, background-color 0.25s, border-color 0.25s'
                                             }}
                                         >
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}>
@@ -1223,57 +1648,417 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     </button>
                                                 </div>
                                             </div>
-                                            <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                                                <input
-                                                    value={line.text}
-                                                    onChange={(e) => updateLineText(line.id, e.target.value)}
-                                                    style={{
-                                                        width: '100%',
-                                                        background: 'transparent',
-                                                        color: isCurrent ? '#fff' : '#ccc',
-                                                        border: '1px solid #222',
-                                                        borderRadius: '8px',
-                                                        padding: '8px 10px',
-                                                        boxSizing: 'border-box',
-                                                    }}
-                                                />
-                                                {/* Line 2: Instruction & Icons Row */}
-                                                <div style={{
+                                            <div
+                                                style={{
+                                                    minWidth: 0,
+                                                    minHeight: '54px',
                                                     display: 'flex',
-                                                    justifyContent: 'space-between', // Push instruction to left, icons to right
                                                     alignItems: 'center',
-                                                    height: '24px', // Fixed height
-                                                    opacity: hoveredLineIndex === idx || deleteConfirmLineId === line.id || (isNextTap && hoveredLineIndex === idx) ? 1 : (isNextTap ? 1 : 0),
-                                                    // Show if hovered OR confirming delete OR isNextTap (for instruction). 
-                                                    // But we only want 'isNextTap' text to be visible always? 
-                                                    // User requirement: "display in the same line". 
-                                                    // If we hide the container, instruction hides.
-                                                    // So opacity logic needs to be per-item or container always visible if isNextTap?
-                                                    // Let's make container visible if isNextTap is true, but icons only if hovered.
-                                                    transition: 'opacity 0.2s',
-                                                    marginTop: '4px'
-                                                }}>
-                                                    {/* Left: Instruction */}
-                                                    <div style={{ flex: 1 }}>
-                                                        {isNextTap && (
-                                                            <div style={{ color: '#f0c36b', fontSize: '12px' }}>{t('lyrics.editor.nextTapLine')}</div>
-                                                        )}
-                                                    </div>
-
-                                                    {/* Right: Icons */}
-                                                    <div style={{
+                                                    justifyContent: 'space-between',
+                                                    gap: '12px',
+                                                }}
+                                            >
+                                                {/* Center-aligned Lyric + Pronunciation Stack */}
+                                                <div
+                                                    style={{
+                                                        flex: 1,
+                                                        minWidth: 0,
                                                         display: 'flex',
-                                                        gap: '8px',
-                                                        opacity: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 1 : 0,
-                                                        pointerEvents: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 'auto' : 'none',
-                                                        transition: 'opacity 0.2s',
-                                                    }}>
+                                                        flexDirection: 'column',
+                                                        justifyContent: 'center',
+                                                        gap: '4px',
+                                                    }}
+                                                >
+                                                    {isEditingText ? (
+                                                        <input
+                                                            autoFocus
+                                                            value={editingDraft}
+                                                            onClick={(e) => e.stopPropagation()}
+                                                            onChange={(e) => setEditingDraft(e.target.value)}
+                                                            onKeyDown={(e) => {
+                                                                if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                                                                if (e.key === 'Enter') {
+                                                                    e.preventDefault();
+                                                                    ignoreBlurRef.current = true;
+                                                                    commitTextEdit(idx, line.id, editingTarget.originalText, e.currentTarget.value);
+                                                                    setEditingTarget(null);
+                                                                } else if (e.key === 'Escape') {
+                                                                    e.preventDefault();
+                                                                    ignoreBlurRef.current = true;
+                                                                    setEditingTarget(null);
+                                                                }
+                                                            }}
+                                                            onBlur={(e) => {
+                                                                if (ignoreBlurRef.current) return;
+                                                                commitTextEdit(idx, line.id, editingTarget.originalText, e.currentTarget.value);
+                                                                setEditingTarget(null);
+                                                            }}
+                                                            style={{
+                                                                width: '100%',
+                                                                background: '#101014',
+                                                                color: '#fff',
+                                                                border: '1px solid var(--accent-color)',
+                                                                borderRadius: '6px',
+                                                                padding: '5px 10px',
+                                                                fontSize: '19px',
+                                                                fontWeight: 700,
+                                                                lineHeight: 1.3,
+                                                                boxSizing: 'border-box',
+                                                                outline: 'none',
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <div
+                                                            onDoubleClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setEditingTarget({
+                                                                    kind: 'text',
+                                                                    lineIdx: idx,
+                                                                    lineId: line.id,
+                                                                    originalText: line.text,
+                                                                });
+                                                                setEditingDraft(line.text);
+                                                            }}
+                                                            style={{
+                                                                display: 'flex',
+                                                                flexWrap: 'wrap',
+                                                                alignItems: 'flex-end',
+                                                                gap: '2px',
+                                                                padding: '2px 0',
+                                                                userSelect: 'none',
+                                                            }}
+                                                        >
+                                                            {showRubyRow && mergedEnriched ? (
+                                                                mergedEnriched.ruby.map((seg, segIdx) => {
+                                                                    const canEditChip = isEditableRubySegment(seg);
+                                                                    const isEditingChip = (
+                                                                        editingTarget?.kind === 'ruby'
+                                                                        && editingTarget.lineIdx === idx
+                                                                        && editingTarget.tokenIdx === segIdx
+                                                                    );
+                                                                    const baseSeg = baseEnriched?.ruby?.[segIdx];
+                                                                    const isTokenOverridden = Boolean(
+                                                                        lineOverride?.ruby
+                                                                        && baseSeg
+                                                                        && (seg.furigana ?? null) !== (baseSeg.furigana ?? null),
+                                                                    );
+                                                                    const isChipHovered = (
+                                                                        hoveredRubyChip?.lineIdx === idx
+                                                                        && hoveredRubyChip?.tokenIdx === segIdx
+                                                                    );
+                                                                    const showChipButton = canEditChip
+                                                                        && !isEditingChip
+                                                                        && (Boolean(seg.furigana) || hoveredLineIndex === idx);
+
+                                                                    return (
+                                                                        <span
+                                                                            key={segIdx}
+                                                                            style={{
+                                                                                display: 'inline-flex',
+                                                                                flexDirection: 'column',
+                                                                                alignItems: 'center',
+                                                                                justifyContent: 'flex-end',
+                                                                                marginRight: seg.furigana ? '2px' : undefined,
+                                                                            }}
+                                                                        >
+                                                                            {canEditChip && (
+                                                                                isEditingChip ? (
+                                                                                    <input
+                                                                                        key={`ruby-input-${idx}-${segIdx}`}
+                                                                                        autoFocus
+                                                                                        value={editingDraft}
+                                                                                        data-no-seek="true"
+                                                                                        onClick={(e) => e.stopPropagation()}
+                                                                                        onChange={(e) => setEditingDraft(e.target.value)}
+                                                                                        onKeyDown={(e) => {
+                                                                                            if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                                                                                            if (e.key === 'Tab') {
+                                                                                                e.preventDefault();
+                                                                                                handleRubyTabKey(segIdx, e.shiftKey, e.currentTarget.value);
+                                                                                            } else if (e.key === 'Enter') {
+                                                                                                e.preventDefault();
+                                                                                                ignoreBlurRef.current = true;
+                                                                                                commitRubyEdit(idx, segIdx, e.currentTarget.value);
+                                                                                                setEditingTarget(null);
+                                                                                            } else if (e.key === 'Escape') {
+                                                                                                e.preventDefault();
+                                                                                                ignoreBlurRef.current = true;
+                                                                                                setEditingTarget(null);
+                                                                                            }
+                                                                                        }}
+                                                                                        onBlur={(e) => {
+                                                                                            if (ignoreBlurRef.current) return;
+                                                                                            commitRubyEdit(idx, segIdx, e.currentTarget.value);
+                                                                                            setEditingTarget(null);
+                                                                                        }}
+                                                                                        style={{
+                                                                                            width: `${Math.max(40, editingDraft.length * 13 + 18)}px`,
+                                                                                            fontSize: '12px',
+                                                                                            fontWeight: 600,
+                                                                                            lineHeight: 1.25,
+                                                                                            textAlign: 'center',
+                                                                                            padding: '1px 4px',
+                                                                                            marginBottom: '3px',
+                                                                                            borderRadius: '4px',
+                                                                                            border: '1px solid var(--accent-color)',
+                                                                                            background: '#0d1820',
+                                                                                            color: '#fff',
+                                                                                            outline: 'none',
+                                                                                        }}
+                                                                                    />
+                                                                                ) : showChipButton ? (
+                                                                                    <button
+                                                                                        type="button"
+                                                                                        data-no-seek="true"
+                                                                                        onMouseEnter={() => setHoveredRubyChip({ lineIdx: idx, tokenIdx: segIdx })}
+                                                                                        onMouseLeave={() => setHoveredRubyChip((prev) => (
+                                                                                            prev?.lineIdx === idx && prev?.tokenIdx === segIdx ? null : prev
+                                                                                        ))}
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            setEditingTarget({
+                                                                                                kind: 'ruby',
+                                                                                                lineIdx: idx,
+                                                                                                tokenIdx: segIdx,
+                                                                                            });
+                                                                                            setEditingDraft(seg.furigana ?? '');
+                                                                                        }}
+                                                                                        style={{
+                                                                                            fontSize: '12px',
+                                                                                            fontWeight: 500,
+                                                                                            lineHeight: 1.25,
+                                                                                            padding: '1px 4px',
+                                                                                            marginBottom: '3px',
+                                                                                            borderRadius: '4px',
+                                                                                            border: isChipHovered
+                                                                                                ? (isTokenOverridden
+                                                                                                    ? '1px solid rgba(0, 229, 255, 0.5)'
+                                                                                                    : '1px solid rgba(255, 255, 255, 0.28)')
+                                                                                                : '1px solid transparent',
+                                                                                            background: isChipHovered
+                                                                                                ? (isTokenOverridden
+                                                                                                    ? 'rgba(0, 229, 255, 0.18)'
+                                                                                                    : 'rgba(255, 255, 255, 0.12)')
+                                                                                                : 'transparent',
+                                                                                            color: isTokenOverridden
+                                                                                                ? '#7df9ff'
+                                                                                                : (isChipHovered ? '#ffffff' : '#b4b4be'),
+                                                                                            cursor: 'pointer',
+                                                                                            whiteSpace: 'nowrap',
+                                                                                            transition: 'background-color 0.15s, border-color 0.15s, color 0.15s',
+                                                                                        }}
+                                                                                    >
+                                                                                        {seg.furigana || '+'}
+                                                                                    </button>
+                                                                                ) : null
+                                                                            )}
+                                                                            <span
+                                                                                style={{
+                                                                                    fontSize: '19px',
+                                                                                    fontWeight: 700,
+                                                                                    lineHeight: 1.3,
+                                                                                    color: isCurrent ? '#ffffff' : '#e4e4e7',
+                                                                                    whiteSpace: 'pre-wrap',
+                                                                                }}
+                                                                            >
+                                                                                {seg.surface}
+                                                                            </span>
+                                                                        </span>
+                                                                    );
+                                                                })
+                                                            ) : (
+                                                                <span
+                                                                    style={{
+                                                                        fontSize: '19px',
+                                                                        fontWeight: 700,
+                                                                        lineHeight: 1.3,
+                                                                        color: line.text
+                                                                            ? (isCurrent ? '#ffffff' : '#e4e4e7')
+                                                                            : '#555555',
+                                                                        whiteSpace: 'pre-wrap',
+                                                                    }}
+                                                                >
+                                                                    {line.text || t('lyrics.editor.emptyLinePlaceholder', {
+                                                                        defaultValue: '（空白行 — 雙擊輸入歌詞）',
+                                                                    })}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )}
+
+                                                    {!isEditingText && showRomajiRow && (
+                                                        isEditingRomaji ? (
+                                                            <input
+                                                                key={`romaji-input-${idx}`}
+                                                                autoFocus
+                                                                value={editingDraft}
+                                                                data-no-seek="true"
+                                                                onClick={(e) => e.stopPropagation()}
+                                                                onChange={(e) => setEditingDraft(e.target.value)}
+                                                                onKeyDown={(e) => {
+                                                                    if (e.nativeEvent.isComposing || e.keyCode === 229) return;
+                                                                    if (e.key === 'Enter') {
+                                                                        e.preventDefault();
+                                                                        ignoreBlurRef.current = true;
+                                                                        commitRomajiEdit(idx, e.currentTarget.value);
+                                                                        setEditingTarget(null);
+                                                                    } else if (e.key === 'Escape') {
+                                                                        e.preventDefault();
+                                                                        ignoreBlurRef.current = true;
+                                                                        setEditingTarget(null);
+                                                                    }
+                                                                }}
+                                                                onBlur={(e) => {
+                                                                    if (ignoreBlurRef.current) return;
+                                                                    commitRomajiEdit(idx, e.currentTarget.value);
+                                                                    setEditingTarget(null);
+                                                                }}
+                                                                style={{
+                                                                    width: '100%',
+                                                                    maxWidth: '560px',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: 500,
+                                                                    padding: '2px 8px',
+                                                                    borderRadius: '4px',
+                                                                    border: '1px solid var(--accent-color)',
+                                                                    background: '#0d1820',
+                                                                    color: '#fff',
+                                                                    outline: 'none',
+                                                                    boxSizing: 'border-box',
+                                                                }}
+                                                            />
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                data-no-seek="true"
+                                                                onMouseEnter={() => setHoveredRomajiLineIdx(idx)}
+                                                                onMouseLeave={() => setHoveredRomajiLineIdx((prev) => (prev === idx ? null : prev))}
+                                                                onClick={(e) => {
+                                                                    e.stopPropagation();
+                                                                    setEditingTarget({ kind: 'romaji', lineIdx: idx });
+                                                                    setEditingDraft(mergedEnriched?.romaji ?? '');
+                                                                }}
+                                                                style={{
+                                                                    alignSelf: 'flex-start',
+                                                                    background: hoveredRomajiLineIdx === idx
+                                                                        ? (lineOverride?.romajiCustom
+                                                                            ? 'rgba(0, 229, 255, 0.16)'
+                                                                            : 'rgba(255, 255, 255, 0.10)')
+                                                                        : 'transparent',
+                                                                    border: hoveredRomajiLineIdx === idx
+                                                                        ? (lineOverride?.romajiCustom
+                                                                            ? '1px solid rgba(0, 229, 255, 0.45)'
+                                                                            : '1px solid rgba(255, 255, 255, 0.24)')
+                                                                        : '1px solid transparent',
+                                                                    borderRadius: '4px',
+                                                                    padding: '1px 4px',
+                                                                    fontSize: '12px',
+                                                                    fontWeight: 500,
+                                                                    lineHeight: 1.35,
+                                                                    color: lineOverride?.romajiCustom
+                                                                        ? '#7df9ff'
+                                                                        : hoveredRomajiLineIdx === idx
+                                                                            ? '#ffffff'
+                                                                            : (mergedEnriched?.romaji ? '#a1a1aa' : '#666'),
+                                                                    textDecoration: 'none',
+                                                                    cursor: 'pointer',
+                                                                    textAlign: 'left',
+                                                                    transition: 'background-color 0.15s, border-color 0.15s, color 0.15s',
+                                                                }}
+                                                            >
+                                                                {mergedEnriched?.romaji || t('lyrics.editor.pronunciation.addRomaji', {
+                                                                    defaultValue: '+ 羅馬字',
+                                                                })}
+                                                            </button>
+                                                        )
+                                                    )}
+
+                                                    {isNextTap && (
+                                                        <div style={{ color: '#f0c36b', fontSize: '12px', marginTop: '2px' }}>
+                                                            {t('lyrics.editor.nextTapLine')}
+                                                        </div>
+                                                    )}
+                                                </div>
+
+                                                {/* Right-Side Row Action Cluster */}
+                                                <div
+                                                    style={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        gap: '6px',
+                                                        flexShrink: 0,
+                                                    }}
+                                                >
+                                                    {hasLineOverride && (
                                                         <button
+                                                            type="button"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
-                                                                const newLines = [...lines];
-                                                                newLines.splice(idx + 1, 0, { id: `line-${Date.now()}`, text: '', timeSeconds: null });
-                                                                setLines(newLines);
+                                                                resetLinePronunciationOverride(idx);
+                                                            }}
+                                                            title={t('lyrics.editor.pronunciation.resetLine', {
+                                                                defaultValue: '重設此行讀音為自動產生',
+                                                            })}
+                                                            style={{
+                                                                padding: '4px 7px',
+                                                                background: 'rgba(0, 229, 255, 0.12)',
+                                                                border: '1px solid rgba(0, 229, 255, 0.35)',
+                                                                color: '#7df9ff',
+                                                                borderRadius: '5px',
+                                                                cursor: 'pointer',
+                                                                fontSize: '12px',
+                                                                fontWeight: 600,
+                                                                lineHeight: 1,
+                                                            }}
+                                                        >
+                                                            ↺
+                                                        </button>
+                                                    )}
+
+                                                    <div
+                                                        style={{
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: '4px',
+                                                            opacity: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 1 : 0,
+                                                            pointerEvents: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 'auto' : 'none',
+                                                            transition: 'opacity 0.2s',
+                                                        }}
+                                                    >
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                setEditingTarget({
+                                                                    kind: 'text',
+                                                                    lineIdx: idx,
+                                                                    lineId: line.id,
+                                                                    originalText: line.text,
+                                                                });
+                                                                setEditingDraft(line.text);
+                                                            }}
+                                                            style={{
+                                                                padding: '4px',
+                                                                background: 'transparent',
+                                                                border: 'none',
+                                                                cursor: 'pointer',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                borderRadius: '4px',
+                                                                opacity: 0.75,
+                                                            }}
+                                                            onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
+                                                            onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.75')}
+                                                            title={t('lyrics.editor.editLineText', { defaultValue: '編輯此行歌詞' })}
+                                                        >
+                                                            <img src={EditIcon} style={{ width: '15px', height: '15px' }} />
+                                                        </button>
+
+                                                        <button
+                                                            type="button"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleInsertLineBelow(idx);
                                                             }}
                                                             style={{
                                                                 padding: '4px', background: 'transparent', border: 'none', cursor: 'pointer',
@@ -1290,13 +2075,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                         </button>
 
                                                         <button
+                                                            type="button"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
                                                                 if (deleteConfirmLineId === line.id) {
                                                                     // Confirmed Delete
-                                                                    const newLines = [...lines];
-                                                                    newLines.splice(idx, 1);
-                                                                    setLines(newLines);
+                                                                    handleDeleteLine(idx);
                                                                     setDeleteConfirmLineId(null);
                                                                     if (deleteConfirmTimeoutRef.current) clearTimeout(deleteConfirmTimeoutRef.current);
                                                                 } else {
@@ -1571,7 +2355,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             )}
                         </div>
 
-                        {/* Right: Save / Cancel Button */}
+                        {/* Right: Pronunciation Toggles + Save / Cancel Button */}
                         {smartAlignStep > 0 ? (
                             <button
                                 onClick={cancelSmartAlign}
@@ -1592,26 +2376,86 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 {t('common.cancel')}
                             </button>
                         ) : (
-                            <button
-                                onClick={handleSaveLrc}
-                                disabled={savingLrc}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px',
-                                    padding: '8px 16px',
-                                    background: '#2a2a2a',
-                                    border: '1px solid #333',
-                                    borderRadius: '8px',
-                                    color: '#fff',
-                                    cursor: 'pointer',
-                                    fontSize: '13px',
-                                    fontWeight: 600
-                                }}
-                            >
-                                <img src={SaveLrcIcon} alt="Save" style={{ width: '16px', height: '16px' }} />
-                                {savingLrc ? t('lyrics.editor.saving') : t('lyrics.editor.saveLrc')}
-                            </button>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                {detectedLang !== 'none' && ([
+                                    ...(detectedLang === 'ja' || detectedLang === 'zh'
+                                        ? [{
+                                            key: 'ruby',
+                                            label: detectedLang === 'ja' ? 'あ' : '拼',
+                                            title: detectedLang === 'ja'
+                                                ? t('lyrics.ruby.furigana', { defaultValue: '振假名 (Furigana)' })
+                                                : t('lyrics.ruby.pinyin', { defaultValue: '拼音 (Pinyin)' }),
+                                            active: showEditorFurigana,
+                                            onToggle: () => setShowEditorFurigana((prev) => !prev),
+                                        }]
+                                        : []),
+                                    ...(detectedLang === 'ja' || detectedLang === 'ko'
+                                        ? [{
+                                            key: 'romaji',
+                                            label: 'a',
+                                            title: detectedLang === 'ja'
+                                                ? t('lyrics.ruby.romaji', { defaultValue: '羅馬字 (Romaji)' })
+                                                : t('lyrics.ruby.koreanRomanization', { defaultValue: '韓語羅馬拼音 (Korean Romanization)' }),
+                                            active: showEditorRomaji,
+                                            onToggle: () => setShowEditorRomaji((prev) => !prev),
+                                        }]
+                                        : []),
+                                ]).map((btn) => (
+                                    <button
+                                        key={btn.key}
+                                        type="button"
+                                        title={btn.title}
+                                        aria-label={btn.title}
+                                        onClick={btn.onToggle}
+                                        style={{
+                                            width: '34px',
+                                            height: '34px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            borderRadius: '8px',
+                                            fontSize: '14px',
+                                            fontWeight: 700,
+                                            cursor: 'pointer',
+                                            padding: 0,
+                                            transition: 'all 0.2s',
+                                            backgroundColor: btn.active
+                                                ? 'var(--accent-color, #00e5ff)'
+                                                : 'rgba(255,255,255,0.1)',
+                                            color: btn.active ? '#000' : '#fff',
+                                            border: btn.active
+                                                ? '1px solid var(--accent-color, #00e5ff)'
+                                                : '1px solid rgba(255,255,255,0.14)',
+                                        }}
+                                    >
+                                        {btn.label}
+                                    </button>
+                                ))}
+                                <button
+                                    onClick={handleSaveLrc}
+                                    disabled={savingLrc}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '8px',
+                                        padding: '8px 16px',
+                                        background: '#2a2a2a',
+                                        border: '1px solid #333',
+                                        borderRadius: '8px',
+                                        color: '#fff',
+                                        cursor: 'pointer',
+                                        fontSize: '13px',
+                                        fontWeight: 600
+                                    }}
+                                >
+                                    <img src={SaveLrcIcon} alt="Save" style={{ width: '16px', height: '16px' }} />
+                                    {savingLrc
+                                        ? t('lyrics.editor.saving')
+                                        : (lines.some((line) => line.timeSeconds !== null)
+                                            ? t('lyrics.editor.saveLrc')
+                                            : t('lyrics.editor.saveLyrics', { defaultValue: '儲存歌詞與注音' }))}
+                                </button>
+                            </div>
                         )}
                     </div>
 

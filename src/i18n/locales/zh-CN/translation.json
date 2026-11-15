@@ -808,7 +808,17 @@
       "requeueTitle": "将这首歌重新加入待唱列表底部",
       "queueEmpty": "首先将歌曲添加到队列中",
       "nextSongBadge": "下一首 •",
-      "removeFromSetlist": "从列表中删除"
+      "removeFromSetlist": "从列表中删除",
+      "returnToCurrentLine": "回到当前歌词",
+      "contextMenu": {
+        "editClickedLine": "编辑此行歌词与注音",
+        "editLyrics": "编辑歌词与注音",
+        "showVocalRange": "显示歌曲音域与推荐调性",
+        "copyLyricsObsLink": "复制歌词 OBS 链接",
+        "copySetlistObsLink": "复制歌单 OBS 链接",
+        "appAppearance": "App 内歌词显示...",
+        "obsTemplateSettings": "OBS 模板设置..."
+      }
     },
     "editor": {
       "title": "歌词编辑",
@@ -840,6 +850,9 @@
       "tap": "敲击",
       "editSong": "编辑歌曲",
       "saveLrc": "保存 LRC",
+      "saveLyrics": "保存歌词与注音",
+      "editLineText": "编辑此行歌词",
+      "emptyLinePlaceholder": "（空白行 — 双击输入歌词）",
       "messages": {
         "loadedLrc": "已加载 LRC",
         "loadedPlain": "加载纯文本",
@@ -849,9 +862,15 @@
         "timesReset": "时间重置",
         "emptyLinesCleared": "空白行已清除",
         "savedLrc": "已保存 LRC（同步 TXT）",
+        "savedLyricsAndPronunciation": "已保存歌词与注音设置",
         "importedLrc": "导入 LRC",
         "importedPlain": "已导入纯文本",
         "smartAlignDone": "智能对齐完成"
+      },
+      "pronunciation": {
+        "hint": "双击歌词或点 ✏️ 改字｜点上方注音或下方罗马字即可编辑（Tab 切换下一个）",
+        "addRomaji": "+ 罗马字",
+        "resetLine": "重置此行读音为自动生成"
       },
       "errors": {
         "readFailed": "无法读取歌词",

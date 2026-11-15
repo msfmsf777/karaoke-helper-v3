@@ -129,7 +129,17 @@ interface Window {
       readSyncedLyrics: (songId: string) => Promise<{ path: string; content: string } | null>;
       writeRawLyrics: (payload: { songId: string; content: string }) => Promise<{ path: string; meta: import('../shared/songTypes').SongMeta }>;
       writeSyncedLyrics: (payload: { songId: string; content: string }) => Promise<{ path: string; meta: import('../shared/songTypes').SongMeta }>;
-      enrichLyrics: (lines: string[], lang?: import('../shared/lyricsLanguage').LyricLanguage) => Promise<import('../shared/songTypes').EnrichedLyricLine[]>;
+      readPronunciationOverrides: (songId: string) => Promise<import('../shared/songTypes').SongPronunciationOverrides>;
+      writePronunciationOverrides: (payload: {
+        songId: string;
+        overrides: import('../shared/songTypes').SongPronunciationOverrides;
+      }) => Promise<import('../shared/songTypes').SongPronunciationOverrides>;
+      enrichLyrics: (
+        lines: string[],
+        lang?: import('../shared/lyricsLanguage').LyricLanguage,
+        songId?: string,
+      ) => Promise<import('../shared/songTypes').EnrichedLyricLine[]>;
+      subscribeLyricsUpdated?: (callback: (payload: { songId: string }) => void) => () => void;
     };
     queue: {
       save: (payload: { songIds: string[]; currentIndex: number }) => Promise<void>;

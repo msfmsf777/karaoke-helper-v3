@@ -104,6 +104,17 @@ export interface EnrichedLyricLine {
   ruby: RubySegment[];
 }
 
+export interface LinePronunciationOverride {
+  ruby?: RubySegment[];
+  romaji?: string;
+  romajiCustom?: boolean;
+}
+
+export interface SongPronunciationOverrides {
+  version: 1;
+  lines: Record<string, LinePronunciationOverride>;
+}
+
 export interface MigrationProgress {
   status: 'idle' | 'checking' | 'running' | 'verifying' | 'completed' | 'failed' | 'cancelled';
   sourcePath: string;

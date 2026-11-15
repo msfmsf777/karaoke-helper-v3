@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EditableLyricLine } from '../library/lyrics';
 import { SongMeta, EnrichedLyricLine } from '../../shared/songTypes';
@@ -28,6 +28,13 @@ interface LyricsOverlayProps {
     showControls?: boolean;
 }
 
+const formatLineBadgeTime = (seconds: number): string => {
+    const clamped = Math.max(0, Math.floor(seconds));
+    const mins = Math.floor(clamped / 60).toString().padStart(2, '0');
+    const secs = (clamped % 60).toString().padStart(2, '0');
+    return `${mins}:${secs}`;
+};
+
 const LyricLine = React.memo(({
     line,
     enriched,
@@ -36,6 +43,8 @@ const LyricLine = React.memo(({
     styleConfig,
     furiganaEnabled,
     romajiEnabled,
+    isInteractive,
+    showSeekBadge,
     onLineClick
 }: {
     line: EditableLyricLine;
@@ -45,8 +54,12 @@ const LyricLine = React.memo(({
     styleConfig: LyricStyleConfig;
     furiganaEnabled?: boolean;
     romajiEnabled?: boolean;
+    isInteractive?: boolean;
+    showSeekBadge?: boolean;
     onLineClick?: (time: number) => void;
 }) => {
+    const [isHovered, setIsHovered] = useState(false);
+
     let mainContent: React.ReactNode = line.text;
 
     if (furiganaEnabled && enriched) {
@@ -69,22 +82,49 @@ const LyricLine = React.memo(({
         });
     }
 
+    const activeAccent = isActive ? styleConfig.activeColor : styleConfig.inactiveColor;
+    const resolvedColor = isActive
+        ? styleConfig.activeColor
+        : isHovered
+            ? `color-mix(in srgb, ${styleConfig.inactiveColor} 80%, #ffffff 20%)`
+            : isPast
+                ? '#444'
+                : styleConfig.inactiveColor;
+
+    const resolvedOpacity = isActive ? 1 : isHovered ? 0.95 : isPast ? 0.4 : 0.6;
+    const hoverBorderColor = isHovered
+        ? `color-mix(in srgb, ${activeAccent} 34%, rgba(255, 255, 255, 0.16))`
+        : 'transparent';
+
     return (
         <div
+            onMouseEnter={() => {
+                if (isInteractive) setIsHovered(true);
+            }}
+            onMouseLeave={() => {
+                if (isHovered) setIsHovered(false);
+            }}
             onClick={() => {
                 if (line.timeSeconds !== null && onLineClick) {
                     onLineClick(line.timeSeconds);
                 }
             }}
             style={{
+                position: 'relative',
+                display: 'inline-block',
+                maxWidth: '100%',
                 fontSize: isActive ? `${styleConfig.fontSize * 1.25}px` : `${styleConfig.fontSize}px`,
                 fontWeight: isActive ? 800 : 500,
-                color: isActive ? styleConfig.activeColor : isPast ? '#444' : styleConfig.inactiveColor,
+                color: resolvedColor,
                 textAlign: 'center',
-                marginBottom: '24px',
-                transition: 'all 0.3s ease-out',
+                padding: '6px 18px',
+                borderRadius: '10px',
+                border: `1px solid ${hoverBorderColor}`,
+                backgroundColor: isHovered ? 'rgba(255, 255, 255, 0.06)' : 'transparent',
+                marginBottom: '18px',
+                transition: 'all 0.22s ease-out',
                 transform: isActive ? 'scale(1.05)' : 'scale(1)',
-                opacity: isActive ? 1 : isPast ? 0.4 : 0.6,
+                opacity: resolvedOpacity,
                 textShadow: isActive
                     ? `0 0 20px ${styleConfig.activeGlowColor}`
                     : styleConfig.strokeWidth > 0
@@ -98,6 +138,39 @@ const LyricLine = React.memo(({
                 flexShrink: 0,
             }}
         >
+            {showSeekBadge && isHovered && line.timeSeconds !== null && (
+                <div
+                    aria-hidden="true"
+                    style={{
+                        position: 'absolute',
+                        right: 'calc(100% + 10px)',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        backgroundColor: 'rgba(18, 18, 18, 0.9)',
+                        border: '1px solid rgba(255, 255, 255, 0.24)',
+                        boxShadow: '0 2px 8px rgba(0, 0, 0, 0.45)',
+                        color: '#ffffff',
+                        fontSize: '12px',
+                        fontWeight: 700,
+                        fontFamily: 'monospace',
+                        lineHeight: 1.2,
+                        whiteSpace: 'nowrap',
+                        pointerEvents: 'none',
+                        WebkitTextStroke: '0',
+                        textShadow: 'none',
+                    }}
+                >
+                    <svg width="9" height="9" viewBox="0 0 12 12" fill="#ffffff" aria-hidden="true">
+                        <polygon points="2,1 11,6 2,11" />
+                    </svg>
+                    <span>{formatLineBadgeTime(line.timeSeconds)}</span>
+                </div>
+            )}
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 <div style={{ lineHeight: furiganaEnabled ? 1.5 : 1.2 }}>
                     {mainContent}
@@ -125,6 +198,8 @@ const LyricLine = React.memo(({
         prev.styleConfig === next.styleConfig &&
         prev.furiganaEnabled === next.furiganaEnabled &&
         prev.romajiEnabled === next.romajiEnabled &&
+        prev.isInteractive === next.isInteractive &&
+        prev.showSeekBadge === next.showSeekBadge &&
         prev.onLineClick === next.onLineClick
     );
 });
@@ -198,6 +273,7 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     const containerRef = useRef<HTMLDivElement>(null);
     const isUserScrolling = useRef(false);
     const scrollTimeout = useRef<NodeJS.Timeout | null>(null);
+    const [displacedDirection, setDisplacedDirection] = React.useState<'up' | 'down' | null>(null);
     const fontSize = styleConfig.fontSize;
 
     const detectedLang = useMemo(() => {
@@ -214,6 +290,50 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
             break;
         }
     }
+
+    const centerLineInContainer = (container: HTMLDivElement, line: HTMLDivElement, behavior: ScrollBehavior) => {
+        const containerRect = container.getBoundingClientRect();
+        const lineRect = line.getBoundingClientRect();
+        const containerCenter = containerRect.top + (containerRect.height / 2);
+        const lineCenter = lineRect.top + (lineRect.height / 2);
+        const scrollDelta = lineCenter - containerCenter;
+        if (behavior === 'auto' || Math.abs(scrollDelta) > 5) {
+            container.scrollTo({
+                top: Math.max(0, container.scrollTop + scrollDelta),
+                behavior,
+            });
+        }
+    };
+
+    const computeDisplacedDirection = React.useCallback((): 'up' | 'down' | null => {
+        const container = containerRef.current;
+        if (!container || status !== 'synced') return null;
+        const targetLine = activeLineRef.current ?? (currentIdx < 0 ? firstLineRef.current : null);
+        if (!targetLine) return null;
+        const containerRect = container.getBoundingClientRect();
+        const lineRect = targetLine.getBoundingClientRect();
+        const scrollDelta = (lineRect.top + (lineRect.height / 2)) - (containerRect.top + (containerRect.height / 2));
+        const threshold = Math.max(100, containerRect.height * 0.25);
+        if (Math.abs(scrollDelta) <= threshold) return null;
+        return scrollDelta < 0 ? 'up' : 'down';
+    }, [currentIdx, status]);
+
+    const scrollToActiveLine = React.useCallback((behavior: ScrollBehavior = 'smooth') => {
+        const container = containerRef.current;
+        if (!container || status !== 'synced') return;
+        const targetLine = activeLineRef.current ?? (currentIdx < 0 ? firstLineRef.current : null);
+        if (targetLine) {
+            centerLineInContainer(container, targetLine, behavior);
+        } else {
+            container.scrollTo({ top: 0, behavior });
+        }
+    }, [currentIdx, status]);
+
+    useEffect(() => {
+        return () => {
+            if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+        };
+    }, []);
 
     const getTextOnlyLineLayouts = (container: HTMLElement): LyricLineLayout[] => {
         const containerRect = container.getBoundingClientRect();
@@ -247,31 +367,41 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
     // Handle user scroll interactions
     const handleUserScroll = () => {
         isUserScrolling.current = true;
+        setDisplacedDirection(computeDisplacedDirection());
         if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
         scrollTimeout.current = setTimeout(() => {
             isUserScrolling.current = false;
+            setDisplacedDirection(null);
+            scrollToActiveLine('smooth');
         }, 3000); // Resume auto-scroll after 3 seconds of no scrolling
+    };
+
+    const handleSyncedScroll = () => {
+        if (isUserScrolling.current) {
+            setDisplacedDirection(computeDisplacedDirection());
+        }
+    };
+
+    const handleReturnToCurrentLine = (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
+        isUserScrolling.current = false;
+        setDisplacedDirection(null);
+        scrollToActiveLine('smooth');
     };
 
     // Reset scroll when new song lyrics load or status changes
     useEffect(() => {
         if (scrollTimeout.current) clearTimeout(scrollTimeout.current);
         isUserScrolling.current = false;
+        setDisplacedDirection(null);
 
         if (!containerRef.current) return;
 
         if (status === 'synced') {
             const container = containerRef.current;
             if (firstLineRef.current) {
-                const line = firstLineRef.current;
-                const containerRect = container.getBoundingClientRect();
-                const lineRect = line.getBoundingClientRect();
-                const lineCenterInContainer = (lineRect.top - containerRect.top) + (lineRect.height / 2);
-                const scrollDelta = lineCenterInContainer - (container.clientHeight / 2);
-                container.scrollTo({
-                    top: Math.max(0, container.scrollTop + scrollDelta),
-                    behavior: 'auto'
-                });
+                centerLineInContainer(container, firstLineRef.current, 'auto');
             } else {
                 container.scrollTop = 0;
             }
@@ -286,44 +416,24 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
 
     // Auto-scroll for synced lyrics
     useEffect(() => {
-        if (status === 'synced' && containerRef.current && !isUserScrolling.current) {
-            const container = containerRef.current;
-            if (currentIdx < 0) {
-                if (firstLineRef.current) {
-                    const line = firstLineRef.current;
-                    const containerRect = container.getBoundingClientRect();
-                    const lineRect = line.getBoundingClientRect();
-                    const lineCenterInContainer = (lineRect.top - containerRect.top) + (lineRect.height / 2);
-                    const scrollDelta = lineCenterInContainer - (container.clientHeight / 2);
-                    container.scrollTo({
-                        top: Math.max(0, container.scrollTop + scrollDelta),
-                        behavior: 'auto'
-                    });
-                } else {
-                    container.scrollTop = 0;
-                }
-            } else if (activeLineRef.current) {
-                const activeLine = activeLineRef.current;
-                const containerRect = container.getBoundingClientRect();
-                const activeLineRect = activeLine.getBoundingClientRect();
+        if (status !== 'synced' || !containerRef.current) return;
 
-                // Calculate the center of the container relative to the viewport
-                const containerCenter = containerRect.top + (containerRect.height / 2);
-                // Calculate the center of the active line relative to the viewport
-                const activeLineCenter = activeLineRect.top + (activeLineRect.height / 2);
-
-                // The distance we need to scroll is the difference between the line center and the container center
-                const scrollDelta = activeLineCenter - containerCenter;
-
-                if (Math.abs(scrollDelta) > 5) { // Only scroll if difference is significant to avoid jitter
-                    container.scrollTo({
-                        top: container.scrollTop + scrollDelta,
-                        behavior: 'smooth'
-                    });
-                }
-            }
+        if (isUserScrolling.current) {
+            setDisplacedDirection(computeDisplacedDirection());
+            return;
         }
-    }, [currentIdx, lines, status, fontSize, enrichedLines, furiganaEnabled, romajiEnabled]);
+
+        const container = containerRef.current;
+        if (currentIdx < 0) {
+            if (firstLineRef.current) {
+                centerLineInContainer(container, firstLineRef.current, 'auto');
+            } else {
+                container.scrollTop = 0;
+            }
+        } else if (activeLineRef.current) {
+            centerLineInContainer(container, activeLineRef.current, 'smooth');
+        }
+    }, [currentIdx, lines, status, fontSize, enrichedLines, furiganaEnabled, romajiEnabled, computeDisplacedDirection]);
 
     // External Scroll Sync (Text Only)
     useEffect(() => {
@@ -411,15 +521,57 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                 </div>
             )}
 
+            {showControls && status === 'synced' && displacedDirection !== null && (
+                <button
+                    type="button"
+                    onClick={handleReturnToCurrentLine}
+                    style={{
+                        position: 'absolute',
+                        bottom: '18px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        zIndex: 30,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        padding: '7px 14px',
+                        borderRadius: '999px',
+                        border: '1px solid rgba(255, 255, 255, 0.22)',
+                        backgroundColor: 'rgba(18, 18, 22, 0.82)',
+                        backdropFilter: 'blur(8px)',
+                        color: '#ffffff',
+                        fontSize: '12.5px',
+                        fontWeight: 600,
+                        boxShadow: '0 4px 16px rgba(0, 0, 0, 0.35)',
+                        cursor: 'pointer',
+                        pointerEvents: 'auto',
+                        WebkitAppRegion: 'no-drag',
+                        transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                    } as React.CSSProperties}
+                    onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = 'rgba(32, 32, 38, 0.92)';
+                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.38)';
+                    }}
+                    onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = 'rgba(18, 18, 22, 0.82)';
+                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.22)';
+                    }}
+                >
+                    <span aria-hidden="true">{displacedDirection === 'up' ? '↑' : '↓'}</span>
+                    <span>{t('lyrics.stream.returnToCurrentLine', { defaultValue: '回到目前歌詞' })}</span>
+                </button>
+            )}
+
             <div
                 ref={containerRef}
-                onScroll={status === 'text_only' ? (e) => handleTextOnlyScroll(e.currentTarget) : undefined}
+                onScroll={status === 'text_only' ? (e) => handleTextOnlyScroll(e.currentTarget) : (status === 'synced' ? handleSyncedScroll : undefined)}
                 onWheel={status === 'synced' ? handleUserScroll : undefined}
                 onTouchMove={status === 'synced' ? handleUserScroll : undefined}
+                onPointerDown={status === 'synced' ? handleUserScroll : undefined}
                 style={{
                     height: '100%',
                     overflowY: 'auto',
-                    padding: '0 32px',
+                    padding: status === 'synced' ? '0 84px' : '0 32px',
                     textAlign: status === 'text_only' ? 'center' : undefined,
                     display: 'flex',
                     flexDirection: 'column',
@@ -471,6 +623,8 @@ const LyricsOverlay: React.FC<LyricsOverlayProps> = ({
                                 furiganaEnabled={furiganaEnabled}
                                 romajiEnabled={romajiEnabled}
                                 onLineClick={onLineClick}
+                                isInteractive={Boolean(showControls)}
+                                showSeekBadge={Boolean(showControls && status === 'synced' && line.timeSeconds !== null && onLineClick)}
                             />
                         </div>
                     );

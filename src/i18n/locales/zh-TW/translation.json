@@ -808,7 +808,17 @@
       "requeueTitle": "將此曲重新加入待播清單底部",
       "queueEmpty": "請先將歌曲加入播放隊列",
       "nextSongBadge": "下一首 •",
-      "removeFromSetlist": "從清單移除"
+      "removeFromSetlist": "從清單移除",
+      "returnToCurrentLine": "回到目前歌詞",
+      "contextMenu": {
+        "editClickedLine": "編輯此行歌詞與注音",
+        "editLyrics": "編輯歌詞與注音",
+        "showVocalRange": "顯示歌曲音域與推薦調性",
+        "copyLyricsObsLink": "複製歌詞 OBS 連結",
+        "copySetlistObsLink": "複製歌單 OBS 連結",
+        "appAppearance": "App 內歌詞顯示...",
+        "obsTemplateSettings": "OBS 模板設定..."
+      }
     },
     "editor": {
       "title": "歌詞編輯",
@@ -840,6 +850,9 @@
       "tap": "敲擊",
       "editSong": "編輯歌曲",
       "saveLrc": "儲存 LRC",
+      "saveLyrics": "儲存歌詞與注音",
+      "editLineText": "編輯此行歌詞",
+      "emptyLinePlaceholder": "（空白行 — 雙擊輸入歌詞）",
       "messages": {
         "loadedLrc": "已載入 LRC",
         "loadedPlain": "已載入純文字",
@@ -849,9 +862,15 @@
         "timesReset": "已重置時間",
         "emptyLinesCleared": "已清除空白行",
         "savedLrc": "已儲存 LRC (同步 TXT)",
+        "savedLyricsAndPronunciation": "已儲存歌詞與注音設定",
         "importedLrc": "已匯入 LRC",
         "importedPlain": "已匯入純文字",
         "smartAlignDone": "智慧對齊完成"
+      },
+      "pronunciation": {
+        "hint": "雙擊歌詞或點 ✏️ 改字｜點上方注音或下方羅馬字即可編輯（Tab 切換下一個）",
+        "addRomaji": "+ 羅馬字",
+        "resetLine": "重設此行讀音為自動產生"
       },
       "errors": {
         "readFailed": "讀取失敗",

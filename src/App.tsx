@@ -537,6 +537,10 @@ function AppContent() {
               <StreamModeView
                 currentTime={currentTime}
                 onOpenOverlaySettings={handleOpenOverlaySettings}
+                onOpenLyricsEditor={(songId) => {
+                  setLyricsEditorSongId(songId);
+                  handleViewChange('lyrics');
+                }}
               />
             </Suspense>
           )}

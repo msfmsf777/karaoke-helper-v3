@@ -808,7 +808,17 @@
       "requeueTitle": "この曲を Up Next の一番下に戻します",
       "queueEmpty": "まず曲をキューに追加します",
       "nextSongBadge": "次へ •",
-      "removeFromSetlist": "リストから削除"
+      "removeFromSetlist": "リストから削除",
+      "returnToCurrentLine": "現在の行へ戻る",
+      "contextMenu": {
+        "editClickedLine": "この行の歌詞と読みを編集",
+        "editLyrics": "歌詞と読みを編集",
+        "showVocalRange": "音域とおすすめキーを表示",
+        "copyLyricsObsLink": "歌詞 OBS リンクをコピー",
+        "copySetlistObsLink": "セットリスト OBS リンクをコピー",
+        "appAppearance": "アプリ内の歌詞表示設定...",
+        "obsTemplateSettings": "OBS テンプレート設定..."
+      }
     },
     "editor": {
       "title": "歌詞エディター",
@@ -839,6 +849,9 @@
       "tapMode": "タップモード",
       "tap": "タップ",
       "saveLrc": "LRC を保存",
+      "saveLyrics": "歌詞と読みを保存",
+      "editLineText": "この行の歌詞を編集",
+      "emptyLinePlaceholder": "（空行 — ダブルクリックで歌詞を入力）",
       "messages": {
         "loadedLrc": "LRCをロードしました",
         "loadedPlain": "ロードされたプレーンテキスト",
@@ -848,9 +861,15 @@
         "timesReset": "時間がリセットされました",
         "emptyLinesCleared": "空白行が消去されました",
         "savedLrc": "LRC を保存（TXT 同期）",
+        "savedLyricsAndPronunciation": "歌詞と読み設定を保存しました",
         "importedLrc": "LRC をインポートしました",
         "importedPlain": "プレーンテキストをインポートしました",
         "smartAlignDone": "スマートアライン完了"
+      },
+      "pronunciation": {
+        "hint": "歌詞をダブルクリックまたは ✏️ で編集｜ふりがな・ローマ字をクリックして直接編集（Tab で次へ）",
+        "addRomaji": "+ ローマ字",
+        "resetLine": "この行の読みを自動生成に戻す"
       },
       "errors": {
         "readFailed": "歌詞の読み取りに失敗しました",

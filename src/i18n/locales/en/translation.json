@@ -808,7 +808,17 @@
       "requeueTitle": "Add this song back to the bottom of Up Next",
       "queueEmpty": "Add songs to the queue first",
       "nextSongBadge": "Next •",
-      "removeFromSetlist": "Remove from list"
+      "removeFromSetlist": "Remove from list",
+      "returnToCurrentLine": "Back to Current Line",
+      "contextMenu": {
+        "editClickedLine": "Edit This Line & Pronunciation",
+        "editLyrics": "Edit Lyrics & Pronunciation",
+        "showVocalRange": "Show Vocal Range & Recommended Key",
+        "copyLyricsObsLink": "Copy Lyrics OBS Link",
+        "copySetlistObsLink": "Copy Setlist OBS Link",
+        "appAppearance": "In-App Lyrics Display...",
+        "obsTemplateSettings": "OBS Template Settings..."
+      }
     },
     "editor": {
       "title": "Lyrics Editor",
@@ -840,6 +850,9 @@
       "tap": "Tap",
       "editSong": "Edit Song",
       "saveLrc": "Save LRC",
+      "saveLyrics": "Save Lyrics & Pronunciation",
+      "editLineText": "Edit lyric line text",
+      "emptyLinePlaceholder": "(Empty line — double-click to type lyrics)",
       "messages": {
         "loadedLrc": "Loaded LRC",
         "loadedPlain": "Loaded plain text",
@@ -849,9 +862,15 @@
         "timesReset": "Times reset",
         "emptyLinesCleared": "Blank lines cleared",
         "savedLrc": "Saved LRC and synced TXT",
+        "savedLyricsAndPronunciation": "Saved lyrics and pronunciation overrides",
         "importedLrc": "Imported LRC",
         "importedPlain": "Imported plain text",
         "smartAlignDone": "Smart align complete"
+      },
+      "pronunciation": {
+        "hint": "Double-click text or click ✏️ to edit words | Click readings or romaji to customize (Tab for next)",
+        "addRomaji": "+ Romaji",
+        "resetLine": "Reset line pronunciation to auto-generated"
       },
       "errors": {
         "readFailed": "Failed to read lyrics",

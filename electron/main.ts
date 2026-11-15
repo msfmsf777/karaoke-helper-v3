@@ -20,7 +20,14 @@ import { getAllJobs, queueSeparationJob, subscribeJobUpdates, cancelSeparationJo
 import { separationEnvManager } from './separationEnvManager'
 import { detectGpuHardware } from './gpuDetector'
 import { downloadManager, searchYouTube, searchYouTubeMore, getYouTubeStreamUrl, getYouTubeSuggestions } from './downloadJobs'
-import { readRawLyrics, readSyncedLyrics, writeRawLyrics, writeSyncedLyrics } from './lyrics'
+import {
+  readPronunciationOverrides,
+  readRawLyrics,
+  readSyncedLyrics,
+  writePronunciationOverrides,
+  writeRawLyrics,
+  writeSyncedLyrics,
+} from './lyrics'
 import { loadQueue, saveQueue } from './queue'
 import { enrichLyrics } from './lyricEnrichment'
 import { startVocalRangeAutoQueue, vocalRangeAutoQueue } from './vocalRangeQueue'
@@ -1056,6 +1063,17 @@ separationEnvManager.subscribeMigration((progress) => {
   })
 })
 
+const broadcastLyricsUpdated = (songId: string) => {
+  const payload = { type: 'lyrics-updated', songId }
+  overlayTransport.broadcast(payload)
+  BrowserWindow.getAllWindows().forEach((browserWindow) => {
+    if (!browserWindow.isDestroyed()) {
+      browserWindow.webContents.send('overlay:update', payload)
+      browserWindow.webContents.send('lyrics:updated', { songId })
+    }
+  })
+}
+
 ipcMain.handle('lyrics:read-raw', async (_event, songId: string) => {
   return readRawLyrics(songId)
 })
@@ -1065,15 +1083,32 @@ ipcMain.handle('lyrics:read-synced', async (_event, songId: string) => {
 })
 
 ipcMain.handle('lyrics:write-raw', async (_event, payload: { songId: string; content: string }) => {
-  return writeRawLyrics(payload.songId, payload.content)
+  const result = await writeRawLyrics(payload.songId, payload.content)
+  broadcastLyricsUpdated(payload.songId)
+  return result
 })
 
 ipcMain.handle('lyrics:write-synced', async (_event, payload: { songId: string; content: string }) => {
-  return writeSyncedLyrics(payload.songId, payload.content)
+  const result = await writeSyncedLyrics(payload.songId, payload.content)
+  broadcastLyricsUpdated(payload.songId)
+  return result
 })
 
-ipcMain.handle('lyrics:enrich', async (_event, lines: string[], lang?: LyricLanguage) => {
-  return enrichLyrics(lines, lang)
+ipcMain.handle('lyrics:read-pronunciation', async (_event, songId: string) => {
+  return readPronunciationOverrides(songId)
+})
+
+ipcMain.handle('lyrics:write-pronunciation', async (_event, payload: {
+  songId: string
+  overrides: import('../shared/songTypes').SongPronunciationOverrides
+}) => {
+  const result = await writePronunciationOverrides(payload.songId, payload.overrides)
+  broadcastLyricsUpdated(payload.songId)
+  return result
+})
+
+ipcMain.handle('lyrics:enrich', async (_event, lines: string[], lang?: LyricLanguage, songId?: string) => {
+  return enrichLyrics(lines, lang, songId)
 })
 
 ipcMain.handle('queue:save', async (_event, payload: { songIds: string[]; currentIndex: number } | string[]) => {
@@ -1417,7 +1452,7 @@ const server = http.createServer((req, res) => {
           const compactLines = compactLyricLinesForEnrichment(parsedLines);
 
           if (compactLines.texts.length > 0) {
-            enriched = alignEnrichedLyricLines(parsedLines, await enrichLyrics(compactLines.texts, detectedLang));
+            enriched = alignEnrichedLyricLines(parsedLines, await enrichLyrics(compactLines.texts, detectedLang, songId));
           }
         } catch (e) {
           console.error('[OverlayServer] Enrichment failed', e);

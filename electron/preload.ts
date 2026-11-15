@@ -235,8 +235,24 @@ contextBridge.exposeInMainWorld('khelper', {
       ipcRenderer.invoke('lyrics:write-raw', payload),
     writeSyncedLyrics: (payload: { songId: string; content: string }): Promise<{ path: string; meta: SongMeta }> =>
       ipcRenderer.invoke('lyrics:write-synced', payload),
-    enrichLyrics: (lines: string[], lang?: import('../shared/lyricsLanguage').LyricLanguage): Promise<import('../shared/songTypes').EnrichedLyricLine[]> =>
-      ipcRenderer.invoke('lyrics:enrich', lines, lang),
+    readPronunciationOverrides: (songId: string): Promise<import('../shared/songTypes').SongPronunciationOverrides> =>
+      ipcRenderer.invoke('lyrics:read-pronunciation', songId),
+    writePronunciationOverrides: (payload: {
+      songId: string;
+      overrides: import('../shared/songTypes').SongPronunciationOverrides;
+    }): Promise<import('../shared/songTypes').SongPronunciationOverrides> =>
+      ipcRenderer.invoke('lyrics:write-pronunciation', payload),
+    enrichLyrics: (
+      lines: string[],
+      lang?: import('../shared/lyricsLanguage').LyricLanguage,
+      songId?: string,
+    ): Promise<import('../shared/songTypes').EnrichedLyricLine[]> =>
+      ipcRenderer.invoke('lyrics:enrich', lines, lang, songId),
+    subscribeLyricsUpdated: (callback: (payload: { songId: string }) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, payload: { songId: string }) => callback(payload)
+      ipcRenderer.on('lyrics:updated', listener)
+      return () => ipcRenderer.off('lyrics:updated', listener)
+    },
   },
   queue: {
     save: (payload: { songIds: string[]; currentIndex: number }): Promise<void> =>

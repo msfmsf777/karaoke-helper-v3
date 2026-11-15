@@ -1,10 +1,22 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { getSongMeta, getSongsBaseDir, RAW_LYRICS_FILENAME, SYNCED_LYRICS_FILENAME, updateSongMeta } from './songLibrary';
-import type { SongMeta } from '../shared/songTypes';
+import {
+  getSongMeta,
+  getSongsDir,
+  PRONUNCIATION_OVERRIDES_FILENAME,
+  RAW_LYRICS_FILENAME,
+  SYNCED_LYRICS_FILENAME,
+  updateSongMeta,
+} from './songLibrary';
+import { readJsonWithRecovery, writeAtomic } from './userData';
+import type {
+  LinePronunciationOverride,
+  SongMeta,
+  SongPronunciationOverrides,
+} from '../shared/songTypes';
 
 async function ensureSongFolder(songId: string): Promise<{ songDir: string; meta: SongMeta }> {
-  const base = getSongsBaseDir();
+  const base = getSongsDir();
   const songDir = path.join(base, songId);
   const meta = await getSongMeta(songId);
   if (!meta) {
@@ -87,4 +99,105 @@ export async function writeSyncedLyrics(songId: string, content: string): Promis
   }
 
   return { path: filePath, meta: updated };
+}
+
+export function createEmptyPronunciationOverrides(): SongPronunciationOverrides {
+  return { version: 1, lines: {} };
+}
+
+export function isValidPronunciationOverrides(parsed: unknown): parsed is SongPronunciationOverrides {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return false;
+  const candidate = parsed as Partial<SongPronunciationOverrides>;
+  return (
+    candidate.version === 1
+    && Boolean(candidate.lines)
+    && typeof candidate.lines === 'object'
+    && !Array.isArray(candidate.lines)
+  );
+}
+
+export function normalizePronunciationOverrides(
+  overrides: SongPronunciationOverrides | null | undefined,
+): SongPronunciationOverrides {
+  if (!overrides || typeof overrides !== 'object' || !overrides.lines || typeof overrides.lines !== 'object') {
+    return createEmptyPronunciationOverrides();
+  }
+
+  const normalizedLines: Record<string, LinePronunciationOverride> = {};
+  for (const [rawKey, rawValue] of Object.entries(overrides.lines)) {
+    const key = rawKey.trim();
+    if (!key || !rawValue || typeof rawValue !== 'object' || Array.isArray(rawValue)) continue;
+
+    const entry: LinePronunciationOverride = {};
+    if (Array.isArray(rawValue.ruby)) {
+      const sanitizedRuby = rawValue.ruby
+        .filter((seg): seg is { surface: string; furigana: string | null } => (
+          Boolean(seg)
+          && typeof seg === 'object'
+          && typeof seg.surface === 'string'
+        ))
+        .map((seg) => ({
+          surface: seg.surface,
+          furigana: typeof seg.furigana === 'string' ? seg.furigana : null,
+        }));
+      if (sanitizedRuby.length > 0) {
+        entry.ruby = sanitizedRuby;
+      }
+    }
+
+    if (typeof rawValue.romaji === 'string') {
+      entry.romaji = rawValue.romaji;
+    }
+    if (typeof rawValue.romajiCustom === 'boolean') {
+      entry.romajiCustom = rawValue.romajiCustom;
+    }
+
+    if (entry.ruby || entry.romajiCustom || typeof entry.romaji === 'string') {
+      normalizedLines[key] = entry;
+    }
+  }
+
+  return {
+    version: 1,
+    lines: normalizedLines,
+  };
+}
+
+export async function readPronunciationOverrides(songId: string): Promise<SongPronunciationOverrides> {
+  const meta = await getSongMeta(songId);
+  if (!meta) {
+    return createEmptyPronunciationOverrides();
+  }
+
+  const filePath = path.join(getSongsDir(), songId, PRONUNCIATION_OVERRIDES_FILENAME);
+  const recovery = await readJsonWithRecovery<SongPronunciationOverrides>(filePath, {
+    label: `pronunciation-${songId}`,
+    validate: isValidPronunciationOverrides,
+    restoreOnRecover: true,
+  });
+
+  if (recovery.data) {
+    return normalizePronunciationOverrides(recovery.data);
+  }
+  return createEmptyPronunciationOverrides();
+}
+
+export async function writePronunciationOverrides(
+  songId: string,
+  overrides: SongPronunciationOverrides,
+): Promise<SongPronunciationOverrides> {
+  const { songDir } = await ensureSongFolder(songId);
+  const filePath = path.join(songDir, PRONUNCIATION_OVERRIDES_FILENAME);
+  const normalized = normalizePronunciationOverrides(overrides);
+
+  await writeAtomic(filePath, JSON.stringify(normalized, null, 2), {
+    validateExisting: isValidPronunciationOverrides,
+  });
+
+  console.log('[Lyrics] Saved pronunciation overrides', {
+    songId,
+    lineCount: Object.keys(normalized.lines).length,
+  });
+
+  return normalized;
 }

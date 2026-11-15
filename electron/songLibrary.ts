@@ -15,6 +15,7 @@ const LYRICS_STATUS_VALUES: LyricsStatus[] = ['none', 'text_only', 'synced'];
 const DEFAULT_LYRICS_STATUS: LyricsStatus = 'none';
 export const RAW_LYRICS_FILENAME = 'lyrics_raw.txt';
 export const SYNCED_LYRICS_FILENAME = 'lyrics_synced.lrc';
+export const PRONUNCIATION_OVERRIDES_FILENAME = 'lyrics_pronunciation.json';
 const YOUTUBE_THUMBNAIL_BASENAME = 'thumbnail';
 
 let cachedCustomSongsDir: string | null = null;

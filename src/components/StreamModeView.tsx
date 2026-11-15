@@ -1,9 +1,10 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import LyricsOverlay from './LyricsOverlay';
 import StreamSetlist from './StreamSetlist';
 import LyricStylePopup from './LyricStylePopup';
+import StreamLyricsContextMenu from './StreamLyricsContextMenu';
 import { SongMeta } from '../../shared/songTypes';
 import {
   AlignedEnrichedLyricLine,
@@ -30,11 +31,13 @@ import { analyzeSongVocalRange } from '../library/songLibrary';
 interface StreamModeViewProps {
   currentTime: number;
   onOpenOverlaySettings?: () => void;
+  onOpenLyricsEditor?: (songId: string) => void;
 }
 
 const StreamModeView: React.FC<StreamModeViewProps> = ({
   currentTime,
   onOpenOverlaySettings,
+  onOpenLyricsEditor,
 }) => {
   const { t } = useTranslation();
   const { currentSongId, resetStream } = useQueue();
@@ -44,6 +47,8 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
   const [lines, setLines] = useState<EditableLyricLine[]>([]);
   const [lyricsStatus, setLyricsStatus] = useState<SongMeta['lyrics_status']>('none');
   const [showStylePopup, setShowStylePopup] = useState(false);
+  const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
+  const [lyricsRefreshToken, setLyricsRefreshToken] = useState(0);
   const [confirmReset, setConfirmReset] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showVocalRangeSetupModal, setShowVocalRangeSetupModal] = useState(false);
@@ -57,6 +62,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
   // Derive enabled states from preferences or default to false
   const furiganaEnabled = currentSongId ? (songPreferences?.[currentSongId]?.furigana ?? false) : false;
   const romajiEnabled = currentSongId ? (songPreferences?.[currentSongId]?.romaji ?? false) : false;
+  const detectedLang = useMemo(() => detectLyricLanguage(lines.map((l) => l.text).join('\n')), [lines]);
 
   const showToast = (message: string) => {
     setToastMessage(message);
@@ -126,6 +132,15 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
   };
 
   useEffect(() => {
+    if (!currentSongId || !window.khelper?.lyrics?.subscribeLyricsUpdated) return;
+    return window.khelper.lyrics.subscribeLyricsUpdated((payload) => {
+      if (!payload?.songId || payload.songId === currentSongId) {
+        setLyricsRefreshToken((prev) => prev + 1);
+      }
+    });
+  }, [currentSongId]);
+
+  useEffect(() => {
     if (!currentSongId) {
       setLines([]);
       setLyricsStatus('none');
@@ -166,7 +181,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
           const compactLines = compactLyricLinesForEnrichment(parsedLines);
 
           if (detectedLang !== 'none' && compactLines.texts.length > 0 && window.khelper?.lyrics?.enrichLyrics) {
-            window.khelper.lyrics.enrichLyrics(compactLines.texts, detectedLang)
+            window.khelper.lyrics.enrichLyrics(compactLines.texts, detectedLang, currentSongId)
               .then(enriched => {
                 if (active) setEnrichedLines(alignEnrichedLyricLines(parsedLines, enriched));
               })
@@ -194,7 +209,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
     return () => {
       active = false;
     };
-  }, [currentSongId]);
+  }, [currentSongId, lyricsRefreshToken]);
 
   return (
     <div style={{
@@ -328,7 +343,10 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
         <div
           onContextMenu={(event) => {
             event.preventDefault();
-            setShowStylePopup(true);
+            setContextMenu({
+              x: event.clientX,
+              y: event.clientY,
+            });
           }}
           style={{
             flex: 1,
@@ -484,6 +502,28 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
       {showVocalRangeSetupModal && (
         <VocalRangeSetupModal onClose={() => setShowVocalRangeSetupModal(false)} />
       )}
+
+      <StreamLyricsContextMenu
+        isOpen={Boolean(contextMenu)}
+        position={contextMenu}
+        onClose={() => setContextMenu(null)}
+        hasSong={Boolean(currentSongId)}
+        detectedLang={detectedLang}
+        furiganaEnabled={furiganaEnabled}
+        romajiEnabled={romajiEnabled}
+        onToggleFurigana={toggleFurigana}
+        onToggleRomaji={toggleRomaji}
+        isSeparated={isSeparated}
+        onToggleVocalRange={handleToggleVocalRange}
+        onEditLyrics={() => {
+          if (currentSongId && onOpenLyricsEditor) {
+            onOpenLyricsEditor(currentSongId);
+          }
+        }}
+        onOpenAppAppearance={() => setShowStylePopup(true)}
+        onOpenObsSettings={() => onOpenOverlaySettings?.()}
+        onCopyToast={(message) => showToast(message || t('common.copied'))}
+      />
     </div>
   );
 };

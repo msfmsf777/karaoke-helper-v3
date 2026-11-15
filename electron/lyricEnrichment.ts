@@ -6,6 +6,8 @@ import { getPythonPath } from './pythonRuntime';
 import crypto from 'node:crypto';
 import type { EnrichedLyricLine } from '../shared/songTypes';
 import { detectLyricLanguage, type LyricLanguage } from '../shared/lyricsLanguage';
+import { mergePronunciationOverride } from '../shared/kanaToRomaji';
+import { readPronunciationOverrides } from './lyrics';
 
 const CACHE_DIR_NAME = 'lyrics_enrichment_cache';
 
@@ -21,7 +23,37 @@ function hashLyrics(lines: string[]): string {
     return crypto.createHash('md5').update(content).digest('hex');
 }
 
-export async function enrichLyrics(lines: string[], lang?: LyricLanguage): Promise<EnrichedLyricLine[]> {
+async function applySongPronunciationOverrides(
+    baseResults: EnrichedLyricLine[],
+    lang: LyricLanguage,
+    songId?: string,
+): Promise<EnrichedLyricLine[]> {
+    if (!songId || baseResults.length === 0) {
+        return baseResults;
+    }
+
+    try {
+        const overrides = await readPronunciationOverrides(songId);
+        const overrideMap = overrides.lines;
+        if (!overrideMap || Object.keys(overrideMap).length === 0) {
+            return baseResults;
+        }
+
+        return baseResults.map((line) => {
+            const override = overrideMap[line.original.trim()];
+            return override ? mergePronunciationOverride(line, override, lang) : line;
+        });
+    } catch (err) {
+        console.warn('[LyricEnrichment] Failed to apply pronunciation overrides for song', songId, err);
+        return baseResults;
+    }
+}
+
+export async function enrichLyrics(
+    lines: string[],
+    lang?: LyricLanguage,
+    songId?: string,
+): Promise<EnrichedLyricLine[]> {
     if (!lines || lines.length === 0) return [];
 
     const resolvedLang: LyricLanguage = (lang && lang !== 'none')
@@ -44,7 +76,7 @@ export async function enrichLyrics(lines: string[], lang?: LyricLanguage): Promi
     try {
         const cached = await fs.readFile(cacheFile, 'utf-8');
         console.log('[LyricEnrichment] Cache hit for', hash, resolvedLang);
-        return JSON.parse(cached);
+        return applySongPronunciationOverrides(JSON.parse(cached) as EnrichedLyricLine[], resolvedLang, songId);
     } catch {
         // Fallback for legacy ja cache format
         if (resolvedLang === 'ja') {
@@ -52,7 +84,7 @@ export async function enrichLyrics(lines: string[], lang?: LyricLanguage): Promi
                 const legacyCacheFile = path.join(cacheDir, `${hash}.json`);
                 const cached = await fs.readFile(legacyCacheFile, 'utf-8');
                 console.log('[LyricEnrichment] Legacy cache hit for', hash);
-                return JSON.parse(cached);
+                return applySongPronunciationOverrides(JSON.parse(cached) as EnrichedLyricLine[], resolvedLang, songId);
             } catch {
                 // Cache miss, proceed
             }
@@ -108,7 +140,12 @@ export async function enrichLyrics(lines: string[], lang?: LyricLanguage): Promi
                 // Save to cache
                 await fs.writeFile(cacheFile, JSON.stringify(result), 'utf-8');
                 console.log('[LyricEnrichment] Analysis complete and cached');
-                resolve(result as EnrichedLyricLine[]);
+                const merged = await applySongPronunciationOverrides(
+                    result as EnrichedLyricLine[],
+                    resolvedLang,
+                    songId,
+                );
+                resolve(merged);
             } catch (err) {
                 console.error('[LyricEnrichment] Failed to parse output', stdout);
                 reject(new Error('Failed to parse Python output'));
