@@ -2414,21 +2414,29 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                             borderRadius: '8px',
-                                            fontSize: '14px',
                                             fontWeight: 700,
+                                            lineHeight: 1,
                                             cursor: 'pointer',
                                             padding: 0,
+                                            boxSizing: 'border-box',
                                             transition: 'all 0.2s',
-                                            backgroundColor: btn.active
-                                                ? 'var(--accent-color, #00e5ff)'
-                                                : 'rgba(255,255,255,0.1)',
-                                            color: btn.active ? '#000' : '#fff',
+                                            backgroundColor: btn.active ? '#2a2a2a' : '#1a1a1a',
+                                            color: btn.active ? '#fff' : '#888',
                                             border: btn.active
-                                                ? '1px solid var(--accent-color, #00e5ff)'
-                                                : '1px solid rgba(255,255,255,0.14)',
+                                                ? '1px solid var(--accent-color)'
+                                                : '1px solid #333',
                                         }}
                                     >
-                                        {btn.label}
+                                        <span
+                                            style={{
+                                                display: 'inline-block',
+                                                lineHeight: 1,
+                                                fontSize: btn.label === 'a' ? '15px' : '14px',
+                                                transform: btn.label === 'a' ? 'translateY(-1.5px)' : undefined,
+                                            }}
+                                        >
+                                            {btn.label}
+                                        </span>
                                     </button>
                                 ))}
                                 <button
