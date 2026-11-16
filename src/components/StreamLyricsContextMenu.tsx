@@ -77,7 +77,8 @@ const MenuItemButton: React.FC<MenuItemButtonProps> = ({
                 textAlign: 'left',
                 cursor: 'pointer',
                 lineHeight: 1.35,
-            }}
+                WebkitAppRegion: 'no-drag',
+            } as React.CSSProperties}
         >
             <span style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
                 <span
@@ -135,7 +136,8 @@ const ObsSubmenuRow: React.FC<ObsSubmenuRowProps> = ({
                 style={{
                     position: 'absolute',
                     top: '-4px',
-                    ...(openLeft ? { right: 'calc(100% - 2px)' } : { left: 'calc(100% - 2px)' }),
+                    right: openLeft ? 'calc(100% - 2px)' : undefined,
+                    left: openLeft ? undefined : 'calc(100% - 2px)',
                     minWidth: '210px',
                     maxWidth: '280px',
                     backgroundColor: '#2d2d2d',
@@ -144,7 +146,8 @@ const ObsSubmenuRow: React.FC<ObsSubmenuRowProps> = ({
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.55)',
                     padding: '4px',
                     zIndex: 10001,
-                }}
+                    WebkitAppRegion: 'no-drag',
+                } as React.CSSProperties}
             >
                 {designs.map((design) => (
                     <MenuItemButton
@@ -285,7 +288,8 @@ const StreamLyricsContextMenu: React.FC<StreamLyricsContextMenuProps> = ({
                 zIndex: 10000,
                 visibility: coords ? 'visible' : 'hidden',
                 userSelect: 'none',
-            }}
+                WebkitAppRegion: 'no-drag',
+            } as React.CSSProperties}
         >
             {hasSong && (
                 <>
