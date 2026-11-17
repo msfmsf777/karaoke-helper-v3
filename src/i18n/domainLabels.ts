@@ -6,6 +6,7 @@ import i18n from './index';
 const songTypeKeys: Record<SongType, string> = {
   原曲: 'domain.songType.original',
   伴奏: 'domain.songType.instrumental',
+  BGM: 'domain.songType.bgm',
 };
 
 const audioStatusKeys: Record<AudioStatus, string> = {

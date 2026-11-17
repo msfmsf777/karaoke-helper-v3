@@ -35,7 +35,8 @@
       "separation": "Vocal Separation",
       "storage": "Storage",
       "privacy": "Privacy",
-      "updates": "Updates"
+      "updates": "Updates",
+      "bgm": "Intermission BGM"
     },
     "language": {
       "title": "Interface Language",
@@ -241,6 +242,30 @@
       "stopTest": "Stop Test",
       "startTest": "Start Test",
       "saveApply": "Save and Apply"
+    },
+    "bgm": {
+      "title": "Intermission BGM (Stream Mode)",
+      "description": "Automatically play background music between songs while waiting in Stream Mode. Your BGM library stays separated from the singing queue.",
+      "modeLabel": "Trigger Mode",
+      "modeAuto": "Auto (Between songs in Stream Mode)",
+      "modeManual": "Manual (Control from player footer)",
+      "orderLabel": "Playback Order",
+      "orderRandom": "Shuffle",
+      "orderSequential": "Sequential",
+      "orderRepeatOne": "Repeat One",
+      "resumeLabel": "Between-Song Resume Behavior",
+      "resumePosition": "Resume from paused position",
+      "resumeNextTrack": "Play next track",
+      "resumeRestartTrack": "Restart current track from beginning",
+      "outputRouteLabel": "Audio Output Routing",
+      "routeBoth": "Same as Singing Output",
+      "routeStream": "Stream Output Only",
+      "routeHeadphone": "Headphone Only",
+      "routeCustom": "Other Device",
+      "customDeviceLabel": "Custom Output Device",
+      "volumeRatioLabel": "BGM Volume Ratio",
+      "volumeRatioHint": "Scaled relative to your instrumental track volume and loudness normalization.",
+      "manageLibraryLink": "Manage BGM Library & Lists →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "Original",
       "instrumental": "Instrumental",
-      "all": "All types"
+      "all": "All types",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "Online",
@@ -464,7 +490,8 @@
       "playlists": "My Playlists",
       "addPlaylist": "Add Playlist",
       "playlistName": "Playlist Name",
-      "deletePlaylistConfirm": "Delete this playlist?"
+      "deletePlaylistConfirm": "Delete this playlist?",
+      "bgm": "Intermission BGM"
     },
     "topBar": {
       "searchPlaceholder": "Search songs / artists",
@@ -1170,6 +1197,71 @@
       "mezzo": "Mezzo-Soprano (A3~F5)",
       "tenor": "Tenor (C3~A4)",
       "baritone": "Baritone (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "All BGM",
+    "addBgmButton": "Add BGM",
+    "subtitle": "{{count}} tracks ・ Plays only during Stream Mode intermissions",
+    "dropToImport": "Drop audio files to import as Intermission BGM",
+    "previewPlay": "Preview Play",
+    "previewBadge": "BGM Preview",
+    "transformDisabledTooltip": "Speed and pitch controls are disabled during BGM preview",
+    "sidebar": {
+      "searchPlaceholder": "Search BGM lists or tracks...",
+      "openSettings": "Intermission BGM Settings",
+      "customLists": "Custom Lists",
+      "noCustomLists": "No custom BGM lists yet. Right-click or press + to create one.",
+      "noSearchMatches": "No matching BGM lists",
+      "matchedSongsHint": "{{count}} matching tracks"
+    },
+    "liveIndicator": {
+      "activeTooltip": "Currently used for Stream Mode intermissions: {{name}}",
+      "activateTooltip": "Set \"{{name}}\" as active intermission BGM list",
+      "currentBadge": "Active Intermission List",
+      "setAsLive": "Set Active for Live"
+    },
+    "playlists": {
+      "emptyMenu": "No custom BGM lists",
+      "newNamePlaceholder": "List name...",
+      "create": "New BGM List",
+      "addToList": "Add to BGM List",
+      "addToListEllipsis": "Add to BGM List...",
+      "removeFromList": "Remove from this BGM list",
+      "rename": "Rename List",
+      "delete": "Delete List",
+      "deleteConfirm": "Delete BGM list \"{{name}}\"? Tracks remain in All BGM.",
+      "emptyList": "No BGM tracks in this list yet. Add BGM tracks or assign them here."
+    },
+    "empty": {
+      "title": "Set up your Stream Mode Intermission BGM",
+      "description": "Import ambient tracks or background loops once — KHelper plays them automatically between songs in Stream Mode without mixing them into your singing queue or history."
+    },
+    "switchConfirm": {
+      "title": "Switch Intermission BGM List?",
+      "message": "Intermission BGM is currently playing. Switch now to \"{{name}}\"?",
+      "confirm": "Switch List"
+    },
+    "disk": {
+      "pauseTooltip": "Pause intermission BGM",
+      "resumeTooltip": "Resume intermission BGM",
+      "switchToManualTooltip": "Auto BGM enabled — click to switch to Manual",
+      "switchToAutoTooltip": "Manual BGM mode — click to switch to Auto"
+    },
+    "popup": {
+      "title": "Intermission BGM",
+      "toggleModeHint": "Click to toggle Auto / Manual mode",
+      "activeList": "Active BGM List",
+      "noTracksInList": "No tracks in active list",
+      "readyBetweenSongs": "Ready during intermission",
+      "singingInProgress": "Singing in progress (pauses BGM)",
+      "skipNext": "Next BGM track",
+      "volumeRatio": "BGM Volume Ratio",
+      "manageBgm": "Manage Intermission BGM →"
+    },
+    "mode": {
+      "auto": "Auto",
+      "manual": "Manual"
     }
   }
 }

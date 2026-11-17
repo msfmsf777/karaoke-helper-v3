@@ -35,7 +35,8 @@
       "separation": "ボーカル分離",
       "storage": "保存先",
       "privacy": "プライバシー",
-      "updates": "アップデート"
+      "updates": "アップデート",
+      "bgm": "待機 BGM"
     },
     "language": {
       "title": "インターフェース言語",
@@ -241,6 +242,30 @@
       "stopTest": "テストの停止",
       "startTest": "テストの開始",
       "saveApply": "保存して適用"
+    },
+    "bgm": {
+      "title": "配信待機 BGM（配信モード専用）",
+      "description": "配信モードの曲間待機中に自動でBGMを再生します。BGMライブラリは歌唱キューや履歴とは完全に分離されています。",
+      "modeLabel": "再生トリガー",
+      "modeAuto": "自動（配信モードの曲間に自動再生）",
+      "modeManual": "手動（プレーヤー右下のディスクで操作）",
+      "orderLabel": "再生順序",
+      "orderRandom": "シャッフル",
+      "orderSequential": "順番に再生",
+      "orderRepeatOne": "1曲リピート",
+      "resumeLabel": "待機再開時の動作",
+      "resumePosition": "前回の停止位置から再開",
+      "resumeNextTrack": "次の曲へスキップ",
+      "resumeRestartTrack": "最初から再生し直す",
+      "outputRouteLabel": "音声出力先",
+      "routeBoth": "歌唱出力と同じ（両出力）",
+      "routeStream": "配信出力のみ",
+      "routeHeadphone": "ヘッドホンのみ",
+      "routeCustom": "その他のデバイス",
+      "customDeviceLabel": "カスタム出力デバイス",
+      "volumeRatioLabel": "BGM 音量比率",
+      "volumeRatioHint": "インスト音量およびラウドネス正規化に連動してスケーリングされます。",
+      "manageLibraryLink": "BGM リストと曲庫を管理 →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "オリジナル",
       "instrumental": "伴奏",
-      "all": "全種類"
+      "all": "全種類",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "オンライン",
@@ -464,7 +490,8 @@
       "playlists": "マイセットリスト",
       "addPlaylist": "セットリストを追加",
       "playlistName": "プレイリスト名",
-      "deletePlaylistConfirm": "このプレイリストを削除しますか?"
+      "deletePlaylistConfirm": "このプレイリストを削除しますか?",
+      "bgm": "待機 BGM"
     },
     "topBar": {
       "searchPlaceholder": "曲/アーティストを検索する",
@@ -1169,6 +1196,71 @@
       "mezzo": "メゾソプラノ (A3~F5)",
       "tenor": "テノール (C3~A4)",
       "baritone": "バリトン (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "すべての BGM",
+    "addBgmButton": "BGM を追加",
+    "subtitle": "{{count}} 曲 ・ 配信モードの曲間待機時のみ再生",
+    "dropToImport": "ドロップして待機 BGM として追加",
+    "previewPlay": "プレビュー再生",
+    "previewBadge": "BGM 試聴",
+    "transformDisabledTooltip": "BGM試聴中は速度・ピッチ調整は無効です",
+    "sidebar": {
+      "searchPlaceholder": "BGMリストや曲名を検索...",
+      "openSettings": "待機 BGM 設定へ",
+      "customLists": "カスタムリスト",
+      "noCustomLists": "カスタムBGMリストがありません。「+」または右クリックで作成できます。",
+      "noSearchMatches": "一致するBGMリストがありません",
+      "matchedSongsHint": "{{count}} 曲一致"
+    },
+    "liveIndicator": {
+      "activeTooltip": "現在の配信待機BGM: {{name}}",
+      "activateTooltip": "「{{name}}」を待機BGMリストに設定",
+      "currentBadge": "現在の待機リスト",
+      "setAsLive": "待機リストに設定"
+    },
+    "playlists": {
+      "emptyMenu": "カスタムBGMリストがありません",
+      "newNamePlaceholder": "リスト名...",
+      "create": "新規 BGM リスト",
+      "addToList": "BGM リストに追加",
+      "addToListEllipsis": "BGM リストに追加...",
+      "removeFromList": "このリストから削除",
+      "rename": "リスト名を変更",
+      "delete": "リストを削除",
+      "deleteConfirm": "BGMリスト「{{name}}」を削除しますか？曲自体は「すべてのBGM」に残ります。",
+      "emptyList": "このBGMリストにはまだ曲がありません。"
+    },
+    "empty": {
+      "title": "配信待機 BGM を設定しましょう",
+      "description": "BGMトラックを追加すると、配信モードの曲間待機中に自動でフェードイン再生されます。歌唱キューや再生履歴には混ざりません。"
+    },
+    "switchConfirm": {
+      "title": "待機 BGM リストを切り替えますか？",
+      "message": "現在BGM再生中です。すぐに「{{name}}」へ切り替えますか？",
+      "confirm": "切り替える"
+    },
+    "disk": {
+      "pauseTooltip": "待機 BGM を一時停止",
+      "resumeTooltip": "待機 BGM を再開",
+      "switchToManualTooltip": "自動再生中 — クリックで手動へ切替",
+      "switchToAutoTooltip": "手動モード — クリックで自動へ切替"
+    },
+    "popup": {
+      "title": "待機 BGM",
+      "toggleModeHint": "クリックで自動 / 手動を切替",
+      "activeList": "使用中の BGM リスト",
+      "noTracksInList": "リストに曲がありません",
+      "readyBetweenSongs": "曲間待機中",
+      "singingInProgress": "歌唱中（次の曲間で動作）",
+      "skipNext": "次の BGM へ",
+      "volumeRatio": "BGM 音量比率",
+      "manageBgm": "待機 BGM を管理 →"
+    },
+    "mode": {
+      "auto": "自動",
+      "manual": "手動"
     }
   }
 }

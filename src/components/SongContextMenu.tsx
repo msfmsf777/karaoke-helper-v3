@@ -7,6 +7,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import { useLibrary } from '../contexts/LibraryContext';
 import EditSongDialog from './EditSongDialog';
 import AddToPlaylistMenu from './AddToPlaylistMenu';
+import AddToBgmPlaylistMenu from './AddToBgmPlaylistMenu';
 
 // Icons
 import PlayMenuIcon from '../assets/icons/play_menu.svg';
@@ -32,10 +33,11 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
     const { t } = useTranslation();
     const menuRef = useRef<HTMLDivElement>(null);
     const playlistItemRef = useRef<HTMLDivElement>(null);
-    const { playImmediate, addToQueue, queue, removeFromQueue } = useQueue();
+    const { playImmediate, previewBgm, addToQueue, queue, removeFromQueue } = useQueue();
     const { isFavorite, toggleFavorite, cleanupSong } = useUserData();
     const { requestSeparation } = useSeparationEnv();
     const { deleteSong } = useLibrary();
+    const isBgm = song.type === 'BGM';
 
     const [activeSubmenu, setActiveSubmenu] = useState<'playlist' | 'separation' | null>(null);
     const [showEditDialog, setShowEditDialog] = useState(false);
@@ -130,7 +132,11 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
     };
 
     const handlePlay = () => {
-        playImmediate(song.id);
+        if (isBgm) {
+            void previewBgm(song.id);
+        } else {
+            playImmediate(song.id);
+        }
         onClose();
     };
 
@@ -191,31 +197,35 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={PlayMenuIcon} alt="" style={iconStyle} />
-                <span>{t('common.play')}</span>
+                <span>{isBgm ? t('bgm.previewPlay') : t('common.play')}</span>
             </div>
-            <div
-                style={itemStyle}
-                onClick={handleAddToQueue}
-                onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={QueueAddIcon} alt="" style={iconStyle} />
-                <span>{t('songList.addToQueue')}</span>
-            </div>
+            {!isBgm && (
+                <div
+                    style={itemStyle}
+                    onClick={handleAddToQueue}
+                    onMouseEnter={clearSubmenu}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                    <img src={QueueAddIcon} alt="" style={iconStyle} />
+                    <span>{t('songList.addToQueue')}</span>
+                </div>
+            )}
 
             <div style={separatorStyle} />
 
-            <div
-                style={itemStyle}
-                onClick={handleToggleFavorite}
-                onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon} alt="" style={{ ...iconStyle, color: isFavorite(song.id) ? 'var(--primary-color)' : undefined }} />
-                <span>{isFavorite(song.id) ? t('songManagement.removeFavorite') : t('songManagement.addFavorite')}</span>
-            </div>
+            {!isBgm && (
+                <div
+                    style={itemStyle}
+                    onClick={handleToggleFavorite}
+                    onMouseEnter={clearSubmenu}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                    <img src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon} alt="" style={{ ...iconStyle, color: isFavorite(song.id) ? 'var(--primary-color)' : undefined }} />
+                    <span>{isFavorite(song.id) ? t('songManagement.removeFavorite') : t('songManagement.addFavorite')}</span>
+                </div>
+            )}
 
             <div
                 ref={playlistItemRef}
@@ -225,21 +235,29 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={PlaylistItemIcon} alt="" style={iconStyle} />
-                <span style={{ flex: 1 }}>{t('songManagement.addToPlaylistEllipsis')}</span>
+                <span style={{ flex: 1 }}>{isBgm ? t('bgm.playlists.addToListEllipsis') : t('songManagement.addToPlaylistEllipsis')}</span>
                 <span style={{ fontSize: '10px', opacity: 0.5 }}>▶</span>
 
                 {activeSubmenu === 'playlist' && (
-                    <AddToPlaylistMenu
-                        songId={song.id}
-                        position={playlistMenuPosition}
-                        onClose={() => setActiveSubmenu(null)}
-                    />
+                    isBgm ? (
+                        <AddToBgmPlaylistMenu
+                            songId={song.id}
+                            position={playlistMenuPosition}
+                            onClose={() => setActiveSubmenu(null)}
+                        />
+                    ) : (
+                        <AddToPlaylistMenu
+                            songId={song.id}
+                            position={playlistMenuPosition}
+                            onClose={() => setActiveSubmenu(null)}
+                        />
+                    )
                 )}
             </div>
 
             <div style={separatorStyle} />
 
-            {song.type === '原曲' && (
+            {!isBgm && song.type === '原曲' && (
                 <>
                     {(() => {
                         const isSeparated = song.audio_status === 'separated';
@@ -319,21 +337,23 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 </>
             )}
 
-            <div
-                style={itemStyle}
-                onClick={() => {
-                    if (onEditLyrics) {
-                        onEditLyrics(song);
-                        onClose();
-                    }
-                }}
-                onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={LyricsIcon} alt="" style={iconStyle} />
-                <span>{t('songManagement.editLyrics')}</span>
-            </div>
+            {!isBgm && (
+                <div
+                    style={itemStyle}
+                    onClick={() => {
+                        if (onEditLyrics) {
+                            onEditLyrics(song);
+                            onClose();
+                        }
+                    }}
+                    onMouseEnter={clearSubmenu}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                    <img src={LyricsIcon} alt="" style={iconStyle} />
+                    <span>{t('songManagement.editLyrics')}</span>
+                </div>
+            )}
             <div
                 style={itemStyle}
                 onClick={handleEditDetails}

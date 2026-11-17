@@ -27,6 +27,7 @@ export interface DownloadJob {
     updatedAt: string;
     songId?: string; // ID of the created song in library
     analyticsTarget?: 'original' | 'instrumental' | 'custom';
+    bgmPlaylistId?: string;
 }
 
 // --- Constants & Config ---
@@ -330,7 +331,8 @@ class DownloadJobManager {
         type: SongType = '原曲',
         lyricsText?: string,
         lyricsLrc?: string,
-        analyticsTarget: 'original' | 'instrumental' | 'custom' = type === '伴奏' ? 'instrumental' : 'original'
+        analyticsTarget: 'original' | 'instrumental' | 'custom' = (type === '伴奏' || type === 'BGM') ? 'instrumental' : 'original',
+        bgmPlaylistId?: string
     ) {
         // 1. Create preliminary job IMMEDIATELY so UI sees it right away
         const preliminaryId = Date.now().toString();
@@ -344,6 +346,7 @@ class DownloadJobManager {
             lyricsText,
             lyricsLrc,
             analyticsTarget,
+            bgmPlaylistId,
             status: 'queued',
             progress: 0,
             createdAt: new Date().toISOString(),
@@ -582,7 +585,7 @@ class DownloadJobManager {
             void trackAnalytics({
                 type: 'Feature.DownloadFinished',
                 result: 'success',
-                target: job.analyticsTarget ?? (job.type === '伴奏' ? 'instrumental' : 'original'),
+                target: job.analyticsTarget ?? ((job.type === '伴奏' || job.type === 'BGM') ? 'instrumental' : 'original'),
                 durationBucket: durationBucketFromMilliseconds(Date.now() - new Date(job.createdAt).getTime()),
             });
 
@@ -599,7 +602,7 @@ class DownloadJobManager {
             void trackAnalytics({
                 type: 'Feature.DownloadFinished',
                 result: 'failure',
-                target: job.analyticsTarget ?? (job.type === '伴奏' ? 'instrumental' : 'original'),
+                target: job.analyticsTarget ?? ((job.type === '伴奏' || job.type === 'BGM') ? 'instrumental' : 'original'),
                 durationBucket: durationBucketFromMilliseconds(Date.now() - new Date(job.createdAt).getTime()),
                 failureCategory: categorizeAnalyticsFailure(err),
             });

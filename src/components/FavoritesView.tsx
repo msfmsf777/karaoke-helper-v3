@@ -18,7 +18,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({ onOpenLyrics }) => {
     const favoriteSongs = useMemo(() => {
         return favorites
             .map(id => getSongById(id))
-            .filter(song => song !== undefined) as SongMeta[];
+            .filter((song): song is SongMeta => song !== undefined && song.type !== 'BGM');
     }, [favorites, getSongById]);
 
     return (

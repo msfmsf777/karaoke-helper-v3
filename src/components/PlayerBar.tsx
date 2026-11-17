@@ -10,6 +10,9 @@ import VolumeControlPopup from './VolumeControlPopup';
 import ScrollingText from './ScrollingText';
 import FitText from './FitText';
 import AddToPlaylistMenu from './AddToPlaylistMenu';
+import AddToBgmPlaylistMenu from './AddToBgmPlaylistMenu';
+import BgmHoverPopup from './BgmHoverPopup';
+import { bgmController, useBgmControllerState } from '../audio/bgmController';
 import ModeSelector from './ModeSelector';
 import ArtworkTile from './ArtworkTile';
 import { useEnsureYoutubeThumbnail } from '../hooks/useEnsureYoutubeThumbnail';
@@ -37,6 +40,8 @@ type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | string;
 interface PlayerBarProps {
   currentView: View;
   onViewChange: (view: View) => void;
+  onExitStream?: () => void;
+  onOpenBgm?: () => void;
   onPlayPause: () => void;
   onSeek: (seconds: number) => void;
   isPlaying: boolean;
@@ -49,6 +54,8 @@ interface PlayerBarProps {
 const PlayerBar: React.FC<PlayerBarProps> = ({
   currentView,
   onViewChange,
+  onExitStream,
+  onOpenBgm,
   onPlayPause,
   onSeek,
   isPlaying,
@@ -58,7 +65,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   onToggleQueue,
 }) => {
   const { t } = useTranslation();
-  const { playNext, playPrev, currentSongId, playbackMode, setPlaybackMode, isStreamWaiting, isPlaybackLoading, queue, currentIndex } = useQueue();
+  const { playNext, playPrev, currentSongId, playbackMode, setPlaybackMode, isStreamWaiting, isPlaybackLoading, isPreviewingBgm, queue, currentIndex } = useQueue();
   const { getSongById, updateSong } = useLibrary();
   const initialVolumes = loadVolumePreferences() ?? { streamVolume: 0.8, headphoneVolume: 1 };
 
@@ -68,7 +75,9 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   
   const currentSong = currentSongId ? getSongById(currentSongId) : null;
   const isStreaming = currentSong?.audio_status === 'streaming';
+  const isBgmTrack = currentSong?.type === 'BGM' || isPreviewingBgm;
   const isControlsDisabled = !currentSongId || isStreaming;
+  const isTransformDisabled = isControlsDisabled || isBgmTrack;
   const remoteArtworkUrl = (() => {
     if (!isStreaming || currentSong?.source.kind !== 'youtube') return undefined;
     return currentSong.thumbnailUrl || `https://i.ytimg.com/vi/${currentSong.source.youtubeId}/hqdefault.jpg`;
@@ -90,8 +99,37 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   const [isHovered, setIsHovered] = useState(false);
   const [backingVolume, setBackingVolume] = useState(() => Math.round(initialVolumes.streamVolume * 100));
   const [vocalVolume, setVocalVolume] = useState(() => Math.round(initialVolumes.headphoneVolume * 100));
-  const { isFavorite, toggleFavorite } = useUserData();
+  const { isFavorite, toggleFavorite, bgmSettings, updateBgmSettings } = useUserData();
+  const bgmRuntime = useBgmControllerState();
   const [showModeSelector, setShowModeSelector] = useState(false);
+  const [showBgmPopup, setShowBgmPopup] = useState(false);
+  const bgmHoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const openBgmPopup = useCallback(() => {
+    if (bgmHoverTimeoutRef.current) {
+      clearTimeout(bgmHoverTimeoutRef.current);
+      bgmHoverTimeoutRef.current = null;
+    }
+    setShowBgmPopup(true);
+  }, []);
+
+  const scheduleCloseBgmPopup = useCallback(() => {
+    if (bgmHoverTimeoutRef.current) {
+      clearTimeout(bgmHoverTimeoutRef.current);
+    }
+    bgmHoverTimeoutRef.current = setTimeout(() => {
+      setShowBgmPopup(false);
+      bgmHoverTimeoutRef.current = null;
+    }, 160);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bgmHoverTimeoutRef.current) {
+        clearTimeout(bgmHoverTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // ... (rest of state logic)
 
@@ -257,7 +295,11 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
 
   const handleLiveToggle = () => {
     if (currentView === 'stream') {
-      onViewChange('library');
+      if (onExitStream) {
+        onExitStream();
+      } else {
+        onViewChange('library');
+      }
     } else {
       onViewChange('stream');
     }
@@ -325,6 +367,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
     >
       <style>{`
         @keyframes khelperPlaybackLoadingRing {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes khelperBgmDiskSpin {
           from { transform: rotate(0deg); }
           to { transform: rotate(360deg); }
         }
@@ -405,22 +451,36 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                     {t('shell.player.cloudStreaming')}
                   </div>
                 )}
-                <img
-                  src={isFavorite(currentSongId) ? FavoritesFilledIcon : FavoritesIcon}
-                  alt="Favorite"
-                  style={{
-                    width: '20px',
-                    height: '20px',
-                    cursor: 'pointer',
-                    color: isFavorite(currentSongId) ? 'var(--primary-color)' : '#b3b3b3',
-                    opacity: 0.8,
-                    transition: 'opacity 0.2s'
-                  }}
-                  onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-                  onMouseLeave={(e) => e.currentTarget.style.opacity = '0.8'}
-                  onClick={() => toggleFavorite(currentSongId)}
-                  title={isFavorite(currentSongId) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
-                />
+                {isBgmTrack && (
+                  <div
+                    style={{
+                      display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      backgroundColor: 'rgba(29, 185, 84, 0.16)', color: 'var(--accent-color)',
+                      fontSize: '10px', fontWeight: 700, padding: '2px 6px',
+                      borderRadius: '4px', border: '1px solid rgba(29, 185, 84, 0.35)'
+                    }}
+                  >
+                    {t('bgm.previewBadge')}
+                  </div>
+                )}
+                {!isBgmTrack && (
+                  <img
+                    src={isFavorite(currentSongId) ? FavoritesFilledIcon : FavoritesIcon}
+                    alt="Favorite"
+                    style={{
+                      width: '20px',
+                      height: '20px',
+                      cursor: 'pointer',
+                      color: isFavorite(currentSongId) ? 'var(--primary-color)' : '#b3b3b3',
+                      opacity: 0.8,
+                      transition: 'opacity 0.2s'
+                    }}
+                    onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
+                    onMouseLeave={(e) => e.currentTarget.style.opacity = '0.8'}
+                    onClick={() => toggleFavorite(currentSongId)}
+                    title={isFavorite(currentSongId) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
+                  />
+                )}
                 <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                   <img
                     src={AddIcon}
@@ -439,17 +499,28 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                       setPlaylistPopupPosition({ x: rect.left, y: rect.top });
                       setShowPlaylistPopup(true);
                     }}
-                    title={t('shell.topBar.addToPlaylist')}
+                    title={isBgmTrack ? t('bgm.playlists.addToList') : t('shell.topBar.addToPlaylist')}
                   />
                   {showPlaylistPopup && currentSongId && (
-                    <AddToPlaylistMenu
-                      songId={currentSongId}
-                      position={{
-                        x: playlistPopupPosition.x,
-                        y: playlistPopupPosition.y
-                      }}
-                      onClose={() => setShowPlaylistPopup(false)}
-                    />
+                    isBgmTrack ? (
+                      <AddToBgmPlaylistMenu
+                        songId={currentSongId}
+                        position={{
+                          x: playlistPopupPosition.x,
+                          y: playlistPopupPosition.y
+                        }}
+                        onClose={() => setShowPlaylistPopup(false)}
+                      />
+                    ) : (
+                      <AddToPlaylistMenu
+                        songId={currentSongId}
+                        position={{
+                          x: playlistPopupPosition.x,
+                          y: playlistPopupPosition.y
+                        }}
+                        onClose={() => setShowPlaylistPopup(false)}
+                      />
+                    )
                   )}
                 </div>
               </>
@@ -615,8 +686,79 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             </button>
           </div>
 
-          {/* Right Balance: Spacer */}
-          <div style={{ width: '36px', height: '36px' }} />
+          {/* Right Balance: Intermission BGM Disk (Stream Mode only) or Spacer */}
+          {playbackMode === 'stream' ? (() => {
+            const isAuto = bgmSettings.mode === 'auto';
+            const diskAccent = isAuto ? 'var(--accent-color)' : '#8e8e93';
+            const diskTitle = isStreamWaiting
+              ? (bgmRuntime.isPlaying ? t('bgm.disk.pauseTooltip') : t('bgm.disk.resumeTooltip'))
+              : (isAuto ? t('bgm.disk.switchToManualTooltip') : t('bgm.disk.switchToAutoTooltip'));
+
+            return (
+              <div
+                style={{ position: 'relative', width: '36px', height: '36px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                onMouseEnter={openBgmPopup}
+                onMouseLeave={scheduleCloseBgmPopup}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (isStreamWaiting) {
+                      void bgmController.togglePlayPause();
+                    } else {
+                      updateBgmSettings({ mode: isAuto ? 'manual' : 'auto' });
+                    }
+                  }}
+                  title={diskTitle}
+                  aria-label={diskTitle}
+                  style={{
+                    width: '36px',
+                    height: '36px',
+                    padding: 0,
+                    border: 'none',
+                    borderRadius: '50%',
+                    background: 'transparent',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    style={{
+                      animation: bgmRuntime.isPlaying ? 'khelperBgmDiskSpin 3.6s linear infinite' : 'none',
+                      transition: 'filter 0.2s ease',
+                      filter: bgmRuntime.isPlaying && isAuto ? 'drop-shadow(0 0 6px rgba(29, 185, 84, 0.45))' : 'none',
+                    }}
+                  >
+                    <circle cx="16" cy="16" r="14" fill="#181818" stroke={diskAccent} strokeWidth="1.75" />
+                    <circle cx="16" cy="16" r="10.2" stroke={diskAccent} strokeOpacity="0.32" strokeWidth="1" />
+                    <circle cx="16" cy="16" r="6.5" fill={diskAccent} fillOpacity="0.16" stroke={diskAccent} strokeWidth="1" />
+                    <path
+                      d="M17.5 11.2v6.6a2.1 2.1 0 1 1-1.4-1.98v-5.7l4-.85v2l-2.6.55Z"
+                      fill={diskAccent}
+                    />
+                  </svg>
+                </button>
+                {showBgmPopup && (
+                  <BgmHoverPopup
+                    onOpenBgmView={() => {
+                      setShowBgmPopup(false);
+                      onOpenBgm?.();
+                    }}
+                    onMouseEnterPopup={openBgmPopup}
+                    onMouseLeavePopup={scheduleCloseBgmPopup}
+                  />
+                )}
+              </div>
+            );
+          })() : (
+            <div style={{ width: '36px', height: '36px' }} />
+          )}
 
         </div>
         <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -645,13 +787,13 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
         <div style={{ position: 'relative', top: '-4px' }}>
           <button
             onClick={() => { setShowSpeedPopup(!showSpeedPopup); setShowPitchPopup(false); }}
-            title={isStreaming ? t('shell.player.speedDisabledTooltip') : t('shell.player.speedTooltip')}
+            title={isStreaming ? t('shell.player.speedDisabledTooltip') : isBgmTrack ? t('bgm.transformDisabledTooltip') : t('shell.player.speedTooltip')}
             style={{
-              background: showSpeedPopup ? '#333' : 'transparent',
+              background: showSpeedPopup && !isTransformDisabled ? '#333' : 'transparent',
               border: 'none',
               borderRadius: '4px',
               color: '#ccc',
-              cursor: isControlsDisabled ? 'not-allowed' : 'pointer',
+              cursor: isTransformDisabled ? 'not-allowed' : 'pointer',
               width: '48px', // Slightly wider for comfort
               height: '48px',
               display: 'flex',
@@ -660,10 +802,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               justifyContent: 'center',
               fontSize: '12px',
               transition: 'background-color 0.2s',
-              opacity: isControlsDisabled ? 0.4 : 1,
-              filter: isControlsDisabled ? 'grayscale(100%)' : 'none',
+              opacity: isTransformDisabled ? 0.4 : 1,
+              filter: isTransformDisabled ? 'grayscale(100%)' : 'none',
             }}
-            disabled={isControlsDisabled}
+            disabled={isTransformDisabled}
           >
             <img src={SpeedIcon} alt="Speed" style={{ width: '24px', height: '24px', marginBottom: '2px', display: 'block' }} />
             <FitText
@@ -677,7 +819,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               }}
             />
           </button>
-          {showSpeedPopup && (
+          {showSpeedPopup && !isTransformDisabled && (
             <PlaybackControlPopup
               kind="speed"
               title={t('shell.player.speed')}
@@ -697,13 +839,13 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
         <div style={{ position: 'relative', top: '-4px' }}>
           <button
             onClick={() => { setShowPitchPopup(!showPitchPopup); setShowSpeedPopup(false); }}
-            title={isStreaming ? t('shell.player.pitchDisabledTooltip') : t('shell.player.pitchTooltip')}
+            title={isStreaming ? t('shell.player.pitchDisabledTooltip') : isBgmTrack ? t('bgm.transformDisabledTooltip') : t('shell.player.pitchTooltip')}
             style={{
-              background: showPitchPopup ? '#333' : 'transparent',
+              background: showPitchPopup && !isTransformDisabled ? '#333' : 'transparent',
               border: 'none',
               borderRadius: '4px',
               color: '#ccc',
-              cursor: isControlsDisabled ? 'not-allowed' : 'pointer',
+              cursor: isTransformDisabled ? 'not-allowed' : 'pointer',
               width: '48px',
               height: '48px',
               display: 'flex',
@@ -712,10 +854,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               justifyContent: 'center',
               fontSize: '12px',
               transition: 'background-color 0.2s',
-              opacity: isControlsDisabled ? 0.4 : 1,
-              filter: isControlsDisabled ? 'grayscale(100%)' : 'none',
+              opacity: isTransformDisabled ? 0.4 : 1,
+              filter: isTransformDisabled ? 'grayscale(100%)' : 'none',
             }}
-            disabled={isControlsDisabled}
+            disabled={isTransformDisabled}
           >
             <img src={PitchIcon} alt="Pitch" style={{ width: '24px', height: '24px', marginBottom: '2px', display: 'block' }} />
             <FitText
@@ -729,7 +871,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               }}
             />
           </button>
-          {showPitchPopup && (
+          {showPitchPopup && !isTransformDisabled && (
             <PlaybackControlPopup
               kind="pitch"
               title={t('shell.player.pitch')}

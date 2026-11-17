@@ -15,8 +15,10 @@ import { UserDataProvider, useUserData } from './contexts/UserDataContext';
 import { UpdaterProvider } from './contexts/UpdaterContext';
 import { SeparationEnvProvider } from './contexts/SeparationEnvContext';
 import { SeparationSetupModal } from './components/SeparationSetupModal';
+import BgmOrchestrator from './components/BgmOrchestrator';
 import SkeletonSongList from './components/skeletons/SkeletonSongList';
 import { acceleratorFromKeyboardEvent, HOTKEY_ACTIONS, HotkeyAction, normalizeAccelerator } from '../shared/hotkeys';
+import { SongType } from './library/songLibrary';
 
 // Lazy load heavy components
 const LyricEditorView = lazy(() => import('./components/LyricEditorView'));
@@ -28,6 +30,7 @@ const HistoryView = lazy(() => import('./components/HistoryView'));
 const PlaylistView = lazy(() => import('./components/PlaylistView'));
 const DownloadManagerView = lazy(() => import('./components/DownloadManagerView'));
 const SearchResultsView = lazy(() => import('./components/SearchResultsView'));
+const BgmView = lazy(() => import('./components/BgmView'));
 
 const AboutPopup = lazy(() => import('./components/AboutPopup'));
 import MiniPlayerSync from './components/MiniPlayer/MiniPlayerSync';
@@ -35,7 +38,14 @@ import AnalyticsConsentModal from './components/AnalyticsConsentModal';
 import UpdatePopup from './components/UpdatePopup';
 import { useButtonTextFit } from './utils/useButtonTextFit';
 
-type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | 'download-manager' | 'settings' | string;
+type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | 'bgm' | 'download-manager' | 'settings' | string;
+
+interface AddSongWizardState {
+  isOpen: boolean;
+  defaultType?: SongType;
+  targetBgmPlaylistId?: string;
+  preloadedFiles?: string[];
+}
 
 function AppContent() {
   const { t } = useTranslation();
@@ -46,22 +56,36 @@ function AppContent() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [showQueuePanel, setShowQueuePanel] = useState(false);
-  const [showAddSongWizard, setShowAddSongWizard] = useState(false);
+  const [addSongWizardState, setAddSongWizardState] = useState<AddSongWizardState>({ isOpen: false });
   const [showAboutPopup, setShowAboutPopup] = useState(false);
   const [outputDevices, setOutputDevices] = useState({
     streamDeviceId: null as string | null,
     headphoneDeviceId: null as string | null,
   });
   const [lyricsEditorSongId, setLyricsEditorSongId] = useState<string | null>(null);
-  const [settingsFocusRequest, setSettingsFocusRequest] = useState<{ section: 'overlayTemplates'; token: number } | null>(null);
+  const [settingsFocusRequest, setSettingsFocusRequest] = useState<{ section: 'overlayTemplates' | 'bgm'; token: number } | null>(null);
   // Navigation Blocking State
   const [isLyricsDirty, setIsLyricsDirty] = useState(false);
   const [pendingView, setPendingView] = useState<View | null>(null);
 
   const mainContentRef = useRef<HTMLDivElement>(null);
   const streamModeReportedRef = useRef(false);
+  const returnViewBeforeStreamRef = useRef<View>('library');
+  const streamOpenedSettingsRef = useRef(false);
 
-  const { currentSongId, playNext, playPrev, playQueueIndex, queue, currentIndex, isStreamWaiting, isPlaybackLoading, playbackMode } = useQueue();
+  const {
+    currentSongId,
+    playNext,
+    playPrev,
+    playQueueIndex,
+    queue,
+    currentIndex,
+    isStreamWaiting,
+    isPlaybackLoading,
+    isPreviewingBgm,
+    exitBgmPreview,
+    playbackMode,
+  } = useQueue();
   const { getSongById } = useLibrary();
   const { hotkeys } = useUserData();
   const [focusSearchRequest, setFocusSearchRequest] = useState(0);
@@ -149,14 +173,15 @@ function AppContent() {
   }, []);
 
   // Lyrics overlays need frequent playback time updates, but not the full queue payload.
+  // Never leak ephemeral BGM previews to OBS overlays.
   useEffect(() => {
     window.api.sendOverlayUpdate({
       type: 'playback',
-      songId: currentTrack?.id ?? '',
-      currentTime,
-      isPlaying
+      songId: isPreviewingBgm ? '' : (currentTrack?.id ?? ''),
+      currentTime: isPreviewingBgm ? 0 : currentTime,
+      isPlaying: isPreviewingBgm ? false : isPlaying
     });
-  }, [currentTrack, currentTime, isPlaying]);
+  }, [currentTrack, currentTime, isPlaying, isPreviewingBgm]);
 
   // Setlist overlays only need queue/current-index/waiting updates.
   useEffect(() => {
@@ -233,7 +258,7 @@ function AppContent() {
         setFocusSearchRequest((value) => value + 1);
         break;
       case 'toggleStreamMode':
-        handleViewChange(isStreamMode ? 'library' : 'stream');
+        handleViewChange(isStreamMode ? (returnViewBeforeStreamRef.current || 'library') : 'stream');
         break;
       case 'instrumentalVolumeUp':
         adjustTrackVolume('instrumental', 0.05);
@@ -290,11 +315,26 @@ function AppContent() {
   const handleViewChange = (newView: View, force = false) => {
     // Intercept navigation if lyrics are dirty
     if (!force && currentView === 'lyrics' && isLyricsDirty && newView !== 'lyrics') {
+      if (isStreamMode) {
+        setIsStreamMode(false);
+        setTimeout(() => {
+          setRenderStreamView(false);
+        }, 500);
+      }
       setPendingView(newView);
       return;
     }
 
+    if (newView === 'lyrics' && isPreviewingBgm) {
+      void exitBgmPreview(true);
+    }
+
     if (newView === 'stream') {
+      if (streamOpenedSettingsRef.current) {
+        streamOpenedSettingsRef.current = false;
+      } else if (!isStreamMode) {
+        returnViewBeforeStreamRef.current = currentView;
+      }
       if (!streamModeReportedRef.current) {
         streamModeReportedRef.current = true;
         void window.khelper?.analytics.track({ type: 'Feature.StreamModeEntered' });
@@ -305,6 +345,7 @@ function AppContent() {
         setIsStreamMode(true);
       });
     } else {
+      streamOpenedSettingsRef.current = false;
       streamModeReportedRef.current = false;
       if (isStreamMode) {
         // Exiting stream mode
@@ -358,10 +399,15 @@ function AppContent() {
     setPendingView(null);
   };
 
+  const handleExitStreamMode = () => {
+    handleViewChange(returnViewBeforeStreamRef.current || 'library');
+  };
+
   const handleOpenSettings = () => {
     if (currentView === 'settings') {
       handleViewChange(previousView);
     } else {
+      streamOpenedSettingsRef.current = false;
       setPreviousView(currentView);
       handleViewChange('settings');
     }
@@ -369,7 +415,25 @@ function AppContent() {
 
   const handleOpenOverlaySettings = () => {
     setSettingsFocusRequest({ section: 'overlayTemplates', token: Date.now() });
-    setPreviousView(isStreamMode ? 'library' : currentView);
+    if (isStreamMode) {
+      streamOpenedSettingsRef.current = true;
+      setPreviousView('stream');
+    } else {
+      streamOpenedSettingsRef.current = false;
+      setPreviousView(currentView === 'settings' ? previousView : currentView);
+    }
+    handleViewChange('settings');
+  };
+
+  const handleOpenBgmSettings = () => {
+    setSettingsFocusRequest({ section: 'bgm', token: Date.now() });
+    if (isStreamMode) {
+      streamOpenedSettingsRef.current = true;
+      setPreviousView('stream');
+    } else {
+      streamOpenedSettingsRef.current = false;
+      setPreviousView(currentView === 'settings' ? previousView : currentView);
+    }
     handleViewChange('settings');
   };
 
@@ -378,7 +442,8 @@ function AppContent() {
     const removeListener = window.khelper?.navigation.onNavigate((view) => {
       if (view === 'settings') {
         if (currentView !== 'settings') {
-          setPreviousView(currentView);
+          streamOpenedSettingsRef.current = isStreamMode;
+          setPreviousView(isStreamMode ? 'stream' : currentView);
           handleViewChange('settings');
         }
       } else {
@@ -386,12 +451,12 @@ function AppContent() {
       }
     });
     return () => removeListener?.();
-  }, [currentView]);
+  }, [currentView, isStreamMode]);
 
   const openLyricsView = (songId?: string | null) => {
     if (songId !== undefined) {
       setLyricsEditorSongId(songId);
-    } else if (currentTrack?.id) {
+    } else if (currentTrack?.id && !isPreviewingBgm) {
       setLyricsEditorSongId(currentTrack.id);
     }
     handleViewChange('lyrics');
@@ -424,7 +489,19 @@ function AppContent() {
               return (
                 <LibraryView
                   onOpenLyrics={handleOpenLyrics}
-                  onOpenAddSong={() => setShowAddSongWizard(true)}
+                  onOpenAddSong={() => setAddSongWizardState({ isOpen: true })}
+                />
+              );
+            case 'bgm':
+              return (
+                <BgmView
+                  onOpenAddBgm={(targetPlaylistId, preloadedFiles) => setAddSongWizardState({
+                    isOpen: true,
+                    defaultType: 'BGM',
+                    targetBgmPlaylistId: targetPlaylistId,
+                    preloadedFiles,
+                  })}
+                  onOpenBgmSettings={handleOpenBgmSettings}
                 />
               );
             case 'download-manager':
@@ -432,7 +509,7 @@ function AppContent() {
             case 'lyrics':
               return (
                 <LyricEditorView
-                  activeSongId={currentTrack?.id}
+                  activeSongId={isPreviewingBgm ? undefined : currentTrack?.id}
                   initialSongId={lyricsEditorSongId}
                   onSongSelectedChange={(songId) => setLyricsEditorSongId(songId)}
                   isPlaying={isPlaying}
@@ -451,6 +528,10 @@ function AppContent() {
               return (
                 <SettingsView
                   onBack={() => handleViewChange(previousView)}
+                  onOpenBgm={() => {
+                    streamOpenedSettingsRef.current = false;
+                    handleViewChange('bgm');
+                  }}
                   streamDeviceId={outputDevices.streamDeviceId}
                   headphoneDeviceId={outputDevices.headphoneDeviceId}
                   onChangeDevice={handleDeviceChange}
@@ -462,7 +543,7 @@ function AppContent() {
             case 'history':
               return <HistoryView onOpenLyrics={handleOpenLyrics} />;
             default:
-              return <LibraryView onOpenAddSong={() => setShowAddSongWizard(true)} />;
+              return <LibraryView onOpenAddSong={() => setAddSongWizardState({ isOpen: true })} />;
           }
         })()}
       </Suspense>
@@ -552,6 +633,11 @@ function AppContent() {
       <PlayerBar
         currentView={isStreamMode ? 'stream' : currentView}
         onViewChange={handleViewChange}
+        onExitStream={handleExitStreamMode}
+        onOpenBgm={() => {
+          streamOpenedSettingsRef.current = false;
+          handleViewChange('bgm');
+        }}
         onPlayPause={handlePlayPause}
         onSeek={handleSeek}
         currentTime={currentTime}
@@ -567,10 +653,17 @@ function AppContent() {
         onToggleQueue={() => setShowQueuePanel((prev) => !prev)}
       />
 
-      {/* Global Modals */}
+      {/* Global Modals & Intermission BGM Coordinator */}
+      <BgmOrchestrator outputDevices={outputDevices} />
       <QueuePanel isOpen={showQueuePanel} onClose={() => setShowQueuePanel(false)} />
-      {showAddSongWizard && (
-        <AddSongSidebar isOpen={showAddSongWizard} onClose={() => setShowAddSongWizard(false)} />
+      {addSongWizardState.isOpen && (
+        <AddSongSidebar
+          isOpen={addSongWizardState.isOpen}
+          defaultType={addSongWizardState.defaultType}
+          targetBgmPlaylistId={addSongWizardState.targetBgmPlaylistId}
+          preloadedFiles={addSongWizardState.preloadedFiles}
+          onClose={() => setAddSongWizardState({ isOpen: false })}
+        />
       )}
       <Suspense fallback={null}>
         <MiniPlayerSync />

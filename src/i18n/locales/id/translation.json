@@ -35,7 +35,8 @@
       "separation": "Pemisahan Vokal",
       "storage": "Penyimpanan",
       "privacy": "Privasi",
-      "updates": "Pembaruan"
+      "updates": "Pembaruan",
+      "bgm": "BGM Jeda"
     },
     "language": {
       "title": "Bahasa Antarmuka",
@@ -241,6 +242,30 @@
       "runInBackground": "Jalankan di Latar Belakang",
       "cancelMigration": "Batalkan Migrasi",
       "done": "Selesai"
+    },
+    "bgm": {
+      "title": "BGM Jeda Live (Khusus Mode Siaran)",
+      "description": "Putar musik latar otomatis saat jeda antar lagu di Mode Siaran. Pustaka BGM terpisah dari antrean nyanyi dan riwayat.",
+      "modeLabel": "Mode Pemicu",
+      "modeAuto": "Otomatis (Antar lagu di Mode Siaran)",
+      "modeManual": "Manual (Kontrol dari disk footer)",
+      "orderLabel": "Urutan Putar",
+      "orderRandom": "Acak",
+      "orderSequential": "Berurutan",
+      "orderRepeatOne": "Ulangi Satu",
+      "resumeLabel": "Perilaku Lanjut Jeda",
+      "resumePosition": "Lanjutkan dari posisi terakhir",
+      "resumeNextTrack": "Putar trek berikutnya",
+      "resumeRestartTrack": "Ulang dari awal trek",
+      "outputRouteLabel": "Rute Output Audio",
+      "routeBoth": "Ikuti Output Nyanyi",
+      "routeStream": "Hanya Output Siaran",
+      "routeHeadphone": "Hanya Headphone",
+      "routeCustom": "Perangkat Lain",
+      "customDeviceLabel": "Perangkat Output Kustom",
+      "volumeRatioLabel": "Rasio Volume BGM",
+      "volumeRatioHint": "Diskalakan relatif terhadap volume instrumen dan normalisasi loudness.",
+      "manageLibraryLink": "Kelola Daftar & Pustaka BGM →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "Asli",
       "instrumental": "Instrumental",
-      "all": "Semua tipe"
+      "all": "Semua tipe",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "Daring",
@@ -464,7 +490,8 @@
       "playlists": "Daftar Putar Saya",
       "addPlaylist": "Tambah playlist",
       "playlistName": "Nama Daftar Putar",
-      "deletePlaylistConfirm": "Hapus daftar putar ini?"
+      "deletePlaylistConfirm": "Hapus daftar putar ini?",
+      "bgm": "BGM Jeda"
     },
     "topBar": {
       "searchPlaceholder": "Cari lagu/artis",
@@ -1150,6 +1177,71 @@
       "mezzo": "Mezzo-Sopran (A3~F5)",
       "tenor": "Tenor (C3~A4)",
       "baritone": "Bariton (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "Semua BGM",
+    "addBgmButton": "Tambah BGM",
+    "subtitle": "{{count}} trek ・ Hanya diputar saat jeda Mode Siaran",
+    "dropToImport": "Lepaskan file audio untuk diimpor sebagai BGM Jeda",
+    "previewPlay": "Putar Pratinjau",
+    "previewBadge": "Pratinjau BGM",
+    "transformDisabledTooltip": "Kontrol kecepatan dan nada dinonaktifkan selama pratinjau BGM",
+    "sidebar": {
+      "searchPlaceholder": "Cari daftar atau lagu BGM...",
+      "openSettings": "Pengaturan BGM Jeda",
+      "customLists": "Daftar Kustom",
+      "noCustomLists": "Belum ada daftar BGM. Klik + atau klik kanan untuk membuat.",
+      "noSearchMatches": "Tidak ada daftar BGM yang cocok",
+      "matchedSongsHint": "{{count}} lagu cocok"
+    },
+    "liveIndicator": {
+      "activeTooltip": "Sedang dipakai untuk jeda siaran: {{name}}",
+      "activateTooltip": "Jadikan \"{{name}}\" daftar BGM jeda aktif",
+      "currentBadge": "Daftar Jeda Aktif",
+      "setAsLive": "Aktifkan untuk Live"
+    },
+    "playlists": {
+      "emptyMenu": "Belum ada daftar BGM",
+      "newNamePlaceholder": "Nama daftar...",
+      "create": "Daftar BGM Baru",
+      "addToList": "Tambah ke Daftar BGM",
+      "addToListEllipsis": "Tambah ke Daftar BGM...",
+      "removeFromList": "Hapus dari daftar BGM ini",
+      "rename": "Ubah Nama Daftar",
+      "delete": "Hapus Daftar",
+      "deleteConfirm": "Hapus daftar BGM \"{{name}}\"? Lagu tetap tersimpan di Semua BGM.",
+      "emptyList": "Daftar BGM ini masih kosong."
+    },
+    "empty": {
+      "title": "Siapkan BGM Jeda Siaran Anda",
+      "description": "Impor musik latar untuk diputar otomatis saat menunggu antar lagu di Mode Siaran tanpa mencampur antrean nyanyi Anda."
+    },
+    "switchConfirm": {
+      "title": "Ganti Daftar BGM Jeda?",
+      "message": "BGM jeda sedang diputar. Ganti sekarang ke \"{{name}}\"?",
+      "confirm": "Ganti Daftar"
+    },
+    "disk": {
+      "pauseTooltip": "Jeda BGM antar lagu",
+      "resumeTooltip": "Lanjutkan BGM antar lagu",
+      "switchToManualTooltip": "Mode Otomatis — klik untuk ganti ke Manual",
+      "switchToAutoTooltip": "Mode Manual — klik untuk ganti ke Otomatis"
+    },
+    "popup": {
+      "title": "BGM Jeda",
+      "toggleModeHint": "Klik untuk ubah mode Otomatis / Manual",
+      "activeList": "Daftar BGM Aktif",
+      "noTracksInList": "Tidak ada trek di daftar aktif",
+      "readyBetweenSongs": "Siap saat jeda lagu",
+      "singingInProgress": "Sedang bernyanyi (BGM dijeda)",
+      "skipNext": "Trek BGM berikutnya",
+      "volumeRatio": "Rasio Volume BGM",
+      "manageBgm": "Kelola BGM Jeda →"
+    },
+    "mode": {
+      "auto": "Auto",
+      "manual": "Manual"
     }
   }
 }

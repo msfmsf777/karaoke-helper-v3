@@ -303,7 +303,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const refreshSongs = useCallback(async () => {
         setLoadingSongs(true);
         try {
-            const list = await loadAllSongs();
+            const list = (await loadAllSongs()).filter((s) => s.type !== 'BGM');
             setSongs(list);
             console.log('[Lyrics] Loaded songs for editor', list.length);
         } catch (err) {
@@ -2590,7 +2590,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     song={selectedSong}
                     onClose={async () => {
                         setShowEditSongDialog(false);
-                        const list = await loadAllSongs();
+                        const list = (await loadAllSongs()).filter((s) => s.type !== 'BGM');
                         setSongs(list);
                         const updated = list.find((s) => s.id === selectedSong.id);
                         if (updated) {

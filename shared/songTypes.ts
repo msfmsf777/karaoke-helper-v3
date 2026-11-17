@@ -1,4 +1,4 @@
-export type SongType = '伴奏' | '原曲';
+export type SongType = '伴奏' | '原曲' | 'BGM';
 
 export type AudioStatus =
   | 'streaming'
@@ -91,6 +91,7 @@ export interface DownloadJob {
   updatedAt: string;
   songId?: string;
   analyticsTarget?: 'original' | 'instrumental' | 'custom';
+  bgmPlaylistId?: string;
 }
 
 export interface RubySegment {

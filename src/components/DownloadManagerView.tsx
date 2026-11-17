@@ -12,7 +12,7 @@ interface DownloadManagerViewProps {
 const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics }) => {
     const { t } = useTranslation();
     const [jobs, setJobs] = useState<DownloadJob[]>([]);
-    const { songs } = useLibrary();
+    const { allSongs } = useLibrary();
 
     useEffect(() => {
         // Initial load
@@ -37,8 +37,8 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
     // Map history jobs to SongMeta for SongList
     const historySongs = useMemo(() => {
         return completedJobs.map(job => {
-            // Try to find the actual song in the library
-            const existingSong = songs.find(s => s.id === job.songId);
+            // Try to find the actual song in the library (including BGM tracks)
+            const existingSong = allSongs.find(s => s.id === job.songId);
             if (existingSong) return existingSong;
 
             // Fallback (rare for completed jobs unless song deleted)
@@ -46,7 +46,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                 id: job.songId || `job-${job.id}`,
                 title: job.title,
                 artist: job.artist,
-                type: '原曲',
+                type: job.type || '原曲',
                 audio_status: 'original_only',
                 lyrics_status: 'none',
                 source: { kind: 'youtube', youtubeId: job.youtubeId, originalPath: '' },
@@ -57,7 +57,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                 _jobStatus: job.status
             } as unknown as SongMeta;
         });
-    }, [completedJobs, songs]);
+    }, [completedJobs, allSongs]);
 
     const handleRetry = async (job: DownloadJob) => {
         if (!window.khelper?.downloads) return;
@@ -70,7 +70,8 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                 job.type,
                 job.lyricsText,
                 job.lyricsLrc,
-                job.analyticsTarget
+                job.analyticsTarget,
+                job.bgmPlaylistId
             );
         } catch (err) {
             console.error('Retry failed', err);

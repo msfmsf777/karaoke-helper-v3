@@ -664,11 +664,11 @@ export async function getSeparatedSongPaths(id: string): Promise<{ instrumental:
   const originalPath = getOriginalPath(meta, songDir);
 
   // Logic:
-  // If type is '伴奏' (Accompaniment), ALWAYS use Original for both (effectively unseparated behavior).
+  // If type is '伴奏' or 'BGM', ALWAYS use Original for both (effectively unseparated behavior).
   // If Not Separated, use Original.
   // If Separated, use Instr and Vocal stems.
 
-  const isAccompaniment = meta.type === '伴奏';
+  const isAccompaniment = meta.type === '伴奏' || meta.type === 'BGM';
   const isSeparated = meta.audio_status === 'separated' && meta.instrumental_path && meta.vocal_path;
 
   if (!isAccompaniment && isSeparated) {

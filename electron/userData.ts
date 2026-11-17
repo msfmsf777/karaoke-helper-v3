@@ -6,6 +6,7 @@ import { SongListViewConfigs, mergeSongListViewConfigs } from '../shared/songLis
 import { OverlayTemplatesConfig, mergeOverlayTemplatesConfig } from '../shared/overlayTemplates';
 import { SupportedLanguage, normalizeLanguage } from '../shared/i18n';
 import { AnalyticsSettings, createDefaultAnalyticsSettings, normalizeAnalyticsSettings } from '../shared/analytics';
+import { type BgmSettings, DEFAULT_BGM_SETTINGS, normalizeBgmSettings } from '../shared/bgm';
 import type { UserVocalRange } from '../shared/vocalRange';
 
 export interface UserData {
@@ -89,6 +90,7 @@ function createDefaultSettings(): UserSettings {
         volumeNormalization: true,
         targetLoudnessPreset: 'standard',
         targetLoudnessCustom: -14,
+        bgm: { ...DEFAULT_BGM_SETTINGS },
     };
 }
 
@@ -102,6 +104,7 @@ function normalizeSettings(settings: Partial<UserSettings> | null | undefined): 
         songListViews: mergeSongListViewConfigs(parsed.songListViews),
         overlayTemplates: mergeOverlayTemplatesConfig(parsed.overlayTemplates, parsed.lyricStyles),
         analytics: normalizeAnalyticsSettings(parsed.analytics),
+        bgm: normalizeBgmSettings(parsed.bgm),
         separationEngine: parsed.separationEngine ? {
             mode: parsed.separationEngine.mode === 'gpu' ? 'gpu' : 'cpu',
             installedAt: parsed.separationEngine.installedAt,
@@ -541,6 +544,7 @@ export interface UserSettings {
     volumeNormalization?: boolean;
     targetLoudnessPreset?: 'standard' | 'voice_priority' | 'gentle' | 'custom';
     targetLoudnessCustom?: number;
+    bgm?: BgmSettings;
     pendingUpdateTargetVersion?: string;
     pendingUpdateFromVersion?: string;
     pendingUpdateReleaseNotes?: string | Array<{ note?: string }>;

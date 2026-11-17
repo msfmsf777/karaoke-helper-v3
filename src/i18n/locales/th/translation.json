@@ -35,7 +35,8 @@
       "separation": "แยกเสียงร้อง",
       "storage": "ที่เก็บข้อมูล",
       "privacy": "ความเป็นส่วนตัว",
-      "updates": "อัปเดต"
+      "updates": "อัปเดต",
+      "bgm": "BGM พักเบรก"
     },
     "language": {
       "title": "ภาษาอินเทอร์เฟซ",
@@ -241,6 +242,30 @@
       "runInBackground": "ทำงานในพื้นหลัง",
       "cancelMigration": "ยกเลิกการย้ายข้อมูลแล้ว",
       "done": "เสร็จสิ้น"
+    },
+    "bgm": {
+      "title": "BGM พักเบรกไลฟ์ (เฉพาะโหมดสตรีม)",
+      "description": "เล่นเพลงพื้นหลังอัตโนมัติระหว่างรอคิวร้องในโหมดสตรีม คลัง BGM แยกออกจากคิวร้องเพลงและประวัติการเล่นอย่างสมบูรณ์",
+      "modeLabel": "โหมดการทำงาน",
+      "modeAuto": "อัตโนมัติ (เล่นระหว่างรอเพลงในโหมดสตรีม)",
+      "modeManual": "กำหนดเอง (ควบคุมจากแผ่นเสียงด้านล่าง)",
+      "orderLabel": "ลำดับการเล่น",
+      "orderRandom": "สุ่มเพลง",
+      "orderSequential": "เล่นตามลำดับ",
+      "orderRepeatOne": "วนซ้ำเพลงเดียว",
+      "resumeLabel": "พฤติกรรมเมื่อกลับมาเล่นต่อ",
+      "resumePosition": "เล่นต่อจากตำแหน่งเดิม",
+      "resumeNextTrack": "เปลี่ยนเป็นเพลงถัดไป",
+      "resumeRestartTrack": "เริ่มเล่นเพลงเดิมใหม่ตั้งแต่ต้น",
+      "outputRouteLabel": "ช่องทางเอาต์พุตเสียง",
+      "routeBoth": "ตามการตั้งค่าการร้องเพลง",
+      "routeStream": "ออกสตรีมเท่านั้น",
+      "routeHeadphone": "หูฟังเท่านั้น",
+      "routeCustom": "อุปกรณ์อื่น",
+      "customDeviceLabel": "เลือกอุปกรณ์เอาต์พุต",
+      "volumeRatioLabel": "สัดส่วนความดัง BGM",
+      "volumeRatioHint": "ปรับสัดส่วนตามระดับเสียงดนตรีหลักและการปรับระดับความดังอัตโนมัติ",
+      "manageLibraryLink": "จัดการรายการและคลัง BGM →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "ต้นฉบับ",
       "instrumental": "ดนตรีบรรเลง",
-      "all": "ทุกประเภท"
+      "all": "ทุกประเภท",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "ออนไลน์",
@@ -464,7 +490,8 @@
       "playlists": "เพลย์ลิสต์ของฉัน",
       "addPlaylist": "เพิ่มเพลย์ลิสต์",
       "playlistName": "ชื่อเพลย์ลิสต์",
-      "deletePlaylistConfirm": "ลบเพลย์ลิสต์นี้ใช่ไหม"
+      "deletePlaylistConfirm": "ลบเพลย์ลิสต์นี้ใช่ไหม",
+      "bgm": "BGM พักเบรก"
     },
     "topBar": {
       "searchPlaceholder": "ค้นหาเพลง/ศิลปิน",
@@ -1150,6 +1177,71 @@
       "mezzo": "เมซโซ-โซปราโน (A3~F5)",
       "tenor": "เทเนอร์ (C3~A4)",
       "baritone": "แบริโทน (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "BGM ทั้งหมด",
+    "addBgmButton": "เพิ่ม BGM",
+    "subtitle": "{{count}} เพลง ・ เล่นเฉพาะช่วงพักเบรกในโหมดสตรีม",
+    "dropToImport": "วางไฟล์เสียงเพื่อนำเข้าเป็น BGM พักเบรก",
+    "previewPlay": "ทดลองฟัง",
+    "previewBadge": "ทดลองฟัง BGM",
+    "transformDisabledTooltip": "ปิดใช้งานการปรับความเร็วและคีย์ระหว่างทดลองฟัง BGM",
+    "sidebar": {
+      "searchPlaceholder": "ค้นหารายการหรือเพลง BGM...",
+      "openSettings": "ตั้งค่า BGM พักเบรก",
+      "customLists": "รายการที่สร้างเอง",
+      "noCustomLists": "ยังไม่มีรายการ BGM กด + หรือคลิกขวาเพื่อสร้าง",
+      "noSearchMatches": "ไม่พบรายการ BGM ที่ตรงกัน",
+      "matchedSongsHint": "ตรงกัน {{count}} เพลง"
+    },
+    "liveIndicator": {
+      "activeTooltip": "รายการที่ใช้อยู่ในโหมดสตรีม: {{name}}",
+      "activateTooltip": "ตั้งค่า \"{{name}}\" เป็นรายการ BGM สำหรับไลฟ์",
+      "currentBadge": "ใช้งานอยู่ตอนนี้",
+      "setAsLive": "ตั้งเป็นรายการไลฟ์"
+    },
+    "playlists": {
+      "emptyMenu": "ไม่มีรายการ BGM",
+      "newNamePlaceholder": "ชื่อรายการ...",
+      "create": "สร้างรายการ BGM",
+      "addToList": "เพิ่มลงรายการ BGM",
+      "addToListEllipsis": "เพิ่มลงรายการ BGM...",
+      "removeFromList": "นำออกจากรายการ BGM นี้",
+      "rename": "เปลี่ยนชื่อรายการ",
+      "delete": "ลบรายการ",
+      "deleteConfirm": "ลบรายการ BGM \"{{name}}\"? เพลงยังคงอยู่ใน BGM ทั้งหมด",
+      "emptyList": "ยังไม่มีเพลงในรายการ BGM นี้"
+    },
+    "empty": {
+      "title": "ตั้งค่า BGM พักเบรกสำหรับไลฟ์สตรีม",
+      "description": "นำเข้าเพลงพื้นหลังเพื่อให้ระบบเล่นอัตโนมัติระหว่างรอคิวในโหมดสตรีม โดยไม่ปะปนกับคิวร้องเพลงหรือประวัติการเล่น"
+    },
+    "switchConfirm": {
+      "title": "เปลี่ยนรายการ BGM พักเบรกหรือไม่?",
+      "message": "กำลังเล่น BGM พักเบรกอยู่ ต้องการเปลี่ยนเป็น \"{{name}}\" ทันทีหรือไม่?",
+      "confirm": "เปลี่ยนรายการ"
+    },
+    "disk": {
+      "pauseTooltip": "หยุดชั่วคราว BGM",
+      "resumeTooltip": "เล่น BGM ต่อ",
+      "switchToManualTooltip": "โหมดอัตโนมัติ — คลิกเพื่อเปลี่ยนเป็นกำหนดเอง",
+      "switchToAutoTooltip": "โหมดกำหนดเอง — คลิกเพื่อเปลี่ยนเป็นอัตโนมัติ"
+    },
+    "popup": {
+      "title": "BGM พักเบรก",
+      "toggleModeHint": "คลิกเพื่อสลับ อัตโนมัติ / กำหนดเอง",
+      "activeList": "รายการ BGM ที่ใช้งานอยู่",
+      "noTracksInList": "ไม่มีเพลงในรายการนี้",
+      "readyBetweenSongs": "พร้อมควบคุมช่วงพักเบรก",
+      "singingInProgress": "กำลังร้องเพลงอยู่",
+      "skipNext": "เพลง BGM ถัดไป",
+      "volumeRatio": "ระดับเสียง BGM",
+      "manageBgm": "จัดการ BGM พักเบรก →"
+    },
+    "mode": {
+      "auto": "Auto",
+      "manual": "Manual"
     }
   }
 }

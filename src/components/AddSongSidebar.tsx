@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { addLocalSong, pickAudioFile, SongType, SongMeta } from '../library/songLibrary';
 import { useLibrary } from '../contexts/LibraryContext';
+import { useUserData } from '../contexts/UserDataContext';
 import LyricsSearchPane from './LyricsSearchPane';
 import { getSongTypeLabel } from '../i18n/domainLabels';
 
@@ -13,6 +14,9 @@ import DeleteIcon from '../assets/icons/delete.svg';
 interface AddSongSidebarProps {
     isOpen: boolean;
     onClose: () => void;
+    defaultType?: SongType;
+    targetBgmPlaylistId?: string;
+    preloadedFiles?: string[];
 }
 
 interface BatchSongEntry {
@@ -32,9 +36,16 @@ interface BatchSongEntry {
     errorMsg?: string;
 }
 
-const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
+const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
+    isOpen,
+    onClose,
+    defaultType = '原曲',
+    targetBgmPlaylistId,
+    preloadedFiles,
+}) => {
     const { t } = useTranslation();
     const { refreshSongs } = useLibrary();
+    const { addSongsToBgmPlaylist } = useUserData();
     const [source, setSource] = useState<'file' | 'youtube'>('file');
     const [entries, setEntries] = useState<BatchSongEntry[]>([]);
 
@@ -55,7 +66,21 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
     // Reset when opened
     useEffect(() => {
         if (isOpen) {
-            setEntries([]);
+            const initialEntries: BatchSongEntry[] = (preloadedFiles ?? []).map((path) => {
+                const filename = path.split(/[\\/]/).pop()?.replace(/\.[^/.]+$/, '') || '';
+                return {
+                    id: Math.random().toString(36).substr(2, 9),
+                    sourceType: 'file',
+                    sourcePath: path,
+                    title: filename,
+                    artist: '',
+                    type: defaultType,
+                    lyricsMode: 'none',
+                    lyricsText: '',
+                    status: 'pending',
+                };
+            });
+            setEntries(initialEntries);
             setYoutubeInput('');
             setBusy(false);
             setValidating(false);
@@ -64,7 +89,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
             setShowSearchPane(false);
             setActiveEntryId(null);
         }
-    }, [isOpen]);
+    }, [isOpen, defaultType, preloadedFiles]);
 
     const handleAddFiles = async () => {
         try {
@@ -78,7 +103,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                         sourcePath: path,
                         title: filename,
                         artist: '',
-                        type: '原曲',
+                        type: defaultType,
                         lyricsMode: 'none',
                         lyricsText: '',
                         status: 'pending'
@@ -139,7 +164,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                             youtubeUrl: line,
                             title: meta.title,
                             artist: '', // Can't reliably get artist from YT title usually
-                            type: '原曲',
+                            type: defaultType,
                             lyricsMode: 'none',
                             lyricsText: '',
                             status: 'pending'
@@ -170,22 +195,34 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
         setBusy(true);
 
         let successCount = 0;
+        const addedBgmIds: string[] = [];
         const newEntries = [...entries];
 
         for (let i = 0; i < newEntries.length; i++) {
             const entry = newEntries[i];
             if (entry.status === 'success') continue;
 
+            const isBgm = entry.type === 'BGM';
+            const lyricsText = !isBgm
+                ? (entry.lyricsMode === 'paste' ? entry.lyricsText : (entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'txt' ? entry.lyricsText : undefined))
+                : undefined;
+            const lyricsLrc = !isBgm && entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'lrc'
+                ? entry.lyricsLrc
+                : undefined;
+
             try {
                 if (entry.sourceType === 'file' && entry.sourcePath) {
-                    await addLocalSong({
+                    const added = await addLocalSong({
                         sourcePath: entry.sourcePath,
                         title: entry.title.trim(),
                         artist: entry.artist.trim(),
                         type: entry.type,
-                        lyricsText: entry.lyricsMode === 'paste' ? entry.lyricsText : (entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'txt' ? entry.lyricsText : undefined),
-                        lyricsLrc: entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'lrc' ? entry.lyricsLrc : undefined
+                        lyricsText,
+                        lyricsLrc,
                     });
+                    if (added?.id && isBgm && targetBgmPlaylistId) {
+                        addedBgmIds.push(added.id);
+                    }
                 } else if (entry.sourceType === 'youtube' && entry.youtubeUrl) {
                     await window.khelper?.downloads.queueDownload(
                         entry.youtubeUrl,
@@ -193,9 +230,10 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                         entry.title.trim(),
                         entry.artist.trim(),
                         entry.type,
-                        entry.lyricsMode === 'paste' ? entry.lyricsText : (entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'txt' ? entry.lyricsText : undefined),
-                        entry.lyricsMode === 'import_search' && entry.lyricsFormat === 'lrc' ? entry.lyricsLrc : undefined,
-                        'custom'
+                        lyricsText,
+                        lyricsLrc,
+                        'custom',
+                        isBgm && targetBgmPlaylistId ? targetBgmPlaylistId : undefined
                     );
                 }
                 newEntries[i].status = 'success';
@@ -205,6 +243,10 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                 newEntries[i].status = 'error';
                 newEntries[i].errorMsg = e instanceof Error ? e.message : 'Unknown error';
             }
+        }
+
+        if (addedBgmIds.length > 0 && targetBgmPlaylistId) {
+            addSongsToBgmPlaylist(targetBgmPlaylistId, addedBgmIds);
         }
 
         setEntries(newEntries);
@@ -419,6 +461,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                                         >
                                             <option value="原曲">{getSongTypeLabel(t, '原曲')}</option>
                                             <option value="伴奏">{getSongTypeLabel(t, '伴奏')}</option>
+                                            <option value="BGM">{getSongTypeLabel(t, 'BGM')}</option>
                                         </select>
                                         <button onClick={() => removeEntry(entry.id)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '2px', opacity: 0.7 }}>
                                             <img src={DeleteIcon} style={{ width: '14px', height: '14px' }} />
@@ -440,44 +483,46 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                                             style={{ flex: 1, padding: '6px 8px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '4px', color: '#fff', fontSize: '12px', boxSizing: 'border-box' }}
                                         />
 
-                                        {/* Lyrics Controls (Compact) */}
-                                        <div style={{ display: 'flex', gap: '4px' }}>
-                                            <select
-                                                value={entry.lyricsMode}
-                                                onChange={(e) => updateEntry(entry.id, { lyricsMode: e.target.value as BatchSongEntry['lyricsMode'] })}
-                                                style={{ background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '4px', padding: '0 4px', fontSize: '11px', width: '70px' }}
-                                            >
-                                                <option value="none">{t('songManagement.onlineDownload.lyricsMode.none')}</option>
-                                                <option value="paste">{t('songManagement.addSong.lyricsModePasteShort')}</option>
-                                                <option value="import_search">{t('songManagement.onlineDownload.lyricsMode.importSearch')}</option>
-                                            </select>
-
-                                            {/* Contextual Action */}
-                                            {entry.lyricsMode === 'import_search' && (
-                                                <button
-                                                    onClick={() => toggleSearch(entry.id)}
-                                                    style={{
-                                                        padding: '0 6px',
-                                                        background: '#333',
-                                                        border: activeEntryId === entry.id ? '1px solid var(--accent-color)' : '1px solid #444',
-                                                        borderRadius: '4px',
-                                                        cursor: 'pointer',
-                                                        boxShadow: activeEntryId === entry.id ? '0 0 5px var(--accent-color)' : 'none',
-                                                        transition: 'all 0.2s'
-                                                    }}
-                                                    title={t('songManagement.onlineDownload.searchLyrics')}
+                                        {/* Lyrics Controls (Compact - hidden for BGM) */}
+                                        {entry.type !== 'BGM' && (
+                                            <div style={{ display: 'flex', gap: '4px' }}>
+                                                <select
+                                                    value={entry.lyricsMode}
+                                                    onChange={(e) => updateEntry(entry.id, { lyricsMode: e.target.value as BatchSongEntry['lyricsMode'] })}
+                                                    style={{ background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '4px', padding: '0 4px', fontSize: '11px', width: '70px' }}
                                                 >
-                                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                        <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                                        <path d="M21 21L16.65 16.65" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                                                    </svg>
-                                                </button>
-                                            )}
-                                        </div>
+                                                    <option value="none">{t('songManagement.onlineDownload.lyricsMode.none')}</option>
+                                                    <option value="paste">{t('songManagement.addSong.lyricsModePasteShort')}</option>
+                                                    <option value="import_search">{t('songManagement.onlineDownload.lyricsMode.importSearch')}</option>
+                                                </select>
+
+                                                {/* Contextual Action */}
+                                                {entry.lyricsMode === 'import_search' && (
+                                                    <button
+                                                        onClick={() => toggleSearch(entry.id)}
+                                                        style={{
+                                                            padding: '0 6px',
+                                                            background: '#333',
+                                                            border: activeEntryId === entry.id ? '1px solid var(--accent-color)' : '1px solid #444',
+                                                            borderRadius: '4px',
+                                                            cursor: 'pointer',
+                                                            boxShadow: activeEntryId === entry.id ? '0 0 5px var(--accent-color)' : 'none',
+                                                            transition: 'all 0.2s'
+                                                        }}
+                                                        title={t('songManagement.onlineDownload.searchLyrics')}
+                                                    >
+                                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                                            <path d="M11 19C15.4183 19 19 15.4183 19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19Z" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                            <path d="M21 21L16.65 16.65" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                                                        </svg>
+                                                    </button>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Lyrics Details (Conditional) */}
-                                    {entry.lyricsMode === 'paste' && (
+                                    {entry.type !== 'BGM' && entry.lyricsMode === 'paste' && (
                                         <textarea
                                             value={entry.lyricsText} onChange={(e) => updateEntry(entry.id, { lyricsText: e.target.value })}
                                             placeholder={t('songManagement.onlineDownload.lyricsPlaceholder')}
@@ -485,7 +530,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({ isOpen, onClose }) => {
                                             style={{ width: '100%', padding: '6px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '4px', color: '#aaa', fontSize: '11px', resize: 'vertical', boxSizing: 'border-box' }}
                                         />
                                     )}
-                                    {entry.lyricsMode === 'import_search' && (
+                                    {entry.type !== 'BGM' && entry.lyricsMode === 'import_search' && (
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#888', background: '#1a1a1a', padding: '4px', borderRadius: '4px' }}>
                                             {entry.lyricsFilename ? (
                                                 <>

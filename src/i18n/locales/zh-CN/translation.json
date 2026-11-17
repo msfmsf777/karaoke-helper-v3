@@ -35,7 +35,8 @@
       "separation": "人声分离",
       "storage": "存储路径",
       "privacy": "隐私改善",
-      "updates": "软件更新"
+      "updates": "软件更新",
+      "bgm": "串场 BGM"
     },
     "language": {
       "title": "界面语言",
@@ -241,6 +242,30 @@
       "stopTest": "停止测试",
       "startTest": "开始测试",
       "saveApply": "保存并应用"
+    },
+    "bgm": {
+      "title": "直播串场 BGM（直播模式专用）",
+      "description": "在直播模式的待歌串场间隙自动播放背景音乐。BGM 曲库与普通歌单完全隔离，不会混入待播队列或最近播放记录。",
+      "modeLabel": "触发模式",
+      "modeAuto": "自动（直播模式串场时自动播放）",
+      "modeManual": "手动（由播放器右下角唱片控制）",
+      "orderLabel": "播放顺序",
+      "orderRandom": "随机轮播",
+      "orderSequential": "顺序轮播",
+      "orderRepeatOne": "单首循环",
+      "resumeLabel": "串场续播行为",
+      "resumePosition": "从上次暂停位置继续",
+      "resumeNextTrack": "下次串场自动切下一首",
+      "resumeRestartTrack": "每次从头重新播放",
+      "outputRouteLabel": "音频输出设备",
+      "routeBoth": "跟随演唱设置（双输出）",
+      "routeStream": "仅直播输出（观众可听见）",
+      "routeHeadphone": "仅耳机监听（自己听）",
+      "routeCustom": "其他设备",
+      "customDeviceLabel": "选择指定输出设备",
+      "volumeRatioLabel": "BGM 相对音量比例",
+      "volumeRatioHint": "依据当前伴奏主音量与响度归一化（如开启）按比例缩放。",
+      "manageLibraryLink": "管理串场 BGM 歌单与曲库 →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "原曲",
       "instrumental": "伴奏",
-      "all": "所有类型"
+      "all": "所有类型",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "在线",
@@ -464,7 +490,8 @@
       "playlists": "我的播放列表",
       "addPlaylist": "添加播放列表",
       "playlistName": "播放列表名称",
-      "deletePlaylistConfirm": "删除该播放列表吗？"
+      "deletePlaylistConfirm": "删除该播放列表吗？",
+      "bgm": "串场 BGM"
     },
     "topBar": {
       "searchPlaceholder": "搜索歌曲 / 歌手",
@@ -1169,6 +1196,71 @@
       "mezzo": "女中音 (A3~F5)",
       "tenor": "男高音 (C3~A4)",
       "baritone": "男中音 (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "全部 BGM",
+    "addBgmButton": "添加 BGM",
+    "subtitle": "共 {{count}} 首 ・ 仅在直播模式串场期间播放",
+    "dropToImport": "松开以导入为串场 BGM",
+    "previewPlay": "试听播放",
+    "previewBadge": "BGM 试听",
+    "transformDisabledTooltip": "BGM 试听时禁用变速与升降调",
+    "sidebar": {
+      "searchPlaceholder": "搜索 BGM 歌单或曲目...",
+      "openSettings": "前往串场 BGM 设置",
+      "customLists": "手动歌单",
+      "noCustomLists": "暂无自定义 BGM 歌单，点击 + 或在空白处右键即可创建。",
+      "noSearchMatches": "找不到匹配的 BGM 歌单",
+      "matchedSongsHint": "包含 {{count}} 首匹配曲目"
+    },
+    "liveIndicator": {
+      "activeTooltip": "当前直播串场使用歌单：{{name}}",
+      "activateTooltip": "点击切换“{{name}}”为当前直播串场歌单",
+      "currentBadge": "当前串场使用中",
+      "setAsLive": "设为当前串场歌单"
+    },
+    "playlists": {
+      "emptyMenu": "暂无自定义 BGM 歌单",
+      "newNamePlaceholder": "输入歌单名称...",
+      "create": "新建 BGM 歌单",
+      "addToList": "添加到 BGM 歌单",
+      "addToListEllipsis": "添加到 BGM 歌单...",
+      "removeFromList": "从此 BGM 歌单移除",
+      "rename": "重命名歌单",
+      "delete": "删除歌单",
+      "deleteConfirm": "确定要删除 BGM 歌单“{{name}}”吗？曲目仍会保留在全部 BGM 中。",
+      "emptyList": "此 BGM 歌单暂无曲目，可点击右上角添加或从全部 BGM 加入。"
+    },
+    "empty": {
+      "title": "配置你的直播串场 BGM",
+      "description": "导入轻音乐或背景循环后，直播模式等待下一首歌时会自动淡入播放，让空闲间隙不再冷场，且绝不混入演唱待播列表与播放历史。"
+    },
+    "switchConfirm": {
+      "title": "切换串场 BGM 歌单？",
+      "message": "当前正在直播串场播放 BGM，确定要立即切换至“{{name}}”吗？",
+      "confirm": "确认切换"
+    },
+    "disk": {
+      "pauseTooltip": "暂停串场 BGM",
+      "resumeTooltip": "继续播放串场 BGM",
+      "switchToManualTooltip": "当前为自动串场 — 点击切换为手动模式",
+      "switchToAutoTooltip": "当前为手动模式 — 点击切换为自动串场"
+    },
+    "popup": {
+      "title": "串场 BGM",
+      "toggleModeHint": "点击切换自动 / 手动模式",
+      "activeList": "使用中的 BGM 歌单",
+      "noTracksInList": "当前歌单内没有 BGM 曲目",
+      "readyBetweenSongs": "待歌串场中（可控制播放）",
+      "singingInProgress": "演唱中（下一首歌间隙生效）",
+      "skipNext": "切换下一首 BGM",
+      "volumeRatio": "BGM 音量比例",
+      "manageBgm": "管理串场 BGM →"
+    },
+    "mode": {
+      "auto": "自动",
+      "manual": "手动"
     }
   }
 }

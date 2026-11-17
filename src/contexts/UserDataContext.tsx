@@ -7,6 +7,13 @@ import { SupportedLanguage, normalizeLanguage } from '../../shared/i18n';
 import { AnalyticsSettings, createDefaultAnalyticsSettings } from '../../shared/analytics';
 import type { UserVocalRange } from '../../shared/vocalRange';
 import type { LoudnessPreset } from '../audio/loudness';
+import {
+    BgmSettings,
+    DEFAULT_BGM_SETTINGS,
+    normalizeBgmSettings,
+    addUniqueBgmSongIds,
+    ALL_BGM_PLAYLIST_ID,
+} from '../../shared/bgm';
 import audioEngine from '../audio/AudioEngine';
 import i18n from '../i18n';
 // import { useLibrary } from './LibraryContext';
@@ -79,6 +86,14 @@ interface UserDataContextType {
     setTargetLoudnessPreset: (preset: LoudnessPreset) => void;
     targetLoudnessCustom: number;
     setTargetLoudnessCustom: (value: number) => void;
+    bgmSettings: BgmSettings;
+    updateBgmSettings: (updates: Partial<BgmSettings> | ((prev: BgmSettings) => BgmSettings)) => void;
+    setActiveBgmPlaylistId: (playlistId: string) => void;
+    createBgmPlaylist: (name: string) => string;
+    renameBgmPlaylist: (id: string, name: string) => void;
+    deleteBgmPlaylist: (id: string) => void;
+    addSongsToBgmPlaylist: (playlistId: string, songIds: readonly string[]) => void;
+    removeSongFromBgmPlaylist: (playlistId: string, songId: string) => void;
     settingsLoaded: boolean;
 }
 
@@ -96,6 +111,7 @@ type LoadedSettings = {
     volumeNormalization?: boolean;
     targetLoudnessPreset?: LoudnessPreset;
     targetLoudnessCustom?: number;
+    bgm?: BgmSettings;
 };
 
 type SettingsLoadResult = {
@@ -115,7 +131,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [playlists, setPlaylists] = useState<Playlist[]>([]);
     const [language, setLanguageState] = useState<SupportedLanguage>(() => normalizeLanguage(i18n.language));
     const [separationQuality, setSeparationQuality] = useState<'high' | 'normal' | 'fast'>('normal');
-    const { currentSongId } = useQueue();
+    const { currentSongId, isPreviewingBgm } = useQueue();
     const isInitialized = useRef(false);
     const loadedSettingsSnapshot = useRef<string | null>(null);
     const loadedFavoritesSnapshot = useRef<string | null>(null);
@@ -135,6 +151,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [volumeNormalization, setVolumeNormalization] = useState<boolean>(true);
     const [targetLoudnessPreset, setTargetLoudnessPreset] = useState<LoudnessPreset>('standard');
     const [targetLoudnessCustom, setTargetLoudnessCustom] = useState<number>(-14);
+    const [bgmSettings, setBgmSettings] = useState<BgmSettings>(DEFAULT_BGM_SETTINGS);
     const [settingsLoaded, setSettingsLoaded] = useState(false);
 
     const createSettingsPayload = useCallback(() => ({
@@ -151,7 +168,8 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         volumeNormalization,
         targetLoudnessPreset,
         targetLoudnessCustom,
-    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom]);
+        bgm: bgmSettings,
+    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom, bgmSettings]);
 
     // Load data on startup
     useEffect(() => {
@@ -196,6 +214,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 const nextVolumeNormalization = settings.volumeNormalization ?? true;
                 const nextTargetLoudnessPreset = settings.targetLoudnessPreset ?? 'standard';
                 const nextTargetLoudnessCustom = typeof settings.targetLoudnessCustom === 'number' ? settings.targetLoudnessCustom : -14;
+                const nextBgm = normalizeBgmSettings(settings.bgm);
                 loadedSettingsSnapshot.current = JSON.stringify({
                     separationQuality: nextSeparationQuality,
                     language: nextLanguage,
@@ -210,6 +229,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     volumeNormalization: nextVolumeNormalization,
                     targetLoudnessPreset: nextTargetLoudnessPreset,
                     targetLoudnessCustom: nextTargetLoudnessCustom,
+                    bgm: nextBgm,
                 });
                 unsafeSettingsLoad.current = settingsResult.unsafeToAutoPersist;
                 if (settingsResult.status === 'restored-from-backup') {
@@ -251,6 +271,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 setVolumeNormalization(nextVolumeNormalization);
                 setTargetLoudnessPreset(nextTargetLoudnessPreset);
                 setTargetLoudnessCustom(nextTargetLoudnessCustom);
+                setBgmSettings(nextBgm);
 
                 audioEngine.setNormalizationConfig({
                     enabled: nextVolumeNormalization,
@@ -376,12 +397,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         localStorage.setItem('khelper_recent_searches', JSON.stringify(recentSearches));
     }, [recentSearches]);
 
-    // Listen to currentSongId changes to update history
+    // Listen to currentSongId changes to update history (exclude ephemeral BGM audition previews)
     useEffect(() => {
-        if (currentSongId) {
+        if (currentSongId && !isPreviewingBgm) {
             addToHistory(currentSongId);
         }
-    }, [currentSongId]);
+    }, [currentSongId, isPreviewingBgm]);
 
     const toggleFavorite = useCallback((songId: string) => {
         setFavorites(prev => {
@@ -460,6 +481,13 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             ...p,
             songIds: p.songIds.filter(id => id !== songId)
         })));
+        setBgmSettings(prev => ({
+            ...prev,
+            playlists: prev.playlists.map(p => ({
+                ...p,
+                songIds: p.songIds.filter(id => id !== songId)
+            }))
+        }));
         setSongPreferences(prev => {
             if (!prev || !(songId in prev)) return prev;
             const nextPrefs = { ...prev };
@@ -497,6 +525,66 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     ...(config.filters ?? {}),
                 },
             }),
+        }));
+    }, []);
+
+    const updateBgmSettings = useCallback((updates: Partial<BgmSettings> | ((prev: BgmSettings) => BgmSettings)) => {
+        setBgmSettings(prev => normalizeBgmSettings(typeof updates === 'function' ? updates(prev) : { ...prev, ...updates }));
+    }, []);
+
+    const setActiveBgmPlaylistId = useCallback((playlistId: string) => {
+        setBgmSettings(prev => normalizeBgmSettings({ ...prev, activePlaylistId: playlistId || ALL_BGM_PLAYLIST_ID }));
+    }, []);
+
+    const createBgmPlaylist = useCallback((name: string) => {
+        const trimmed = name.trim();
+        const id = `bgm_pl_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+        if (!trimmed) return id;
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            playlists: [...prev.playlists, { id, name: trimmed, songIds: [] }],
+        }));
+        return id;
+    }, []);
+
+    const renameBgmPlaylist = useCallback((id: string, name: string) => {
+        const trimmed = name.trim();
+        if (!trimmed) return;
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            playlists: prev.playlists.map(p => (p.id === id ? { ...p, name: trimmed } : p)),
+        }));
+    }, []);
+
+    const deleteBgmPlaylist = useCallback((id: string) => {
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            activePlaylistId: prev.activePlaylistId === id ? ALL_BGM_PLAYLIST_ID : prev.activePlaylistId,
+            playlists: prev.playlists.filter(p => p.id !== id),
+        }));
+    }, []);
+
+    const addSongsToBgmPlaylist = useCallback((playlistId: string, songIds: readonly string[]) => {
+        if (!playlistId || playlistId === ALL_BGM_PLAYLIST_ID || songIds.length === 0) return;
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            playlists: prev.playlists.map(p => (
+                p.id === playlistId
+                    ? { ...p, songIds: addUniqueBgmSongIds(p.songIds, songIds) }
+                    : p
+            )),
+        }));
+    }, []);
+
+    const removeSongFromBgmPlaylist = useCallback((playlistId: string, songId: string) => {
+        if (!playlistId || playlistId === ALL_BGM_PLAYLIST_ID) return;
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            playlists: prev.playlists.map(p => (
+                p.id === playlistId
+                    ? { ...p, songIds: p.songIds.filter(id => id !== songId) }
+                    : p
+            )),
         }));
     }, []);
 
@@ -544,6 +632,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setTargetLoudnessPreset,
             targetLoudnessCustom,
             setTargetLoudnessCustom,
+            bgmSettings,
+            updateBgmSettings,
+            setActiveBgmPlaylistId,
+            createBgmPlaylist,
+            renameBgmPlaylist,
+            deleteBgmPlaylist,
+            addSongsToBgmPlaylist,
+            removeSongFromBgmPlaylist,
             settingsLoaded
         }}>
             {children}

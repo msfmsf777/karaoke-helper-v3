@@ -1,4 +1,4 @@
-import { ipcRenderer, contextBridge, type IpcRendererEvent } from 'electron'
+import { ipcRenderer, contextBridge, webUtils, type IpcRendererEvent } from 'electron'
 import type { SongMeta, SongType, DownloadJob, StorageInfo, StoragePreflightResult, MigrationProgress } from '../shared/songTypes'
 import type {
   SeparationJob,
@@ -205,8 +205,8 @@ contextBridge.exposeInMainWorld('khelper', {
   downloads: {
     validateUrl: (url: string): Promise<{ videoId: string; title: string; duration?: number } | null> =>
       ipcRenderer.invoke('downloads:validate', url),
-    queueDownload: (url: string, quality: 'best' | 'high' | 'normal', title?: string, artist?: string, type?: SongType, lyricsText?: string, lyricsLrc?: string, analyticsTarget?: 'original' | 'instrumental' | 'custom'): Promise<DownloadJob> =>
-      ipcRenderer.invoke('downloads:queue', url, quality, title, artist, type, lyricsText, lyricsLrc, analyticsTarget),
+    queueDownload: (url: string, quality: 'best' | 'high' | 'normal', title?: string, artist?: string, type?: SongType, lyricsText?: string, lyricsLrc?: string, analyticsTarget?: 'original' | 'instrumental' | 'custom', bgmPlaylistId?: string): Promise<DownloadJob> =>
+      ipcRenderer.invoke('downloads:queue', url, quality, title, artist, type, lyricsText, lyricsLrc, analyticsTarget, bgmPlaylistId),
     getAllJobs: (): Promise<DownloadJob[]> => ipcRenderer.invoke('downloads:get-all'),
     subscribeUpdates: (callback: (jobs: DownloadJob[]) => void) => {
       const listener = (_event: Electron.IpcRendererEvent, jobs: DownloadJob[]) => callback(jobs)
@@ -369,11 +369,20 @@ contextBridge.exposeInMainWorld('khelper', {
       ipcRenderer.on('mini-player:cursor-poll', listener)
       return () => ipcRenderer.removeListener('mini-player:cursor-poll', listener)
     },
-    getVisibility: (): Promise<boolean> => ipcRenderer.invoke('mini-player:get-visibility'),
+      getVisibility: (): Promise<boolean> => ipcRenderer.invoke('mini-player:get-visibility'),
     onVisibilityChange: (callback: (isVisible: boolean) => void) => {
       const listener = (_event: any, isVisible: boolean) => callback(isVisible)
       ipcRenderer.on('mini-player:visibility-change', listener)
       return () => ipcRenderer.removeListener('mini-player:visibility-change', listener)
+    }
+  },
+  utils: {
+    getFilePath: (file: File): string => {
+      try {
+        return webUtils.getPathForFile(file) || ''
+      } catch {
+        return ''
+      }
     }
   }
 })

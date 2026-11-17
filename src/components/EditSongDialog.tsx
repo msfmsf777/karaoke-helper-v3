@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { SongMeta } from '../../shared/songTypes';
 import { useLibrary } from '../contexts/LibraryContext';
 import audioEngine from '../audio/AudioEngine';
+import { bgmController } from '../audio/bgmController';
 import { useTrimAuditionPlayer } from '../audio/useTrimAuditionPlayer';
 import { WaveformTrimTrack } from './WaveformTrimTrack';
 import PlayIcon from '../assets/icons/play.svg';
@@ -143,11 +144,12 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
         deltaTrim: number;
     } | null>(null);
 
-    // Pause main playback on mount
+    // Pause main playback and intermission BGM on mount
     useEffect(() => {
         if (audioEngine.isPlaying()) {
             audioEngine.pause();
         }
+        void bgmController.pauseImmediately();
     }, []);
 
     // Load synced lyrics for timestamps and shift calculation

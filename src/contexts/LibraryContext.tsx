@@ -5,6 +5,7 @@ import { DownloadJob } from '../../shared/songTypes';
 
 interface LibraryContextType {
     songs: SongMeta[];
+    bgmSongs: SongMeta[];
     allSongs: SongMeta[];
     loading: boolean;
     refreshSongs: () => Promise<void>;
@@ -21,9 +22,14 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const [loading, setLoading] = useState(false);
     const processedDownloadIds = React.useRef<Set<string>>(new Set());
 
-    // The UI library view only sees non-streaming (local/downloaded) songs
+    // The UI singing library view only sees non-streaming, non-BGM songs
     const librarySongs = React.useMemo(() => {
-        return allSongs.filter(s => s.audio_status !== 'streaming');
+        return allSongs.filter(s => s.audio_status !== 'streaming' && s.type !== 'BGM');
+    }, [allSongs]);
+
+    // Dedicated Intermission BGM catalog
+    const bgmSongs = React.useMemo(() => {
+        return allSongs.filter(s => s.audio_status !== 'streaming' && s.type === 'BGM');
     }, [allSongs]);
 
     const fetchSongs = useCallback(async () => {
@@ -155,7 +161,7 @@ export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }, []);
 
     return (
-        <LibraryContext.Provider value={{ songs: librarySongs, allSongs, loading, refreshSongs: fetchSongs, getSongById, findSongByYoutubeId, deleteSong, updateSong }}>
+        <LibraryContext.Provider value={{ songs: librarySongs, bgmSongs, allSongs, loading, refreshSongs: fetchSongs, getSongById, findSongByYoutubeId, deleteSong, updateSong }}>
             {children}
         </LibraryContext.Provider>
     );

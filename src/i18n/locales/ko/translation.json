@@ -35,7 +35,8 @@
       "separation": "보컬 분리",
       "storage": "저장 경로",
       "privacy": "개인정보 보호",
-      "updates": "소프트웨어 업데이트"
+      "updates": "소프트웨어 업데이트",
+      "bgm": "대기 BGM"
     },
     "language": {
       "title": "인터페이스 언어",
@@ -241,6 +242,30 @@
       "runInBackground": "백그라운드에서 실행",
       "cancelMigration": "마이그레이션 취소",
       "done": "완료"
+    },
+    "bgm": {
+      "title": "방송 대기 BGM (스트림 모드 전용)",
+      "description": "스트림 모드에서 곡 사이의 대기 시간 동안 배경 음악을 자동으로 재생합니다. BGM은 노래 대기열 및 최근 재생 목록과 분리됩니다.",
+      "modeLabel": "작동 모드",
+      "modeAuto": "자동 (스트림 모드 대기 시 자동 재생)",
+      "modeManual": "수동 (하단 플레이어 디스크로 제어)",
+      "orderLabel": "재생 순서",
+      "orderRandom": "무작위 재생",
+      "orderSequential": "순차 재생",
+      "orderRepeatOne": "한 곡 반복",
+      "resumeLabel": "대기 재개 동작",
+      "resumePosition": "일시 중지된 위치에서 이어서 재생",
+      "resumeNextTrack": "다음 트랙 재생",
+      "resumeRestartTrack": "처음부터 다시 재생",
+      "outputRouteLabel": "오디오 출력 경로",
+      "routeBoth": "노래 출력과 동일",
+      "routeStream": "방송 출력 전용",
+      "routeHeadphone": "헤드폰 모니터링 전용",
+      "routeCustom": "기타 장치",
+      "customDeviceLabel": "사용자 지정 출력 장치",
+      "volumeRatioLabel": "BGM 볼륨 비율",
+      "volumeRatioHint": "반주 볼륨 및 라우드니스 정규화에 비례하여 조절됩니다.",
+      "manageLibraryLink": "BGM 목록 및 보관함 관리 →"
     }
   },
   "analyticsConsent": {
@@ -357,7 +382,8 @@
     "songType": {
       "original": "원본",
       "instrumental": "반주",
-      "all": "모든 유형"
+      "all": "모든 유형",
+      "bgm": "BGM"
     },
     "audioStatus": {
       "streaming": "온라인",
@@ -464,7 +490,8 @@
       "playlists": "내 재생목록",
       "addPlaylist": "재생목록 추가",
       "playlistName": "재생목록 이름",
-      "deletePlaylistConfirm": "이 재생목록을 삭제하시겠습니까?"
+      "deletePlaylistConfirm": "이 재생목록을 삭제하시겠습니까?",
+      "bgm": "대기 BGM"
     },
     "topBar": {
       "searchPlaceholder": "노래/아티스트 검색",
@@ -1150,6 +1177,71 @@
       "mezzo": "메조소프라노 (A3~F5)",
       "tenor": "테너 (C3~A4)",
       "baritone": "바리톤 (G2~E4)"
+    }
+  },
+  "bgm": {
+    "allBgm": "전체 BGM",
+    "addBgmButton": "BGM 추가",
+    "subtitle": "{{count}}곡 ・ 스트림 모드 대기 중에만 재생",
+    "dropToImport": "놓아서 대기 BGM으로 가져오기",
+    "previewPlay": "미리 듣기",
+    "previewBadge": "BGM 미리듣기",
+    "transformDisabledTooltip": "BGM 미리 듣기 중에는 속도 및 피치 조절이 비활성화됩니다",
+    "sidebar": {
+      "searchPlaceholder": "BGM 목록 또는 곡 검색...",
+      "openSettings": "대기 BGM 설정",
+      "customLists": "사용자 목록",
+      "noCustomLists": "사용자 지정 BGM 목록이 없습니다. + 또는 우클릭으로 만드세요.",
+      "noSearchMatches": "일치하는 BGM 목록이 없습니다",
+      "matchedSongsHint": "{{count}}곡 일치"
+    },
+    "liveIndicator": {
+      "activeTooltip": "현재 대기 BGM 목록: {{name}}",
+      "activateTooltip": "\"{{name}}\" 목록을 활성 대기 BGM으로 설정",
+      "currentBadge": "현재 사용 중",
+      "setAsLive": "라이브 대기로 설정"
+    },
+    "playlists": {
+      "emptyMenu": "사용자 BGM 목록 없음",
+      "newNamePlaceholder": "목록 이름...",
+      "create": "새 BGM 목록",
+      "addToList": "BGM 목록에 추가",
+      "addToListEllipsis": "BGM 목록에 추가...",
+      "removeFromList": "이 BGM 목록에서 제거",
+      "rename": "목록 이름 변경",
+      "delete": "목록 삭제",
+      "deleteConfirm": "\"{{name}}\" BGM 목록을 삭제할까요? 트랙은 전체 BGM에 유지됩니다.",
+      "emptyList": "이 BGM 목록에 아직 트랙이 없습니다."
+    },
+    "empty": {
+      "title": "스트림 모드 대기 BGM 설정",
+      "description": "BGM 트랙을 추가하면 스트림 모드 대기 중 자동으로 페이드 인 재생되며, 노래 대기열이나 최근 기록에 섞이지 않습니다."
+    },
+    "switchConfirm": {
+      "title": "대기 BGM 목록을 변경할까요?",
+      "message": "대기 BGM이 재생 중입니다. 지금 \"{{name}}\" 목록으로 변경할까요?",
+      "confirm": "목록 변경"
+    },
+    "disk": {
+      "pauseTooltip": "대기 BGM 일시 정지",
+      "resumeTooltip": "대기 BGM 다시 재생",
+      "switchToManualTooltip": "자동 모드 — 클릭하여 수동으로 전환",
+      "switchToAutoTooltip": "수동 모드 — 클릭하여 자동으로 전환"
+    },
+    "popup": {
+      "title": "대기 BGM",
+      "toggleModeHint": "클릭하여 자동/수동 전환",
+      "activeList": "활성 BGM 목록",
+      "noTracksInList": "활성 목록에 트랙 없음",
+      "readyBetweenSongs": "대기 중 제어 가능",
+      "singingInProgress": "노래 재생 중 (대기 시 작동)",
+      "skipNext": "다음 BGM 트랙",
+      "volumeRatio": "BGM 볼륨 비율",
+      "manageBgm": "대기 BGM 관리 →"
+    },
+    "mode": {
+      "auto": "자동",
+      "manual": "수동"
     }
   }
 }

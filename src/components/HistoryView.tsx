@@ -18,7 +18,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onOpenLyrics }) => {
     const historySongs = useMemo(() => {
         return history
             .map(id => getSongById(id))
-            .filter(song => song !== undefined) as SongMeta[];
+            .filter((song): song is SongMeta => song !== undefined && song.type !== 'BGM');
     }, [history, getSongById]);
 
     return (

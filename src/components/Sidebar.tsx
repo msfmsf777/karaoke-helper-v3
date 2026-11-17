@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../contexts/UserDataContext';
 import { useQueue } from '../contexts/QueueContext';
+import { useLibrary } from '../contexts/LibraryContext';
 import LibraryIcon from '../assets/icons/library.svg';
 import DownloadIcon from '../assets/icons/download.svg';
 import LyricsIcon from '../assets/icons/lyrics.svg';
@@ -73,6 +74,7 @@ const NavItem: React.FC<NavItemProps> = ({ isActive, onClick, onContextMenu, chi
 const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const { t } = useTranslation();
   const { playlists, createPlaylist, renamePlaylist, deletePlaylist, favorites, history } = useUserData();
+  const { bgmSongs } = useLibrary();
   const { playSongList } = useQueue();
   const [isCreating, setIsCreating] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
@@ -203,6 +205,24 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         <NavItem isActive={currentView === 'history'} onClick={() => onViewChange('history')} badge={history.length}>
           <img src={HistoryIcon} alt="History" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
           {t('shell.nav.recent')}
+        </NavItem>
+        <NavItem isActive={currentView === 'bgm'} onClick={() => onViewChange('bgm')} badge={bgmSongs.length}>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.9"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{ marginRight: '12px', flexShrink: 0 }}
+          >
+            <circle cx="12" cy="12" r="9" />
+            <circle cx="12" cy="12" r="2.2" />
+            <path d="M12 10V7.5l3-.6" />
+          </svg>
+          {t('shell.nav.bgm')}
         </NavItem>
 
         <div style={{ height: '1px', backgroundColor: '#282828', margin: '16px 8px' }}></div>

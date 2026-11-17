@@ -9,6 +9,7 @@ import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import SongContextMenu from './SongContextMenu';
 import OnlineSongContextMenu from './OnlineSongContextMenu';
 import AddToPlaylistMenu from './AddToPlaylistMenu';
+import AddToBgmPlaylistMenu from './AddToBgmPlaylistMenu';
 import OnlineDownloadPanel from './OnlineDownloadPanel';
 import YouTubeDownloadControl, { YouTubeDownloadTarget } from './YouTubeDownloadControl';
 import ArtworkTile from './ArtworkTile';
@@ -20,7 +21,7 @@ import AddIcon from '../assets/icons/add.svg';
 import MoreIcon from '../assets/icons/more.svg';
 import PlayIcon from '../assets/icons/play.svg';
 import { coerceDurationSeconds, getDownloadState, getSongYoutubeId, getStreamingSongThumbnailUrl } from '../utils/onlineSongs';
-import { SONG_TABLE_GRID, SONG_TABLE_ROW_PADDING } from './songTableLayout';
+import { SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_ROW_PADDING } from './songTableLayout';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel } from '../i18n/domainLabels';
 import { getEffectiveSongDuration } from '../utils/songDuration';
 
@@ -28,7 +29,7 @@ interface SongRowProps {
     song: SongMeta;
     index: number;
     isActive: boolean;
-    context: 'library' | 'favorites' | 'recent' | 'playlist';
+    context: 'library' | 'favorites' | 'recent' | 'playlist' | 'bgm' | 'bgm-playlist';
     onEditLyrics?: (song: SongMeta) => void;
     showType?: boolean;
     showAudioStatus?: boolean;
@@ -48,7 +49,7 @@ const formatDuration = (seconds?: unknown) => {
 const SongRow: React.FC<SongRowProps> = ({
     song,
     isActive,
-    // context,
+    context,
     onEditLyrics,
     showType = true,
     showAudioStatus = true,
@@ -57,7 +58,7 @@ const SongRow: React.FC<SongRowProps> = ({
     customActions,
 }) => {
     const { t } = useTranslation();
-    const { playImmediate } = useQueue();
+    const { playImmediate, previewBgm } = useQueue();
     const { isFavorite, toggleFavorite } = useUserData();
     const { allSongs, refreshSongs } = useLibrary();
     const downloadJobs = useDownloadJobs();
@@ -66,18 +67,27 @@ const SongRow: React.FC<SongRowProps> = ({
     const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
     const [showAddToPlaylistMenu, setShowAddToPlaylistMenu] = useState<{ x: number; y: number } | null>(null);
     const [customDownloadTarget, setCustomDownloadTarget] = useState<YouTubeDownloadTarget | null>(null);
+    const isBgm = song.type === 'BGM' || context === 'bgm' || context === 'bgm-playlist';
     const isStreaming = song.audio_status === 'streaming';
     const youtubeId = getSongYoutubeId(song);
     const downloadState = youtubeId ? getDownloadState(allSongs, downloadJobs, youtubeId) : { kind: 'none' as const };
     useEnsureYoutubeThumbnail(song);
 
     const handleDoubleClick = () => {
-        playImmediate(song.id);
+        if (isBgm) {
+            void previewBgm(song.id);
+        } else {
+            playImmediate(song.id);
+        }
     };
 
     const handleArtworkClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        playImmediate(song.id);
+        if (isBgm) {
+            void previewBgm(song.id);
+        } else {
+            playImmediate(song.id);
+        }
     };
 
     const handleContextMenu = (e: React.MouseEvent) => {
@@ -108,7 +118,7 @@ const SongRow: React.FC<SongRowProps> = ({
             <div
                 style={{
                     display: 'grid',
-                    gridTemplateColumns: SONG_TABLE_GRID,
+                    gridTemplateColumns: isBgm ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID,
                     padding: SONG_TABLE_ROW_PADDING,
                     borderBottom: '1px solid #252525',
                     color: '#fff',
@@ -166,29 +176,31 @@ const SongRow: React.FC<SongRowProps> = ({
                 </div>
 
                 {/* Heart Icon */}
-                <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
-                    <img
-                        src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon}
-                        alt="Favorite"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            toggleFavorite(song.id);
-                        }}
-                        style={{
-                            width: '20px',
-                            height: '20px',
-                            cursor: 'pointer',
-                            display: 'block'
-                        }}
-                        title={isFavorite(song.id) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
-                    />
-                </div>
+                {!isBgm && (
+                    <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
+                        <img
+                            src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon}
+                            alt="Favorite"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                toggleFavorite(song.id);
+                            }}
+                            style={{
+                                width: '20px',
+                                height: '20px',
+                                cursor: 'pointer',
+                                display: 'block'
+                            }}
+                            title={isFavorite(song.id) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
+                        />
+                    </div>
+                )}
 
                 {/* Hover Actions */}
                 <div style={{ display: 'flex', gap: '28px', paddingLeft: '8px', opacity: isHovered ? 1 : 0, transition: 'opacity 0.1s', alignItems: 'center' }}>
                     <button
                         onClick={handleAddToPlaylistClick}
-                        title={t('songManagement.addToPlaylistOrQueue')}
+                        title={isBgm ? t('bgm.playlists.addToList') : t('songManagement.addToPlaylistOrQueue')}
                         style={{
                             background: 'transparent',
                             border: 'none',
@@ -229,123 +241,129 @@ const SongRow: React.FC<SongRowProps> = ({
                 </div>
 
                 {/* Type */}
-                <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center', minWidth: 0 }}>
-                    {showType && (
-                        <FitText
-                            text={typeLabel}
-                            baseFontSize={13}
-                            minFontSize={10}
-                            style={{ color: 'inherit', textAlign: 'center' }}
-                        />
-                    )}
-                </div>
+                {!isBgm && (
+                    <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center', minWidth: 0 }}>
+                        {showType && (
+                            <FitText
+                                text={typeLabel}
+                                baseFontSize={13}
+                                minFontSize={10}
+                                style={{ color: 'inherit', textAlign: 'center' }}
+                            />
+                        )}
+                    </div>
+                )}
 
                 {/* Audio Status */}
-                <div style={{ color: audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={audioStatusTitle}>
-                    {showAudioStatus && (
-                        isStreaming && youtubeId ? (
-                            <YouTubeDownloadControl
-                                target={{ youtubeId, title: song.title, artist: song.artist }}
-                                state={downloadState}
-                                variant="status"
-                                rowHovered={isHovered}
-                                onQueued={refreshSongs}
-                                onCustomDownload={setCustomDownloadTarget}
-                            />
-                        ) : song.type === '伴奏' ? (
-                            <span>-</span>
-                        ) : (
-                            <>
-                                <FitText
-                                    text={audioStatusLabel}
-                                    title={audioStatusTitle}
-                                    ariaLabel={audioStatusLabel}
-                                    baseFontSize={13}
-                                    minFontSize={10}
-                                    style={{ color: 'inherit', textAlign: 'center', width: 'auto', flex: '0 1 auto' }}
+                {!isBgm && (
+                    <div style={{ color: audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={audioStatusTitle}>
+                        {showAudioStatus && (
+                            isStreaming && youtubeId ? (
+                                <YouTubeDownloadControl
+                                    target={{ youtubeId, title: song.title, artist: song.artist }}
+                                    state={downloadState}
+                                    variant="status"
+                                    rowHovered={isHovered}
+                                    onQueued={refreshSongs}
+                                    onCustomDownload={setCustomDownloadTarget}
                                 />
+                            ) : song.type === '伴奏' ? (
+                                <span>-</span>
+                            ) : (
+                                <>
+                                    <FitText
+                                        text={audioStatusLabel}
+                                        title={audioStatusTitle}
+                                        ariaLabel={audioStatusLabel}
+                                        baseFontSize={13}
+                                        minFontSize={10}
+                                        style={{ color: 'inherit', textAlign: 'center', width: 'auto', flex: '0 1 auto' }}
+                                    />
 
-                                {/* Quality Badge */}
-                                {song.audio_status === 'separated' && song.separation_quality && (
-                                    <span style={{
-                                        fontSize: '10px',
-                                        padding: '1px 4px',
-                                        borderRadius: '4px',
-                                        backgroundColor: song.separation_quality === 'high' ? '#4caf50' : song.separation_quality === 'fast' ? '#ff9800' : '#2196f3',
-                                        color: '#fff',
-                                        fontWeight: 'bold',
-                                        marginLeft: '2px',
-                                        flexShrink: 0
-                                    }}>
-                                        {song.separation_quality === 'high' ? 'HQ' : song.separation_quality === 'fast' ? t('songManagement.fastBadge') : t('songManagement.normalBadge')}
-                                    </span>
-                                )}
+                                    {/* Quality Badge */}
+                                    {song.audio_status === 'separated' && song.separation_quality && (
+                                        <span style={{
+                                            fontSize: '10px',
+                                            padding: '1px 4px',
+                                            borderRadius: '4px',
+                                            backgroundColor: song.separation_quality === 'high' ? '#4caf50' : song.separation_quality === 'fast' ? '#ff9800' : '#2196f3',
+                                            color: '#fff',
+                                            fontWeight: 'bold',
+                                            marginLeft: '2px',
+                                            flexShrink: 0
+                                        }}>
+                                            {song.separation_quality === 'high' ? 'HQ' : song.separation_quality === 'fast' ? t('songManagement.fastBadge') : t('songManagement.normalBadge')}
+                                        </span>
+                                    )}
 
-                                {song.audio_status === 'separating' && <span style={{ fontSize: '12px' }}>⋯</span>}
+                                    {song.audio_status === 'separating' && <span style={{ fontSize: '12px' }}>⋯</span>}
 
-                                {/* Separation Button for Original Songs */}
-                                {song.type === '原曲' && (
-                                    (song.audio_status === 'original_only' || song.audio_status === 'separation_failed' || song.audio_status === 'ready') ? (
-                                        <button
-                                            onClick={async (e) => {
-                                                e.stopPropagation();
-                                                try {
-                                                    await requestSeparation(song.id);
-                                                } catch (err) {
-                                                    console.error('Failed to request separation', err);
-                                                }
-                                            }}
-                                            style={{
-                                                padding: '2px 6px',
-                                                backgroundColor: 'var(--accent-color)',
-                                                color: '#000',
-                                                border: 'none',
-                                                borderRadius: '4px',
-                                                cursor: 'pointer',
-                                                fontSize: '11px',
-                                                fontWeight: 700,
-                                                marginLeft: '2px',
-                                                maxWidth: '54px',
-                                                minWidth: '42px',
-                                                flexShrink: 0,
-                                                display: 'inline-flex',
-                                                alignItems: 'center',
-                                                justifyContent: 'center',
-                                                overflow: 'hidden'
-                                            }}
-                                            title={separationActionLabel}
-                                            aria-label={separationActionLabel}
-                                        >
-                                            <FitText
-                                                text={separationActionLabel}
-                                                baseFontSize={11}
-                                                minFontSize={9}
-                                                style={{ color: 'inherit', fontWeight: 700, textAlign: 'center' }}
-                                            />
-                                        </button>
-                                    ) : null
-                                )}
-                            </>
-                        )
-                    )}
-                </div>
+                                    {/* Separation Button for Original Songs */}
+                                    {song.type === '原曲' && (
+                                        (song.audio_status === 'original_only' || song.audio_status === 'separation_failed' || song.audio_status === 'ready') ? (
+                                            <button
+                                                onClick={async (e) => {
+                                                    e.stopPropagation();
+                                                    try {
+                                                        await requestSeparation(song.id);
+                                                    } catch (err) {
+                                                        console.error('Failed to request separation', err);
+                                                    }
+                                                }}
+                                                style={{
+                                                    padding: '2px 6px',
+                                                    backgroundColor: 'var(--accent-color)',
+                                                    color: '#000',
+                                                    border: 'none',
+                                                    borderRadius: '4px',
+                                                    cursor: 'pointer',
+                                                    fontSize: '11px',
+                                                    fontWeight: 700,
+                                                    marginLeft: '2px',
+                                                    maxWidth: '54px',
+                                                    minWidth: '42px',
+                                                    flexShrink: 0,
+                                                    display: 'inline-flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    overflow: 'hidden'
+                                                }}
+                                                title={separationActionLabel}
+                                                aria-label={separationActionLabel}
+                                            >
+                                                <FitText
+                                                    text={separationActionLabel}
+                                                    baseFontSize={11}
+                                                    minFontSize={9}
+                                                    style={{ color: 'inherit', fontWeight: 700, textAlign: 'center' }}
+                                                />
+                                            </button>
+                                        ) : null
+                                    )}
+                                </>
+                            )
+                        )}
+                    </div>
+                )}
 
                 {/* Lyric Status */}
-                <div style={{
-                    color: song.lyrics_status === 'synced' ? '#4caf50' : '#b3b3b3',
-                    fontSize: '13px',
-                    textAlign: 'center',
-                    minWidth: 0
-                }}>
-                    {showLyricStatus && (
-                        <FitText
-                            text={lyricStatusLabel}
-                            baseFontSize={13}
-                            minFontSize={10}
-                            style={{ color: 'inherit', textAlign: 'center' }}
-                        />
-                    )}
-                </div>
+                {!isBgm && (
+                    <div style={{
+                        color: song.lyrics_status === 'synced' ? '#4caf50' : '#b3b3b3',
+                        fontSize: '13px',
+                        textAlign: 'center',
+                        minWidth: 0
+                    }}>
+                        {showLyricStatus && (
+                            <FitText
+                                text={lyricStatusLabel}
+                                baseFontSize={13}
+                                minFontSize={10}
+                                style={{ color: 'inherit', textAlign: 'center' }}
+                            />
+                        )}
+                    </div>
+                )}
 
                 {/* Duration */}
                 <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center' }}>
@@ -375,11 +393,19 @@ const SongRow: React.FC<SongRowProps> = ({
             )}
 
             {showAddToPlaylistMenu && (
-                <AddToPlaylistMenu
-                    songId={song.id}
-                    position={showAddToPlaylistMenu}
-                    onClose={() => setShowAddToPlaylistMenu(null)}
-                />
+                isBgm ? (
+                    <AddToBgmPlaylistMenu
+                        songId={song.id}
+                        position={showAddToPlaylistMenu}
+                        onClose={() => setShowAddToPlaylistMenu(null)}
+                    />
+                ) : (
+                    <AddToPlaylistMenu
+                        songId={song.id}
+                        position={showAddToPlaylistMenu}
+                        onClose={() => setShowAddToPlaylistMenu(null)}
+                    />
+                )
             )}
 
             {customDownloadTarget && (

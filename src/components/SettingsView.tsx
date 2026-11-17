@@ -29,10 +29,11 @@ import type { LoudnessPreset } from '../audio/loudness';
 
 interface SettingsViewProps {
     onBack: () => void;
+    onOpenBgm?: () => void;
     streamDeviceId: string | null;
     headphoneDeviceId: string | null;
     onChangeDevice: (role: OutputRole, deviceId: string | null) => void;
-    focusRequest?: { section: 'overlayTemplates'; token: number } | null;
+    focusRequest?: { section: 'overlayTemplates' | 'bgm'; token: number } | null;
 }
 
 const privacyLinkStyle: React.CSSProperties = {
@@ -69,6 +70,7 @@ const NAV_ITEMS = [
     { id: 'settings-audio', labelKey: 'settings.nav.audio' },
     { id: 'settings-vocal-range', labelKey: 'settings.nav.vocalRange' },
     { id: 'overlay-template-settings-section', labelKey: 'settings.nav.overlays' },
+    { id: 'settings-bgm', labelKey: 'settings.nav.bgm' },
     { id: 'settings-hotkeys', labelKey: 'settings.nav.hotkeys' },
     { id: 'settings-separation', labelKey: 'settings.nav.separation' },
     { id: 'settings-storage', labelKey: 'settings.nav.storage' },
@@ -78,6 +80,7 @@ const NAV_ITEMS = [
 
 const SettingsView: React.FC<SettingsViewProps> = ({
     onBack,
+    onOpenBgm,
     streamDeviceId,
     headphoneDeviceId,
     onChangeDevice,
@@ -104,6 +107,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         setTargetLoudnessPreset,
         targetLoudnessCustom,
         setTargetLoudnessCustom,
+        bgmSettings,
+        updateBgmSettings,
     } = useUserData();
     const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string } | null>(null);
     const [overlayEditorDirty, setOverlayEditorDirty] = useState(false);
@@ -222,6 +227,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             window.setTimeout(() => {
                 document.getElementById('overlay-template-settings-section')?.scrollIntoView({ block: 'start' });
             }, 0);
+        } else if (focusRequest?.section === 'bgm') {
+            setOverlayEditor(null);
+            window.setTimeout(() => {
+                document.getElementById('settings-bgm')?.scrollIntoView({ block: 'start' });
+            }, 0);
         }
     }, [focusRequest?.token, focusRequest?.section]);
 
@@ -255,6 +265,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     const handleToggleStream = (enabled: boolean) => {
         setStreamEnabled(enabled);
         saveStreamEnabledPreference(enabled);
+        window.dispatchEvent(new Event('khelper:stream-enabled'));
         // Mute or Unmute
         // Default stream volume is usually 0.8 in AudioEngine init, but we can set to 1.0 or restore.
         // For simplicity: ON = 1.0, OFF = 0.
@@ -907,6 +918,220 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             designId: designId ?? (kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId)
                         })}
                     />
+
+                    {/* Section: Intermission BGM (Stream Mode) */}
+                    <section id="settings-bgm" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
+                        <h2 style={sectionHeadingStyle}>
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="1.9"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                style={{ flexShrink: 0 }}
+                            >
+                                <circle cx="12" cy="12" r="9" />
+                                <circle cx="12" cy="12" r="2.2" />
+                                <path d="M12 10V7.5l3-.6" />
+                            </svg>
+                            <span>{t('settings.bgm.title')}</span>
+                        </h2>
+
+                        <p style={{ margin: '0 0 20px', color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
+                            {t('settings.bgm.description')}
+                        </p>
+
+                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                            {/* Row 1: Mode & Order & Resume */}
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '8px' }}>
+                                        {t('settings.bgm.modeLabel')}
+                                    </label>
+                                    <select
+                                        value={bgmSettings.mode}
+                                        onChange={(e) => updateBgmSettings({ mode: e.target.value as 'auto' | 'manual' })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '10px 12px',
+                                            background: '#1f1f1f',
+                                            color: '#fff',
+                                            border: '1px solid #444',
+                                            borderRadius: '8px',
+                                            fontSize: '13.5px',
+                                            outline: 'none',
+                                        }}
+                                    >
+                                        <option value="auto">{t('settings.bgm.modeAuto')}</option>
+                                        <option value="manual">{t('settings.bgm.modeManual')}</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '8px' }}>
+                                        {t('settings.bgm.orderLabel')}
+                                    </label>
+                                    <select
+                                        value={bgmSettings.order}
+                                        onChange={(e) => updateBgmSettings({ order: e.target.value as 'random' | 'order' | 'repeat_one' })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '10px 12px',
+                                            background: '#1f1f1f',
+                                            color: '#fff',
+                                            border: '1px solid #444',
+                                            borderRadius: '8px',
+                                            fontSize: '13.5px',
+                                            outline: 'none',
+                                        }}
+                                    >
+                                        <option value="random">{t('settings.bgm.orderRandom')}</option>
+                                        <option value="order">{t('settings.bgm.orderSequential')}</option>
+                                        <option value="repeat_one">{t('settings.bgm.orderRepeatOne')}</option>
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '8px' }}>
+                                        {t('settings.bgm.resumeLabel')}
+                                    </label>
+                                    <select
+                                        value={bgmSettings.resumeBehavior}
+                                        onChange={(e) => updateBgmSettings({ resumeBehavior: e.target.value as 'resume_position' | 'next_track' | 'restart_track' })}
+                                        style={{
+                                            width: '100%',
+                                            padding: '10px 12px',
+                                            background: '#1f1f1f',
+                                            color: '#fff',
+                                            border: '1px solid #444',
+                                            borderRadius: '8px',
+                                            fontSize: '13.5px',
+                                            outline: 'none',
+                                        }}
+                                    >
+                                        <option value="resume_position">{t('settings.bgm.resumePosition')}</option>
+                                        <option value="next_track">{t('settings.bgm.resumeNextTrack')}</option>
+                                        <option value="restart_track">{t('settings.bgm.resumeRestartTrack')}</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            {/* Row 2: Output Route + Custom Device */}
+                            <div style={{ borderTop: '1px solid #353535', paddingTop: '18px' }}>
+                                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '10px' }}>
+                                    {t('settings.bgm.outputRouteLabel')}
+                                </label>
+                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(175px, 1fr))', gap: '8px' }}>
+                                    {(
+                                        [
+                                            { id: 'both', label: t('settings.bgm.routeBoth') },
+                                            { id: 'stream', label: t('settings.bgm.routeStream') },
+                                            { id: 'headphone', label: t('settings.bgm.routeHeadphone') },
+                                            { id: 'custom', label: t('settings.bgm.routeCustom') },
+                                        ] as const
+                                    ).map((opt) => {
+                                        const active = bgmSettings.outputRoute === opt.id;
+                                        return (
+                                            <button
+                                                key={opt.id}
+                                                type="button"
+                                                onClick={() => updateBgmSettings({ outputRoute: opt.id })}
+                                                style={{
+                                                    padding: '9px 12px',
+                                                    borderRadius: '8px',
+                                                    border: active ? '1px solid var(--accent-color)' : '1px solid #3e3e3e',
+                                                    background: active ? 'rgba(29, 185, 84, 0.14)' : '#1f1f1f',
+                                                    color: active ? '#fff' : '#bbb',
+                                                    fontSize: '13px',
+                                                    fontWeight: active ? 600 : 500,
+                                                    cursor: 'pointer',
+                                                    textAlign: 'left',
+                                                }}
+                                            >
+                                                {opt.label}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+
+                                {bgmSettings.outputRoute === 'custom' && (
+                                    <div style={{ marginTop: '12px' }}>
+                                        <label style={{ display: 'block', fontSize: '12px', color: '#9ca3af', marginBottom: '6px' }}>
+                                            {t('settings.bgm.customDeviceLabel')}
+                                        </label>
+                                        <select
+                                            value={bgmSettings.customDeviceId ?? ''}
+                                            onChange={(e) => updateBgmSettings({ customDeviceId: e.target.value || null })}
+                                            style={{
+                                                width: '100%',
+                                                padding: '10px 12px',
+                                                background: '#1f1f1f',
+                                                color: '#fff',
+                                                border: '1px solid #444',
+                                                borderRadius: '8px',
+                                                fontSize: '13.5px',
+                                                outline: 'none',
+                                            }}
+                                        >
+                                            <option value="">{t('settings.audio.systemDefault')}</option>
+                                            {devices.map((device) => (
+                                                <option key={device.deviceId} value={device.deviceId}>
+                                                    {device.label || device.deviceId}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Row 3: Volume Ratio & Manage Link */}
+                            <div style={{ borderTop: '1px solid #353535', paddingTop: '18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                                <div style={{ flex: '1 1 280px' }}>
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginBottom: '6px' }}>
+                                        <span style={{ fontWeight: 700, color: '#ddd' }}>{t('settings.bgm.volumeRatioLabel')}</span>
+                                        <span style={{ fontWeight: 700, color: 'var(--accent-color)' }}>
+                                            {Math.round(bgmSettings.volumeRatio * 100)}%
+                                        </span>
+                                    </div>
+                                    <input
+                                        type="range"
+                                        min={0}
+                                        max={100}
+                                        value={Math.round(bgmSettings.volumeRatio * 100)}
+                                        onChange={(e) => updateBgmSettings({ volumeRatio: Number(e.target.value) / 100 })}
+                                        style={{ width: '100%', accentColor: 'var(--accent-color)', cursor: 'pointer' }}
+                                    />
+                                    <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '4px' }}>
+                                        {t('settings.bgm.volumeRatioHint')}
+                                    </div>
+                                </div>
+
+                                {onOpenBgm && (
+                                    <button
+                                        type="button"
+                                        onClick={onOpenBgm}
+                                        style={{
+                                            padding: '9px 16px',
+                                            borderRadius: '8px',
+                                            border: '1px solid #464646',
+                                            background: '#222',
+                                            color: '#fff',
+                                            fontSize: '13px',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                            flexShrink: 0,
+                                        }}
+                                    >
+                                        {t('settings.bgm.manageLibraryLink')}
+                                    </button>
+                                )}
+                            </div>
+                        </div>
+                    </section>
 
                     <HotkeysSettingsSection />
 

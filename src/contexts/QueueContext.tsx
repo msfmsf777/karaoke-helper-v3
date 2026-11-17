@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
 import audioEngine from '../audio/AudioEngine';
+import { bgmController } from '../audio/bgmController';
 import { getSeparatedSongPaths } from '../library/songLibrary';
 import { useLibrary } from './LibraryContext';
 
@@ -10,8 +11,11 @@ interface QueueContextType {
     playbackMode: PlaybackMode;
     isStreamWaiting: boolean;
     isPlaybackLoading: boolean;
+    isPreviewingBgm: boolean;
     setPlaybackMode: (mode: PlaybackMode) => void;
     playSong: (songId: string) => Promise<void>;
+    previewBgm: (songId: string) => Promise<void>;
+    exitBgmPreview: (restoreSinging?: boolean) => Promise<void>;
     addToQueue: (songId: string) => void;
     playNext: (auto?: boolean) => void;
     playPrev: () => void;
@@ -40,12 +44,25 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const [, setHistoryStack] = useState<number[]>([]);
     const [isStreamWaiting, setIsStreamWaiting] = useState(false);
     const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
+    const [previewBgmSongId, setPreviewBgmSongId] = useState<string | null>(null);
     const { getSongById, loading: libraryLoading, updateSong } = useLibrary();
     const isInitialized = useRef(false);
     const loadedQueueSnapshot = useRef<string | null>(null);
     const shouldAutoPlay = useRef(true);
     const shouldEnterStreamWait = useRef(false);
     const loadTokenRef = useRef(0);
+    const previewBgmSongIdRef = useRef<string | null>(null);
+    const savedSingingSnapshotRef = useRef<{ songId: string | null; currentTime: number; wasStreamWaiting: boolean } | null>(null);
+
+    const clearPreviewState = useCallback(() => {
+        previewBgmSongIdRef.current = null;
+        savedSingingSnapshotRef.current = null;
+        setPreviewBgmSongId(null);
+    }, []);
+
+    const isBgmSong = useCallback((songId: string) => {
+        return getSongById(songId)?.type === 'BGM';
+    }, [getSongById]);
 
     const [playbackModeState, setPlaybackModeState] = useState<PlaybackMode>(() => {
         try {
@@ -80,7 +97,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 const queueApi = (window as any).electronAPI?.queue ?? window.khelper?.queue;
                 const saved = await queueApi?.load();
                 if (saved) {
-                    const savedIds: string[] = Array.isArray(saved) ? saved : (saved.songIds ?? []);
+                    const rawIds: string[] = Array.isArray(saved) ? saved : (saved.songIds ?? []);
+                    const savedIds = rawIds.filter(id => getSongById(id)?.type !== 'BGM');
                     setQueue(prev => {
                         const merged = prev.length > 0 ? [...savedIds, ...prev.filter(id => !savedIds.includes(id))] : savedIds;
                         loadedQueueSnapshot.current = prev.length > 0 ? null : JSON.stringify(savedIds);
@@ -137,7 +155,6 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const loadToken = ++loadTokenRef.current;
         const isCurrentLoad = () => loadToken === loadTokenRef.current;
 
-        setIsStreamWaiting(false); // Reset waiting state explicitly
         setLoadingSongId(songId);
         audioEngine.stop();
         console.debug('[QueueContext] playSongInternal', songId);
@@ -146,6 +163,9 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             console.warn('[QueueContext] Song not found in library', songId);
             if (isCurrentLoad()) setLoadingSongId(null);
             return;
+        }
+        if (song.type !== 'BGM') {
+            setIsStreamWaiting(false); // Reset waiting state explicitly for singing tracks
         }
 
         try {
@@ -177,11 +197,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 });
                 if (!isCurrentLoad()) return;
 
-                // Apply saved playback transform or defaults
-                const transform = {
-                    speed: Number(song.playback?.speed ?? 1.0),
-                    transpose: Number(song.playback?.transpose ?? 0)
-                };
+                // Apply saved playback transform or defaults (BGM previews stay natural speed/pitch)
+                const transform = song.type === 'BGM'
+                    ? { speed: 1.0, transpose: 0 }
+                    : {
+                        speed: Number(song.playback?.speed ?? 1.0),
+                        transpose: Number(song.playback?.transpose ?? 0)
+                    };
                 audioEngine.setPlaybackTransform(transform);
             }
 
@@ -215,7 +237,62 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
     };
 
+    const previewBgm = useCallback(async (songId: string) => {
+        const song = getSongById(songId);
+        if (!song || song.type !== 'BGM') return;
+
+        if (previewBgmSongIdRef.current === null) {
+            const activeSingingId = (!isStreamWaiting && currentIndex >= 0 && currentIndex < queue.length)
+                ? (queue[currentIndex] ?? null)
+                : null;
+            savedSingingSnapshotRef.current = {
+                songId: activeSingingId,
+                currentTime: activeSingingId ? audioEngine.getCurrentTime() : 0,
+                wasStreamWaiting: isStreamWaiting,
+            };
+        }
+
+        await bgmController.pauseImmediately();
+        previewBgmSongIdRef.current = songId;
+        setPreviewBgmSongId(songId);
+        await playSongInternal(songId, true);
+    }, [getSongById, isStreamWaiting, currentIndex, queue]);
+
+    const exitBgmPreview = useCallback(async (restoreSinging = true) => {
+        if (previewBgmSongIdRef.current === null) return;
+        const snapshot = savedSingingSnapshotRef.current;
+        clearPreviewState();
+        loadTokenRef.current += 1;
+        setLoadingSongId(null);
+        audioEngine.stop();
+
+        if (!restoreSinging || !snapshot) {
+            return;
+        }
+
+        if (snapshot.wasStreamWaiting || !snapshot.songId) {
+            lastPlayedIndex.current = -1;
+            lastPlayedSongId.current = null;
+            setIsStreamWaiting(snapshot.wasStreamWaiting);
+            return;
+        }
+
+        const expectedToken = loadTokenRef.current + 1;
+        lastPlayedIndex.current = currentIndex;
+        lastPlayedSongId.current = snapshot.songId;
+        setIsStreamWaiting(false);
+        await playSongInternal(snapshot.songId, false);
+        if (loadTokenRef.current === expectedToken && snapshot.currentTime > 0) {
+            audioEngine.seek(snapshot.currentTime);
+        }
+    }, [clearPreviewState, currentIndex]);
+
     const playSong = useCallback(async (songId: string) => {
+        if (isBgmSong(songId)) {
+            await previewBgm(songId);
+            return;
+        }
+        clearPreviewState();
         shouldAutoPlay.current = true;
         shouldEnterStreamWait.current = false;
         lastPlayedIndex.current = -1;
@@ -232,7 +309,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 return newQueue;
             }
         });
-    }, []);
+    }, [clearPreviewState, isBgmSong, previewBgm]);
 
     // React to currentIndex changes to trigger playback
     // We use a ref to track the last played index/song to avoid double plays or loops if not intended
@@ -240,6 +317,9 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const lastPlayedSongId = useRef<string | null>(null);
 
     useEffect(() => {
+        if (previewBgmSongIdRef.current !== null) {
+            return;
+        }
         // Guard: Transitioning to Stream Wait
         // Prioritize this ref check over isStreamWaiting state to prevent race conditions
         if (shouldEnterStreamWait.current) {
@@ -280,6 +360,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [currentIndex, queue, getSongById, isStreamWaiting]);
 
     const addToQueue = useCallback((songId: string) => {
+        if (isBgmSong(songId)) return;
         // Use current state to calculate new state
         const existingIndex = queue.indexOf(songId);
         const currentSongId = queue[currentIndex];
@@ -300,11 +381,16 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 setCurrentIndex(newIndex);
             }
         }
-    }, [queue, currentIndex]);
+    }, [queue, currentIndex, isBgmSong]);
 
 
 
     const playNext = useCallback((auto: boolean = false) => {
+        if (previewBgmSongIdRef.current !== null) {
+            void exitBgmPreview(true);
+            return;
+        }
+
         // Handle Repeat One Auto explicitly: Simply replay
         if (playbackMode === 'repeat_one' && auto) {
             audioEngine.seek(0);
@@ -377,9 +463,14 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setIsStreamWaiting(true);
         }
 
-    }, [queue.length, playbackMode, isStreamWaiting, currentIndex]);
+    }, [queue.length, playbackMode, isStreamWaiting, currentIndex, exitBgmPreview]);
 
     const playPrev = useCallback(() => {
+        if (previewBgmSongIdRef.current !== null) {
+            void exitBgmPreview(true);
+            return;
+        }
+
         shouldEnterStreamWait.current = false;
         if (playbackMode === 'random') {
             setHistoryStack(h => {
@@ -400,9 +491,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return prev;
         });
         setIsStreamWaiting(false);
-    }, [playbackMode]);
+    }, [playbackMode, exitBgmPreview]);
 
     const playQueueIndex = useCallback((index: number) => {
+        clearPreviewState();
         if (index >= 0 && index < queue.length) {
             shouldAutoPlay.current = true;
             shouldEnterStreamWait.current = false;
@@ -411,7 +503,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             setIsStreamWaiting(false);
             setCurrentIndex(index);
         }
-    }, [queue.length]);
+    }, [queue.length, clearPreviewState]);
 
     const removeFromQueue = useCallback((index: number) => {
         if (queue.length === 1 && index === 0) {
@@ -467,9 +559,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }, [queue.length, isStreamWaiting]);
 
     const playSongList = useCallback((songIds: string[]) => {
-        if (songIds.length === 0) return;
+        const filteredSongIds = songIds.filter(id => !isBgmSong(id));
+        if (filteredSongIds.length === 0) return;
 
-        const uniqueNewIds = Array.from(new Set(songIds));
+        clearPreviewState();
+        const uniqueNewIds = Array.from(new Set(filteredSongIds));
 
         // Filter existing from current queue
         const filteredQueue = queue.filter(id => !uniqueNewIds.includes(id));
@@ -486,12 +580,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const firstNewId = uniqueNewIds[0];
         const newIndex = newQueue.indexOf(firstNewId);
         setCurrentIndex(newIndex);
-    }, [queue]);
+    }, [queue, clearPreviewState, isBgmSong]);
 
     const playVisibleList = useCallback((songIds: string[], startIndex = 0) => {
-        const uniqueIds = Array.from(new Set(songIds));
+        const uniqueIds = Array.from(new Set(songIds.filter(id => !isBgmSong(id))));
         if (uniqueIds.length === 0) return;
 
+        clearPreviewState();
         const safeIndex = Math.max(0, Math.min(startIndex, uniqueIds.length - 1));
         shouldAutoPlay.current = true;
         shouldEnterStreamWait.current = false;
@@ -500,10 +595,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsStreamWaiting(false);
         setQueue(uniqueIds);
         setCurrentIndex(safeIndex);
-    }, []);
+    }, [clearPreviewState, isBgmSong]);
 
     const addSongsToQueue = useCallback((songIds: string[]) => {
-        const uniqueIds = Array.from(new Set(songIds));
+        const uniqueIds = Array.from(new Set(songIds.filter(id => !isBgmSong(id))));
         if (uniqueIds.length === 0) return;
 
         setQueue(prev => {
@@ -511,9 +606,14 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             const additions = uniqueIds.filter(id => !existing.has(id));
             return additions.length ? [...prev, ...additions] : prev;
         });
-    }, []);
+    }, [isBgmSong]);
 
     const playImmediate = useCallback(async (songId: string) => {
+        if (isBgmSong(songId)) {
+            await previewBgm(songId);
+            return;
+        }
+        clearPreviewState();
         // Stop any currently playing song first
         await audioEngine.stop();
 
@@ -550,9 +650,14 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             });
             setCurrentIndex(insertIndex);
         }
-    }, [queue, currentIndex, isStreamWaiting]);
+    }, [queue, currentIndex, isStreamWaiting, clearPreviewState, isBgmSong, previewBgm]);
 
     const playAtFront = useCallback(async (songId: string) => {
+        if (isBgmSong(songId)) {
+            await previewBgm(songId);
+            return;
+        }
+        clearPreviewState();
         await audioEngine.stop();
         shouldAutoPlay.current = true;
         shouldEnterStreamWait.current = false;
@@ -561,9 +666,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsStreamWaiting(false);
         setQueue((prev) => [songId, ...prev.filter(id => id !== songId)]);
         setCurrentIndex(0);
-    }, []);
+    }, [clearPreviewState, isBgmSong, previewBgm]);
 
     const loadImmediate = useCallback(async (songId: string) => {
+        if (isBgmSong(songId)) return;
+        clearPreviewState();
         // Stop any currently playing song first
         await audioEngine.stop();
 
@@ -602,9 +709,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             });
             setCurrentIndex(insertIndex);
         }
-    }, [queue, currentIndex, isStreamWaiting]);
+    }, [queue, currentIndex, isStreamWaiting, clearPreviewState, isBgmSong]);
 
     const clearQueue = useCallback(() => {
+        clearPreviewState();
         shouldEnterStreamWait.current = false;
         lastPlayedIndex.current = -1;
         lastPlayedSongId.current = null;
@@ -612,11 +720,13 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setQueue([]);
         setCurrentIndex(-1);
         audioEngine.stop();
-    }, []);
+    }, [clearPreviewState]);
 
     const replaceQueue = useCallback((songIds: string[]) => {
-        if (songIds.length === 0) return;
-        const uniqueIds = Array.from(new Set(songIds));
+        const filteredSongIds = songIds.filter(id => !isBgmSong(id));
+        if (filteredSongIds.length === 0) return;
+        clearPreviewState();
+        const uniqueIds = Array.from(new Set(filteredSongIds));
         shouldAutoPlay.current = true;
         shouldEnterStreamWait.current = false;
         lastPlayedIndex.current = -1;
@@ -626,9 +736,10 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setCurrentIndex(0);
         // The useEffect [currentIndex, queue] will handle the playback trigger
         // because queue changed (so songId at index 0 likely changed)
-    }, []);
+    }, [clearPreviewState, isBgmSong]);
 
     const resetStream = useCallback(() => {
+        clearPreviewState();
         lastPlayedIndex.current = -1;
         lastPlayedSongId.current = null;
         loadTokenRef.current += 1;
@@ -646,7 +757,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         shouldEnterStreamWait.current = true;
         setIsStreamWaiting(true);
         setCurrentIndex(0);
-    }, [queue.length]);
+    }, [queue.length, clearPreviewState]);
 
     const togglePlayPause = useCallback(() => {
         if (audioEngine.isPlaying()) {
@@ -661,12 +772,15 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             value={{
                 queue,
                 currentIndex,
-                currentSongId: isStreamWaiting ? null : (queue[currentIndex] || null),
+                currentSongId: previewBgmSongId ?? (isStreamWaiting ? null : (queue[currentIndex] || null)),
                 playbackMode,
-                isStreamWaiting,
+                isStreamWaiting: previewBgmSongId ? false : isStreamWaiting,
                 isPlaybackLoading: loadingSongId !== null,
+                isPreviewingBgm: previewBgmSongId !== null,
                 setPlaybackMode,
                 playSong,
+                previewBgm,
+                exitBgmPreview,
                 addToQueue,
                 playNext,
                 playPrev,

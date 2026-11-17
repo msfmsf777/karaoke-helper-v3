@@ -21,7 +21,7 @@ import ModeRandomIcon from '../assets/icons/mode_random.svg';
 import PlaylistIcon from '../assets/icons/playlist.svg';
 import CheckIcon from '../assets/icons/check.svg';
 import { coerceDurationSeconds } from '../utils/onlineSongs';
-import { SONG_TABLE_GRID, SONG_TABLE_HEADER_PADDING } from './songTableLayout';
+import { SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_HEADER_PADDING } from './songTableLayout';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel, getSourceKindLabel } from '../i18n/domainLabels';
 
 interface SongListMoreAction {
@@ -32,7 +32,7 @@ interface SongListMoreAction {
 
 interface SongListProps {
     songs: SongMeta[];
-    context: 'library' | 'favorites' | 'recent' | 'playlist';
+    context: 'library' | 'favorites' | 'recent' | 'playlist' | 'bgm' | 'bgm-playlist';
     listKey?: string;
     onEditLyrics?: (song: SongMeta) => void;
     emptyMessage?: string;
@@ -40,6 +40,8 @@ interface SongListProps {
     showAudioStatus?: boolean;
     showLyricStatus?: boolean;
     showDuration?: boolean;
+    hideQueueActions?: boolean;
+    toolbarActions?: React.ReactNode;
     moreActions?: SongListMoreAction[];
     renderCustomActions?: (song: SongMeta) => React.ReactNode;
 }
@@ -120,9 +122,14 @@ const SongList: React.FC<SongListProps> = ({
     showAudioStatus = true,
     showLyricStatus = true,
     showDuration = true,
+    hideQueueActions,
+    toolbarActions,
     moreActions = [],
     renderCustomActions
 }) => {
+    const isBgmContext = context === 'bgm' || context === 'bgm-playlist';
+    const resolvedHideQueueActions = hideQueueActions ?? isBgmContext;
+    const activeGridTemplate = isBgmContext ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID;
     const { t } = useTranslation();
     const { currentSongId, playVisibleList, addSongsToQueue } = useQueue();
     const { isFavorite, songListViews, setSongListViewConfig } = useUserData();
@@ -179,12 +186,12 @@ const SongList: React.FC<SongListProps> = ({
                     || song.title.toLowerCase().includes(search)
                     || (song.artist || '').toLowerCase().includes(search);
                 if (!matchesSearch) return false;
-                if (filters.type !== 'all' && song.type !== filters.type) return false;
-                if (!matchesAudioFilter(song, filters.audio)) return false;
-                if (filters.lyrics !== 'all' && (song.lyrics_status || 'none') !== filters.lyrics) return false;
+                if (!isBgmContext && filters.type !== 'all' && song.type !== filters.type) return false;
+                if (!isBgmContext && !matchesAudioFilter(song, filters.audio)) return false;
+                if (!isBgmContext && filters.lyrics !== 'all' && (song.lyrics_status || 'none') !== filters.lyrics) return false;
                 if (filters.source !== 'all' && song.source.kind !== filters.source) return false;
-                if (filters.favorite === 'favorite' && !favorite) return false;
-                if (filters.favorite === 'not_favorite' && favorite) return false;
+                if (!isBgmContext && filters.favorite === 'favorite' && !favorite) return false;
+                if (!isBgmContext && filters.favorite === 'not_favorite' && favorite) return false;
                 return true;
             });
 
@@ -201,15 +208,15 @@ const SongList: React.FC<SongListProps> = ({
                 return a.originalIndex - b.originalIndex;
             })
             .map(({ song }) => song);
-    }, [songs, viewConfig, filters, isFavorite]);
+    }, [songs, viewConfig, filters, isFavorite, isBgmContext]);
 
     const visibleSongIds = useMemo(() => visibleSongs.map(song => song.id), [visibleSongs]);
     const filterChips = [
-        filters.type !== 'all' ? { key: 'type', label: t('songList.filterChip.type', { value: typeFilterOptions.find(o => o.value === filters.type)?.label ?? filters.type }), clear: () => updateFilters({ type: 'all' }) } : null,
-        filters.audio !== 'all' ? { key: 'audio', label: t('songList.filterChip.audio', { value: audioFilterOptions.find(o => o.value === filters.audio)?.label ?? filters.audio }), clear: () => updateFilters({ audio: 'all' }) } : null,
-        filters.lyrics !== 'all' ? { key: 'lyrics', label: t('songList.filterChip.lyrics', { value: lyricsFilterOptions.find(o => o.value === filters.lyrics)?.label ?? filters.lyrics }), clear: () => updateFilters({ lyrics: 'all' }) } : null,
+        !isBgmContext && filters.type !== 'all' ? { key: 'type', label: t('songList.filterChip.type', { value: typeFilterOptions.find(o => o.value === filters.type)?.label ?? filters.type }), clear: () => updateFilters({ type: 'all' }) } : null,
+        !isBgmContext && filters.audio !== 'all' ? { key: 'audio', label: t('songList.filterChip.audio', { value: audioFilterOptions.find(o => o.value === filters.audio)?.label ?? filters.audio }), clear: () => updateFilters({ audio: 'all' }) } : null,
+        !isBgmContext && filters.lyrics !== 'all' ? { key: 'lyrics', label: t('songList.filterChip.lyrics', { value: lyricsFilterOptions.find(o => o.value === filters.lyrics)?.label ?? filters.lyrics }), clear: () => updateFilters({ lyrics: 'all' }) } : null,
         filters.source !== 'all' ? { key: 'source', label: t('songList.filterChip.source', { value: sourceFilterOptions.find(o => o.value === filters.source)?.label ?? filters.source }), clear: () => updateFilters({ source: 'all' }) } : null,
-        filters.favorite !== 'all' ? { key: 'favorite', label: favoriteFilterOptions.find(o => o.value === filters.favorite)?.label ?? filters.favorite, clear: () => updateFilters({ favorite: 'all' }) } : null,
+        !isBgmContext && filters.favorite !== 'all' ? { key: 'favorite', label: favoriteFilterOptions.find(o => o.value === filters.favorite)?.label ?? filters.favorite, clear: () => updateFilters({ favorite: 'all' }) } : null,
     ].filter(Boolean) as { key: string; label: string; clear: () => void }[];
 
     const hasActiveFilters = filterChips.length > 0;
@@ -343,78 +350,89 @@ const SongList: React.FC<SongListProps> = ({
             <style>{searchAnimationStyle}</style>
             <div style={{ flexShrink: 0, paddingTop: '2px', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-                    <button
-                        type="button"
-                        disabled={visibleSongIds.length === 0}
-                        onClick={() => playVisibleList(visibleSongIds, 0)}
-                        style={primaryButtonStyle(visibleSongIds.length > 0)}
-                        onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
-                        onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
-                    >
-                        <img src={PlayIcon} alt="" style={{ width: '14px', height: '14px', filter: visibleSongIds.length ? 'brightness(0)' : undefined }} />
-                        {t('songList.playVisible')}
-                    </button>
-                    <button
-                        type="button"
-                        disabled={visibleSongIds.length === 0}
-                        onClick={handleAddVisibleToQueue}
-                        style={secondaryButtonStyle(visibleSongIds.length > 0)}
-                        onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
-                        onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
-                    >
-                        <img src={queueAdded ? CheckIcon : QueueAddIcon} alt="" style={{ width: '16px', height: '16px', filter: iconFilter, opacity: visibleSongIds.length ? 0.9 : 0.35 }} />
-                        {queueAdded ? t('songList.added') : t('songList.addToQueue')}
-                    </button>
+                    {toolbarActions}
+                    {!resolvedHideQueueActions && (
+                        <>
+                            <button
+                                type="button"
+                                disabled={visibleSongIds.length === 0}
+                                onClick={() => playVisibleList(visibleSongIds, 0)}
+                                style={primaryButtonStyle(visibleSongIds.length > 0)}
+                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
+                                onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
+                            >
+                                <img src={PlayIcon} alt="" style={{ width: '14px', height: '14px', filter: visibleSongIds.length ? 'brightness(0)' : undefined }} />
+                                {t('songList.playVisible')}
+                            </button>
+                            <button
+                                type="button"
+                                disabled={visibleSongIds.length === 0}
+                                onClick={handleAddVisibleToQueue}
+                                style={secondaryButtonStyle(visibleSongIds.length > 0)}
+                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
+                                onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
+                            >
+                                <img src={queueAdded ? CheckIcon : QueueAddIcon} alt="" style={{ width: '16px', height: '16px', filter: iconFilter, opacity: visibleSongIds.length ? 0.9 : 0.35 }} />
+                                {queueAdded ? t('songList.added') : t('songList.addToQueue')}
+                            </button>
+                        </>
+                    )}
 
-                    <div ref={moreMenuRef} style={{ position: 'relative', flexShrink: 0 }}>
-                        <IconButton
-                            icon={MoreIcon}
-                            title={t('songList.moreActions')}
-                            active={showMoreMenu}
-                            onClick={() => setShowMoreMenu(prev => !prev)}
-                        />
-                        {showMoreMenu && (
-                            <div style={menuPanelStyle('left')}>
-                                <button
-                                    type="button"
-                                    disabled={visibleSongIds.length === 0}
-                                    onClick={shuffleVisible}
-                                    style={menuButtonStyle(false, visibleSongIds.length === 0)}
-                                    onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
-                                    onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
-                                >
-                                    <img src={ModeRandomIcon} alt="" style={menuIconStyle} />
-                                    {t('songList.shuffleVisible')}
-                                </button>
-                                <button
-                                    type="button"
-                                    disabled={visibleSongIds.length === 0}
-                                    onClick={replaceQueueAndPlay}
-                                    style={menuButtonStyle(false, visibleSongIds.length === 0)}
-                                    onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
-                                    onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
-                                >
-                                    <img src={PlaylistIcon} alt="" style={menuIconStyle} />
-                                    {t('songList.replaceQueue')}
-                                </button>
-                                {moreActions.map(action => (
-                                    <button
-                                        key={action.label}
-                                        type="button"
-                                        onClick={() => {
-                                            action.onClick();
-                                            setShowMoreMenu(false);
-                                        }}
-                                        style={menuButtonStyle(Boolean(action.danger), false)}
-                                        onMouseEnter={(e) => applyMenuHover(e.currentTarget, false, Boolean(action.danger))}
-                                        onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
-                                    >
-                                        {action.label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    {(!resolvedHideQueueActions || moreActions.length > 0) && (
+                        <div ref={moreMenuRef} style={{ position: 'relative', flexShrink: 0 }}>
+                            <IconButton
+                                icon={MoreIcon}
+                                title={t('songList.moreActions')}
+                                active={showMoreMenu}
+                                onClick={() => setShowMoreMenu(prev => !prev)}
+                            />
+                            {showMoreMenu && (
+                                <div style={menuPanelStyle('left')}>
+                                    {!resolvedHideQueueActions && (
+                                        <>
+                                            <button
+                                                type="button"
+                                                disabled={visibleSongIds.length === 0}
+                                                onClick={shuffleVisible}
+                                                style={menuButtonStyle(false, visibleSongIds.length === 0)}
+                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
+                                                onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
+                                            >
+                                                <img src={ModeRandomIcon} alt="" style={menuIconStyle} />
+                                                {t('songList.shuffleVisible')}
+                                            </button>
+                                            <button
+                                                type="button"
+                                                disabled={visibleSongIds.length === 0}
+                                                onClick={replaceQueueAndPlay}
+                                                style={menuButtonStyle(false, visibleSongIds.length === 0)}
+                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
+                                                onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
+                                            >
+                                                <img src={PlaylistIcon} alt="" style={menuIconStyle} />
+                                                {t('songList.replaceQueue')}
+                                            </button>
+                                        </>
+                                    )}
+                                    {moreActions.map(action => (
+                                        <button
+                                            key={action.label}
+                                            type="button"
+                                            onClick={() => {
+                                                action.onClick();
+                                                setShowMoreMenu(false);
+                                            }}
+                                            style={menuButtonStyle(Boolean(action.danger), false)}
+                                            onMouseEnter={(e) => applyMenuHover(e.currentTarget, false, Boolean(action.danger))}
+                                            onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
+                                        >
+                                            {action.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
 
                     <div style={{ flex: 1, minWidth: 0 }} />
                     <span style={{ color: '#888', fontSize: '12px', whiteSpace: 'nowrap', flexShrink: 0 }}>
@@ -461,21 +479,27 @@ const SongList: React.FC<SongListProps> = ({
                             {showFilterMenu && (
                                 <div style={menuPanelStyle('right', 292)}>
                                     <div style={{ color: '#fff', fontSize: '13px', fontWeight: 800, padding: '4px 4px 10px' }}>{t('songList.filter')}</div>
-                                    <FilterSelect label={t('songList.columns.type')} value={filters.type} onChange={(value) => updateFilters({ type: value as SongListFilters['type'] })}>
-                                        {typeFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </FilterSelect>
-                                    <FilterSelect label={t('songList.columns.audio')} value={filters.audio} onChange={(value) => updateFilters({ audio: value as SongListFilters['audio'] })}>
-                                        {audioFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </FilterSelect>
-                                    <FilterSelect label={t('songList.columns.lyrics')} value={filters.lyrics} onChange={(value) => updateFilters({ lyrics: value as SongListFilters['lyrics'] })}>
-                                        {lyricsFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </FilterSelect>
+                                    {!isBgmContext && (
+                                        <>
+                                            <FilterSelect label={t('songList.columns.type')} value={filters.type} onChange={(value) => updateFilters({ type: value as SongListFilters['type'] })}>
+                                                {typeFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                            </FilterSelect>
+                                            <FilterSelect label={t('songList.columns.audio')} value={filters.audio} onChange={(value) => updateFilters({ audio: value as SongListFilters['audio'] })}>
+                                                {audioFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                            </FilterSelect>
+                                            <FilterSelect label={t('songList.columns.lyrics')} value={filters.lyrics} onChange={(value) => updateFilters({ lyrics: value as SongListFilters['lyrics'] })}>
+                                                {lyricsFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                            </FilterSelect>
+                                        </>
+                                    )}
                                     <FilterSelect label={t('songList.columns.source')} value={filters.source} onChange={(value) => updateFilters({ source: value as SongListFilters['source'] })}>
                                         {sourceFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                                     </FilterSelect>
-                                    <FilterSelect label={t('songList.columns.favorite')} value={filters.favorite} onChange={(value) => updateFilters({ favorite: value as SongListFilters['favorite'] })}>
-                                        {favoriteFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-                                    </FilterSelect>
+                                    {!isBgmContext && (
+                                        <FilterSelect label={t('songList.columns.favorite')} value={filters.favorite} onChange={(value) => updateFilters({ favorite: value as SongListFilters['favorite'] })}>
+                                            {favoriteFilterOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                                        </FilterSelect>
+                                    )}
                                     {filterChips.length > 0 && (
                                         <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', padding: '8px 2px 2px' }}>
                                             {filterChips.map(chip => (
@@ -502,14 +526,14 @@ const SongList: React.FC<SongListProps> = ({
                 </div>
             </div>
 
-            <div style={headerStyle}>
+            <div style={{ ...headerStyle, gridTemplateColumns: activeGridTemplate }}>
                 <div></div>
                 {headerCell(t('songList.columns.titleArtist'), 'title', true, 'left')}
-                {headerCell(t('songList.columns.favorite'), 'favorite')}
+                {!isBgmContext && headerCell(t('songList.columns.favorite'), 'favorite')}
                 <div></div>
-                {showType ? headerCell(t('songList.columns.type'), 'type') : <div />}
-                {showAudioStatus ? headerCell(t('songList.columns.audio'), 'audio') : <div />}
-                {showLyricStatus ? headerCell(t('songList.columns.lyrics'), 'lyrics') : <div />}
+                {!isBgmContext && (showType ? headerCell(t('songList.columns.type'), 'type') : <div />)}
+                {!isBgmContext && (showAudioStatus ? headerCell(t('songList.columns.audio'), 'audio') : <div />)}
+                {!isBgmContext && (showLyricStatus ? headerCell(t('songList.columns.lyrics'), 'lyrics') : <div />)}
                 {showDuration ? headerCell(t('songList.columns.duration'), 'duration') : <div />}
             </div>
 
