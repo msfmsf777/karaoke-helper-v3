@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Virtuoso } from 'react-virtuoso';
 import { SongMeta } from '../../shared/songTypes';
@@ -10,6 +11,7 @@ import {
 } from '../../shared/songListView';
 import { useQueue } from '../contexts/QueueContext';
 import { useUserData } from '../contexts/UserDataContext';
+import { usePointerReorder } from '../hooks/usePointerReorder';
 import SongRow from './SongRow';
 import FitText from './FitText';
 import PlayIcon from '../assets/icons/play.svg';
@@ -21,7 +23,7 @@ import ModeRandomIcon from '../assets/icons/mode_random.svg';
 import PlaylistIcon from '../assets/icons/playlist.svg';
 import CheckIcon from '../assets/icons/check.svg';
 import { coerceDurationSeconds } from '../utils/onlineSongs';
-import { SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_HEADER_PADDING } from './songTableLayout';
+import { SONG_TABLE_GRID, PLAYLIST_SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_HEADER_PADDING } from './songTableLayout';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel, getSourceKindLabel } from '../i18n/domainLabels';
 
 interface SongListMoreAction {
@@ -44,6 +46,7 @@ interface SongListProps {
     toolbarActions?: React.ReactNode;
     moreActions?: SongListMoreAction[];
     renderCustomActions?: (song: SongMeta) => React.ReactNode;
+    onReorder?: (visibleSongIds: readonly string[], fromIndex: number, toIndex: number) => void;
 }
 
 const audioFilterValues: SongListFilters['audio'][] = ['all', 'streaming', 'original_only', 'separated', 'separation_pending', 'separating', 'separation_failed'];
@@ -125,11 +128,17 @@ const SongList: React.FC<SongListProps> = ({
     hideQueueActions,
     toolbarActions,
     moreActions = [],
-    renderCustomActions
+    renderCustomActions,
+    onReorder
 }) => {
     const isBgmContext = context === 'bgm' || context === 'bgm-playlist';
+    const showIndexColumn = context === 'playlist' || isBgmContext;
     const resolvedHideQueueActions = hideQueueActions ?? isBgmContext;
-    const activeGridTemplate = isBgmContext ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID;
+    const activeGridTemplate = isBgmContext
+        ? BGM_SONG_TABLE_GRID
+        : showIndexColumn
+            ? PLAYLIST_SONG_TABLE_GRID
+            : SONG_TABLE_GRID;
     const { t } = useTranslation();
     const { currentSongId, playVisibleList, addSongsToQueue } = useQueue();
     const { isFavorite, songListViews, setSongListViewConfig } = useUserData();
@@ -142,6 +151,7 @@ const SongList: React.FC<SongListProps> = ({
     const searchRef = useRef<HTMLDivElement>(null);
     const searchInputRef = useRef<HTMLInputElement>(null);
     const queueAddedTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const scrollerRef = useRef<HTMLElement | null>(null);
 
     const viewConfig = mergeSongListViewConfig(songListViews[listKey]);
     const filters = viewConfig.filters;
@@ -183,7 +193,7 @@ const SongList: React.FC<SongListProps> = ({
         updateView({ filters: { ...filters, ...patch } });
     };
 
-    const visibleSongs = useMemo(() => {
+    const processedItems = useMemo(() => {
         const search = viewConfig.search.trim().toLowerCase();
         const filtered = songs
             .map((song, originalIndex) => ({ song, originalIndex, favorite: isFavorite(song.id) }))
@@ -201,7 +211,9 @@ const SongList: React.FC<SongListProps> = ({
                 return true;
             });
 
-        if (viewConfig.sortKey === 'original') return filtered.map(({ song }) => song);
+        if (viewConfig.sortKey === 'original') {
+            return viewConfig.sortDirection === 'desc' ? [...filtered].reverse() : filtered;
+        }
 
         const direction = viewConfig.sortDirection === 'asc' ? 1 : -1;
         return filtered
@@ -212,10 +224,10 @@ const SongList: React.FC<SongListProps> = ({
                 );
                 if (primary !== 0) return primary * direction;
                 return a.originalIndex - b.originalIndex;
-            })
-            .map(({ song }) => song);
+            });
     }, [songs, viewConfig, filters, isFavorite, isBgmContext]);
 
+    const visibleSongs = useMemo(() => processedItems.map(item => item.song), [processedItems]);
     const visibleSongIds = useMemo(() => visibleSongs.map(song => song.id), [visibleSongs]);
     const filterChips = [
         !isBgmContext && filters.type !== 'all' ? { key: 'type', label: t('songList.filterChip.type', { value: typeFilterOptions.find(o => o.value === filters.type)?.label ?? filters.type }), clear: () => updateFilters({ type: 'all' }) } : null,
@@ -227,9 +239,29 @@ const SongList: React.FC<SongListProps> = ({
 
     const hasActiveFilters = filterChips.length > 0;
     const hasActiveSearch = viewConfig.search.trim() !== '';
+    const isNaturalOrder = viewConfig.sortKey === 'original' && viewConfig.sortDirection === 'asc';
     const isFiltered = visibleSongs.length !== songs.length || hasActiveSearch || viewConfig.sortKey !== 'original';
+    const canReorder = Boolean(onReorder) && isNaturalOrder && !hasActiveFilters && !hasActiveSearch && visibleSongs.length > 1;
+    const reorderLockedHint = onReorder && !canReorder && visibleSongs.length > 1 ? t('songList.reorderLockedHint') : undefined;
+
+    const { dragState, startHandlePointerDown } = usePointerReorder({
+        enabled: canReorder,
+        itemCount: processedItems.length,
+        scrollContainerRef: scrollerRef,
+        onReorder: (fromIndex, toIndex) => {
+            onReorder?.(visibleSongIds, fromIndex, toIndex);
+        },
+    });
 
     const setSort = (key: SongListSortKey) => {
+        if (key === 'original') {
+            if (viewConfig.sortKey !== 'original') {
+                updateView({ sortKey: 'original', sortDirection: 'asc' });
+                return;
+            }
+            updateView({ sortKey: 'original', sortDirection: viewConfig.sortDirection === 'asc' ? 'desc' : 'asc' });
+            return;
+        }
         if (viewConfig.sortKey !== key) {
             updateView({ sortKey: key, sortDirection: 'asc' });
             return;
@@ -533,6 +565,7 @@ const SongList: React.FC<SongListProps> = ({
             </div>
 
             <div style={{ ...headerStyle, gridTemplateColumns: activeGridTemplate }}>
+                {showIndexColumn && headerCell(t('songList.columns.index', '#'), 'original', true, 'center')}
                 <div></div>
                 {headerCell(t('songList.columns.titleArtist'), 'title', true, 'left')}
                 {!isBgmContext && headerCell(t('songList.columns.favorite'), 'favorite')}
@@ -554,29 +587,105 @@ const SongList: React.FC<SongListProps> = ({
                 <div style={{ flex: 1, minHeight: 0 }}>
                     <Virtuoso
                         style={{ height: '100%', overflowY: 'scroll', overflowX: 'hidden' }}
-                        totalCount={visibleSongs.length}
-                        computeItemKey={(index) => visibleSongs[index]?.id ?? index}
+                        scrollerRef={(ref) => {
+                            scrollerRef.current = ref as HTMLElement | null;
+                        }}
+                        totalCount={processedItems.length}
+                        computeItemKey={(index) => processedItems[index]?.song.id ?? index}
                         components={{ Footer: () => <div style={{ height: '120px' }} /> }}
                         itemContent={(index) => {
-                            const song = visibleSongs[index];
+                            const item = processedItems[index];
                             return (
                                 <SongRow
-                                    key={song.id}
-                                    song={song}
+                                    key={item.song.id}
+                                    song={item.song}
                                     index={index}
-                                    isActive={song.id === currentSongId}
+                                    songNumber={showIndexColumn ? item.originalIndex + 1 : undefined}
+                                    isActive={item.song.id === currentSongId}
                                     context={context}
                                     onEditLyrics={onEditLyrics}
                                     showType={showType}
                                     showAudioStatus={showAudioStatus}
                                     showLyricStatus={showLyricStatus}
                                     showDuration={showDuration}
-                                    customActions={renderCustomActions ? renderCustomActions(song) : undefined}
+                                    canReorder={canReorder}
+                                    reorderLockedHint={reorderLockedHint}
+                                    isDraggingSource={dragState?.sourceIndex === index}
+                                    isAnyDragging={Boolean(dragState)}
+                                    onDragHandlePointerDown={canReorder ? (e) => startHandlePointerDown(index, e) : undefined}
+                                    customActions={renderCustomActions ? renderCustomActions(item.song) : undefined}
                                 />
                             );
                         }}
                     />
                 </div>
+            )}
+
+            {dragState && processedItems[dragState.sourceIndex] && createPortal(
+                <>
+                    {!dragState.isNoop && (
+                        <div
+                            style={{
+                                position: 'fixed',
+                                left: `${dragState.containerLeft + 10}px`,
+                                top: `${dragState.dropLineY - 1}px`,
+                                width: `${Math.max(40, dragState.containerWidth - 28)}px`,
+                                height: '2px',
+                                backgroundColor: 'var(--accent-color)',
+                                boxShadow: '0 0 8px rgba(29, 185, 84, 0.7)',
+                                borderRadius: '999px',
+                                pointerEvents: 'none',
+                                zIndex: 10040,
+                            }}
+                        >
+                            <span
+                                style={{
+                                    position: 'absolute',
+                                    left: '-3px',
+                                    top: '-3px',
+                                    width: '8px',
+                                    height: '8px',
+                                    borderRadius: '50%',
+                                    backgroundColor: 'var(--accent-color)',
+                                }}
+                            />
+                        </div>
+                    )}
+                    <div
+                        style={{
+                            position: 'fixed',
+                            left: `${Math.min(window.innerWidth - 260, Math.max(8, dragState.pointerX - dragState.offsetX))}px`,
+                            top: `${Math.min(window.innerHeight - 54, Math.max(8, dragState.pointerY - dragState.offsetY))}px`,
+                            width: `${Math.min(Math.max(240, dragState.ghostWidth), 400)}px`,
+                            padding: '8px 12px',
+                            borderRadius: '8px',
+                            backgroundColor: 'rgba(34, 34, 34, 0.94)',
+                            border: '1px solid var(--accent-color)',
+                            boxShadow: '0 10px 26px rgba(0,0,0,0.65)',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            pointerEvents: 'none',
+                            zIndex: 10045,
+                        }}
+                    >
+                        <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--accent-color)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                            #{processedItems[dragState.sourceIndex].originalIndex + 1}
+                        </span>
+                        <div style={{ minWidth: 0, flex: 1 }}>
+                            <div style={{ fontSize: '13.5px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {processedItems[dragState.sourceIndex].song.title}
+                            </div>
+                            {processedItems[dragState.sourceIndex].song.artist && (
+                                <div style={{ fontSize: '11.5px', color: '#9ca3af', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {processedItems[dragState.sourceIndex].song.artist}
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </>,
+                document.body
             )}
         </div>
     );

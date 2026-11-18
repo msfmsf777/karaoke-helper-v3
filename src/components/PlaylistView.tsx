@@ -15,7 +15,7 @@ interface PlaylistViewProps {
 const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics }) => {
     const { t } = useTranslation();
     const { getSongById } = useLibrary();
-    const { playlists, renamePlaylist, deletePlaylist, removeSongFromPlaylist } = useUserData();
+    const { playlists, renamePlaylist, deletePlaylist, removeSongFromPlaylist, reorderPlaylistSongs } = useUserData();
     const [isRenaming, setIsRenaming] = useState(false);
     const [newName, setNewName] = useState('');
 
@@ -99,6 +99,9 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
                     listKey={`playlist:${playlistId}`}
                     onEditLyrics={onOpenLyrics}
                     emptyMessage={t('songManagement.playlistEmpty')}
+                    onReorder={(visibleSongIds, fromIndex, toIndex) =>
+                        reorderPlaylistSongs(playlistId, visibleSongIds, fromIndex, toIndex)
+                    }
                     moreActions={[
                         {
                             label: t('songManagement.deletePlaylist'),

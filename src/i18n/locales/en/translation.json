@@ -258,10 +258,10 @@
       "resumeNextTrack": "Play next track",
       "resumeRestartTrack": "Restart current track from beginning",
       "outputRouteLabel": "Audio Output Routing",
-      "routeBoth": "Same as Singing Output",
-      "routeStream": "Stream Output Only",
+      "routeBoth": "Match Singing",
+      "routeStream": "Stream Only",
       "routeHeadphone": "Headphone Only",
-      "routeCustom": "Other Device",
+      "routeCustom": "Custom Device",
       "customDeviceLabel": "Custom Output Device",
       "volumeRatioLabel": "BGM Volume Ratio",
       "volumeRatioHint": "Scaled relative to your instrumental track volume and loudness normalization.",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "Available in Auto mode only.",
       "bgmBgmBufferLabel": "BGM ↔ BGM Silence Buffer",
       "bgmBgmBufferHint": "Silence wait between ending one BGM track and starting the next (applies in Auto and Manual modes).",
-      "applyFadeLabel": "Apply smooth fade effect (650ms)",
-      "applyTransitionOnRepeatLabel": "Also apply buffer & fade when repeating current track (Repeat One)"
+      "applyFadeLabel": "Apply smooth fade in / fade out",
+      "applyTransitionOnRepeatLabel": "Also transition on Repeat One",
+      "modeDisabled": "Disabled (Hide footer control & stop intermission)",
+      "orderDescRandom": "Shuffle: Plays tracks from the active list in randomized order without repeating the current track back-to-back.",
+      "orderDescSequential": "Sequential: Follows the # order (1 → 2 → 3…) defined in your active BGM list, wrapping cleanly to the top.",
+      "orderDescRepeatOne": "Repeat One: Loops only the active or manually selected BGM track until you pick another track.",
+      "routeBothTooltip": "Follows your main singing audio routing (Stream + Headphone devices, Stream Mute toggle, and overlap protection).",
+      "routeStreamTooltip": "Outputs intermission BGM exclusively to your Stream audio device so only viewers hear it.",
+      "routeHeadphoneTooltip": "Outputs intermission BGM exclusively to your Headphone monitor device without sending it to viewers.",
+      "routeCustomTooltip": "Routes intermission BGM to a dedicated audio output device selected below, independent of your singing outputs.",
+      "applyTransitionOnRepeatTooltip": "Turning this on applies the silence buffer and fade out/in whenever the same BGM auto-repeats. Keep this off if the track is designed as a seamless loop."
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "Audio Status",
       "lyrics": "Lyrics",
       "source": "Source",
-      "duration": "Duration"
-    }
+      "duration": "Duration",
+      "index": "#"
+    },
+    "reorderLockedHint": "Sort by # ↑ with no active filters to reorder tracks"
   },
   "songManagement": {
     "libraryTitle": "Library",
@@ -1277,6 +1288,7 @@
     "mode": {
       "auto": "Auto",
       "manual": "Manual"
-    }
+    },
+    "disabledBanner": "Intermission BGM disabled · Enable in Settings"
   }
 }

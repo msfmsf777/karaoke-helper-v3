@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { ALL_BGM_PLAYLIST_ID, resolveActiveBgmTrackPool } from '../../shared/bgm';
 import { bgmController, useBgmControllerState } from '../audio/bgmController';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
 import { useUserData } from '../contexts/UserDataContext';
+import { usePointerReorder } from '../hooks/usePointerReorder';
 import { coerceDurationSeconds } from '../utils/onlineSongs';
 import { getEffectiveSongDuration } from '../utils/songDuration';
 import ArtworkTile from './ArtworkTile';
@@ -42,11 +44,15 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
     const { t } = useTranslation();
     const { bgmSongs, getSongById } = useLibrary();
     const { isStreamWaiting } = useQueue();
-    const { bgmSettings, updateBgmSettings } = useUserData();
+    const { bgmSettings, updateBgmSettings, reorderBgmPlaylistSongs } = useUserData();
     const bgmRuntime = useBgmControllerState();
 
     const [showDrawer, setShowDrawer] = useState(false);
     const [showVolumeHover, setShowVolumeHover] = useState(false);
+    const [hoveredDrawerIdx, setHoveredDrawerIdx] = useState<number | null>(null);
+    const [showHintPhase, setShowHintPhase] = useState(false);
+    const [sublineOpacity, setSublineOpacity] = useState(1);
+    const drawerScrollRef = useRef<HTMLDivElement | null>(null);
     const lastNonZeroVolumeRef = useRef(bgmSettings.volumeRatio > 0 ? bgmSettings.volumeRatio : 0.6);
 
     useEffect(() => {
@@ -106,6 +112,62 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
             ? t('bgm.popup.readyBetweenSongs')
             : t('bgm.popup.singingInProgress');
 
+    const artistText = cardSong?.artist?.trim() || '';
+    const shouldAlternateSubline = Boolean(cardSong && artistText);
+
+    // Calm cross-fade cycle between artist and helper text (6.2s artist / 3.8s helper)
+    useEffect(() => {
+        setShowHintPhase(false);
+        setSublineOpacity(1);
+        if (!shouldAlternateSubline) return;
+
+        let cancelled = false;
+        let phaseTimer: ReturnType<typeof setTimeout> | null = null;
+        let fadeTimer: ReturnType<typeof setTimeout> | null = null;
+
+        const scheduleNext = (currentlyShowingHint: boolean) => {
+            phaseTimer = setTimeout(() => {
+                if (cancelled) return;
+                setSublineOpacity(0);
+                fadeTimer = setTimeout(() => {
+                    if (cancelled) return;
+                    const nextShowingHint = !currentlyShowingHint;
+                    setShowHintPhase(nextShowingHint);
+                    setSublineOpacity(1);
+                    scheduleNext(nextShowingHint);
+                }, 220);
+            }, currentlyShowingHint ? 3800 : 6200);
+        };
+
+        scheduleNext(false);
+        return () => {
+            cancelled = true;
+            if (phaseTimer) clearTimeout(phaseTimer);
+            if (fadeTimer) clearTimeout(fadeTimer);
+        };
+    }, [shouldAlternateSubline, cardSong?.id, artistText, isStreamWaiting]);
+
+    const secondaryLineText = cardSong
+        ? (shouldAlternateSubline && showHintPhase ? statusHint : (artistText || statusHint))
+        : activeListName;
+
+    const drawerSongIds = useMemo(() => activePool.map((s) => s.id), [activePool]);
+    const canReorderDrawer = showDrawer && activePool.length > 1;
+    const { dragState: drawerDragState, startHandlePointerDown: startDrawerDrag } = usePointerReorder({
+        enabled: canReorderDrawer,
+        itemCount: activePool.length,
+        scrollContainerRef: drawerScrollRef,
+        onReorder: (fromIndex, toIndex) => {
+            reorderBgmPlaylistSongs(
+                bgmSettings.activePlaylistId,
+                drawerSongIds,
+                fromIndex,
+                toIndex,
+                bgmSongs.map((s) => s.id),
+            );
+        },
+    });
+
     const handleToggleMute = () => {
         if (bgmSettings.volumeRatio > 0) {
             lastNonZeroVolumeRef.current = bgmSettings.volumeRatio;
@@ -135,7 +197,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
         >
             <div
                 style={{
-                    width: '322px',
+                    width: '340px',
                     backgroundColor: '#222222',
                     border: '1px solid #3c3c3c',
                     borderRadius: '12px',
@@ -226,23 +288,32 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                             padding: '9px 8px 9px 10px',
                         }}
                     >
-                        {/* Thumbnail */}
+                        {/* Thumbnail (static artwork tile — no unused hover dim) */}
                         <ArtworkTile
                             thumbnailPath={cardSong?.thumbnail_path}
                             size={38}
+                            dimmed={false}
+                            overlayVisible={false}
                             style={{ borderColor: '#3a3a3a', borderRadius: '6px' }}
                         />
 
-                        {/* Title + Artist (Marquee scroll, yields to buttons on the right) */}
+                        {/* Title + Artist / Status Cross-fade */}
                         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
                             <ScrollingText
                                 text={cardSong ? cardSong.title : statusHint}
                                 style={{ fontSize: '13px', fontWeight: 600, color: cardSong ? '#fff' : '#a0a0a0', lineHeight: 1.3 }}
                             />
-                            <ScrollingText
-                                text={cardSong ? (cardSong.artist || statusHint) : activeListName}
-                                style={{ fontSize: '11px', color: '#8e8e93', lineHeight: 1.3, marginTop: '2px' }}
-                            />
+                            <div style={{ opacity: sublineOpacity, transition: 'opacity 0.22s ease' }}>
+                                <ScrollingText
+                                    text={secondaryLineText}
+                                    style={{
+                                        fontSize: '11px',
+                                        color: shouldAlternateSubline && showHintPhase ? '#9ca3af' : '#8e8e93',
+                                        lineHeight: 1.3,
+                                        marginTop: '2px',
+                                    }}
+                                />
+                            </div>
                         </div>
 
                         {/* Right Controls: Volume Icon (hover slider), White Play/Pause Icon, Playlist Toggle */}
@@ -490,13 +561,14 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                             </span>
                         </div>
 
-                        {/* Max 4 Visible Rows Scrollable Track List */}
+                        {/* Max 4 Visible Rows Scrollable Track List (with # numbering & drag-reorder) */}
                         {activePool.length === 0 ? (
                             <div style={{ padding: '16px 8px', textAlign: 'center', color: '#777', fontSize: '12px' }}>
                                 {t('bgm.popup.noTracksInList')}
                             </div>
                         ) : (
                             <div
+                                ref={drawerScrollRef}
                                 style={{
                                     maxHeight: '176px', // 4 rows * 44px
                                     overflowY: 'auto',
@@ -506,33 +578,71 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                     paddingRight: '2px',
                                 }}
                             >
-                                {activePool.map((song) => {
+                                {activePool.map((song, idx) => {
                                     const isHighlighted = song.id === cardSong?.id;
+                                    const isSource = drawerDragState?.sourceIndex === idx;
+                                    const showGrip = canReorderDrawer && hoveredDrawerIdx === idx && !drawerDragState;
                                     return (
                                         <div
                                             key={song.id}
+                                            data-reorder-index={idx}
                                             onDoubleClick={() => handleSelectTrack(song.id)}
                                             title={isStreamWaiting ? t('bgm.popup.doubleClickToPlay') : t('bgm.popup.doubleClickToQueueNext')}
                                             style={{
                                                 height: '42px',
                                                 minHeight: '42px',
                                                 display: 'grid',
-                                                gridTemplateColumns: '30px minmax(0, 1fr) auto',
+                                                gridTemplateColumns: '22px 30px minmax(0, 1fr) auto',
                                                 alignItems: 'center',
-                                                gap: '8px',
-                                                padding: '0 6px',
+                                                gap: '7px',
+                                                padding: '0 6px 0 4px',
                                                 borderRadius: '6px',
                                                 cursor: 'pointer',
-                                                backgroundColor: isHighlighted ? 'rgba(29, 185, 84, 0.12)' : 'transparent',
-                                                transition: 'background-color 0.12s',
+                                                opacity: isSource ? 0.35 : 1,
+                                                backgroundColor: isHighlighted
+                                                    ? 'rgba(29, 185, 84, 0.12)'
+                                                    : hoveredDrawerIdx === idx && !drawerDragState
+                                                        ? 'rgba(255,255,255,0.06)'
+                                                        : 'transparent',
+                                                transition: 'background-color 0.12s, opacity 0.12s',
                                             }}
-                                            onMouseEnter={(e) => {
-                                                if (!isHighlighted) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)';
-                                            }}
-                                            onMouseLeave={(e) => {
-                                                if (!isHighlighted) e.currentTarget.style.backgroundColor = 'transparent';
-                                            }}
+                                            onMouseEnter={() => setHoveredDrawerIdx(idx)}
+                                            onMouseLeave={() => setHoveredDrawerIdx((prev) => (prev === idx ? null : prev))}
                                         >
+                                            <div
+                                                onPointerDown={canReorderDrawer ? (e) => startDrawerDrag(idx, e) : undefined}
+                                                onClick={(e) => {
+                                                    if (canReorderDrawer) e.stopPropagation();
+                                                }}
+                                                onDoubleClick={(e) => {
+                                                    if (canReorderDrawer) e.stopPropagation();
+                                                }}
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    height: '100%',
+                                                    cursor: canReorderDrawer ? (isSource ? 'grabbing' : 'grab') : 'default',
+                                                    color: isHighlighted ? 'var(--accent-color)' : '#787878',
+                                                    fontSize: '11px',
+                                                    fontVariantNumeric: 'tabular-nums',
+                                                    userSelect: 'none',
+                                                }}
+                                            >
+                                                {showGrip ? (
+                                                    <svg width="13" height="13" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true">
+                                                        <circle cx="8" cy="5" r="2" />
+                                                        <circle cx="16" cy="5" r="2" />
+                                                        <circle cx="8" cy="12" r="2" />
+                                                        <circle cx="16" cy="12" r="2" />
+                                                        <circle cx="8" cy="19" r="2" />
+                                                        <circle cx="16" cy="19" r="2" />
+                                                    </svg>
+                                                ) : (
+                                                    <span>{idx + 1}</span>
+                                                )}
+                                            </div>
+
                                             <ArtworkTile
                                                 thumbnailPath={song.thumbnail_path}
                                                 size={30}
@@ -592,6 +702,54 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                     </div>
                 )}
             </div>
+
+            {drawerDragState && activePool[drawerDragState.sourceIndex] && createPortal(
+                <>
+                    {!drawerDragState.isNoop && (
+                        <div
+                            style={{
+                                position: 'fixed',
+                                left: `${drawerDragState.containerLeft + 4}px`,
+                                top: `${drawerDragState.dropLineY - 1}px`,
+                                width: `${Math.max(40, drawerDragState.containerWidth - 10)}px`,
+                                height: '2px',
+                                backgroundColor: 'var(--accent-color)',
+                                boxShadow: '0 0 8px rgba(29, 185, 84, 0.7)',
+                                borderRadius: '999px',
+                                pointerEvents: 'none',
+                                zIndex: 10040,
+                            }}
+                        />
+                    )}
+                    <div
+                        style={{
+                            position: 'fixed',
+                            left: `${Math.min(window.innerWidth - 260, Math.max(8, drawerDragState.pointerX - drawerDragState.offsetX))}px`,
+                            top: `${Math.min(window.innerHeight - 46, Math.max(8, drawerDragState.pointerY - drawerDragState.offsetY))}px`,
+                            width: `${Math.min(Math.max(240, drawerDragState.ghostWidth), 320)}px`,
+                            padding: '6px 10px',
+                            borderRadius: '7px',
+                            backgroundColor: 'rgba(30, 30, 30, 0.96)',
+                            border: '1px solid var(--accent-color)',
+                            boxShadow: '0 8px 20px rgba(0,0,0,0.65)',
+                            color: '#fff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                            pointerEvents: 'none',
+                            zIndex: 10045,
+                        }}
+                    >
+                        <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--accent-color)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                            #{drawerDragState.sourceIndex + 1}
+                        </span>
+                        <span style={{ fontSize: '12px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {activePool[drawerDragState.sourceIndex].title}
+                        </span>
+                    </div>
+                </>,
+                document.body
+            )}
         </div>
     );
 };

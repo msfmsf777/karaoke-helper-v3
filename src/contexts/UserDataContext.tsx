@@ -14,6 +14,7 @@ import {
     addUniqueBgmSongIds,
     ALL_BGM_PLAYLIST_ID,
 } from '../../shared/bgm';
+import { reorderIdsByVisibleSlice } from '../../shared/playlistOrder';
 import audioEngine from '../audio/AudioEngine';
 import i18n from '../i18n';
 // import { useLibrary } from './LibraryContext';
@@ -60,6 +61,7 @@ interface UserDataContextType {
     renamePlaylist: (id: string, name: string) => void;
     addSongToPlaylist: (playlistId: string, songId: string) => void;
     removeSongFromPlaylist: (playlistId: string, songId: string) => void;
+    reorderPlaylistSongs: (playlistId: string, visibleSongIds: readonly string[], fromIndex: number, toIndex: number) => void;
     cleanupSong: (songId: string) => void;
     recentSearches: string[];
     addRecentSearch: (term: string) => void;
@@ -94,6 +96,13 @@ interface UserDataContextType {
     deleteBgmPlaylist: (id: string) => void;
     addSongsToBgmPlaylist: (playlistId: string, songIds: readonly string[]) => void;
     removeSongFromBgmPlaylist: (playlistId: string, songId: string) => void;
+    reorderBgmPlaylistSongs: (
+        playlistId: string,
+        visibleSongIds: readonly string[],
+        fromIndex: number,
+        toIndex: number,
+        allBgmIds?: readonly string[],
+    ) => void;
     settingsLoaded: boolean;
 }
 
@@ -474,6 +483,21 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }));
     }, []);
 
+    const reorderPlaylistSongs = useCallback((
+        playlistId: string,
+        visibleSongIds: readonly string[],
+        fromIndex: number,
+        toIndex: number,
+    ) => {
+        setPlaylists(prev => prev.map(p => {
+            if (p.id !== playlistId) return p;
+            return {
+                ...p,
+                songIds: reorderIdsByVisibleSlice(p.songIds, visibleSongIds, fromIndex, toIndex),
+            };
+        }));
+    }, []);
+
     const cleanupSong = useCallback((songId: string) => {
         setFavorites(prev => prev.filter(id => id !== songId));
         setHistory(prev => prev.filter(id => id !== songId));
@@ -483,6 +507,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         })));
         setBgmSettings(prev => ({
             ...prev,
+            allBgmOrder: prev.allBgmOrder.filter(id => id !== songId),
             playlists: prev.playlists.map(p => ({
                 ...p,
                 songIds: p.songIds.filter(id => id !== songId)
@@ -588,6 +613,37 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         }));
     }, []);
 
+    const reorderBgmPlaylistSongs = useCallback((
+        playlistId: string,
+        visibleSongIds: readonly string[],
+        fromIndex: number,
+        toIndex: number,
+        allBgmIds: readonly string[] = [],
+    ) => {
+        if (!playlistId) return;
+        if (playlistId === ALL_BGM_PLAYLIST_ID) {
+            setBgmSettings(prev => {
+                const materialized = addUniqueBgmSongIds(
+                    prev.allBgmOrder,
+                    allBgmIds.length > 0 ? allBgmIds : visibleSongIds
+                );
+                return normalizeBgmSettings({
+                    ...prev,
+                    allBgmOrder: reorderIdsByVisibleSlice(materialized, visibleSongIds, fromIndex, toIndex),
+                });
+            });
+            return;
+        }
+        setBgmSettings(prev => normalizeBgmSettings({
+            ...prev,
+            playlists: prev.playlists.map(p => (
+                p.id === playlistId
+                    ? { ...p, songIds: reorderIdsByVisibleSlice(p.songIds, visibleSongIds, fromIndex, toIndex) }
+                    : p
+            )),
+        }));
+    }, []);
+
     return (
         <UserDataContext.Provider value={{
             favorites,
@@ -606,6 +662,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             renamePlaylist,
             addSongToPlaylist,
             removeSongFromPlaylist,
+            reorderPlaylistSongs,
             cleanupSong,
             recentSearches,
             addRecentSearch,
@@ -640,6 +697,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             deleteBgmPlaylist,
             addSongsToBgmPlaylist,
             removeSongFromBgmPlaylist,
+            reorderBgmPlaylistSongs,
             settingsLoaded
         }}>
             {children}

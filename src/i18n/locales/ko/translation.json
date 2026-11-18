@@ -259,9 +259,9 @@
       "resumeRestartTrack": "처음부터 다시 재생",
       "outputRouteLabel": "오디오 출력 경로",
       "routeBoth": "노래 출력과 동일",
-      "routeStream": "방송 출력 전용",
-      "routeHeadphone": "헤드폰 모니터링 전용",
-      "routeCustom": "기타 장치",
+      "routeStream": "방송 출력만",
+      "routeHeadphone": "헤드폰만",
+      "routeCustom": "다른 장치",
       "customDeviceLabel": "사용자 지정 출력 장치",
       "volumeRatioLabel": "BGM 볼륨 비율",
       "volumeRatioHint": "반주 볼륨 및 라우드니스 정규화에 비례하여 조절됩니다.",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "자동 모드에서만 사용할 수 있습니다.",
       "bgmBgmBufferLabel": "BGM ↔ BGM 곡 전환 버퍼",
       "bgmBgmBufferHint": "BGM 한 곡이 끝난 뒤 다음 BGM이 시작되기 전의 무음 대기 시간입니다 (자동/수동 모두 적용).",
-      "applyFadeLabel": "부드러운 페이드 효과 적용 (650ms)",
-      "applyTransitionOnRepeatLabel": "한 곡 반복 재시작 시에도 버퍼와 페이드 적용"
+      "applyFadeLabel": "부드러운 페이드 인/아웃 적용",
+      "applyTransitionOnRepeatLabel": "한 곡 반복 시에도 전환 효과 적용",
+      "modeDisabled": "사용 안 함 (하단 아이콘 숨기기 및 대기 BGM 끄기)",
+      "orderDescRandom": "무작위 재생: 현재 리스트에서 무작위로 곡을 선택해 재생하며(2곡 이상일 때 연속 중복 방지) # 순서를 무시합니다.",
+      "orderDescSequential": "순서대로 재생: 활성 BGM 리스트의 # 번호 순서(1 → 2 → 3…)대로 재생하고 처음부터 반복합니다.",
+      "orderDescRepeatOne": "한 곡 반복: 다른 곡을 직접 선택할 때까지 현재 또는 지정된 BGM 트랙만 계속 반복합니다.",
+      "routeBothTooltip": "기본 노래 오디오 출력 설정(방송/헤드폰 장치, 방송 음소거 전환 및 중복 방지)을 그대로 따릅니다.",
+      "routeStreamTooltip": "시청자에게 들리는 방송/OBS 출력 장치로만 BGM을 내보내고 내 헤드폰에서는 재생하지 않습니다.",
+      "routeHeadphoneTooltip": "방송에는 보내지 않고 내 헤드폰 모니터 장치로만 BGM을 재생합니다.",
+      "routeCustomTooltip": "노래 오디오와 별개로 아래에서 선택한 전용 오디오 출력 장치로 BGM을 보냅니다.",
+      "applyTransitionOnRepeatTooltip": "켜면 같은 BGM이 자동 반복될 때도 대기 시간과 페이드가 적용됩니다. 심리스 루프 음원이라면 꺼 두세요."
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "오디오 상태",
       "lyrics": "가사",
       "source": "소스",
-      "duration": "기간"
-    }
+      "duration": "기간",
+      "index": "#"
+    },
+    "reorderLockedHint": "순서를 바꾸려면 필터/검색을 지우고 # ↑ 정렬로 전환하세요"
   },
   "songManagement": {
     "libraryTitle": "도서관",
@@ -1257,6 +1268,7 @@
     "mode": {
       "auto": "자동",
       "manual": "수동"
-    }
+    },
+    "disabledBanner": "대기 BGM 꺼짐 · 설정에서 켜기"
   }
 }

@@ -258,10 +258,10 @@
       "resumeNextTrack": "次の曲へスキップ",
       "resumeRestartTrack": "最初から再生し直す",
       "outputRouteLabel": "音声出力先",
-      "routeBoth": "歌唱出力と同じ（両出力）",
+      "routeBoth": "歌唱設定と同じ",
       "routeStream": "配信出力のみ",
       "routeHeadphone": "ヘッドホンのみ",
-      "routeCustom": "その他のデバイス",
+      "routeCustom": "別のデバイス",
       "customDeviceLabel": "カスタム出力デバイス",
       "volumeRatioLabel": "BGM 音量比率",
       "volumeRatioHint": "インスト音量およびラウドネス正規化に連動してスケーリングされます。",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "自動モード選択時のみ有効です。",
       "bgmBgmBufferLabel": "BGM ↔ BGM 曲間バッファ",
       "bgmBgmBufferHint": "1曲のBGM終了後、次のBGMを再生するまでの無音待機時間（自動・手動の両方で有効）。",
-      "applyFadeLabel": "フェードイン／フェードアウトを適用 (650ms)",
-      "applyTransitionOnRepeatLabel": "1曲リピート再生時にも無音バッファとフェードを適用する"
+      "applyFadeLabel": "滑らかなフェードイン／フェードアウトを適用",
+      "applyTransitionOnRepeatLabel": "1曲リピート時もフェードを適用",
+      "modeDisabled": "無効（フッターアイコンを非表示・待機BGMを停止）",
+      "orderDescRandom": "シャッフル：再生中リストからランダムに選曲して再生します（2曲以上ある場合は同じ曲を連続再生しません）。",
+      "orderDescSequential": "順番に再生：リストの # 番号順（1 → 2 → 3…）に沿って順番通りに再生・ループします。",
+      "orderDescRepeatOne": "1曲リピート：現在再生中または選択したBGMを、手動で切り替えるまで繰り返し再生します。",
+      "routeBothTooltip": "メイン歌唱の出力デバイス設定、配信ミュート状態、重複出力抑制をそのまま引き継いでBGMを出力します。",
+      "routeStreamTooltip": "配信（OBS）側のオーディオ出力にのみBGMを流し、自分のヘッドホンには出力しません。",
+      "routeHeadphoneTooltip": "自分のヘッドホンモニターにのみBGMを出力し、視聴者・配信側には送りません。",
+      "routeCustomTooltip": "メインの歌唱出力とは別に、下で指定した任意のオーディオ出力デバイスへBGMを送ります。",
+      "applyTransitionOnRepeatTooltip": "オンにすると、同じBGMが自動リピートする際も待機時間とフェードを挟みます。シームレスループ用音源ではオフのままにしてください。"
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "オーディオステータス",
       "lyrics": "歌詞",
       "source": "ソース",
-      "duration": "期間"
-    }
+      "duration": "期間",
+      "index": "#"
+    },
+    "reorderLockedHint": "曲順を並び替えるには # ↑ でソートし検索・絞り込みを解除してください"
   },
   "songManagement": {
     "libraryTitle": "ライブラリ",
@@ -1276,6 +1287,7 @@
     "mode": {
       "auto": "自動",
       "manual": "手動"
-    }
+    },
+    "disabledBanner": "待機BGMは無効です・設定で有効化"
   }
 }

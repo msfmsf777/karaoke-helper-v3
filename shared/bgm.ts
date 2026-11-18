@@ -1,6 +1,7 @@
 import type { SongMeta } from './songTypes.ts';
+import { resolveOrderedItemsByIds } from './playlistOrder.ts';
 
-export type BgmMode = 'auto' | 'manual';
+export type BgmMode = 'auto' | 'manual' | 'disabled';
 export type BgmPlaybackOrder = 'random' | 'order' | 'repeat_one';
 export type BgmResumeBehavior = 'resume_position' | 'next_track' | 'restart_track';
 export type BgmOutputRoute = 'both' | 'stream' | 'headphone' | 'custom';
@@ -31,6 +32,7 @@ export interface BgmSettings {
   bgmBgmFadeEnabled: boolean;
   applyTransitionOnRepeat: boolean;
   playlists: BgmPlaylist[];
+  allBgmOrder: string[];
 }
 
 export const DEFAULT_BGM_SETTINGS: BgmSettings = {
@@ -47,6 +49,7 @@ export const DEFAULT_BGM_SETTINGS: BgmSettings = {
   bgmBgmFadeEnabled: false,
   applyTransitionOnRepeat: false,
   playlists: [],
+  allBgmOrder: [],
 };
 
 function normalizeBufferSec(value: unknown, fallback: number): number {
@@ -55,7 +58,7 @@ function normalizeBufferSec(value: unknown, fallback: number): number {
   return Math.round(clamped * 10) / 10;
 }
 
-const VALID_MODES: ReadonlySet<BgmMode> = new Set(['auto', 'manual']);
+const VALID_MODES: ReadonlySet<BgmMode> = new Set(['auto', 'manual', 'disabled']);
 const VALID_ORDERS: ReadonlySet<BgmPlaybackOrder> = new Set(['random', 'order', 'repeat_one']);
 const VALID_RESUMES: ReadonlySet<BgmResumeBehavior> = new Set(['resume_position', 'next_track', 'restart_track']);
 const VALID_ROUTES: ReadonlySet<BgmOutputRoute> = new Set(['both', 'stream', 'headphone', 'custom']);
@@ -135,21 +138,22 @@ export function normalizeBgmSettings(raw?: Partial<BgmSettings> | null): BgmSett
         ? parsed.applyTransitionOnRepeat
         : DEFAULT_BGM_SETTINGS.applyTransitionOnRepeat,
     playlists,
+    allBgmOrder: Array.isArray(parsed.allBgmOrder) ? addUniqueBgmSongIds([], parsed.allBgmOrder) : [],
   };
 }
 
-/** Resolves the playable BGM track pool from the single active BGM playlist (or all BGM songs). */
+/** Resolves the playable BGM track pool from the single active BGM playlist (or ordered All BGM). */
 export function resolveActiveBgmTrackPool(
   bgmSongs: readonly SongMeta[],
-  bgmSettings: Pick<BgmSettings, 'activePlaylistId' | 'playlists'>,
+  bgmSettings: Pick<BgmSettings, 'activePlaylistId' | 'playlists'> & { allBgmOrder?: readonly string[] },
 ): SongMeta[] {
   if (bgmSettings.activePlaylistId === ALL_BGM_PLAYLIST_ID) {
-    return [...bgmSongs];
+    return resolveOrderedItemsByIds(bgmSongs, bgmSettings.allBgmOrder);
   }
 
   const targetPlaylist = bgmSettings.playlists.find((p) => p.id === bgmSettings.activePlaylistId);
   if (!targetPlaylist) {
-    return [...bgmSongs];
+    return resolveOrderedItemsByIds(bgmSongs, bgmSettings.allBgmOrder);
   }
 
   const songById = new Map(bgmSongs.map((s) => [s.id, s]));

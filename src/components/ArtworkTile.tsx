@@ -44,7 +44,8 @@ const ArtworkTile: React.FC<ArtworkTileProps> = ({
     const [isHovered, setIsHovered] = useState(false);
     const localSrc = localPathToFileUrl(thumbnailPath);
     const src = failed ? undefined : (localSrc || remoteUrl);
-    const showOverlay = overlayVisible ?? isHovered;
+    const isInteractive = Boolean(onClick || overlay);
+    const showOverlay = overlayVisible ?? (isInteractive ? isHovered : false);
     const shouldDim = dimmed ?? showOverlay;
 
     useEffect(() => {

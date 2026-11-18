@@ -258,9 +258,9 @@
       "resumeNextTrack": "Putar trek berikutnya",
       "resumeRestartTrack": "Ulang dari awal trek",
       "outputRouteLabel": "Rute Output Audio",
-      "routeBoth": "Ikuti Output Nyanyi",
-      "routeStream": "Hanya Output Siaran",
-      "routeHeadphone": "Hanya Headphone",
+      "routeBoth": "Ikuti Output Vokal",
+      "routeStream": "Output Stream Saja",
+      "routeHeadphone": "Headphone Saja",
       "routeCustom": "Perangkat Lain",
       "customDeviceLabel": "Perangkat Output Kustom",
       "volumeRatioLabel": "Rasio Volume BGM",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "Hanya tersedia pada mode Otomatis.",
       "bgmBgmBufferLabel": "Jeda Hening BGM ↔ BGM",
       "bgmBgmBufferHint": "Durasi hening antar pergantian trek BGM (berlaku di mode Otomatis dan Manual).",
-      "applyFadeLabel": "Terapkan efek fade halus (650ms)",
-      "applyTransitionOnRepeatLabel": "Terapkan juga jeda & fade saat mengulang satu lagu (Repeat One)"
+      "applyFadeLabel": "Terapkan efek fade in / fade out halus",
+      "applyTransitionOnRepeatLabel": "Terapkan transisi saat Ulangi Satu",
+      "modeDisabled": "Nonaktif (Sembunyikan kontrol & hentikan BGM jeda)",
+      "orderDescRandom": "Acak: Memutar lagu dari daftar BGM aktif secara acak tanpa memutar lagu yang sama dua kali berturut-turut.",
+      "orderDescSequential": "Berurutan: Memutar BGM sesuai urutan nomor # (1 → 2 → 3…) pada daftar aktif lalu kembali ke awal.",
+      "orderDescRepeatOne": "Ulangi Satu: Mengulang trek BGM aktif atau yang dipilih hingga Anda memindahkannya secara manual.",
+      "routeBothTooltip": "Mengikuti pengaturan perangkat output bernyanyi utama (Stream/Headphone, tombol bisu Stream, dan perlindungan tumpang tindih).",
+      "routeStreamTooltip": "Mengirim BGM khusus ke output Stream/OBS agar hanya didengar oleh penonton tanpa masuk ke headphone Anda.",
+      "routeHeadphoneTooltip": "Memutar BGM khusus di headphone monitor Anda tanpa mengirimkannya ke siaran penonton.",
+      "routeCustomTooltip": "Mengarahkan BGM ke perangkat output audio khusus yang dipilih di bawah ini secara terpisah dari audio bernyanyi.",
+      "applyTransitionOnRepeatTooltip": "Jika diaktifkan, jeda hening dan efek fade tetap diterapkan saat lagu BGM yang sama berulang otomatis. Biarkan nonaktif untuk musik loop seamless."
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "Status Audio",
       "lyrics": "Lirik",
       "source": "Sumber",
-      "duration": "Durasi"
-    }
+      "duration": "Durasi",
+      "index": "#"
+    },
+    "reorderLockedHint": "Urutkan berdasarkan # ↑ dan hapus filter untuk mengatur urutan lagu"
   },
   "songManagement": {
     "libraryTitle": "Perpustakaan",
@@ -1257,6 +1268,7 @@
     "mode": {
       "auto": "Auto",
       "manual": "Manual"
-    }
+    },
+    "disabledBanner": "BGM Jeda Nonaktif · Aktifkan di Pengaturan"
   }
 }

@@ -258,9 +258,9 @@
       "resumeNextTrack": "下次串場自動切下一首",
       "resumeRestartTrack": "每次從頭重新播放",
       "outputRouteLabel": "音訊輸出裝置",
-      "routeBoth": "跟隨演唱設定（雙輸出）",
-      "routeStream": "僅實況輸出（觀眾可聽見）",
-      "routeHeadphone": "僅耳機監聽（自己聽）",
+      "routeBoth": "跟隨演唱設定",
+      "routeStream": "僅實況輸出",
+      "routeHeadphone": "僅耳機監聽",
       "routeCustom": "其他裝置",
       "customDeviceLabel": "選擇指定輸出裝置",
       "volumeRatioLabel": "BGM 相對音量比例",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "僅於自動串場模式下啟用與生效。",
       "bgmBgmBufferLabel": "BGM 曲目切換靜音緩衝",
       "bgmBgmBufferHint": "一首 BGM 播放結束後等待此時長再接續下一首（自動與手動模式皆生效）。",
-      "applyFadeLabel": "套用柔和淡入／淡出（650ms）",
-      "applyTransitionOnRepeatLabel": "單首循環重播時亦套用間隔與淡出入（預設為無縫重播）"
+      "applyFadeLabel": "套用柔和淡入／淡出",
+      "applyTransitionOnRepeatLabel": "單首循環時亦套用過場",
+      "modeDisabled": "停用（隱藏底部唱片並關閉串場播放）",
+      "orderDescRandom": "隨機輪播：從目前的串場清單隨機挑選曲目播放（多首時不會連續重複同一首），不受 # 順序影響。",
+      "orderDescSequential": "依序輪播：嚴格按照目前串場清單中的 # 編號順序（1 → 2 → 3…）依序播放並循環。",
+      "orderDescRepeatOne": "單首循環：重複播放目前這首或您指定接續的單一 BGM，直到手動切換曲目為止。",
+      "routeBothTooltip": "與主伴奏輸出設定同步，完整套用實況／耳機輸出裝置選擇、實況靜音切換與重疊防迴授控制。",
+      "routeStreamTooltip": "串場 BGM 只傳送至直播／OBS 實況輸出裝置，自己耳機不會聽見，適合直播空檔給觀眾聽背景音樂。",
+      "routeHeadphoneTooltip": "串場 BGM 只在自己的監聽耳機播放、不傳送到直播頻道，方便自行核對與準備而不影響直播音訊。",
+      "routeCustomTooltip": "獨立將串場 BGM 導向下方指定的專屬音訊輸出裝置，完全獨立於主演唱音訊通道。",
+      "applyTransitionOnRepeatTooltip": "開啟後，單首循環（Repeat One）自動重播同一首 BGM 時也會先淡出、等待靜音緩衝再淡入；若是無縫循環 BGM 請保持關閉。"
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "音訊狀態",
       "lyrics": "歌詞",
       "source": "來源",
-      "duration": "時長"
-    }
+      "duration": "時長",
+      "index": "#"
+    },
+    "reorderLockedHint": "請將排序切回 # ↑ 且清除搜尋／篩選後拖曳調整順序"
   },
   "songManagement": {
     "libraryTitle": "歌曲庫",
@@ -1277,6 +1288,7 @@
     "mode": {
       "auto": "自動",
       "manual": "手動"
-    }
+    },
+    "disabledBanner": "串場 BGM 已停用・前往設定開啟"
   }
 }

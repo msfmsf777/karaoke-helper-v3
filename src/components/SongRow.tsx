@@ -21,13 +21,14 @@ import AddIcon from '../assets/icons/add.svg';
 import MoreIcon from '../assets/icons/more.svg';
 import PlayIcon from '../assets/icons/play.svg';
 import { coerceDurationSeconds, getDownloadState, getSongYoutubeId, getStreamingSongThumbnailUrl } from '../utils/onlineSongs';
-import { SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_ROW_PADDING } from './songTableLayout';
+import { SONG_TABLE_GRID, PLAYLIST_SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_ROW_PADDING } from './songTableLayout';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel } from '../i18n/domainLabels';
 import { getEffectiveSongDuration } from '../utils/songDuration';
 
 interface SongRowProps {
     song: SongMeta;
     index: number;
+    songNumber?: number;
     isActive: boolean;
     context: 'library' | 'favorites' | 'recent' | 'playlist' | 'bgm' | 'bgm-playlist';
     onEditLyrics?: (song: SongMeta) => void;
@@ -36,6 +37,11 @@ interface SongRowProps {
     showLyricStatus?: boolean;
     showDuration?: boolean;
     customActions?: React.ReactNode;
+    canReorder?: boolean;
+    reorderLockedHint?: string;
+    isDraggingSource?: boolean;
+    isAnyDragging?: boolean;
+    onDragHandlePointerDown?: (event: React.PointerEvent<HTMLElement>) => void;
 }
 
 const formatDuration = (seconds?: unknown) => {
@@ -48,6 +54,8 @@ const formatDuration = (seconds?: unknown) => {
 
 const SongRow: React.FC<SongRowProps> = ({
     song,
+    index,
+    songNumber,
     isActive,
     context,
     onEditLyrics,
@@ -56,6 +64,11 @@ const SongRow: React.FC<SongRowProps> = ({
     showLyricStatus = true,
     showDuration = true,
     customActions,
+    canReorder = false,
+    reorderLockedHint,
+    isDraggingSource = false,
+    isAnyDragging = false,
+    onDragHandlePointerDown,
 }) => {
     const { t } = useTranslation();
     const { playImmediate, previewBgm } = useQueue();
@@ -117,23 +130,69 @@ const SongRow: React.FC<SongRowProps> = ({
     return (
         <>
             <div
+                data-reorder-index={canReorder ? index : undefined}
                 style={{
                     display: 'grid',
-                    gridTemplateColumns: isCompactBgmTable ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID,
+                    gridTemplateColumns: isCompactBgmTable
+                        ? BGM_SONG_TABLE_GRID
+                        : songNumber !== undefined
+                            ? PLAYLIST_SONG_TABLE_GRID
+                            : SONG_TABLE_GRID,
                     padding: SONG_TABLE_ROW_PADDING,
                     borderBottom: '1px solid #252525',
                     color: '#fff',
                     fontSize: '14px',
                     alignItems: 'center',
-                    backgroundColor: isActive ? '#262626' : isHovered ? '#202020' : 'transparent',
+                    backgroundColor: isActive ? '#262626' : isHovered && !isAnyDragging ? '#202020' : 'transparent',
+                    opacity: isDraggingSource ? 0.35 : 1,
                     cursor: 'pointer',
-                    transition: 'background-color 0.1s',
+                    transition: 'background-color 0.1s, opacity 0.12s',
                 }}
                 onDoubleClick={handleDoubleClick}
                 onContextMenu={handleContextMenu}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
             >
+                {/* Index # / Drag Handle (Ordered playlists & BGM only) */}
+                {songNumber !== undefined && (
+                    <div
+                        data-reorder-handle="true"
+                        onPointerDown={canReorder ? onDragHandlePointerDown : undefined}
+                        onClick={(e) => {
+                            if (canReorder) e.stopPropagation();
+                        }}
+                        onDoubleClick={(e) => {
+                            if (canReorder) e.stopPropagation();
+                        }}
+                        title={reorderLockedHint}
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            height: '100%',
+                            cursor: canReorder ? (isDraggingSource ? 'grabbing' : 'grab') : 'default',
+                            color: isActive ? 'var(--accent-color)' : '#888',
+                            fontSize: '12.5px',
+                            fontWeight: isActive ? 700 : 500,
+                            fontVariantNumeric: 'tabular-nums',
+                            userSelect: 'none',
+                        }}
+                    >
+                        {canReorder && isHovered && !isAnyDragging ? (
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="#9ca3af" aria-hidden="true">
+                                <circle cx="8" cy="5" r="2" />
+                                <circle cx="16" cy="5" r="2" />
+                                <circle cx="8" cy="12" r="2" />
+                                <circle cx="16" cy="12" r="2" />
+                                <circle cx="8" cy="19" r="2" />
+                                <circle cx="16" cy="19" r="2" />
+                            </svg>
+                        ) : (
+                            <span>{songNumber}</span>
+                        )}
+                    </div>
+                )}
+
                 {/* Artwork / Play */}
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                     <ArtworkTile

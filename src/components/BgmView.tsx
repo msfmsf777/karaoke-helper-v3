@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import {
     ALL_BGM_PLAYLIST_ID,
     rankAndFilterBgmLists,
+    resolveActiveBgmTrackPool,
 } from '../../shared/bgm';
 import { SongMeta } from '../../shared/songTypes';
 import { useBgmControllerState } from '../audio/bgmController';
@@ -46,6 +47,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
         renameBgmPlaylist,
         deleteBgmPlaylist,
         removeSongFromBgmPlaylist,
+        reorderBgmPlaylistSongs,
     } = useUserData();
     const bgmRuntime = useBgmControllerState();
 
@@ -68,6 +70,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
 
     const contextMenuRef = useRef<HTMLDivElement>(null);
     const isStreamMode = playbackMode === 'stream';
+    const isBgmDisabled = bgmSettings.mode === 'disabled';
 
     // Keep selected list valid if the currently viewed custom list is deleted.
     useEffect(() => {
@@ -115,12 +118,16 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
 
     const displayedSongs = useMemo(() => {
         if (selectedListId === ALL_BGM_PLAYLIST_ID || !selectedPlaylist) {
-            return bgmSongs;
+            return resolveActiveBgmTrackPool(bgmSongs, {
+                activePlaylistId: ALL_BGM_PLAYLIST_ID,
+                playlists: [],
+                allBgmOrder: bgmSettings.allBgmOrder,
+            });
         }
         return selectedPlaylist.songIds
             .map((id) => songById.get(id) ?? getSongById(id))
             .filter((song): song is SongMeta => Boolean(song && song.type === 'BGM' && song.audio_status !== 'streaming'));
-    }, [selectedListId, selectedPlaylist, bgmSongs, songById, getSongById]);
+    }, [selectedListId, selectedPlaylist, bgmSongs, bgmSettings.allBgmOrder, songById, getSongById]);
 
     const getPlaylistTrackCount = (songIds: readonly string[]) => {
         let count = 0;
@@ -136,6 +143,10 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
     };
 
     const handleRequestActivate = (targetId: string) => {
+        if (isBgmDisabled) {
+            onOpenBgmSettings();
+            return;
+        }
         if (bgmSettings.activePlaylistId === targetId) return;
         if (isStreamMode && bgmRuntime.isPlaying) {
             setPendingActivatePlaylistId(targetId);
@@ -215,10 +226,12 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
     };
 
     const renderLiveIndicator = (listId: string, labelName: string) => {
-        const isActive = bgmSettings.activePlaylistId === listId;
-        const indicatorTitle = isActive
-            ? t('bgm.liveIndicator.activeTooltip', { name: labelName })
-            : t('bgm.liveIndicator.activateTooltip', { name: labelName });
+        const isActive = !isBgmDisabled && bgmSettings.activePlaylistId === listId;
+        const indicatorTitle = isBgmDisabled
+            ? t('bgm.disabledBanner')
+            : isActive
+                ? t('bgm.liveIndicator.activeTooltip', { name: labelName })
+                : t('bgm.liveIndicator.activateTooltip', { name: labelName });
 
         if (isActive && isStreamMode) {
             return (
@@ -286,7 +299,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
         );
     };
 
-    const isSelectedActive = selectedListId === bgmSettings.activePlaylistId;
+    const isSelectedActive = !isBgmDisabled && selectedListId === bgmSettings.activePlaylistId;
 
     return (
         <div
@@ -785,7 +798,24 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     <img src={EditIcon} alt="" style={{ width: '16px', height: '16px', filter: 'brightness(0) invert(1)' }} />
                                 </button>
                             )}
-                            {isSelectedActive && (
+                            {isBgmDisabled ? (
+                                <button
+                                    type="button"
+                                    onClick={onOpenBgmSettings}
+                                    style={{
+                                        fontSize: '11.5px',
+                                        fontWeight: 600,
+                                        padding: '3px 10px',
+                                        borderRadius: '999px',
+                                        background: 'rgba(255,255,255,0.06)',
+                                        color: '#a1a1aa',
+                                        border: '1px solid rgba(255,255,255,0.12)',
+                                        cursor: 'pointer',
+                                    }}
+                                >
+                                    {t('bgm.disabledBanner')} ↗
+                                </button>
+                            ) : isSelectedActive && (
                                 <span
                                     style={{
                                         fontSize: '11px',
@@ -807,7 +837,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
-                        {!isSelectedActive && (
+                        {!isBgmDisabled && !isSelectedActive && (
                             <button
                                 type="button"
                                 onClick={() => handleRequestActivate(selectedListId)}
@@ -909,6 +939,15 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                             showDuration={true}
                             hideQueueActions={true}
                             emptyMessage={t('bgm.playlists.emptyList')}
+                            onReorder={(visibleSongIds, fromIndex, toIndex) =>
+                                reorderBgmPlaylistSongs(
+                                    selectedPlaylist ? selectedPlaylist.id : ALL_BGM_PLAYLIST_ID,
+                                    visibleSongIds,
+                                    fromIndex,
+                                    toIndex,
+                                    bgmSongs.map((s) => s.id),
+                                )
+                            }
                             moreActions={
                                 selectedPlaylist
                                     ? [
@@ -992,22 +1031,28 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
 
                     {contextMenu.kind === 'all' && (
                         <>
+                            {!isBgmDisabled && (
+                                <div
+                                    onClick={() => {
+                                        setContextMenu(null);
+                                        handleRequestActivate(ALL_BGM_PLAYLIST_ID);
+                                    }}
+                                    style={ctxItemStyle}
+                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                >
+                                    <img src={CheckIcon} alt="" style={ctxIconStyle} />
+                                    <span>{t('bgm.liveIndicator.setAsLive')}</span>
+                                </div>
+                            )}
                             <div
                                 onClick={() => {
                                     setContextMenu(null);
-                                    handleRequestActivate(ALL_BGM_PLAYLIST_ID);
-                                }}
-                                style={ctxItemStyle}
-                                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                            >
-                                <img src={CheckIcon} alt="" style={ctxIconStyle} />
-                                <span>{t('bgm.liveIndicator.setAsLive')}</span>
-                            </div>
-                            <div
-                                onClick={() => {
-                                    setContextMenu(null);
-                                    handlePreviewList(bgmSongs.map((s) => s.id));
+                                    handlePreviewList(resolveActiveBgmTrackPool(bgmSongs, {
+                                        activePlaylistId: ALL_BGM_PLAYLIST_ID,
+                                        playlists: [],
+                                        allBgmOrder: bgmSettings.allBgmOrder,
+                                    }).map((s) => s.id));
                                 }}
                                 style={ctxItemStyle}
                                 onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
@@ -1024,18 +1069,20 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         if (!target) return null;
                         return (
                             <>
-                                <div
-                                    onClick={() => {
-                                        setContextMenu(null);
-                                        handleRequestActivate(target.id);
-                                    }}
-                                    style={ctxItemStyle}
-                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-                                >
-                                    <img src={CheckIcon} alt="" style={ctxIconStyle} />
-                                    <span>{t('bgm.liveIndicator.setAsLive')}</span>
-                                </div>
+                                {!isBgmDisabled && (
+                                    <div
+                                        onClick={() => {
+                                            setContextMenu(null);
+                                            handleRequestActivate(target.id);
+                                        }}
+                                        style={ctxItemStyle}
+                                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                        onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                                    >
+                                        <img src={CheckIcon} alt="" style={ctxIconStyle} />
+                                        <span>{t('bgm.liveIndicator.setAsLive')}</span>
+                                    </div>
+                                )}
                                 <div
                                     onClick={() => {
                                         setContextMenu(null);

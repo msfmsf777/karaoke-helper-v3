@@ -128,6 +128,12 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   }, []);
 
   useEffect(() => {
+    if (bgmSettings.mode === 'disabled' || playbackMode !== 'stream') {
+      setShowBgmPopup(false);
+    }
+  }, [bgmSettings.mode, playbackMode]);
+
+  useEffect(() => {
     return () => {
       if (bgmHoverTimeoutRef.current) {
         clearTimeout(bgmHoverTimeoutRef.current);
@@ -690,8 +696,8 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             </button>
           </div>
 
-          {/* Right Balance: Intermission BGM Disk (Stream Mode only) or Spacer */}
-          {playbackMode === 'stream' ? (() => {
+          {/* Right Balance: Intermission BGM Disk (Stream Mode & enabled only) or Spacer */}
+          {playbackMode === 'stream' && bgmSettings.mode !== 'disabled' ? (() => {
             const isAuto = bgmSettings.mode === 'auto';
             const diskAccent = isAuto ? 'var(--accent-color)' : '#8e8e93';
             const activeBgmSong = isStreamWaiting && bgmRuntime.currentSongId ? getSongById(bgmRuntime.currentSongId) : null;
@@ -734,61 +740,77 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  {showThumbnailVinyl ? (
-                    <div
-                      style={{
-                        width: '30px',
-                        height: '30px',
-                        borderRadius: '50%',
-                        border: `2px solid ${diskAccent}`,
-                        overflow: 'hidden',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        boxSizing: 'border-box',
-                        boxShadow: bgmRuntime.isPlaying && isAuto ? '0 0 8px rgba(29, 185, 84, 0.5)' : 'none',
-                        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-                        backgroundColor: '#181818',
-                      }}
-                    >
-                      <img
-                        src={bgmThumbUrl}
-                        alt=""
-                        draggable={false}
-                        onError={() => {
-                          if (rawThumbPath) setFailedBgmThumbPath(rawThumbPath);
-                        }}
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                          display: 'block',
-                          animation: 'khelperBgmDiskSpin 4.5s linear infinite',
-                          animationPlayState: bgmRuntime.isPlaying ? 'running' : 'paused',
-                        }}
-                      />
-                    </div>
-                  ) : (
+                  <div
+                    style={{
+                      position: 'relative',
+                      width: '30px',
+                      height: '30px',
+                      borderRadius: '50%',
+                      border: `2px solid ${diskAccent}`,
+                      overflow: 'hidden',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      boxSizing: 'border-box',
+                      backgroundColor: '#181818',
+                      boxShadow: bgmRuntime.isPlaying && isAuto ? '0 0 8px rgba(29, 185, 84, 0.5)' : 'none',
+                      transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                      animation: 'khelperBgmDiskSpin 4s linear infinite',
+                      animationPlayState: bgmRuntime.isPlaying ? 'running' : 'paused',
+                    }}
+                  >
+                    {showThumbnailVinyl && (
+                      <>
+                        <img
+                          src={bgmThumbUrl}
+                          alt=""
+                          draggable={false}
+                          onError={() => {
+                            if (rawThumbPath) setFailedBgmThumbPath(rawThumbPath);
+                          }}
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'cover',
+                            opacity: 0.36,
+                            display: 'block',
+                          }}
+                        />
+                        <div
+                          aria-hidden="true"
+                          style={{
+                            position: 'absolute',
+                            inset: 0,
+                            backgroundColor: 'rgba(14, 14, 14, 0.34)',
+                          }}
+                        />
+                      </>
+                    )}
                     <svg
-                      width="30"
-                      height="30"
+                      width="26"
+                      height="26"
                       viewBox="0 0 32 32"
                       fill="none"
-                      style={{
-                        animation: bgmRuntime.isPlaying ? 'khelperBgmDiskSpin 3.6s linear infinite' : 'none',
-                        transition: 'filter 0.2s ease',
-                        filter: bgmRuntime.isPlaying && isAuto ? 'drop-shadow(0 0 6px rgba(29, 185, 84, 0.45))' : 'none',
-                      }}
+                      style={{ position: 'relative', zIndex: 1, display: 'block' }}
                     >
-                      <circle cx="16" cy="16" r="14" fill="#181818" stroke={diskAccent} strokeWidth="1.75" />
-                      <circle cx="16" cy="16" r="10.2" stroke={diskAccent} strokeOpacity="0.32" strokeWidth="1" />
-                      <circle cx="16" cy="16" r="6.5" fill={diskAccent} fillOpacity="0.16" stroke={diskAccent} strokeWidth="1" />
+                      <circle cx="16" cy="16" r="10.5" stroke={diskAccent} strokeOpacity={showThumbnailVinyl ? '0.45' : '0.32'} strokeWidth="1" />
+                      <circle
+                        cx="16"
+                        cy="16"
+                        r="6.8"
+                        fill={showThumbnailVinyl ? '#141414' : diskAccent}
+                        fillOpacity={showThumbnailVinyl ? '0.58' : '0.16'}
+                        stroke={diskAccent}
+                        strokeWidth="1.1"
+                      />
                       <path
                         d="M17.5 11.2v6.6a2.1 2.1 0 1 1-1.4-1.98v-5.7l4-.85v2l-2.6.55Z"
                         fill={diskAccent}
                       />
                     </svg>
-                  )}
+                  </div>
                 </button>
                 {showBgmPopup && (
                   <BgmHoverPopup

@@ -258,9 +258,9 @@
       "resumeNextTrack": "下次串场自动切下一首",
       "resumeRestartTrack": "每次从头重新播放",
       "outputRouteLabel": "音频输出设备",
-      "routeBoth": "跟随演唱设置（双输出）",
-      "routeStream": "仅直播输出（观众可听见）",
-      "routeHeadphone": "仅耳机监听（自己听）",
+      "routeBoth": "跟随演唱设置",
+      "routeStream": "仅直播输出",
+      "routeHeadphone": "仅耳机监听",
       "routeCustom": "其他设备",
       "customDeviceLabel": "选择指定输出设备",
       "volumeRatioLabel": "BGM 相对音量比例",
@@ -272,8 +272,17 @@
       "songBgmAutoOnlyHint": "仅在自动串场模式下启用并生效。",
       "bgmBgmBufferLabel": "BGM 曲目切换静音缓冲",
       "bgmBgmBufferHint": "一首 BGM 结束后等待此时长再播放下一首（自动与手动模式均生效）。",
-      "applyFadeLabel": "应用柔和淡入／淡出（650ms）",
-      "applyTransitionOnRepeatLabel": "单曲循环重播时也应用间隔与淡出入（默认为无缝重播）"
+      "applyFadeLabel": "应用柔和淡入／淡出",
+      "applyTransitionOnRepeatLabel": "单曲循环时也应用过渡",
+      "modeDisabled": "停用（隐藏底部唱片并关闭串场播放）",
+      "orderDescRandom": "随机轮播：从当前串场清单中随机挑选曲目播放（多首时不会连续重复同一首），不受 # 顺序影响。",
+      "orderDescSequential": "顺序轮播：严格按照当前串场清单中的 # 编号顺序（1 → 2 → 3…）依次播放并循环。",
+      "orderDescRepeatOne": "单曲循环：重复播放当前这一首或您指定接续的单个 BGM，直到手动切换曲目为止。",
+      "routeBothTooltip": "与主伴奏输出设置同步，完整应用直播／耳机输出设备选择、直播静音开关以及重叠防啸叫保护。",
+      "routeStreamTooltip": "串场 BGM 仅发送至直播／OBS 输出设备，自己的监听耳机不会播放，适合实况空档让观众听背景音乐。",
+      "routeHeadphoneTooltip": "串场 BGM 仅在自己的监听耳机中播放、不发送给观众，便于个人准备与监听而不影响直播声道。",
+      "routeCustomTooltip": "将串场 BGM 独立路由到下方选择的专属音频输出设备，完全独立于主演唱通道。",
+      "applyTransitionOnRepeatTooltip": "开启后，单曲循环（Repeat One）自动重播同一首 BGM 时也会淡出、等待静音缓冲后再淡入；如果是无缝循环音乐请保持关闭。"
     }
   },
   "analyticsConsent": {
@@ -617,8 +626,10 @@
       "audio": "音频状态",
       "lyrics": "歌词",
       "source": "来源",
-      "duration": "持续时间"
-    }
+      "duration": "持续时间",
+      "index": "#"
+    },
+    "reorderLockedHint": "请切换为 # ↑ 排序并清空搜索／筛选后再拖拽调整顺序"
   },
   "songManagement": {
     "libraryTitle": "曲库",
@@ -1276,6 +1287,7 @@
     "mode": {
       "auto": "自动",
       "manual": "手动"
-    }
+    },
+    "disabledBanner": "串场 BGM 已停用 · 前往设置开启"
   }
 }

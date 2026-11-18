@@ -91,6 +91,8 @@ class BgmController {
   private fadeRafId: number | null = null;
   private monitorRafId: number | null = null;
   private handlingEnd = false;
+  private lastPoolKey = '';
+  private lastOrderMode: BgmSettings['order'] = 'random';
 
   constructor() {
     const handleTrackEnded = () => {
@@ -351,7 +353,8 @@ class BgmController {
 
       const ctx = this.latestContext;
       if (ctx?.settings.bgmBgmFadeEnabled && !this.isFadingOut && this.fadeRafId === null) {
-        const willLoopGaplessly = (ctx.settings.order === 'repeat_one' || ctx.pool.length <= 1) && !ctx.settings.applyTransitionOnRepeat;
+        const applyRepeatTransition = ctx.settings.bgmBgmFadeEnabled && ctx.settings.applyTransitionOnRepeat;
+        const willLoopGaplessly = (ctx.settings.order === 'repeat_one' || ctx.pool.length <= 1) && !applyRepeatTransition;
         const fadeWindowSec = DEFAULT_BGM_FADE_MS / 1000;
         if (!willLoopGaplessly && bounds.end > bounds.start + fadeWindowSec + 0.3 && rawPos >= bounds.end - fadeWindowSec) {
           this.fadeMultiplier = Math.max(0, Math.min(1, (bounds.end - rawPos) / fadeWindowSec));
@@ -377,9 +380,25 @@ class BgmController {
   }
 
   updateContext(ctx: BgmPlaybackContext): void {
+    const prevMode = this.latestContext?.settings.mode;
     const prevRoute = this.latestContext?.settings.outputRoute;
     const prevCustomId = this.latestContext?.settings.customDeviceId;
     this.latestContext = ctx;
+
+    const nextPoolKey = ctx.pool.map((s) => s.id).join(',');
+    if ((nextPoolKey !== this.lastPoolKey || ctx.settings.order !== this.lastOrderMode) && ctx.settings.order === 'order') {
+      this.preselectedNextId = null;
+    }
+    this.lastPoolKey = nextPoolKey;
+    this.lastOrderMode = ctx.settings.order;
+
+    if (ctx.settings.mode === 'disabled') {
+      if (prevMode !== 'disabled' || this.hasActivePlayback()) {
+        void this.pauseImmediately();
+      }
+      return;
+    }
+
     this.syncUpcomingState(ctx);
     void this.syncDevices(ctx).then(() => {
       this.applyEffectiveVolumes();
@@ -490,7 +509,7 @@ class BgmController {
 
   async togglePlayPause(ctx?: BgmPlaybackContext): Promise<void> {
     const resolved = ctx ?? this.latestContext;
-    if (!resolved) return;
+    if (!resolved || resolved.settings.mode === 'disabled') return;
     this.latestContext = resolved;
     if (this.state.isLoading) return;
 
@@ -535,7 +554,7 @@ class BgmController {
 
   async selectTrack(songId: string, playNow: boolean, ctx?: BgmPlaybackContext): Promise<void> {
     const resolved = ctx ?? this.latestContext;
-    if (!resolved) return;
+    if (!resolved || resolved.settings.mode === 'disabled') return;
     const targetSong = resolved.pool.find((s) => s.id === songId);
     if (!targetSong) return;
 
@@ -565,7 +584,7 @@ class BgmController {
 
   async skipNext(ctx?: BgmPlaybackContext): Promise<void> {
     const resolved = ctx ?? this.latestContext;
-    if (!resolved) return;
+    if (!resolved || resolved.settings.mode === 'disabled') return;
     this.latestContext = resolved;
     if (resolved.pool.length === 0) return;
     this.cancelPendingTransition();
@@ -577,6 +596,10 @@ class BgmController {
     this.latestContext = ctx;
     this.stagedSongId = null;
     this.preselectedNextId = null;
+    if (ctx.settings.mode === 'disabled') {
+      await this.pauseImmediately();
+      return;
+    }
     this.syncUpcomingState(ctx);
     if (!this.state.isPlaying) return;
     if (ctx.pool.length === 0) {
@@ -639,8 +662,9 @@ class BgmController {
     const isRepeatLoop =
       (ctx.settings.order === 'repeat_one' && nextId === this.state.currentSongId)
       || (nextId === finishedSong.id && ctx.pool.length === 1);
+    const applyRepeatTransition = ctx.settings.bgmBgmFadeEnabled && ctx.settings.applyTransitionOnRepeat;
 
-    if (isRepeatLoop && !ctx.settings.applyTransitionOnRepeat) {
+    if (isRepeatLoop && !applyRepeatTransition) {
       const bounds = this.getEffectiveBounds(finishedSong, this.getPrimaryPlayer().duration || finishedSong.duration || 0);
       this.streamPlayer.seek(bounds.start);
       this.headphonePlayer.seek(bounds.start);
@@ -666,6 +690,7 @@ class BgmController {
     }
 
     const liveCtx = this.latestContext ?? ctx;
+    if (liveCtx.settings.mode === 'disabled') return;
     const resolvedTarget = liveCtx.pool.find((s) => s.id === nextSong.id) ?? liveCtx.pool[0];
     if (!resolvedTarget) return;
     const fadeInMs = liveCtx.settings.bgmBgmFadeEnabled ? FADE_IN_MS : 0;

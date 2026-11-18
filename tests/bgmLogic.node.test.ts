@@ -77,6 +77,7 @@ describe('Intermission BGM pure helpers', () => {
     });
 
     assert.equal(normalized.mode, 'auto');
+    assert.equal(normalized.allBgmOrder.length, 0);
     assert.equal(normalized.activePlaylistId, ALL_BGM_PLAYLIST_ID);
     assert.equal(normalized.order, 'order');
     assert.equal(normalized.resumeBehavior, 'next_track');
@@ -86,6 +87,34 @@ describe('Intermission BGM pure helpers', () => {
     assert.deepEqual(normalized.playlists, [
       { id: 'pl-1', name: 'Lo-Fi', songIds: ['s1', 's2', 's3'] },
     ]);
+  });
+
+  it('accepts disabled mode and normalizes allBgmOrder cleanly without erasing settings', () => {
+    const songs = [
+      makeBgmSong('b1', 'Rain Loop'),
+      makeBgmSong('b2', 'Cafe Jazz'),
+      makeBgmSong('b3', 'Night Drive'),
+    ];
+    const disabled = normalizeBgmSettings({
+      mode: 'disabled',
+      volumeRatio: 0.72,
+      activePlaylistId: 'custom-1',
+      allBgmOrder: ['b3', 'b1', 'stale-id', 'b3'],
+      playlists: [{ id: 'custom-1', name: 'Calm', songIds: ['b2', 'b1'] }],
+    });
+
+    assert.equal(disabled.mode, 'disabled');
+    assert.equal(disabled.volumeRatio, 0.72);
+    assert.equal(disabled.activePlaylistId, 'custom-1');
+    assert.deepEqual(disabled.allBgmOrder, ['b3', 'b1', 'stale-id']);
+    assert.deepEqual(
+      resolveActiveBgmTrackPool(songs, {
+        activePlaylistId: ALL_BGM_PLAYLIST_ID,
+        playlists: disabled.playlists,
+        allBgmOrder: disabled.allBgmOrder,
+      }).map((s) => s.id),
+      ['b3', 'b1', 'b2'],
+    );
   });
 
   it('dedupes incoming track IDs while keeping insertion order', () => {

@@ -197,7 +197,8 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
         bgmController.updateContext(playbackContext);
     }, [playbackContext]);
 
-    const shouldIntermissionBeActive = playbackMode === 'stream' && isStreamWaiting && !isPreviewingBgm;
+    const shouldIntermissionBeActive =
+        bgmSettings.mode !== 'disabled' && playbackMode === 'stream' && isStreamWaiting && !isPreviewingBgm;
     const wasActiveRef = useRef(false);
     const prevModeRef = useRef(bgmSettings.mode);
     const prevActivePlaylistIdRef = useRef(bgmSettings.activePlaylistId);
@@ -217,6 +218,13 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
         const poolChanged = prevPoolKeyRef.current !== poolKey;
         prevPoolKeyRef.current = poolKey;
 
+        if (bgmSettings.mode === 'disabled') {
+            if (wasActive || bgmController.hasActivePlayback()) {
+                void bgmController.pauseImmediately();
+            }
+            return;
+        }
+
         if (!shouldIntermissionBeActive) {
             if (wasActive) {
                 void bgmController.exitIntermission();
@@ -230,7 +238,7 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
         }
 
         const runtime = bgmController.getSnapshot();
-        if (prevMode === 'manual' && bgmSettings.mode === 'auto' && !runtime.isPlaying && !runtime.isPausedByUser) {
+        if (prevMode !== 'auto' && bgmSettings.mode === 'auto' && !runtime.isPlaying && !runtime.isPausedByUser) {
             void bgmController.enterIntermission(playbackContext);
             return;
         }
