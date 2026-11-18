@@ -164,6 +164,9 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             if (isCurrentLoad()) setLoadingSongId(null);
             return;
         }
+        const handoffPromise = (song.type !== 'BGM' && autoPlay && bgmController.hasActivePlayback())
+            ? bgmController.beginExitHandoff()
+            : Promise.resolve();
         if (song.type !== 'BGM') {
             setIsStreamWaiting(false); // Reset waiting state explicitly for singing tracks
         }
@@ -221,6 +224,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             }
 
             if (autoPlay) {
+                await handoffPromise;
+                if (!isCurrentLoad()) return;
                 await audioEngine.play();
                 if (song.audio_status === 'streaming') {
                     void window.khelper?.analytics.track({ type: 'Feature.OnlinePlaybackStarted' });

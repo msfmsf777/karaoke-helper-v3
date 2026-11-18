@@ -67,14 +67,15 @@ const SongRow: React.FC<SongRowProps> = ({
     const [contextMenuPosition, setContextMenuPosition] = useState<{ x: number; y: number } | null>(null);
     const [showAddToPlaylistMenu, setShowAddToPlaylistMenu] = useState<{ x: number; y: number } | null>(null);
     const [customDownloadTarget, setCustomDownloadTarget] = useState<YouTubeDownloadTarget | null>(null);
-    const isBgm = song.type === 'BGM' || context === 'bgm' || context === 'bgm-playlist';
+    const isBgmTrack = song.type === 'BGM' || context === 'bgm' || context === 'bgm-playlist';
+    const isCompactBgmTable = context === 'bgm' || context === 'bgm-playlist';
     const isStreaming = song.audio_status === 'streaming';
     const youtubeId = getSongYoutubeId(song);
     const downloadState = youtubeId ? getDownloadState(allSongs, downloadJobs, youtubeId) : { kind: 'none' as const };
     useEnsureYoutubeThumbnail(song);
 
     const handleDoubleClick = () => {
-        if (isBgm) {
+        if (isBgmTrack) {
             void previewBgm(song.id);
         } else {
             playImmediate(song.id);
@@ -83,7 +84,7 @@ const SongRow: React.FC<SongRowProps> = ({
 
     const handleArtworkClick = (e: React.MouseEvent<HTMLButtonElement>) => {
         e.stopPropagation();
-        if (isBgm) {
+        if (isBgmTrack) {
             void previewBgm(song.id);
         } else {
             playImmediate(song.id);
@@ -118,7 +119,7 @@ const SongRow: React.FC<SongRowProps> = ({
             <div
                 style={{
                     display: 'grid',
-                    gridTemplateColumns: isBgm ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID,
+                    gridTemplateColumns: isCompactBgmTable ? BGM_SONG_TABLE_GRID : SONG_TABLE_GRID,
                     padding: SONG_TABLE_ROW_PADDING,
                     borderBottom: '1px solid #252525',
                     color: '#fff',
@@ -176,31 +177,35 @@ const SongRow: React.FC<SongRowProps> = ({
                 </div>
 
                 {/* Heart Icon */}
-                {!isBgm && (
-                    <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
-                        <img
-                            src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon}
-                            alt="Favorite"
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                toggleFavorite(song.id);
-                            }}
-                            style={{
-                                width: '20px',
-                                height: '20px',
-                                cursor: 'pointer',
-                                display: 'block'
-                            }}
-                            title={isFavorite(song.id) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
-                        />
-                    </div>
+                {!isCompactBgmTable && (
+                    isBgmTrack ? (
+                        <div />
+                    ) : (
+                        <div style={{ textAlign: 'center', display: 'flex', justifyContent: 'center' }}>
+                            <img
+                                src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon}
+                                alt="Favorite"
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleFavorite(song.id);
+                                }}
+                                style={{
+                                    width: '20px',
+                                    height: '20px',
+                                    cursor: 'pointer',
+                                    display: 'block'
+                                }}
+                                title={isFavorite(song.id) ? t('shell.player.removeFavorite') : t('shell.player.addFavorite')}
+                            />
+                        </div>
+                    )
                 )}
 
                 {/* Hover Actions */}
                 <div style={{ display: 'flex', gap: '28px', paddingLeft: '8px', opacity: isHovered ? 1 : 0, transition: 'opacity 0.1s', alignItems: 'center' }}>
                     <button
                         onClick={handleAddToPlaylistClick}
-                        title={isBgm ? t('bgm.playlists.addToList') : t('songManagement.addToPlaylistOrQueue')}
+                        title={isBgmTrack ? t('bgm.playlists.addToList') : t('songManagement.addToPlaylistOrQueue')}
                         style={{
                             background: 'transparent',
                             border: 'none',
@@ -241,7 +246,7 @@ const SongRow: React.FC<SongRowProps> = ({
                 </div>
 
                 {/* Type */}
-                {!isBgm && (
+                {!isCompactBgmTable && (
                     <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center', minWidth: 0 }}>
                         {showType && (
                             <FitText
@@ -255,8 +260,8 @@ const SongRow: React.FC<SongRowProps> = ({
                 )}
 
                 {/* Audio Status */}
-                {!isBgm && (
-                    <div style={{ color: audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={audioStatusTitle}>
+                {!isCompactBgmTable && (
+                    <div style={{ color: song.type === 'BGM' || song.type === '伴奏' ? '#b3b3b3' : audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={song.type === 'BGM' || song.type === '伴奏' ? undefined : audioStatusTitle}>
                         {showAudioStatus && (
                             isStreaming && youtubeId ? (
                                 <YouTubeDownloadControl
@@ -267,7 +272,7 @@ const SongRow: React.FC<SongRowProps> = ({
                                     onQueued={refreshSongs}
                                     onCustomDownload={setCustomDownloadTarget}
                                 />
-                            ) : song.type === '伴奏' ? (
+                            ) : song.type === '伴奏' || song.type === 'BGM' ? (
                                 <span>-</span>
                             ) : (
                                 <>
@@ -347,20 +352,24 @@ const SongRow: React.FC<SongRowProps> = ({
                 )}
 
                 {/* Lyric Status */}
-                {!isBgm && (
+                {!isCompactBgmTable && (
                     <div style={{
-                        color: song.lyrics_status === 'synced' ? '#4caf50' : '#b3b3b3',
+                        color: song.type !== 'BGM' && song.lyrics_status === 'synced' ? '#4caf50' : '#b3b3b3',
                         fontSize: '13px',
                         textAlign: 'center',
                         minWidth: 0
                     }}>
                         {showLyricStatus && (
-                            <FitText
-                                text={lyricStatusLabel}
-                                baseFontSize={13}
-                                minFontSize={10}
-                                style={{ color: 'inherit', textAlign: 'center' }}
-                            />
+                            song.type === 'BGM' ? (
+                                <span>-</span>
+                            ) : (
+                                <FitText
+                                    text={lyricStatusLabel}
+                                    baseFontSize={13}
+                                    minFontSize={10}
+                                    style={{ color: 'inherit', textAlign: 'center' }}
+                                />
+                            )
                         )}
                     </div>
                 )}
@@ -393,7 +402,7 @@ const SongRow: React.FC<SongRowProps> = ({
             )}
 
             {showAddToPlaylistMenu && (
-                isBgm ? (
+                isBgmTrack ? (
                     <AddToBgmPlaylistMenu
                         songId={song.id}
                         position={showAddToPlaylistMenu}

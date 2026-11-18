@@ -265,7 +265,15 @@
       "customDeviceLabel": "Perangkat Output Kustom",
       "volumeRatioLabel": "Rasio Volume BGM",
       "volumeRatioHint": "Diskalakan relatif terhadap volume instrumen dan normalisasi loudness.",
-      "manageLibraryLink": "Kelola Daftar & Pustaka BGM →"
+      "manageLibraryLink": "Kelola Daftar & Pustaka BGM →",
+      "transitionsTitle": "Transisi & Jeda Hening",
+      "songBgmBufferLabel": "Jeda Hening Lagu ↔ BGM",
+      "songBgmBufferHint": "Durasi hening setelah lagu selesai sebelum BGM masuk, dan setelah BGM meredup sebelum lagu berikutnya dimulai.",
+      "songBgmAutoOnlyHint": "Hanya tersedia pada mode Otomatis.",
+      "bgmBgmBufferLabel": "Jeda Hening BGM ↔ BGM",
+      "bgmBgmBufferHint": "Durasi hening antar pergantian trek BGM (berlaku di mode Otomatis dan Manual).",
+      "applyFadeLabel": "Terapkan efek fade halus (650ms)",
+      "applyTransitionOnRepeatLabel": "Terapkan juga jeda & fade saat mengulang satu lagu (Repeat One)"
     }
   },
   "analyticsConsent": {
@@ -1237,7 +1245,14 @@
       "singingInProgress": "Sedang bernyanyi (BGM dijeda)",
       "skipNext": "Trek BGM berikutnya",
       "volumeRatio": "Rasio Volume BGM",
-      "manageBgm": "Kelola BGM Jeda →"
+      "manageBgm": "Kelola BGM Jeda →",
+      "doubleClickToPlay": "Klik ganda baris atau klik gambar mini untuk memutar BGM",
+      "doubleClickToQueueNext": "Klik ganda baris atau klik gambar mini untuk menetapkan BGM berikutnya",
+      "openActiveListHint": "Buka daftar BGM ini di halaman BGM Jeda",
+      "setUpNext": "Tetapkan sebagai BGM Berikutnya",
+      "togglePlaylistDrawer": "Tampilkan / sembunyikan daftar BGM",
+      "trackCount": "{{count}} trek",
+      "upNextBadge": "Berikutnya"
     },
     "mode": {
       "auto": "Auto",

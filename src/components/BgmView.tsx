@@ -25,6 +25,7 @@ import SettingsIcon from '../assets/icons/settings.svg';
 interface BgmViewProps {
     onOpenAddBgm: (targetPlaylistId?: string, preloadedFiles?: string[]) => void;
     onOpenBgmSettings: () => void;
+    focusedPlaylist?: { id: string; token: number } | null;
 }
 
 type ContextMenuTarget =
@@ -34,7 +35,7 @@ type ContextMenuTarget =
 
 const SUPPORTED_AUDIO_EXTS = ['.mp3', '.wav', '.flac', '.m4a', '.aac', '.ogg', '.opus'];
 
-const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings }) => {
+const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focusedPlaylist }) => {
     const { t } = useTranslation();
     const { bgmSongs, getSongById } = useLibrary();
     const { playbackMode, previewBgm } = useQueue();
@@ -49,8 +50,13 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings }) =>
     const bgmRuntime = useBgmControllerState();
 
     const [selectedListId, setSelectedListId] = useState<string>(
-        () => bgmSettings.activePlaylistId || ALL_BGM_PLAYLIST_ID
+        () => focusedPlaylist?.id || bgmSettings.activePlaylistId || ALL_BGM_PLAYLIST_ID
     );
+
+    useEffect(() => {
+        if (!focusedPlaylist?.id) return;
+        setSelectedListId(focusedPlaylist.id);
+    }, [focusedPlaylist?.token, focusedPlaylist?.id]);
     const [searchQuery, setSearchQuery] = useState('');
     const [isCreatingList, setIsCreatingList] = useState(false);
     const [newListName, setNewListName] = useState('');

@@ -13,7 +13,7 @@ export type SongListSortKey =
 export type SongListSortDirection = 'asc' | 'desc';
 
 export interface SongListFilters {
-  type: 'all' | '原曲' | '伴奏';
+  type: 'all' | '原曲' | '伴奏' | 'BGM';
   audio: 'all' | 'streaming' | 'original_only' | 'separated' | 'separation_pending' | 'separating' | 'separation_failed';
   lyrics: 'all' | 'none' | 'text_only' | 'synced';
   source: 'all' | 'file' | 'youtube';

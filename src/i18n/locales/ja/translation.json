@@ -265,7 +265,15 @@
       "customDeviceLabel": "カスタム出力デバイス",
       "volumeRatioLabel": "BGM 音量比率",
       "volumeRatioHint": "インスト音量およびラウドネス正規化に連動してスケーリングされます。",
-      "manageLibraryLink": "BGM リストと曲庫を管理 →"
+      "manageLibraryLink": "BGM リストと曲庫を管理 →",
+      "transitionsTitle": "トランジションと無音バッファ",
+      "songBgmBufferLabel": "歌唱 ↔ BGM 無音バッファ",
+      "songBgmBufferHint": "歌唱終了後にBGMを開始する前、およびBGM停止後に次の歌唱を開始する前の無音待機時間です。",
+      "songBgmAutoOnlyHint": "自動モード選択時のみ有効です。",
+      "bgmBgmBufferLabel": "BGM ↔ BGM 曲間バッファ",
+      "bgmBgmBufferHint": "1曲のBGM終了後、次のBGMを再生するまでの無音待機時間（自動・手動の両方で有効）。",
+      "applyFadeLabel": "フェードイン／フェードアウトを適用 (650ms)",
+      "applyTransitionOnRepeatLabel": "1曲リピート再生時にも無音バッファとフェードを適用する"
     }
   },
   "analyticsConsent": {
@@ -1256,7 +1264,14 @@
       "singingInProgress": "歌唱中（次の曲間で動作）",
       "skipNext": "次の BGM へ",
       "volumeRatio": "BGM 音量比率",
-      "manageBgm": "待機 BGM を管理 →"
+      "manageBgm": "待機 BGM を管理 →",
+      "doubleClickToPlay": "ダブルクリックまたはサムネイルクリックでBGMを再生",
+      "doubleClickToQueueNext": "ダブルクリックまたはサムネイルクリックで次の待機BGMに設定",
+      "openActiveListHint": "このBGMリストを待機BGMページで開く",
+      "setUpNext": "次の待機BGMに設定",
+      "togglePlaylistDrawer": "BGM リストを表示 / 非表示",
+      "trackCount": "{{count}} 曲",
+      "upNextBadge": "次の曲"
     },
     "mode": {
       "auto": "自動",

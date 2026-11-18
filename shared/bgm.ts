@@ -7,6 +7,9 @@ export type BgmOutputRoute = 'both' | 'stream' | 'headphone' | 'custom';
 
 export const ALL_BGM_PLAYLIST_ID = 'all';
 export const DEFAULT_BGM_VOLUME_RATIO = 0.6;
+export const DEFAULT_BGM_FADE_MS = 650;
+export const DEFAULT_BGM_BUFFER_SEC = 1.0;
+export const MAX_BGM_BUFFER_SEC = 15;
 
 export interface BgmPlaylist {
   id: string;
@@ -22,6 +25,11 @@ export interface BgmSettings {
   outputRoute: BgmOutputRoute;
   customDeviceId: string | null;
   volumeRatio: number;
+  songBgmBufferSec: number;
+  songBgmFadeEnabled: boolean;
+  bgmBgmBufferSec: number;
+  bgmBgmFadeEnabled: boolean;
+  applyTransitionOnRepeat: boolean;
   playlists: BgmPlaylist[];
 }
 
@@ -33,8 +41,19 @@ export const DEFAULT_BGM_SETTINGS: BgmSettings = {
   outputRoute: 'both',
   customDeviceId: null,
   volumeRatio: DEFAULT_BGM_VOLUME_RATIO,
+  songBgmBufferSec: DEFAULT_BGM_BUFFER_SEC,
+  songBgmFadeEnabled: true,
+  bgmBgmBufferSec: DEFAULT_BGM_BUFFER_SEC,
+  bgmBgmFadeEnabled: false,
+  applyTransitionOnRepeat: false,
   playlists: [],
 };
+
+function normalizeBufferSec(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  const clamped = Math.min(Math.max(value, 0), MAX_BGM_BUFFER_SEC);
+  return Math.round(clamped * 10) / 10;
+}
 
 const VALID_MODES: ReadonlySet<BgmMode> = new Set(['auto', 'manual']);
 const VALID_ORDERS: ReadonlySet<BgmPlaybackOrder> = new Set(['random', 'order', 'repeat_one']);
@@ -101,6 +120,20 @@ export function normalizeBgmSettings(raw?: Partial<BgmSettings> | null): BgmSett
       : DEFAULT_BGM_SETTINGS.outputRoute,
     customDeviceId,
     volumeRatio,
+    songBgmBufferSec: normalizeBufferSec(parsed.songBgmBufferSec, DEFAULT_BGM_SETTINGS.songBgmBufferSec),
+    songBgmFadeEnabled:
+      typeof parsed.songBgmFadeEnabled === 'boolean'
+        ? parsed.songBgmFadeEnabled
+        : DEFAULT_BGM_SETTINGS.songBgmFadeEnabled,
+    bgmBgmBufferSec: normalizeBufferSec(parsed.bgmBgmBufferSec, DEFAULT_BGM_SETTINGS.bgmBgmBufferSec),
+    bgmBgmFadeEnabled:
+      typeof parsed.bgmBgmFadeEnabled === 'boolean'
+        ? parsed.bgmBgmFadeEnabled
+        : DEFAULT_BGM_SETTINGS.bgmBgmFadeEnabled,
+    applyTransitionOnRepeat:
+      typeof parsed.applyTransitionOnRepeat === 'boolean'
+        ? parsed.applyTransitionOnRepeat
+        : DEFAULT_BGM_SETTINGS.applyTransitionOnRepeat,
     playlists,
   };
 }

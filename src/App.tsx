@@ -64,6 +64,7 @@ function AppContent() {
   });
   const [lyricsEditorSongId, setLyricsEditorSongId] = useState<string | null>(null);
   const [settingsFocusRequest, setSettingsFocusRequest] = useState<{ section: 'overlayTemplates' | 'bgm'; token: number } | null>(null);
+  const [focusedBgmPlaylist, setFocusedBgmPlaylist] = useState<{ id: string; token: number } | null>(null);
   // Navigation Blocking State
   const [isLyricsDirty, setIsLyricsDirty] = useState(false);
   const [pendingView, setPendingView] = useState<View | null>(null);
@@ -495,6 +496,7 @@ function AppContent() {
             case 'bgm':
               return (
                 <BgmView
+                  focusedPlaylist={focusedBgmPlaylist}
                   onOpenAddBgm={(targetPlaylistId, preloadedFiles) => setAddSongWizardState({
                     isOpen: true,
                     defaultType: 'BGM',
@@ -634,10 +636,14 @@ function AppContent() {
         currentView={isStreamMode ? 'stream' : currentView}
         onViewChange={handleViewChange}
         onExitStream={handleExitStreamMode}
-        onOpenBgm={() => {
+        onOpenBgm={(playlistId) => {
           streamOpenedSettingsRef.current = false;
+          if (playlistId) {
+            setFocusedBgmPlaylist({ id: playlistId, token: Date.now() });
+          }
           handleViewChange('bgm');
         }}
+        onOpenBgmSettings={handleOpenBgmSettings}
         onPlayPause={handlePlayPause}
         onSeek={handleSeek}
         currentTime={currentTime}

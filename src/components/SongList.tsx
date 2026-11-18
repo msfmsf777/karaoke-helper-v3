@@ -147,10 +147,16 @@ const SongList: React.FC<SongListProps> = ({
     const filters = viewConfig.filters;
     const resolvedEmptyMessage = emptyMessage ?? t('songList.empty');
 
+    const hasBgmItemsInStandardList = useMemo(
+        () => !isBgmContext && songs.some((song) => song.type === 'BGM'),
+        [isBgmContext, songs]
+    );
+
     const typeFilterOptions = [
         { value: 'all' as const, label: t('domain.songType.all') },
         { value: '原曲' as const, label: getSongTypeLabel(t, '原曲') },
         { value: '伴奏' as const, label: getSongTypeLabel(t, '伴奏') },
+        ...(hasBgmItemsInStandardList ? [{ value: 'BGM' as const, label: getSongTypeLabel(t, 'BGM') }] : []),
     ];
     const audioFilterOptions = audioFilterValues.map((value) => ({
         value,

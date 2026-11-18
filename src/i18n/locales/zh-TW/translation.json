@@ -265,7 +265,15 @@
       "customDeviceLabel": "選擇指定輸出裝置",
       "volumeRatioLabel": "BGM 相對音量比例",
       "volumeRatioHint": "依據目前伴奏主音量與響度正規化（若開啟）等比例縮放。",
-      "manageLibraryLink": "管理串場 BGM 清單與曲庫 →"
+      "manageLibraryLink": "管理串場 BGM 清單與曲庫 →",
+      "transitionsTitle": "過場淡出入與靜音緩衝",
+      "songBgmBufferLabel": "演唱 ↔ BGM 靜音緩衝時間",
+      "songBgmBufferHint": "歌曲結束後等待此時長再播放 BGM，以及切入下一首歌曲時在 BGM 淡出後先靜音等待此時長。",
+      "songBgmAutoOnlyHint": "僅於自動串場模式下啟用與生效。",
+      "bgmBgmBufferLabel": "BGM 曲目切換靜音緩衝",
+      "bgmBgmBufferHint": "一首 BGM 播放結束後等待此時長再接續下一首（自動與手動模式皆生效）。",
+      "applyFadeLabel": "套用柔和淡入／淡出（650ms）",
+      "applyTransitionOnRepeatLabel": "單首循環重播時亦套用間隔與淡出入（預設為無縫重播）"
     }
   },
   "analyticsConsent": {
@@ -1257,7 +1265,14 @@
       "singingInProgress": "演唱中（待下一首空檔自動串場）",
       "skipNext": "切換下一首 BGM",
       "volumeRatio": "BGM 音量比例",
-      "manageBgm": "管理串場 BGM →"
+      "manageBgm": "管理串場 BGM →",
+      "doubleClickToPlay": "雙擊曲目或點擊縮圖立即播放 BGM",
+      "doubleClickToQueueNext": "雙擊曲目或點擊縮圖設為下一首串場 BGM",
+      "openActiveListHint": "於串場 BGM 頁面開啟此清單",
+      "setUpNext": "設為下一首串場 BGM",
+      "togglePlaylistDrawer": "展開 / 收合 BGM 曲目清單",
+      "trackCount": "{{count}} 首",
+      "upNextBadge": "接下來"
     },
     "mode": {
       "auto": "自動",

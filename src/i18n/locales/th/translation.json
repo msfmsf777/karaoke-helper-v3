@@ -265,7 +265,15 @@
       "customDeviceLabel": "เลือกอุปกรณ์เอาต์พุต",
       "volumeRatioLabel": "สัดส่วนความดัง BGM",
       "volumeRatioHint": "ปรับสัดส่วนตามระดับเสียงดนตรีหลักและการปรับระดับความดังอัตโนมัติ",
-      "manageLibraryLink": "จัดการรายการและคลัง BGM →"
+      "manageLibraryLink": "จัดการรายการและคลัง BGM →",
+      "transitionsTitle": "เฟดเสียงและช่วงเว้นเงียบ",
+      "songBgmBufferLabel": "ช่วงเงียบระหว่าง ร้อง ↔ BGM",
+      "songBgmBufferHint": "เวลาเว้นเงียบหลังเพลงจบก่อนเริ่มเล่น BGM และหลัง BGM จางลงก่อนเริ่มเพลงร้องถัดไป",
+      "songBgmAutoOnlyHint": "ใช้ได้เฉพาะในโหมดอัตโนมัติเท่านั้น",
+      "bgmBgmBufferLabel": "ช่วงเงียบระหว่างเปลี่ยนเพลง BGM",
+      "bgmBgmBufferHint": "เวลาเว้นเงียบหลังเพลง BGM หนึ่งจบก่อนขึ้นเพลงถัดไป (ใช้ทั้งโหมดอัตโนมัติและกำหนดเอง)",
+      "applyFadeLabel": "ใช้เอฟเฟกต์เฟดเข้า / ออกนุ่มนวล (650ms)",
+      "applyTransitionOnRepeatLabel": "ใช้ช่วงเงียบและเฟดเมื่อเล่นซ้ำเพลงเดิม (Repeat One)"
     }
   },
   "analyticsConsent": {
@@ -1237,7 +1245,14 @@
       "singingInProgress": "กำลังร้องเพลงอยู่",
       "skipNext": "เพลง BGM ถัดไป",
       "volumeRatio": "ระดับเสียง BGM",
-      "manageBgm": "จัดการ BGM พักเบรก →"
+      "manageBgm": "จัดการ BGM พักเบรก →",
+      "doubleClickToPlay": "ดับเบิลคลิกแถวหรือคลิกภาพปกเพื่อเล่น BGM ทันที",
+      "doubleClickToQueueNext": "ดับเบิลคลิกแถวหรือคลิกภาพปกเพื่อตั้งเป็น BGM ถัดไป",
+      "openActiveListHint": "เปิดรายการ BGM นี้ในหน้า BGM พักเบรก",
+      "setUpNext": "ตั้งเป็น BGM ถัดไป",
+      "togglePlaylistDrawer": "แสดง / ซ่อนรายการเพลง BGM",
+      "trackCount": "{{count}} เพลง",
+      "upNextBadge": "ถัดไป"
     },
     "mode": {
       "auto": "Auto",

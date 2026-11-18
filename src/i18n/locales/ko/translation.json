@@ -265,7 +265,15 @@
       "customDeviceLabel": "사용자 지정 출력 장치",
       "volumeRatioLabel": "BGM 볼륨 비율",
       "volumeRatioHint": "반주 볼륨 및 라우드니스 정규화에 비례하여 조절됩니다.",
-      "manageLibraryLink": "BGM 목록 및 보관함 관리 →"
+      "manageLibraryLink": "BGM 목록 및 보관함 관리 →",
+      "transitionsTitle": "전환 페이드 및 무음 버퍼",
+      "songBgmBufferLabel": "노래 ↔ BGM 무음 버퍼",
+      "songBgmBufferHint": "노래가 끝난 후 BGM 재생 전과 BGM이 멈춘 후 다음 노래 시작 전 대기할 무음 시간입니다.",
+      "songBgmAutoOnlyHint": "자동 모드에서만 사용할 수 있습니다.",
+      "bgmBgmBufferLabel": "BGM ↔ BGM 곡 전환 버퍼",
+      "bgmBgmBufferHint": "BGM 한 곡이 끝난 뒤 다음 BGM이 시작되기 전의 무음 대기 시간입니다 (자동/수동 모두 적용).",
+      "applyFadeLabel": "부드러운 페이드 효과 적용 (650ms)",
+      "applyTransitionOnRepeatLabel": "한 곡 반복 재시작 시에도 버퍼와 페이드 적용"
     }
   },
   "analyticsConsent": {
@@ -1237,7 +1245,14 @@
       "singingInProgress": "노래 재생 중 (대기 시 작동)",
       "skipNext": "다음 BGM 트랙",
       "volumeRatio": "BGM 볼륨 비율",
-      "manageBgm": "대기 BGM 관리 →"
+      "manageBgm": "대기 BGM 관리 →",
+      "doubleClickToPlay": "행을 더블클릭하거나 썸네일을 클릭해 BGM 재생",
+      "doubleClickToQueueNext": "행을 더블클릭하거나 썸네일을 클릭해 다음 대기 BGM으로 예약",
+      "openActiveListHint": "대기 BGM 페이지에서 이 목록 열기",
+      "setUpNext": "다음 대기 BGM으로 설정",
+      "togglePlaylistDrawer": "BGM 트랙 목록 열기 / 닫기",
+      "trackCount": "{{count}}곡",
+      "upNextBadge": "다음 곡"
     },
     "mode": {
       "auto": "자동",

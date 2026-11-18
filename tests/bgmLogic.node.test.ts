@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
   ALL_BGM_PLAYLIST_ID,
+  DEFAULT_BGM_BUFFER_SEC,
+  DEFAULT_BGM_FADE_MS,
   DEFAULT_BGM_SETTINGS,
   DEFAULT_BGM_VOLUME_RATIO,
   addUniqueBgmSongIds,
@@ -27,10 +29,34 @@ function makeBgmSong(id: string, title: string, artist = ''): SongMeta {
 }
 
 describe('Intermission BGM pure helpers', () => {
-  it('defaults to 60% volume ratio and auto stream intermission behavior', () => {
+  it('defaults to 60% volume ratio, 1s buffers, and auto stream intermission behavior', () => {
     const normalized = normalizeBgmSettings(undefined);
     assert.equal(DEFAULT_BGM_VOLUME_RATIO, 0.6);
+    assert.equal(DEFAULT_BGM_BUFFER_SEC, 1.0);
+    assert.equal(DEFAULT_BGM_FADE_MS, 650);
+    assert.equal(normalized.songBgmBufferSec, 1.0);
+    assert.equal(normalized.songBgmFadeEnabled, true);
+    assert.equal(normalized.bgmBgmBufferSec, 1.0);
+    assert.equal(normalized.bgmBgmFadeEnabled, false);
+    assert.equal(normalized.applyTransitionOnRepeat, false);
     assert.deepEqual(normalized, DEFAULT_BGM_SETTINGS);
+  });
+
+  it('upgrades partial legacy BGM settings and clamps out-of-range buffer timings cleanly', () => {
+    const upgraded = normalizeBgmSettings({
+      mode: 'manual',
+      volumeRatio: 0.45,
+      songBgmBufferSec: -2,
+      bgmBgmBufferSec: 99,
+      bgmBgmFadeEnabled: true,
+      applyTransitionOnRepeat: true,
+    });
+    assert.equal(upgraded.mode, 'manual');
+    assert.equal(upgraded.songBgmBufferSec, 0);
+    assert.equal(upgraded.songBgmFadeEnabled, true);
+    assert.equal(upgraded.bgmBgmBufferSec, 15);
+    assert.equal(upgraded.bgmBgmFadeEnabled, true);
+    assert.equal(upgraded.applyTransitionOnRepeat, true);
   });
 
   it('normalizes corrupted settings, clamps volumeRatio, dedupes playlists, and resets orphan activePlaylistId', () => {

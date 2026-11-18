@@ -265,7 +265,15 @@
       "customDeviceLabel": "选择指定输出设备",
       "volumeRatioLabel": "BGM 相对音量比例",
       "volumeRatioHint": "依据当前伴奏主音量与响度归一化（如开启）按比例缩放。",
-      "manageLibraryLink": "管理串场 BGM 歌单与曲库 →"
+      "manageLibraryLink": "管理串场 BGM 歌单与曲库 →",
+      "transitionsTitle": "过渡淡出入与静音缓冲",
+      "songBgmBufferLabel": "演唱 ↔ BGM 静音缓冲时间",
+      "songBgmBufferHint": "歌曲结束后等待此时长再淡入 BGM，以及切入下一首歌时在 BGM 淡出后先静音等待此时长。",
+      "songBgmAutoOnlyHint": "仅在自动串场模式下启用并生效。",
+      "bgmBgmBufferLabel": "BGM 曲目切换静音缓冲",
+      "bgmBgmBufferHint": "一首 BGM 结束后等待此时长再播放下一首（自动与手动模式均生效）。",
+      "applyFadeLabel": "应用柔和淡入／淡出（650ms）",
+      "applyTransitionOnRepeatLabel": "单曲循环重播时也应用间隔与淡出入（默认为无缝重播）"
     }
   },
   "analyticsConsent": {
@@ -1256,7 +1264,14 @@
       "singingInProgress": "演唱中（下一首歌间隙生效）",
       "skipNext": "切换下一首 BGM",
       "volumeRatio": "BGM 音量比例",
-      "manageBgm": "管理串场 BGM →"
+      "manageBgm": "管理串场 BGM →",
+      "doubleClickToPlay": "双击曲目或点击缩略图立即播放 BGM",
+      "doubleClickToQueueNext": "双击曲目或点击缩略图设为下一首串场 BGM",
+      "openActiveListHint": "在串场 BGM 页面打开此歌单",
+      "setUpNext": "设为下一首串场 BGM",
+      "togglePlaylistDrawer": "展开 / 收起 BGM 曲目列表",
+      "trackCount": "{{count}} 首",
+      "upNextBadge": "接下来"
     },
     "mode": {
       "auto": "自动",

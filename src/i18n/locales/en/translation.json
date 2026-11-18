@@ -265,7 +265,15 @@
       "customDeviceLabel": "Custom Output Device",
       "volumeRatioLabel": "BGM Volume Ratio",
       "volumeRatioHint": "Scaled relative to your instrumental track volume and loudness normalization.",
-      "manageLibraryLink": "Manage BGM Library & Lists →"
+      "manageLibraryLink": "Manage BGM Library & Lists →",
+      "transitionsTitle": "Transitions & Silence Buffers",
+      "songBgmBufferLabel": "Song ↔ BGM Silence Buffer",
+      "songBgmBufferHint": "Silence wait after a song ends before BGM fades in, and after BGM stops before the next song begins.",
+      "songBgmAutoOnlyHint": "Available in Auto mode only.",
+      "bgmBgmBufferLabel": "BGM ↔ BGM Silence Buffer",
+      "bgmBgmBufferHint": "Silence wait between ending one BGM track and starting the next (applies in Auto and Manual modes).",
+      "applyFadeLabel": "Apply smooth fade effect (650ms)",
+      "applyTransitionOnRepeatLabel": "Also apply buffer & fade when repeating current track (Repeat One)"
     }
   },
   "analyticsConsent": {
@@ -1257,7 +1265,14 @@
       "singingInProgress": "Singing in progress (pauses BGM)",
       "skipNext": "Next BGM track",
       "volumeRatio": "BGM Volume Ratio",
-      "manageBgm": "Manage Intermission BGM →"
+      "manageBgm": "Manage Intermission BGM →",
+      "doubleClickToPlay": "Double-click row or click thumbnail to play BGM",
+      "doubleClickToQueueNext": "Double-click row or click thumbnail to set as Up Next BGM",
+      "openActiveListHint": "Open this BGM list in Intermission BGM",
+      "setUpNext": "Set as Up Next BGM",
+      "togglePlaylistDrawer": "Show / hide BGM tracks",
+      "trackCount": "{{count}} tracks",
+      "upNextBadge": "Up Next"
     },
     "mode": {
       "auto": "Auto",

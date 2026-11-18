@@ -16,6 +16,7 @@ import { bgmController, useBgmControllerState } from '../audio/bgmController';
 import ModeSelector from './ModeSelector';
 import ArtworkTile from './ArtworkTile';
 import { useEnsureYoutubeThumbnail } from '../hooks/useEnsureYoutubeThumbnail';
+import { localPathToFileUrl } from '../utils/localFileUrl';
 
 // Icons
 import PlayIcon from '../assets/icons/play.svg';
@@ -41,7 +42,8 @@ interface PlayerBarProps {
   currentView: View;
   onViewChange: (view: View) => void;
   onExitStream?: () => void;
-  onOpenBgm?: () => void;
+  onOpenBgm?: (playlistId?: string) => void;
+  onOpenBgmSettings?: () => void;
   onPlayPause: () => void;
   onSeek: (seconds: number) => void;
   isPlaying: boolean;
@@ -56,6 +58,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   onViewChange,
   onExitStream,
   onOpenBgm,
+  onOpenBgmSettings,
   onPlayPause,
   onSeek,
   isPlaying,
@@ -103,6 +106,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   const bgmRuntime = useBgmControllerState();
   const [showModeSelector, setShowModeSelector] = useState(false);
   const [showBgmPopup, setShowBgmPopup] = useState(false);
+  const [failedBgmThumbPath, setFailedBgmThumbPath] = useState<string | null>(null);
   const bgmHoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openBgmPopup = useCallback(() => {
@@ -690,6 +694,12 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           {playbackMode === 'stream' ? (() => {
             const isAuto = bgmSettings.mode === 'auto';
             const diskAccent = isAuto ? 'var(--accent-color)' : '#8e8e93';
+            const activeBgmSong = isStreamWaiting && bgmRuntime.currentSongId ? getSongById(bgmRuntime.currentSongId) : null;
+            const rawThumbPath = activeBgmSong?.thumbnail_path;
+            const bgmThumbUrl = rawThumbPath && failedBgmThumbPath !== rawThumbPath
+              ? localPathToFileUrl(rawThumbPath)
+              : undefined;
+            const showThumbnailVinyl = Boolean(isStreamWaiting && bgmThumbUrl);
             const diskTitle = isStreamWaiting
               ? (bgmRuntime.isPlaying ? t('bgm.disk.pauseTooltip') : t('bgm.disk.resumeTooltip'))
               : (isAuto ? t('bgm.disk.switchToManualTooltip') : t('bgm.disk.switchToAutoTooltip'));
@@ -724,31 +734,71 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <svg
-                    width="30"
-                    height="30"
-                    viewBox="0 0 32 32"
-                    fill="none"
-                    style={{
-                      animation: bgmRuntime.isPlaying ? 'khelperBgmDiskSpin 3.6s linear infinite' : 'none',
-                      transition: 'filter 0.2s ease',
-                      filter: bgmRuntime.isPlaying && isAuto ? 'drop-shadow(0 0 6px rgba(29, 185, 84, 0.45))' : 'none',
-                    }}
-                  >
-                    <circle cx="16" cy="16" r="14" fill="#181818" stroke={diskAccent} strokeWidth="1.75" />
-                    <circle cx="16" cy="16" r="10.2" stroke={diskAccent} strokeOpacity="0.32" strokeWidth="1" />
-                    <circle cx="16" cy="16" r="6.5" fill={diskAccent} fillOpacity="0.16" stroke={diskAccent} strokeWidth="1" />
-                    <path
-                      d="M17.5 11.2v6.6a2.1 2.1 0 1 1-1.4-1.98v-5.7l4-.85v2l-2.6.55Z"
-                      fill={diskAccent}
-                    />
-                  </svg>
+                  {showThumbnailVinyl ? (
+                    <div
+                      style={{
+                        width: '30px',
+                        height: '30px',
+                        borderRadius: '50%',
+                        border: `2px solid ${diskAccent}`,
+                        overflow: 'hidden',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        boxSizing: 'border-box',
+                        boxShadow: bgmRuntime.isPlaying && isAuto ? '0 0 8px rgba(29, 185, 84, 0.5)' : 'none',
+                        transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
+                        backgroundColor: '#181818',
+                      }}
+                    >
+                      <img
+                        src={bgmThumbUrl}
+                        alt=""
+                        draggable={false}
+                        onError={() => {
+                          if (rawThumbPath) setFailedBgmThumbPath(rawThumbPath);
+                        }}
+                        style={{
+                          width: '100%',
+                          height: '100%',
+                          objectFit: 'cover',
+                          display: 'block',
+                          animation: 'khelperBgmDiskSpin 4.5s linear infinite',
+                          animationPlayState: bgmRuntime.isPlaying ? 'running' : 'paused',
+                        }}
+                      />
+                    </div>
+                  ) : (
+                    <svg
+                      width="30"
+                      height="30"
+                      viewBox="0 0 32 32"
+                      fill="none"
+                      style={{
+                        animation: bgmRuntime.isPlaying ? 'khelperBgmDiskSpin 3.6s linear infinite' : 'none',
+                        transition: 'filter 0.2s ease',
+                        filter: bgmRuntime.isPlaying && isAuto ? 'drop-shadow(0 0 6px rgba(29, 185, 84, 0.45))' : 'none',
+                      }}
+                    >
+                      <circle cx="16" cy="16" r="14" fill="#181818" stroke={diskAccent} strokeWidth="1.75" />
+                      <circle cx="16" cy="16" r="10.2" stroke={diskAccent} strokeOpacity="0.32" strokeWidth="1" />
+                      <circle cx="16" cy="16" r="6.5" fill={diskAccent} fillOpacity="0.16" stroke={diskAccent} strokeWidth="1" />
+                      <path
+                        d="M17.5 11.2v6.6a2.1 2.1 0 1 1-1.4-1.98v-5.7l4-.85v2l-2.6.55Z"
+                        fill={diskAccent}
+                      />
+                    </svg>
+                  )}
                 </button>
                 {showBgmPopup && (
                   <BgmHoverPopup
-                    onOpenBgmView={() => {
+                    onOpenBgmView={(playlistId) => {
                       setShowBgmPopup(false);
-                      onOpenBgm?.();
+                      onOpenBgm?.(playlistId);
+                    }}
+                    onOpenBgmSettings={() => {
+                      setShowBgmPopup(false);
+                      onOpenBgmSettings?.();
                     }}
                     onMouseEnterPopup={openBgmPopup}
                     onMouseLeavePopup={scheduleCloseBgmPopup}

@@ -4,10 +4,16 @@ import { resolveOutputGains } from './outputRouting';
 import { calculateNormGain, getTargetLufs, type LoudnessPreset } from './loudness';
 import { getSeparatedSongPaths } from '../library/songLibrary';
 import type { SongMeta } from '../../shared/songTypes';
-import { pickNextBgmTrackId, type BgmSettings } from '../../shared/bgm';
+import {
+  DEFAULT_BGM_BUFFER_SEC,
+  DEFAULT_BGM_FADE_MS,
+  pickNextBgmTrackId,
+  type BgmSettings,
+} from '../../shared/bgm';
 
 export interface BgmRuntimeState {
   currentSongId: string | null;
+  upcomingSongId: string | null;
   isPlaying: boolean;
   isPausedByUser: boolean;
   isLoading: boolean;
@@ -28,8 +34,8 @@ export interface BgmPlaybackContext {
   targetLoudnessCustom: number;
 }
 
-const FADE_IN_MS = 650;
-const FADE_OUT_MS = 280;
+const FADE_IN_MS = DEFAULT_BGM_FADE_MS;
+const FADE_OUT_MS = DEFAULT_BGM_FADE_MS;
 const NEAR_END_MARGIN_SEC = 3.0;
 
 function toFileUrl(filePath: string): string {
@@ -56,6 +62,7 @@ class BgmController {
 
   private state: BgmRuntimeState = {
     currentSongId: null,
+    upcomingSongId: null,
     isPlaying: false,
     isPausedByUser: false,
     isLoading: false,
@@ -67,11 +74,19 @@ class BgmController {
   private resumePositions = new Map<string, number>();
   private latestContext: BgmPlaybackContext | null = null;
   private activeSong: SongMeta | null = null;
+  private stagedSongId: string | null = null;
+  private preselectedNextId: string | null = null;
   private lastStreamDeviceId: string | null | undefined = undefined;
   private lastHeadphoneDeviceId: string | null | undefined = undefined;
   private lastCustomDeviceId: string | null | undefined = undefined;
 
   private loadToken = 0;
+  private transitionToken = 0;
+  private handoffToken = 0;
+  private bufferTimer: ReturnType<typeof setTimeout> | null = null;
+  private resolveBufferWaiter: ((completed: boolean) => void) | null = null;
+  private handoffPromise: Promise<void> | null = null;
+  private isFadingOut = false;
   private fadeMultiplier = 0;
   private fadeRafId: number | null = null;
   private monitorRafId: number | null = null;
@@ -223,6 +238,95 @@ class BgmController {
     });
   }
 
+  private cancelPendingTransition(): number {
+    if (this.bufferTimer !== null) {
+      clearTimeout(this.bufferTimer);
+      this.bufferTimer = null;
+    }
+    if (this.resolveBufferWaiter) {
+      const resolve = this.resolveBufferWaiter;
+      this.resolveBufferWaiter = null;
+      resolve(false);
+    }
+    this.transitionToken += 1;
+    return this.transitionToken;
+  }
+
+  private waitDelayMs(ms: number, token: number): Promise<boolean> {
+    if (ms <= 0) return Promise.resolve(token === this.transitionToken);
+    if (this.bufferTimer !== null) {
+      clearTimeout(this.bufferTimer);
+      this.bufferTimer = null;
+    }
+    if (this.resolveBufferWaiter) {
+      const prevResolve = this.resolveBufferWaiter;
+      this.resolveBufferWaiter = null;
+      prevResolve(false);
+    }
+
+    return new Promise<boolean>((resolve) => {
+      this.resolveBufferWaiter = resolve;
+      this.bufferTimer = setTimeout(() => {
+        this.bufferTimer = null;
+        if (this.resolveBufferWaiter === resolve) {
+          this.resolveBufferWaiter = null;
+        }
+        resolve(token === this.transitionToken);
+      }, ms);
+    });
+  }
+
+  private resolveUpcomingSongId(ctx: BgmPlaybackContext, excludeSongId?: string | null): string | null {
+    const { settings, pool } = ctx;
+    if (pool.length === 0) return null;
+
+    if (this.stagedSongId && pool.some((s) => s.id === this.stagedSongId)) {
+      return this.stagedSongId;
+    }
+
+    const currentId = excludeSongId !== undefined ? excludeSongId : this.state.currentSongId;
+    if (settings.resumeBehavior === 'resume_position' && currentId) {
+      const prevSong = pool.find((s) => s.id === currentId);
+      if (prevSong) {
+        const saved = this.resumePositions.get(prevSong.id);
+        const start = prevSong.trimStart ?? 0;
+        const end = prevSong.trimEnd ?? prevSong.duration ?? 0;
+        if (saved !== undefined && saved >= start && (end <= 0 || end - saved >= NEAR_END_MARGIN_SEC)) {
+          return prevSong.id;
+        }
+      }
+    } else if (settings.resumeBehavior === 'restart_track' && currentId) {
+      if (pool.some((s) => s.id === currentId)) {
+        return currentId;
+      }
+    }
+
+    if (
+      this.preselectedNextId
+      && pool.some((s) => s.id === this.preselectedNextId)
+      && (pool.length === 1 || settings.order === 'repeat_one' || this.preselectedNextId !== currentId)
+    ) {
+      return this.preselectedNextId;
+    }
+
+    const picked = pickNextBgmTrackId(pool, currentId, settings.order);
+    this.preselectedNextId = picked;
+    return picked;
+  }
+
+  private syncUpcomingState(ctx: BgmPlaybackContext): void {
+    const nextUpcoming = this.state.isPlaying
+      ? (this.state.currentSongId ?? this.resolveUpcomingSongId(ctx))
+      : this.resolveUpcomingSongId(ctx);
+    if (nextUpcoming !== this.state.upcomingSongId) {
+      this.setState({ upcomingSongId: nextUpcoming });
+    }
+  }
+
+  hasActivePlayback(): boolean {
+    return this.state.isPlaying || this.state.isLoading || this.isFadingOut;
+  }
+
   private startMonitorLoop(): void {
     this.stopMonitorLoop();
     const tick = () => {
@@ -239,10 +343,20 @@ class BgmController {
 
       this.resumePositions.set(this.activeSong.id, rawPos);
       if (
-        Math.abs(virtualPos - this.state.currentTime) >= 0.25
-        || Math.abs(effectiveDuration - this.state.duration) >= 0.25
+        Math.abs(virtualPos - this.state.currentTime) >= 0.12
+        || Math.abs(effectiveDuration - this.state.duration) >= 0.12
       ) {
         this.setState({ currentTime: virtualPos, duration: effectiveDuration });
+      }
+
+      const ctx = this.latestContext;
+      if (ctx?.settings.bgmBgmFadeEnabled && !this.isFadingOut && this.fadeRafId === null) {
+        const willLoopGaplessly = (ctx.settings.order === 'repeat_one' || ctx.pool.length <= 1) && !ctx.settings.applyTransitionOnRepeat;
+        const fadeWindowSec = DEFAULT_BGM_FADE_MS / 1000;
+        if (!willLoopGaplessly && bounds.end > bounds.start + fadeWindowSec + 0.3 && rawPos >= bounds.end - fadeWindowSec) {
+          this.fadeMultiplier = Math.max(0, Math.min(1, (bounds.end - rawPos) / fadeWindowSec));
+          this.applyEffectiveVolumes();
+        }
       }
 
       if (bounds.end > bounds.start && rawPos >= bounds.end) {
@@ -266,6 +380,7 @@ class BgmController {
     const prevRoute = this.latestContext?.settings.outputRoute;
     const prevCustomId = this.latestContext?.settings.customDeviceId;
     this.latestContext = ctx;
+    this.syncUpcomingState(ctx);
     void this.syncDevices(ctx).then(() => {
       this.applyEffectiveVolumes();
       if (
@@ -281,34 +396,96 @@ class BgmController {
   }
 
   async enterIntermission(ctx: BgmPlaybackContext): Promise<void> {
+    const myTransitionToken = this.cancelPendingTransition();
+    this.handoffToken += 1;
+    this.handoffPromise = null;
     this.latestContext = ctx;
     await this.syncDevices(ctx);
+    this.syncUpcomingState(ctx);
     if (ctx.settings.mode !== 'auto' || ctx.pool.length === 0) {
       return;
     }
     this.setState({ isPausedByUser: false });
-    await this.startPlaybackFromContext(ctx, false);
+
+    const bufferMs = Math.round(Math.max(0, ctx.settings.songBgmBufferSec * 1000));
+    if (bufferMs > 0) {
+      const ok = await this.waitDelayMs(bufferMs, myTransitionToken);
+      if (!ok) return;
+    }
+
+    const liveCtx = this.latestContext ?? ctx;
+    if (liveCtx.settings.mode !== 'auto' || liveCtx.pool.length === 0 || this.state.isPausedByUser) {
+      return;
+    }
+    const enterFadeMs = liveCtx.settings.songBgmFadeEnabled ? FADE_IN_MS : 0;
+    await this.startPlaybackFromContext(liveCtx, false, enterFadeMs);
   }
 
-  async exitIntermission(): Promise<void> {
+  beginExitHandoff(): Promise<void> {
+    if (this.handoffPromise) {
+      return this.handoffPromise;
+    }
+
+    const wasPlaying = this.hasActivePlayback();
+    const myTransitionToken = this.cancelPendingTransition();
+    const myHandoffToken = ++this.handoffToken;
     this.loadToken += 1;
     this.saveCurrentPosition();
     this.stopMonitorLoop();
-    if (this.state.isPlaying) {
-      await this.animateFade(0, FADE_OUT_MS);
+
+    if (!wasPlaying) {
+      this.cancelFade();
+      this.isFadingOut = false;
+      this.fadeMultiplier = 0;
+      this.haltPlayers(false);
+      const nextUpcoming = this.latestContext ? this.resolveUpcomingSongId(this.latestContext) : this.state.upcomingSongId;
+      this.setState({ isPlaying: false, isPausedByUser: false, isLoading: false, upcomingSongId: nextUpcoming });
+      return Promise.resolve();
     }
-    this.haltPlayers(false);
-    this.setState({ isPlaying: false, isPausedByUser: false, isLoading: false });
+
+    const settings = this.latestContext?.settings;
+    const fadeOutMs = (settings?.songBgmFadeEnabled ?? true) ? FADE_OUT_MS : 0;
+    const bufferMs = Math.round(Math.max(0, (settings?.songBgmBufferSec ?? DEFAULT_BGM_BUFFER_SEC) * 1000));
+
+    const promise = (async () => {
+      this.isFadingOut = true;
+      await this.animateFade(0, fadeOutMs);
+      this.isFadingOut = false;
+      if (myHandoffToken !== this.handoffToken) return;
+      this.haltPlayers(false);
+      const nextUpcoming = this.latestContext ? this.resolveUpcomingSongId(this.latestContext) : this.state.upcomingSongId;
+      this.setState({ isPlaying: false, isPausedByUser: false, isLoading: false, upcomingSongId: nextUpcoming });
+      if (bufferMs > 0) {
+        await this.waitDelayMs(bufferMs, myTransitionToken);
+      }
+    })().finally(() => {
+      this.isFadingOut = false;
+      if (this.handoffPromise === promise) {
+        this.handoffPromise = null;
+      }
+    });
+
+    this.handoffPromise = promise;
+    return promise;
+  }
+
+  async exitIntermission(): Promise<void> {
+    return this.beginExitHandoff();
   }
 
   async pauseImmediately(): Promise<void> {
+    this.cancelPendingTransition();
+    this.handoffToken += 1;
+    this.handoffPromise = null;
     this.loadToken += 1;
     this.saveCurrentPosition();
     this.stopMonitorLoop();
     this.cancelFade();
+    this.isFadingOut = false;
     this.fadeMultiplier = 0;
     this.haltPlayers(false);
-    this.setState({ isPlaying: false, isLoading: false });
+    const nextUpcoming = this.latestContext ? this.resolveUpcomingSongId(this.latestContext) : this.state.upcomingSongId;
+    this.setState({ isPlaying: false, isLoading: false, upcomingSongId: nextUpcoming });
   }
 
   async togglePlayPause(ctx?: BgmPlaybackContext): Promise<void> {
@@ -317,10 +494,15 @@ class BgmController {
     this.latestContext = resolved;
     if (this.state.isLoading) return;
 
+    this.cancelPendingTransition();
+
     if (this.state.isPlaying) {
       this.saveCurrentPosition();
       this.stopMonitorLoop();
-      await this.animateFade(0, FADE_OUT_MS);
+      const fadeOutMs = resolved.settings.songBgmFadeEnabled ? FADE_OUT_MS : 0;
+      this.isFadingOut = true;
+      await this.animateFade(0, fadeOutMs);
+      this.isFadingOut = false;
       this.haltPlayers(false);
       this.setState({ isPlaying: false, isPausedByUser: true });
       return;
@@ -329,16 +511,56 @@ class BgmController {
     if (resolved.pool.length === 0) return;
     this.setState({ isPausedByUser: false });
 
-    if (this.activeSong && resolved.pool.some((s) => s.id === this.activeSong!.id) && this.state.currentSongId === this.activeSong.id) {
+    const fadeInMs = resolved.settings.songBgmFadeEnabled ? 300 : 0;
+    if (
+      !this.stagedSongId
+      && this.activeSong
+      && resolved.pool.some((s) => s.id === this.activeSong!.id)
+      && this.state.currentSongId === this.activeSong.id
+    ) {
       await this.syncDevices(resolved);
+      this.fadeMultiplier = fadeInMs > 0 ? 0 : 1;
+      this.applyEffectiveVolumes();
       this.resumeLoadedPlayers();
-      this.setState({ isPlaying: true });
+      this.setState({ isPlaying: true, upcomingSongId: this.activeSong.id });
       this.startMonitorLoop();
-      await this.animateFade(1, 300);
+      if (fadeInMs > 0) {
+        await this.animateFade(1, fadeInMs);
+      }
       return;
     }
 
-    await this.startPlaybackFromContext(resolved, false);
+    await this.startPlaybackFromContext(resolved, false, resolved.settings.songBgmFadeEnabled ? FADE_IN_MS : 0);
+  }
+
+  async selectTrack(songId: string, playNow: boolean, ctx?: BgmPlaybackContext): Promise<void> {
+    const resolved = ctx ?? this.latestContext;
+    if (!resolved) return;
+    const targetSong = resolved.pool.find((s) => s.id === songId);
+    if (!targetSong) return;
+
+    this.stagedSongId = songId;
+    this.preselectedNextId = songId;
+
+    if (!playNow) {
+      this.setState({ upcomingSongId: songId });
+      return;
+    }
+
+    this.cancelPendingTransition();
+    this.setState({ isPausedByUser: false, upcomingSongId: songId });
+
+    if (this.state.isPlaying && resolved.settings.bgmBgmFadeEnabled) {
+      this.stopMonitorLoop();
+      this.isFadingOut = true;
+      await this.animateFade(0, 300);
+      this.isFadingOut = false;
+    }
+
+    const fadeInMs = resolved.settings.bgmBgmFadeEnabled ? FADE_IN_MS : 0;
+    this.stagedSongId = null;
+    this.preselectedNextId = null;
+    await this.loadAndPlaySong(targetSong, resolved, targetSong.trimStart ?? 0, fadeInMs);
   }
 
   async skipNext(ctx?: BgmPlaybackContext): Promise<void> {
@@ -346,30 +568,41 @@ class BgmController {
     if (!resolved) return;
     this.latestContext = resolved;
     if (resolved.pool.length === 0) return;
-    await this.startPlaybackFromContext(resolved, true);
+    this.cancelPendingTransition();
+    await this.startPlaybackFromContext(resolved, true, resolved.settings.bgmBgmFadeEnabled ? FADE_IN_MS : 0);
   }
 
   /** Called when the active BGM playlist changes during active intermission playback. */
   async switchToActivePlaylist(ctx: BgmPlaybackContext): Promise<void> {
     this.latestContext = ctx;
+    this.stagedSongId = null;
+    this.preselectedNextId = null;
+    this.syncUpcomingState(ctx);
     if (!this.state.isPlaying) return;
     if (ctx.pool.length === 0) {
       await this.exitIntermission();
       return;
     }
-    await this.startPlaybackFromContext(ctx, true);
+    await this.startPlaybackFromContext(ctx, true, ctx.settings.songBgmFadeEnabled ? FADE_IN_MS : 0);
   }
 
   /** Ensures removed tracks don't keep playing if dropped from active playlist. */
   async reconcilePoolChange(ctx: BgmPlaybackContext): Promise<void> {
     this.latestContext = ctx;
+    if (this.stagedSongId && !ctx.pool.some((s) => s.id === this.stagedSongId)) {
+      this.stagedSongId = null;
+    }
+    if (this.preselectedNextId && !ctx.pool.some((s) => s.id === this.preselectedNextId)) {
+      this.preselectedNextId = null;
+    }
+    this.syncUpcomingState(ctx);
     if (!this.state.isPlaying || !this.state.currentSongId) return;
     const stillPresent = ctx.pool.some((s) => s.id === this.state.currentSongId);
     if (!stillPresent) {
       if (ctx.pool.length === 0) {
         await this.exitIntermission();
       } else {
-        await this.startPlaybackFromContext(ctx, true);
+        await this.startPlaybackFromContext(ctx, true, ctx.settings.songBgmFadeEnabled ? FADE_IN_MS : 0);
       }
     }
   }
@@ -384,26 +617,67 @@ class BgmController {
 
   private async onTrackFinished(): Promise<void> {
     const ctx = this.latestContext;
-    if (!ctx || !this.state.isPlaying) return;
-    if (this.activeSong) {
-      this.resumePositions.set(this.activeSong.id, this.activeSong.trimStart ?? 0);
-    }
+    if (!ctx || !this.state.isPlaying || !this.activeSong) return;
+
+    const finishedSong = this.activeSong;
+    this.resumePositions.set(finishedSong.id, finishedSong.trimStart ?? 0);
+
     if (ctx.pool.length === 0) {
       await this.exitIntermission();
       return;
     }
+
     const nextId = pickNextBgmTrackId(ctx.pool, this.state.currentSongId, ctx.settings.order);
     if (!nextId) {
       await this.exitIntermission();
       return;
     }
+
     const nextSong = ctx.pool.find((s) => s.id === nextId);
     if (!nextSong) return;
-    await this.loadAndPlaySong(nextSong, ctx, nextSong.trimStart ?? 0, false);
+
+    const isRepeatLoop =
+      (ctx.settings.order === 'repeat_one' && nextId === this.state.currentSongId)
+      || (nextId === finishedSong.id && ctx.pool.length === 1);
+
+    if (isRepeatLoop && !ctx.settings.applyTransitionOnRepeat) {
+      const bounds = this.getEffectiveBounds(finishedSong, this.getPrimaryPlayer().duration || finishedSong.duration || 0);
+      this.streamPlayer.seek(bounds.start);
+      this.headphonePlayer.seek(bounds.start);
+      this.customPlayer.seek(bounds.start);
+      this.fadeMultiplier = 1;
+      this.applyEffectiveVolumes();
+      this.resumeLoadedPlayers();
+      this.setState({ currentTime: 0, upcomingSongId: finishedSong.id });
+      this.startMonitorLoop();
+      return;
+    }
+
+    const myTransitionToken = this.cancelPendingTransition();
+    this.stopMonitorLoop();
+    this.cancelFade();
+    this.haltPlayers(true);
+    this.setState({ isPlaying: false, currentTime: 0, upcomingSongId: nextSong.id });
+
+    const bufferMs = Math.round(Math.max(0, ctx.settings.bgmBgmBufferSec * 1000));
+    if (bufferMs > 0) {
+      const ok = await this.waitDelayMs(bufferMs, myTransitionToken);
+      if (!ok || this.state.isPausedByUser) return;
+    }
+
+    const liveCtx = this.latestContext ?? ctx;
+    const resolvedTarget = liveCtx.pool.find((s) => s.id === nextSong.id) ?? liveCtx.pool[0];
+    if (!resolvedTarget) return;
+    const fadeInMs = liveCtx.settings.bgmBgmFadeEnabled ? FADE_IN_MS : 0;
+    await this.loadAndPlaySong(resolvedTarget, liveCtx, resolvedTarget.trimStart ?? 0, fadeInMs);
   }
 
-  private async startPlaybackFromContext(ctx: BgmPlaybackContext, forceNext: boolean): Promise<void> {
-    const { settings, pool } = ctx;
+  private async startPlaybackFromContext(
+    ctx: BgmPlaybackContext,
+    forceNext: boolean,
+    fadeInMs: number,
+  ): Promise<void> {
+    const { pool } = ctx;
     if (pool.length === 0) {
       await this.exitIntermission();
       return;
@@ -412,39 +686,36 @@ class BgmController {
     let chosenId: string | null = null;
     let startAt: number | undefined;
 
-    if (!forceNext && settings.resumeBehavior === 'resume_position' && this.state.currentSongId) {
-      const prevSong = pool.find((s) => s.id === this.state.currentSongId);
-      if (prevSong) {
-        const saved = this.resumePositions.get(prevSong.id);
-        const start = prevSong.trimStart ?? 0;
-        const end = prevSong.trimEnd ?? prevSong.duration ?? 0;
-        if (saved !== undefined && saved >= start && (end <= 0 || end - saved >= NEAR_END_MARGIN_SEC)) {
-          chosenId = prevSong.id;
-          startAt = saved;
-        }
-      }
-    } else if (!forceNext && settings.resumeBehavior === 'restart_track' && this.state.currentSongId) {
-      const prevSong = pool.find((s) => s.id === this.state.currentSongId);
-      if (prevSong) {
-        chosenId = prevSong.id;
-        startAt = prevSong.trimStart ?? 0;
+    if (forceNext) {
+      this.stagedSongId = null;
+      this.preselectedNextId = null;
+      chosenId = pickNextBgmTrackId(pool, this.state.currentSongId, ctx.settings.order);
+    } else {
+      chosenId = this.resolveUpcomingSongId(ctx);
+      if (
+        chosenId
+        && !this.stagedSongId
+        && chosenId === this.state.currentSongId
+        && ctx.settings.resumeBehavior === 'resume_position'
+      ) {
+        startAt = this.resumePositions.get(chosenId);
       }
     }
 
-    if (!chosenId) {
-      chosenId = pickNextBgmTrackId(pool, this.state.currentSongId, settings.order);
-    }
-    const chosenSong = chosenId ? pool.find((s) => s.id === chosenId) : pool[0];
+    const chosenSong = (chosenId ? pool.find((s) => s.id === chosenId) : undefined) ?? pool[0];
     if (!chosenSong) return;
 
-    await this.loadAndPlaySong(chosenSong, ctx, startAt ?? (chosenSong.trimStart ?? 0), true);
+    this.stagedSongId = null;
+    this.preselectedNextId = null;
+
+    await this.loadAndPlaySong(chosenSong, ctx, startAt ?? (chosenSong.trimStart ?? 0), fadeInMs);
   }
 
   private async loadAndPlaySong(
     song: SongMeta,
     ctx: BgmPlaybackContext,
     startSeconds: number,
-    withFadeIn: boolean,
+    fadeInMs: number,
   ): Promise<void> {
     const token = ++this.loadToken;
     this.stopMonitorLoop();
@@ -454,6 +725,7 @@ class BgmController {
     this.activeSong = song;
     this.setState({
       currentSongId: song.id,
+      upcomingSongId: song.id,
       isLoading: true,
       isPlaying: false,
       currentTime: 0,
@@ -486,7 +758,7 @@ class BgmController {
       this.headphonePlayer.seek(seekPos);
       this.customPlayer.seek(seekPos);
 
-      this.fadeMultiplier = withFadeIn ? 0 : 1;
+      this.fadeMultiplier = fadeInMs > 0 ? 0 : 1;
       this.applyEffectiveVolumes();
       this.resumeLoadedPlayers();
 
@@ -498,8 +770,8 @@ class BgmController {
       });
       this.startMonitorLoop();
 
-      if (withFadeIn) {
-        await this.animateFade(1, FADE_IN_MS);
+      if (fadeInMs > 0) {
+        await this.animateFade(1, fadeInMs);
       }
     } catch (err) {
       if (token === this.loadToken) {
