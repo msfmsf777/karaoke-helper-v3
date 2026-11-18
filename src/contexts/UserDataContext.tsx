@@ -54,6 +54,7 @@ interface UserDataContextType {
     setSeparationQuality: (quality: 'high' | 'normal' | 'fast') => void;
     toggleFavorite: (songId: string) => void;
     isFavorite: (songId: string) => boolean;
+    reorderFavoriteSongs: (visibleSongIds: readonly string[], fromIndex: number, toIndex: number) => void;
     addToHistory: (songId: string) => void;
     clearHistory: () => void;
     createPlaylist: (name: string) => string;
@@ -427,6 +428,14 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         return favorites.includes(songId);
     }, [favorites]);
 
+    const reorderFavoriteSongs = useCallback((
+        visibleSongIds: readonly string[],
+        fromIndex: number,
+        toIndex: number,
+    ) => {
+        setFavorites(prev => reorderIdsByVisibleSlice(prev, visibleSongIds, fromIndex, toIndex));
+    }, []);
+
     const addToHistory = useCallback((songId: string) => {
         setHistory(prev => {
             // Remove existing if present
@@ -655,6 +664,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setSeparationQuality,
             toggleFavorite,
             isFavorite,
+            reorderFavoriteSongs,
             addToHistory,
             clearHistory,
             createPlaylist,

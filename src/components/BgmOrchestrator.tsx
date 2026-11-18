@@ -33,6 +33,7 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
     const { playbackMode, isStreamWaiting, isPreviewingBgm } = useQueue();
     const {
         bgmSettings,
+        settingsLoaded,
         volumeNormalization,
         targetLoudnessPreset,
         targetLoudnessCustom,
@@ -51,6 +52,8 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
                 setBaseInstrVolume(vol);
             }
         });
+        // Reconcile once after subscribing in case sibling mount effects ran earlier
+        setBaseInstrVolume(audioEngine.getTrackVolume('instrumental'));
         return unsubscribe;
     }, []);
 
@@ -198,13 +201,19 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
     }, [playbackContext]);
 
     const shouldIntermissionBeActive =
-        bgmSettings.mode !== 'disabled' && playbackMode === 'stream' && isStreamWaiting && !isPreviewingBgm;
+        settingsLoaded
+        && bgmSettings.mode !== 'disabled'
+        && playbackMode === 'stream'
+        && isStreamWaiting
+        && !isPreviewingBgm;
     const wasActiveRef = useRef(false);
     const prevModeRef = useRef(bgmSettings.mode);
     const prevActivePlaylistIdRef = useRef(bgmSettings.activePlaylistId);
     const prevPoolKeyRef = useRef('');
 
     useEffect(() => {
+        if (!settingsLoaded) return;
+
         const wasActive = wasActiveRef.current;
         wasActiveRef.current = shouldIntermissionBeActive;
 
@@ -251,7 +260,7 @@ const BgmOrchestrator: React.FC<BgmOrchestratorProps> = ({ outputDevices }) => {
         if (poolChanged && runtime.isPlaying) {
             void bgmController.reconcilePoolChange(playbackContext);
         }
-    }, [shouldIntermissionBeActive, bgmSettings.mode, bgmSettings.activePlaylistId, activePool, playbackContext]);
+    }, [settingsLoaded, shouldIntermissionBeActive, bgmSettings.mode, bgmSettings.activePlaylistId, activePool, playbackContext]);
 
     useEffect(() => {
         return () => {

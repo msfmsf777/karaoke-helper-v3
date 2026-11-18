@@ -9,6 +9,7 @@ import soundtouchLib from 'soundtouchjs/dist/soundtouch.js?raw';
 import processorCode from './SoundTouchProcessor.js?raw';
 import { NativeAudioPlayer } from './NativeAudioPlayer';
 import { resolveNativeCompletionRole, resolveNativeStartDelays, resolveOutputGains } from './outputRouting';
+import { loadVolumePreferences } from '../settings/volumePreferences';
 import {
   calculateAudioBufferLufs,
   calculateNormGain,
@@ -368,7 +369,7 @@ export class DualAudioEngine implements AudioEngine {
   private transform: PlaybackTransform = { speed: 1.0, transpose: 0 };
 
   // Track volumes
-  private instrVolume = 1.0;
+  private instrVolume = 0.8;
   private vocalVolume = 1.0;
   private streamOutputGain = 0;
   private headphoneOutputGain = 1.0;
@@ -435,6 +436,11 @@ export class DualAudioEngine implements AudioEngine {
 
   constructor() {
     console.log('[AudioEngine] Initializing SoundTouch-based Dual Engine...');
+    const savedVolumes = loadVolumePreferences();
+    if (savedVolumes) {
+      this.instrVolume = savedVolumes.streamVolume;
+      this.vocalVolume = savedVolumes.headphoneVolume;
+    }
     this.streamPlayer = new AudioPlayer('stream');
     this.headphonePlayer = new AudioPlayer('headphone');
     

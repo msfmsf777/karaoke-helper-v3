@@ -449,6 +449,11 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             }
 
             if (playbackMode === 'stream') {
+                if (queue.length === 0) {
+                    shouldEnterStreamWait.current = false;
+                    if (isStreamWaiting) setIsStreamWaiting(false);
+                    return prev;
+                }
                 // Determine next index first
                 const nextIndex = prev < queue.length ? prev + 1 : prev;
 
@@ -464,7 +469,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             return (prev < queue.length - 1) ? prev + 1 : prev;
         });
 
-        if (playbackMode === 'stream') {
+        if (playbackMode === 'stream' && queue.length > 0) {
             setIsStreamWaiting(true);
         }
 

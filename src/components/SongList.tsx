@@ -132,7 +132,7 @@ const SongList: React.FC<SongListProps> = ({
     onReorder
 }) => {
     const isBgmContext = context === 'bgm' || context === 'bgm-playlist';
-    const showIndexColumn = context === 'playlist' || isBgmContext;
+    const showIndexColumn = context === 'playlist' || context === 'favorites' || isBgmContext;
     const resolvedHideQueueActions = hideQueueActions ?? isBgmContext;
     const activeGridTemplate = isBgmContext
         ? BGM_SONG_TABLE_GRID

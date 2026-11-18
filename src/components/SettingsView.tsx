@@ -134,31 +134,42 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     const [streamSampleRate, setStreamSampleRate] = useState(0);
     const [headphoneSampleRate, setHeadphoneSampleRate] = useState(0);
 
-    // Manual numeric entry state for BGM Volume Ratio
-    const [bgmVolumeInput, setBgmVolumeInput] = useState<string>(() => String(Math.round(bgmSettings.volumeRatio * 100)));
-    useEffect(() => {
-        setBgmVolumeInput(String(Math.round(bgmSettings.volumeRatio * 100)));
-    }, [bgmSettings.volumeRatio]);
+    // Click-to-edit numeric entry state for BGM Volume Ratio
+    const [isEditingBgmVolume, setIsEditingBgmVolume] = useState(false);
+    const [bgmVolumeDraft, setBgmVolumeDraft] = useState<string>(() => String(Math.round(bgmSettings.volumeRatio * 100)));
+    const bgmVolumeInputRef = useRef<HTMLInputElement>(null);
 
-    const handleBgmVolumeInputChange = (rawValue: string) => {
-        if (!/^\d*$/.test(rawValue)) return;
-        if (rawValue === '') {
-            setBgmVolumeInput('');
-            return;
+    useEffect(() => {
+        if (isEditingBgmVolume && bgmVolumeInputRef.current) {
+            bgmVolumeInputRef.current.focus();
+            bgmVolumeInputRef.current.select();
         }
-        const parsed = Math.min(100, parseInt(rawValue, 10));
-        setBgmVolumeInput(String(parsed));
-        updateBgmSettings({ volumeRatio: parsed / 100 });
+    }, [isEditingBgmVolume]);
+
+    useEffect(() => {
+        if (bgmSettings.mode === 'disabled' && isEditingBgmVolume) {
+            setIsEditingBgmVolume(false);
+        }
+    }, [bgmSettings.mode, isEditingBgmVolume]);
+
+    const handleStartEditBgmVolume = () => {
+        if (bgmSettings.mode === 'disabled') return;
+        setBgmVolumeDraft(String(Math.round(bgmSettings.volumeRatio * 100)));
+        setIsEditingBgmVolume(true);
     };
 
-    const commitBgmVolumeInput = () => {
-        if (bgmVolumeInput === '') {
-            setBgmVolumeInput(String(Math.round(bgmSettings.volumeRatio * 100)));
-            return;
+    const handleBgmVolumeDraftChange = (rawValue: string) => {
+        if (!/^\d{0,3}$/.test(rawValue)) return;
+        setBgmVolumeDraft(rawValue);
+    };
+
+    const commitBgmVolumeDraft = () => {
+        const trimmed = bgmVolumeDraft.trim();
+        if (/^\d+$/.test(trimmed)) {
+            const clamped = Math.max(0, Math.min(100, parseInt(trimmed, 10)));
+            updateBgmSettings({ volumeRatio: clamped / 100 });
         }
-        const parsed = Math.max(0, Math.min(100, parseInt(bgmVolumeInput, 10) || 0));
-        setBgmVolumeInput(String(parsed));
-        updateBgmSettings({ volumeRatio: parsed / 100 });
+        setIsEditingBgmVolume(false);
     };
 
     // Navigation State
@@ -1409,50 +1420,64 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                         />
                                                         <span>{t('settings.bgm.volumeRatioLabel')}</span>
                                                     </span>
-                                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                                                        <input
-                                                            type="text"
-                                                            inputMode="numeric"
-                                                            maxLength={3}
-                                                            disabled={isBgmDisabled}
-                                                            value={bgmVolumeInput}
-                                                            aria-label={t('settings.bgm.volumeRatioLabel')}
-                                                            onChange={(e) => handleBgmVolumeInputChange(e.target.value)}
-                                                            onBlur={commitBgmVolumeInput}
-                                                            onKeyDown={(e) => {
-                                                                if (e.key === 'Enter') {
-                                                                    commitBgmVolumeInput();
-                                                                    e.currentTarget.blur();
-                                                                } else if (e.key === 'Escape') {
-                                                                    setBgmVolumeInput(String(Math.round(bgmSettings.volumeRatio * 100)));
-                                                                    e.currentTarget.blur();
-                                                                } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-                                                                    e.preventDefault();
-                                                                    const step = e.shiftKey ? 5 : 1;
-                                                                    const currentVal = Math.round(bgmSettings.volumeRatio * 100);
-                                                                    const next = e.key === 'ArrowUp'
-                                                                        ? Math.min(100, currentVal + step)
-                                                                        : Math.max(0, currentVal - step);
-                                                                    setBgmVolumeInput(String(next));
-                                                                    updateBgmSettings({ volumeRatio: next / 100 });
-                                                                }
-                                                            }}
-                                                            style={{
-                                                                width: '48px',
-                                                                padding: '2px 6px',
-                                                                borderRadius: '6px',
-                                                                border: '1px solid #444',
-                                                                background: '#1a1a1a',
-                                                                color: 'var(--accent-color)',
-                                                                fontSize: '12.5px',
-                                                                fontWeight: 700,
-                                                                textAlign: 'right',
-                                                                fontVariantNumeric: 'tabular-nums',
-                                                                outline: 'none',
-                                                                cursor: isBgmDisabled ? 'not-allowed' : 'text',
-                                                            }}
-                                                        />
-                                                        <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--accent-color)' }}>%</span>
+                                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', minHeight: '24px' }}>
+                                                        {isEditingBgmVolume ? (
+                                                            <>
+                                                                <input
+                                                                    ref={bgmVolumeInputRef}
+                                                                    type="text"
+                                                                    inputMode="numeric"
+                                                                    maxLength={3}
+                                                                    disabled={isBgmDisabled}
+                                                                    value={bgmVolumeDraft}
+                                                                    aria-label={t('settings.bgm.volumeRatioLabel')}
+                                                                    onChange={(e) => handleBgmVolumeDraftChange(e.target.value)}
+                                                                    onBlur={commitBgmVolumeDraft}
+                                                                    onKeyDown={(e) => {
+                                                                        if (e.key === 'Enter') {
+                                                                            commitBgmVolumeDraft();
+                                                                        } else if (e.key === 'Escape') {
+                                                                            setIsEditingBgmVolume(false);
+                                                                        }
+                                                                    }}
+                                                                    style={{
+                                                                        width: '44px',
+                                                                        padding: '1px 6px',
+                                                                        borderRadius: '5px',
+                                                                        border: '1px solid var(--accent-color)',
+                                                                        background: '#1a1a1a',
+                                                                        color: 'var(--accent-color)',
+                                                                        fontSize: '12.5px',
+                                                                        fontWeight: 700,
+                                                                        textAlign: 'right',
+                                                                        fontVariantNumeric: 'tabular-nums',
+                                                                        outline: 'none',
+                                                                    }}
+                                                                />
+                                                                <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--accent-color)' }}>%</span>
+                                                            </>
+                                                        ) : (
+                                                            <button
+                                                                type="button"
+                                                                disabled={isBgmDisabled}
+                                                                onClick={handleStartEditBgmVolume}
+                                                                title={isBgmDisabled ? undefined : t('playbackControl.clickToEdit')}
+                                                                style={{
+                                                                    background: 'transparent',
+                                                                    border: 'none',
+                                                                    borderBottom: isBgmDisabled ? '1px dashed transparent' : '1px dashed rgba(29, 185, 84, 0.45)',
+                                                                    padding: '1px 2px',
+                                                                    color: 'var(--accent-color)',
+                                                                    fontSize: '13px',
+                                                                    fontWeight: 700,
+                                                                    fontVariantNumeric: 'tabular-nums',
+                                                                    cursor: isBgmDisabled ? 'not-allowed' : 'pointer',
+                                                                    lineHeight: 1.2,
+                                                                }}
+                                                            >
+                                                                {Math.round(bgmSettings.volumeRatio * 100)}%
+                                                            </button>
+                                                        )}
                                                     </div>
                                                 </div>
                                                 <input

@@ -79,6 +79,7 @@ function AppContent() {
     playNext,
     playPrev,
     playQueueIndex,
+    resetStream,
     queue,
     currentIndex,
     isStreamWaiting,
@@ -203,7 +204,11 @@ function AppContent() {
 
     if (!currentTrack) {
       if (queue.length > 0) {
-        playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
+        if (playbackMode === 'stream' && currentIndex < 0) {
+          resetStream();
+        } else {
+          playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
+        }
         return;
       }
       console.warn('[AudioEngine] Play requested but no track is loaded');

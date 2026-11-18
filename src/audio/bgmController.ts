@@ -385,6 +385,13 @@ class BgmController {
     const prevCustomId = this.latestContext?.settings.customDeviceId;
     this.latestContext = ctx;
 
+    if (this.activeSong) {
+      const updatedActive = ctx.pool.find((s) => s.id === this.activeSong!.id);
+      if (updatedActive) {
+        this.activeSong = updatedActive;
+      }
+    }
+
     const nextPoolKey = ctx.pool.map((s) => s.id).join(',');
     if ((nextPoolKey !== this.lastPoolKey || ctx.settings.order !== this.lastOrderMode) && ctx.settings.order === 'order') {
       this.preselectedNextId = null;

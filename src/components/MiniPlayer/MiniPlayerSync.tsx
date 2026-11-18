@@ -49,6 +49,8 @@ export default function MiniPlayerSync() {
         togglePlayPause,
         removeFromQueue,
         playQueueIndex,
+        resetStream,
+        playbackMode,
         isStreamWaiting, // Destructure from hook
         isPlaybackLoading
     } = useQueue();
@@ -152,7 +154,11 @@ export default function MiniPlayerSync() {
             // In Waiting State, Play button acts as "Start Next Song"
             playNext(false);
         } else if (!currentSongId && queue.length > 0) {
-            playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
+            if (playbackMode === 'stream' && currentIndex < 0) {
+                resetStream();
+            } else {
+                playQueueIndex(currentIndex >= 0 && currentIndex < queue.length ? currentIndex : 0);
+            }
         } else {
             togglePlayPause();
         }
@@ -226,7 +232,7 @@ export default function MiniPlayerSync() {
         });
 
         return () => removeListener?.();
-    }, [togglePlayPause, playNext, playPrev, removeFromQueue, playQueueIndex, currentSongId, toggleFavorite, isPlaybackLoading, isWaiting]);
+    }, [togglePlayPause, playNext, playPrev, removeFromQueue, playQueueIndex, resetStream, playbackMode, currentSongId, currentIndex, queue.length, toggleFavorite, isPlaybackLoading, isWaiting]);
 
     // State Broadcaster
     const broadcastState = useCallback((force = false) => {

@@ -13,7 +13,7 @@ interface FavoritesViewProps {
 const FavoritesView: React.FC<FavoritesViewProps> = ({ onOpenLyrics }) => {
     const { t } = useTranslation();
     const { getSongById } = useLibrary();
-    const { favorites } = useUserData();
+    const { favorites, reorderFavoriteSongs } = useUserData();
 
     const favoriteSongs = useMemo(() => {
         return favorites
@@ -40,6 +40,9 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({ onOpenLyrics }) => {
                     listKey="favorites"
                     onEditLyrics={onOpenLyrics}
                     emptyMessage={t('songManagement.favoritesEmpty')}
+                    onReorder={(visibleSongIds, fromIndex, toIndex) =>
+                        reorderFavoriteSongs(visibleSongIds, fromIndex, toIndex)
+                    }
                 />
             </div>
         </div>
