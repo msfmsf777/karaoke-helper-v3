@@ -38,6 +38,7 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({ onOpenLyrics }) => {
                     songs={favoriteSongs}
                     context="favorites"
                     listKey="favorites"
+                    listName={t('songManagement.favoritesTitle')}
                     onEditLyrics={onOpenLyrics}
                     emptyMessage={t('songManagement.favoritesEmpty')}
                     onReorder={(visibleSongIds, fromIndex, toIndex) =>

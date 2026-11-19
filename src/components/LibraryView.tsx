@@ -66,6 +66,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({ onOpenLyrics, onOpenAddSong }
             songs={currentSongs}
             context="library"
             listKey="library"
+            listName={t('songManagement.libraryTitle')}
             onEditLyrics={onOpenLyrics}
             emptyMessage={t('songManagement.libraryEmpty')}
           />

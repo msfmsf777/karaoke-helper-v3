@@ -24,6 +24,7 @@ interface QueueContextType {
     moveQueueItem: (fromIndex: number, toIndex: number) => void;
     playSongList: (songIds: string[]) => void;
     playVisibleList: (songIds: string[], startIndex?: number) => void;
+    loadListToQueue: (songIds: string[]) => void;
     addSongsToQueue: (songIds: string[]) => void;
     playImmediate: (songId: string) => void;
     playAtFront: (songId: string) => void;
@@ -607,6 +608,41 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setCurrentIndex(safeIndex);
     }, [clearPreviewState, isBgmSong]);
 
+    const loadListToQueue = useCallback((songIds: string[]) => {
+        const uniqueIds = Array.from(new Set(songIds.filter(id => !isBgmSong(id))));
+        if (uniqueIds.length === 0) return;
+
+        clearPreviewState();
+        lastPlayedIndex.current = -1;
+        lastPlayedSongId.current = null;
+        loadTokenRef.current += 1;
+        setLoadingSongId(null);
+        audioEngine.stop();
+
+        if (playbackMode === 'stream') {
+            const isIdlePreStream = !isStreamWaiting && currentIndex < 0;
+            shouldAutoPlay.current = true;
+            if (isIdlePreStream) {
+                shouldEnterStreamWait.current = false;
+                setIsStreamWaiting(false);
+                setQueue(uniqueIds);
+                setCurrentIndex(-1);
+            } else {
+                shouldEnterStreamWait.current = true;
+                setIsStreamWaiting(true);
+                setQueue(uniqueIds);
+                setCurrentIndex(0);
+            }
+            return;
+        }
+
+        shouldAutoPlay.current = false;
+        shouldEnterStreamWait.current = false;
+        setIsStreamWaiting(false);
+        setQueue(uniqueIds);
+        setCurrentIndex(0);
+    }, [clearPreviewState, isBgmSong, playbackMode, isStreamWaiting, currentIndex]);
+
     const addSongsToQueue = useCallback((songIds: string[]) => {
         const uniqueIds = Array.from(new Set(songIds.filter(id => !isBgmSong(id))));
         if (uniqueIds.length === 0) return;
@@ -799,6 +835,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 moveQueueItem,
                 playSongList,
                 playVisibleList,
+                loadListToQueue,
                 addSongsToQueue,
                 playImmediate,
                 playAtFront,

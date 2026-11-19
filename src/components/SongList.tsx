@@ -22,12 +22,18 @@ import FilterIcon from '../assets/icons/filter.svg';
 import ModeRandomIcon from '../assets/icons/mode_random.svg';
 import PlaylistIcon from '../assets/icons/playlist.svg';
 import CheckIcon from '../assets/icons/check.svg';
+import QueueSwitchConfirmModal, {
+    QueueSwitchAction,
+    executeQueueSwitchAction,
+    needsQueueSwitchConfirm,
+} from './QueueSwitchConfirmModal';
 import { coerceDurationSeconds } from '../utils/onlineSongs';
 import { SONG_TABLE_GRID, PLAYLIST_SONG_TABLE_GRID, BGM_SONG_TABLE_GRID, SONG_TABLE_HEADER_PADDING } from './songTableLayout';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel, getSourceKindLabel } from '../i18n/domainLabels';
 
 interface SongListMoreAction {
     label: string;
+    icon?: string;
     danger?: boolean;
     onClick: () => void;
 }
@@ -36,6 +42,7 @@ interface SongListProps {
     songs: SongMeta[];
     context: 'library' | 'favorites' | 'recent' | 'playlist' | 'bgm' | 'bgm-playlist';
     listKey?: string;
+    listName?: string;
     onEditLyrics?: (song: SongMeta) => void;
     emptyMessage?: string;
     showType?: boolean;
@@ -119,6 +126,7 @@ const SongList: React.FC<SongListProps> = ({
     songs,
     context,
     listKey = context,
+    listName,
     onEditLyrics,
     emptyMessage,
     showType = true,
@@ -140,12 +148,13 @@ const SongList: React.FC<SongListProps> = ({
             ? PLAYLIST_SONG_TABLE_GRID
             : SONG_TABLE_GRID;
     const { t } = useTranslation();
-    const { currentSongId, playVisibleList, addSongsToQueue } = useQueue();
+    const { currentSongId, queue, playbackMode, playVisibleList, addSongsToQueue, loadListToQueue } = useQueue();
     const { isFavorite, songListViews, setSongListViewConfig } = useUserData();
     const [showMoreMenu, setShowMoreMenu] = useState(false);
     const [showFilterMenu, setShowFilterMenu] = useState(false);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
     const [queueAdded, setQueueAdded] = useState(false);
+    const [pendingQueueSwitch, setPendingQueueSwitch] = useState<{ action: QueueSwitchAction; songIds: string[] } | null>(null);
     const moreMenuRef = useRef<HTMLDivElement>(null);
     const filterMenuRef = useRef<HTMLDivElement>(null);
     const searchRef = useRef<HTMLDivElement>(null);
@@ -229,6 +238,10 @@ const SongList: React.FC<SongListProps> = ({
 
     const visibleSongs = useMemo(() => processedItems.map(item => item.song), [processedItems]);
     const visibleSongIds = useMemo(() => visibleSongs.map(song => song.id), [visibleSongs]);
+    const playableVisibleSongIds = useMemo(
+        () => visibleSongs.filter(song => song.type !== 'BGM').map(song => song.id),
+        [visibleSongs]
+    );
     const filterChips = [
         !isBgmContext && filters.type !== 'all' ? { key: 'type', label: t('songList.filterChip.type', { value: typeFilterOptions.find(o => o.value === filters.type)?.label ?? filters.type }), clear: () => updateFilters({ type: 'all' }) } : null,
         !isBgmContext && filters.audio !== 'all' ? { key: 'audio', label: t('songList.filterChip.audio', { value: audioFilterOptions.find(o => o.value === filters.audio)?.label ?? filters.audio }), clear: () => updateFilters({ audio: 'all' }) } : null,
@@ -240,7 +253,8 @@ const SongList: React.FC<SongListProps> = ({
     const hasActiveFilters = filterChips.length > 0;
     const hasActiveSearch = viewConfig.search.trim() !== '';
     const isNaturalOrder = viewConfig.sortKey === 'original' && viewConfig.sortDirection === 'asc';
-    const isFiltered = visibleSongs.length !== songs.length || hasActiveSearch || viewConfig.sortKey !== 'original';
+    const isNarrowed = visibleSongs.length !== songs.length || hasActiveFilters || hasActiveSearch;
+    const isFiltered = isNarrowed || viewConfig.sortKey !== 'original';
     const canReorder = Boolean(onReorder) && isNaturalOrder && !hasActiveFilters && !hasActiveSearch && visibleSongs.length > 1;
     const reorderLockedHint = onReorder && !canReorder && visibleSongs.length > 1 ? t('songList.reorderLockedHint') : undefined;
 
@@ -282,19 +296,18 @@ const SongList: React.FC<SongListProps> = ({
         setIsSearchOpen(false);
     };
 
-    const shuffleVisible = () => {
-        const shuffled = [...visibleSongIds];
-        for (let i = shuffled.length - 1; i > 0; i -= 1) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-        }
-        playVisibleList(shuffled, 0);
-        setShowMoreMenu(false);
+    const runQueueSwitch = (action: QueueSwitchAction, songIds: readonly string[]) => {
+        executeQueueSwitchAction(action, songIds, { playVisibleList, loadListToQueue });
     };
 
-    const replaceQueueAndPlay = () => {
-        playVisibleList(visibleSongIds, 0);
+    const requestQueueSwitch = (action: QueueSwitchAction) => {
+        if (playableVisibleSongIds.length === 0) return;
         setShowMoreMenu(false);
+        if (needsQueueSwitchConfirm(playbackMode, queue.length)) {
+            setPendingQueueSwitch({ action, songIds: [...playableVisibleSongIds] });
+            return;
+        }
+        runQueueSwitch(action, playableVisibleSongIds);
     };
 
     useEffect(() => {
@@ -326,7 +339,8 @@ const SongList: React.FC<SongListProps> = ({
     }, []);
 
     const handleAddVisibleToQueue = () => {
-        addSongsToQueue(visibleSongIds);
+        if (playableVisibleSongIds.length === 0) return;
+        addSongsToQueue(playableVisibleSongIds);
         setQueueAdded(true);
         if (queueAddedTimeoutRef.current) clearTimeout(queueAddedTimeoutRef.current);
         queueAddedTimeoutRef.current = setTimeout(() => setQueueAdded(false), 1400);
@@ -393,25 +407,27 @@ const SongList: React.FC<SongListProps> = ({
                         <>
                             <button
                                 type="button"
-                                disabled={visibleSongIds.length === 0}
-                                onClick={() => playVisibleList(visibleSongIds, 0)}
-                                style={primaryButtonStyle(visibleSongIds.length > 0)}
-                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
+                                disabled={playableVisibleSongIds.length === 0}
+                                onClick={() => requestQueueSwitch('play')}
+                                style={primaryButtonStyle(playableVisibleSongIds.length > 0)}
+                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, playableVisibleSongIds.length > 0)}
                                 onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
                             >
-                                <img src={PlayIcon} alt="" style={{ width: '14px', height: '14px', filter: visibleSongIds.length ? 'brightness(0)' : undefined }} />
-                                {t('songList.playVisible')}
+                                <img src={PlayIcon} alt="" style={{ width: '14px', height: '14px', filter: playableVisibleSongIds.length ? 'brightness(0)' : undefined }} />
+                                {isNarrowed ? t('songList.playCount', { count: playableVisibleSongIds.length }) : t('songList.play')}
                             </button>
                             <button
                                 type="button"
-                                disabled={visibleSongIds.length === 0}
+                                disabled={playableVisibleSongIds.length === 0}
                                 onClick={handleAddVisibleToQueue}
-                                style={secondaryButtonStyle(visibleSongIds.length > 0)}
-                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, visibleSongIds.length > 0)}
+                                style={secondaryButtonStyle(playableVisibleSongIds.length > 0)}
+                                onMouseEnter={(e) => applyActionButtonHover(e.currentTarget, playableVisibleSongIds.length > 0)}
                                 onMouseLeave={(e) => clearActionButtonHover(e.currentTarget)}
                             >
-                                <img src={queueAdded ? CheckIcon : QueueAddIcon} alt="" style={{ width: '16px', height: '16px', filter: iconFilter, opacity: visibleSongIds.length ? 0.9 : 0.35 }} />
-                                {queueAdded ? t('songList.added') : t('songList.addToQueue')}
+                                <img src={queueAdded ? CheckIcon : QueueAddIcon} alt="" style={{ width: '16px', height: '16px', filter: iconFilter, opacity: playableVisibleSongIds.length ? 0.9 : 0.35 }} />
+                                {queueAdded
+                                    ? t('songList.added')
+                                    : (isNarrowed ? t('songList.addToQueueCount', { count: playableVisibleSongIds.length }) : t('songList.addToQueue'))}
                             </button>
                         </>
                     )}
@@ -425,32 +441,35 @@ const SongList: React.FC<SongListProps> = ({
                                 onClick={() => setShowMoreMenu(prev => !prev)}
                             />
                             {showMoreMenu && (
-                                <div style={menuPanelStyle('left')}>
+                                <div style={menuPanelStyle('left', 185, true)}>
                                     {!resolvedHideQueueActions && (
                                         <>
                                             <button
                                                 type="button"
-                                                disabled={visibleSongIds.length === 0}
-                                                onClick={shuffleVisible}
-                                                style={menuButtonStyle(false, visibleSongIds.length === 0)}
-                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
+                                                disabled={playableVisibleSongIds.length === 0}
+                                                onClick={() => requestQueueSwitch('shuffle')}
+                                                style={menuButtonStyle(false, playableVisibleSongIds.length === 0)}
+                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, playableVisibleSongIds.length === 0)}
                                                 onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
                                             >
                                                 <img src={ModeRandomIcon} alt="" style={menuIconStyle} />
-                                                {t('songList.shuffleVisible')}
+                                                {t('songList.shufflePlay')}
                                             </button>
                                             <button
                                                 type="button"
-                                                disabled={visibleSongIds.length === 0}
-                                                onClick={replaceQueueAndPlay}
-                                                style={menuButtonStyle(false, visibleSongIds.length === 0)}
-                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, visibleSongIds.length === 0)}
+                                                disabled={playableVisibleSongIds.length === 0}
+                                                onClick={() => requestQueueSwitch('replace')}
+                                                style={menuButtonStyle(false, playableVisibleSongIds.length === 0)}
+                                                onMouseEnter={(e) => applyMenuHover(e.currentTarget, playableVisibleSongIds.length === 0)}
                                                 onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
                                             >
                                                 <img src={PlaylistIcon} alt="" style={menuIconStyle} />
-                                                {t('songList.replaceQueue')}
+                                                {t('songList.replaceQueueOnly')}
                                             </button>
                                         </>
+                                    )}
+                                    {!resolvedHideQueueActions && moreActions.length > 0 && (
+                                        <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)', margin: '4px 6px' }} />
                                     )}
                                     {moreActions.map(action => (
                                         <button
@@ -464,6 +483,16 @@ const SongList: React.FC<SongListProps> = ({
                                             onMouseEnter={(e) => applyMenuHover(e.currentTarget, false, Boolean(action.danger))}
                                             onMouseLeave={(e) => clearMenuHover(e.currentTarget)}
                                         >
+                                            {action.icon && (
+                                                <img
+                                                    src={action.icon}
+                                                    alt=""
+                                                    style={{
+                                                        ...menuIconStyle,
+                                                        ...(action.danger ? { filter: 'sepia(1) saturate(5) hue-rotate(-50deg)', opacity: 0.9 } : {}),
+                                                    }}
+                                                />
+                                            )}
                                             {action.label}
                                         </button>
                                     ))}
@@ -687,6 +716,19 @@ const SongList: React.FC<SongListProps> = ({
                 </>,
                 document.body
             )}
+            {pendingQueueSwitch && (
+                <QueueSwitchConfirmModal
+                    action={pendingQueueSwitch.action}
+                    targetName={listName || t('songList.currentList')}
+                    currentCount={queue.length}
+                    nextCount={pendingQueueSwitch.songIds.length}
+                    onConfirm={() => {
+                        runQueueSwitch(pendingQueueSwitch.action, pendingQueueSwitch.songIds);
+                        setPendingQueueSwitch(null);
+                    }}
+                    onCancel={() => setPendingQueueSwitch(null)}
+                />
+            )}
         </div>
     );
 };
@@ -870,11 +912,11 @@ const chipResetStyle: React.CSSProperties = {
     fontSize: '12px',
 };
 
-const menuPanelStyle = (align: 'left' | 'right', width = 190): React.CSSProperties => ({
+const menuPanelStyle = (align: 'left' | 'right', width = 190, autoWidth = false): React.CSSProperties => ({
     position: 'absolute',
     top: '40px',
     ...(align === 'right' ? { right: 0 } : { left: 0 }),
-    width,
+    ...(autoWidth ? { minWidth: width, width: 'max-content' } : { width }),
     background: '#282828',
     border: '1px solid #444',
     borderRadius: '8px',

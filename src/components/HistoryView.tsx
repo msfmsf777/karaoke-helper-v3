@@ -5,6 +5,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import SongList from './SongList';
 import { SongMeta } from '../../shared/songTypes';
 import HistoryIcon from '../assets/icons/history.svg';
+import DeleteIcon from '../assets/icons/delete.svg';
 
 interface HistoryViewProps {
     onOpenLyrics?: (song: SongMeta) => void;
@@ -38,11 +39,13 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onOpenLyrics }) => {
                     songs={historySongs}
                     context="recent"
                     listKey="recent"
+                    listName={t('songManagement.historyTitle')}
                     onEditLyrics={onOpenLyrics}
                     emptyMessage={t('songManagement.historyEmpty')}
                     moreActions={[
                         {
                             label: t('songManagement.clearHistory'),
+                            icon: DeleteIcon,
                             danger: true,
                             onClick: () => {
                                 if (confirm(t('songManagement.clearHistoryConfirm'))) {

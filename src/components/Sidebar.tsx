@@ -12,8 +12,17 @@ import PlaylistItemIcon from '../assets/icons/playlist_item.svg';
 import CheckIcon from '../assets/icons/check.svg';
 import CancelIcon from '../assets/icons/cancel.svg';
 import PlaylistContextMenu from './PlaylistContextMenu';
+import QueueSwitchConfirmModal, {
+  QueueSwitchAction,
+  executeQueueSwitchAction,
+  needsQueueSwitchConfirm,
+} from './QueueSwitchConfirmModal';
 
 type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | string;
+
+type SidebarContextMenuState =
+  | { kind: 'playlist'; playlistId: string; x: number; y: number }
+  | { kind: 'favorites'; x: number; y: number };
 
 interface SidebarProps {
   currentView: View;
@@ -74,17 +83,41 @@ const NavItem: React.FC<NavItemProps> = ({ isActive, onClick, onContextMenu, chi
 const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const { t } = useTranslation();
   const { playlists, createPlaylist, renamePlaylist, deletePlaylist, favorites, history } = useUserData();
-  const { bgmSongs } = useLibrary();
-  const { playSongList } = useQueue();
+  const { bgmSongs, getSongById } = useLibrary();
+  const { queue, playbackMode, playVisibleList, addSongsToQueue, loadListToQueue } = useQueue();
   const [isCreating, setIsCreating] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState('');
 
   // Context Menu State
-  const [contextMenu, setContextMenu] = useState<{ visible: boolean; x: number; y: number; playlistId: string } | null>(null);
+  const [contextMenu, setContextMenu] = useState<SidebarContextMenuState | null>(null);
+  const [pendingQueueSwitch, setPendingQueueSwitch] = useState<{
+    action: QueueSwitchAction;
+    songIds: string[];
+    targetName: string;
+  } | null>(null);
 
   // Rename State
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameName, setRenameName] = useState('');
+
+  const resolvePlayableIds = (ids: readonly string[]) =>
+    ids.filter((id) => {
+      const song = getSongById(id);
+      return Boolean(song && song.type !== 'BGM');
+    });
+
+  const runQueueSwitch = (action: QueueSwitchAction, songIds: readonly string[]) => {
+    executeQueueSwitchAction(action, songIds, { playVisibleList, loadListToQueue });
+  };
+
+  const requestQueueSwitch = (action: QueueSwitchAction, songIds: string[], targetName: string) => {
+    if (songIds.length === 0) return;
+    if (needsQueueSwitchConfirm(playbackMode, queue.length)) {
+      setPendingQueueSwitch({ action, songIds, targetName });
+      return;
+    }
+    runQueueSwitch(action, songIds);
+  };
 
   const handleCreateClick = () => {
     setIsCreating(true);
@@ -106,7 +139,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const handleContextMenu = (e: React.MouseEvent, playlistId: string) => {
     e.preventDefault();
     setContextMenu({
-      visible: true,
+      kind: 'playlist',
       x: e.clientX,
       y: e.clientY,
       playlistId
@@ -198,7 +231,15 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         <div style={{ height: '1px', backgroundColor: '#282828', margin: '16px 8px' }}></div>
 
         <div style={sectionTitleStyle}>{t('shell.nav.myMusic')}</div>
-        <NavItem isActive={currentView === 'favorites'} onClick={() => onViewChange('favorites')} badge={favorites.length}>
+        <NavItem
+          isActive={currentView === 'favorites'}
+          onClick={() => onViewChange('favorites')}
+          onContextMenu={(e) => {
+            e.preventDefault();
+            setContextMenu({ kind: 'favorites', x: e.clientX, y: e.clientY });
+          }}
+          badge={favorites.length}
+        >
           <img src={FavoritesIcon} alt="Favorites" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
           {t('shell.nav.favorites')}
         </NavItem>
@@ -375,34 +416,57 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         })}
       </div>
 
-      {contextMenu && (
-        <PlaylistContextMenu
-          position={{ x: contextMenu.x, y: contextMenu.y }}
-          onClose={() => setContextMenu(null)}
-          onPlay={() => {
-            const playlist = playlists.find(p => p.id === contextMenu.playlistId);
-            if (playlist && playlist.songIds.length > 0) {
-              playSongList(playlist.songIds);
-            }
-          }}
-          onRename={() => {
-            const playlist = playlists.find(p => p.id === contextMenu.playlistId);
-            if (playlist) {
-              handleRenameStart(playlist.id, playlist.name);
-            }
-          }}
-          onDelete={() => {
-            // Optional: Confirm dialog? User didn't ask for one, but it's good practice.
-            // "Make only requested changes". User didn't explicitly ask for confirmation on playlist delete, 
-            // but did for song delete (in previous context).
-            // I'll just delete for now to be strictly compliant, or maybe a simple confirm.
-            if (window.confirm(t('shell.nav.deletePlaylistConfirm'))) {
-              deletePlaylist(contextMenu.playlistId);
-              if (currentView === `playlist:${contextMenu.playlistId}`) {
-                onViewChange('library');
+      {contextMenu && (() => {
+        const targetPlaylist = contextMenu.kind === 'playlist'
+          ? playlists.find(p => p.id === contextMenu.playlistId)
+          : null;
+        if (contextMenu.kind === 'playlist' && !targetPlaylist) {
+          return null;
+        }
+        const targetName = contextMenu.kind === 'favorites'
+          ? t('songManagement.favoritesTitle')
+          : targetPlaylist!.name;
+        const playableSongIds = resolvePlayableIds(
+          contextMenu.kind === 'favorites' ? favorites : targetPlaylist!.songIds
+        );
+
+        return (
+          <PlaylistContextMenu
+            position={{ x: contextMenu.x, y: contextMenu.y }}
+            hasSongs={playableSongIds.length > 0}
+            onClose={() => setContextMenu(null)}
+            onPlay={() => requestQueueSwitch('play', playableSongIds, targetName)}
+            onAddToQueue={() => {
+              if (playableSongIds.length > 0) {
+                addSongsToQueue(playableSongIds);
               }
-            }
+            }}
+            onShufflePlay={() => requestQueueSwitch('shuffle', playableSongIds, targetName)}
+            onReplaceQueue={() => requestQueueSwitch('replace', playableSongIds, targetName)}
+            onRename={targetPlaylist ? () => handleRenameStart(targetPlaylist.id, targetPlaylist.name) : undefined}
+            onDelete={targetPlaylist ? () => {
+              if (window.confirm(t('shell.nav.deletePlaylistConfirm'))) {
+                deletePlaylist(targetPlaylist.id);
+                if (currentView === `playlist:${targetPlaylist.id}`) {
+                  onViewChange('library');
+                }
+              }
+            } : undefined}
+          />
+        );
+      })()}
+
+      {pendingQueueSwitch && (
+        <QueueSwitchConfirmModal
+          action={pendingQueueSwitch.action}
+          targetName={pendingQueueSwitch.targetName}
+          currentCount={queue.length}
+          nextCount={pendingQueueSwitch.songIds.length}
+          onConfirm={() => {
+            runQueueSwitch(pendingQueueSwitch.action, pendingQueueSwitch.songIds);
+            setPendingQueueSwitch(null);
           }}
+          onCancel={() => setPendingQueueSwitch(null)}
         />
       )}
     </div>

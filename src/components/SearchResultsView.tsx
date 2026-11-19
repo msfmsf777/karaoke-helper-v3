@@ -365,7 +365,7 @@ const SearchResultsView: React.FC<SearchResultsViewProps> = ({ searchTerm, onOpe
                     {filteredSongs.length > 0 ? (
                         <div className="local-scroll" style={{ height: Math.min(filteredSongs.length * 55 + 160, 230) + 'px', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '8px', padding: '8px', overflowX: 'hidden', boxSizing: 'border-box' }}>
                             <style>{`.local-scroll::-webkit-scrollbar { width: 6px; } .local-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }`}</style>
-                            <SongList songs={filteredSongs} context="library" onEditLyrics={onOpenLyrics} />
+                            <SongList songs={filteredSongs} context="library" listKey="search-results" listName={t('songManagement.searchResults.localMatches')} onEditLyrics={onOpenLyrics} />
                         </div>
                     ) : (
                         <div style={{ padding: '24px', textAlign: 'center', color: '#666', backgroundColor: 'rgba(255,255,255,0.02)', borderRadius: '8px' }}>

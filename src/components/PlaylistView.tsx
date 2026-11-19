@@ -4,6 +4,8 @@ import { useLibrary } from '../contexts/LibraryContext';
 import { useUserData } from '../contexts/UserDataContext';
 import SongList from './SongList';
 import RemoveIcon from '../assets/icons/remove.svg';
+import EditIcon from '../assets/icons/edit.svg';
+import DeleteIcon from '../assets/icons/delete.svg';
 import PlaylistIcon from '../assets/icons/playlist_item.svg';
 import { SongMeta } from '../../shared/songTypes';
 
@@ -97,6 +99,7 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
                     songs={playlistSongs}
                     context="playlist"
                     listKey={`playlist:${playlistId}`}
+                    listName={playlist.name}
                     onEditLyrics={onOpenLyrics}
                     emptyMessage={t('songManagement.playlistEmpty')}
                     onReorder={(visibleSongIds, fromIndex, toIndex) =>
@@ -104,7 +107,13 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
                     }
                     moreActions={[
                         {
+                            label: t('songManagement.renamePlaylist'),
+                            icon: EditIcon,
+                            onClick: startRename,
+                        },
+                        {
                             label: t('songManagement.deletePlaylist'),
+                            icon: DeleteIcon,
                             danger: true,
                             onClick: handleDeletePlaylist,
                         },

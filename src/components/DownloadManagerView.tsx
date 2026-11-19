@@ -209,6 +209,8 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                     <SongList
                         songs={historySongs}
                         context="library"
+                        listKey="downloads"
+                        hideQueueActions={true}
                         emptyMessage={t('songManagement.download.emptyHistory')}
                         showType={true}
                         showAudioStatus={true}

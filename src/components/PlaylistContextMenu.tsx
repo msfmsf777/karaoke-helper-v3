@@ -1,54 +1,76 @@
-import React, { useEffect, useRef, useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import PlayMenuIcon from '../assets/icons/play_menu.svg';
+import QueueAddIcon from '../assets/icons/queue_add.svg';
+import ModeRandomIcon from '../assets/icons/mode_random.svg';
+import PlaylistIcon from '../assets/icons/playlist.svg';
 import EditIcon from '../assets/icons/edit.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
 
 interface PlaylistContextMenuProps {
     position: { x: number; y: number };
+    hasSongs: boolean;
     onClose: () => void;
     onPlay: () => void;
-    onRename: () => void;
-    onDelete: () => void;
+    onAddToQueue: () => void;
+    onShufflePlay: () => void;
+    onReplaceQueue: () => void;
+    onRename?: () => void;
+    onDelete?: () => void;
 }
 
-const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({ position, onClose, onPlay, onRename, onDelete }) => {
+const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({
+    position,
+    hasSongs,
+    onClose,
+    onPlay,
+    onAddToQueue,
+    onShufflePlay,
+    onReplaceQueue,
+    onRename,
+    onDelete,
+}) => {
     const { t } = useTranslation();
     const menuRef = useRef<HTMLDivElement>(null);
     const [adjustedPosition, setAdjustedPosition] = useState(position);
 
-    // Smart Positioning
+    // Smart viewport edge clamping
     useLayoutEffect(() => {
-        if (menuRef.current) {
-            const rect = menuRef.current.getBoundingClientRect();
-            const { innerHeight, innerWidth } = window;
-            let { x, y } = position;
+        if (!menuRef.current) return;
+        const rect = menuRef.current.getBoundingClientRect();
+        const { innerHeight, innerWidth } = window;
+        let { x, y } = position;
 
-            // Vertical adjustment
-            if (y + rect.height > innerHeight) {
-                y = y - rect.height;
-                if (y < 0) y = 10;
-            }
-
-            // Horizontal adjustment
-            if (x + rect.width > innerWidth) {
-                x = innerWidth - rect.width - 10;
-            }
-
-            setAdjustedPosition({ x, y });
+        if (y + rect.height > innerHeight) {
+            y -= rect.height;
         }
+        if (x + rect.width > innerWidth) {
+            x = innerWidth - rect.width - 10;
+        }
+
+        setAdjustedPosition({
+            x: Math.max(10, x),
+            y: Math.max(10, y),
+        });
     }, [position]);
 
-    // Close on click outside
     useEffect(() => {
-        const handleClickOutside = (event: MouseEvent) => {
+        const handleMouseDown = (event: MouseEvent) => {
             if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
                 onClose();
             }
         };
-        document.addEventListener('mousedown', handleClickOutside);
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                onClose();
+            }
+        };
+        document.addEventListener('mousedown', handleMouseDown);
+        document.addEventListener('keydown', handleKeyDown);
         return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
+            document.removeEventListener('mousedown', handleMouseDown);
+            document.removeEventListener('keydown', handleKeyDown);
         };
     }, [onClose]);
 
@@ -60,58 +82,98 @@ const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({ position, onC
         border: '1px solid #3a3a3a',
         borderRadius: '8px',
         padding: '6px 0',
-        zIndex: 1000,
+        zIndex: 10000,
         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-        minWidth: '160px',
+        minWidth: '185px',
         color: '#fff',
         fontSize: '14px',
     };
 
-    const itemStyle: React.CSSProperties = {
+    const baseItemStyle: React.CSSProperties = {
+        width: '100%',
+        border: 'none',
+        background: 'transparent',
+        color: '#fff',
         padding: '8px 12px',
-        cursor: 'pointer',
         display: 'flex',
         alignItems: 'center',
         gap: '12px',
+        fontSize: '14px',
+        textAlign: 'left',
     };
 
     const iconStyle: React.CSSProperties = {
-        width: '20px',
-        height: '20px',
-        opacity: 0.8,
-        display: 'block'
+        width: '18px',
+        height: '18px',
+        filter: 'brightness(0) invert(1)',
+        opacity: 0.85,
+        display: 'block',
+        flexShrink: 0,
     };
 
-    return (
+    const queueItems = [
+        { key: 'play', label: t('songList.play'), icon: PlayMenuIcon, onClick: onPlay },
+        { key: 'add', label: t('songList.addToQueue'), icon: QueueAddIcon, onClick: onAddToQueue },
+        { key: 'shuffle', label: t('songList.shufflePlay'), icon: ModeRandomIcon, onClick: onShufflePlay },
+        { key: 'replace', label: t('songList.replaceQueueOnly'), icon: PlaylistIcon, onClick: onReplaceQueue },
+    ];
+
+    const renderActionButton = (
+        key: string,
+        label: string,
+        icon: string,
+        onClick: () => void,
+        options?: { disabled?: boolean; danger?: boolean }
+    ) => {
+        const disabled = Boolean(options?.disabled);
+        const danger = Boolean(options?.danger);
+        return (
+            <button
+                key={key}
+                type="button"
+                disabled={disabled}
+                onClick={() => {
+                    if (disabled) return;
+                    onClick();
+                    onClose();
+                }}
+                onMouseEnter={(e) => {
+                    if (!disabled) e.currentTarget.style.backgroundColor = '#3d3d3d';
+                }}
+                onMouseLeave={(e) => {
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                }}
+                style={{
+                    ...baseItemStyle,
+                    color: danger ? '#ff8080' : '#fff',
+                    opacity: disabled ? 0.4 : 1,
+                    cursor: disabled ? 'not-allowed' : 'pointer',
+                }}
+            >
+                <img
+                    src={icon}
+                    alt=""
+                    style={danger ? { ...iconStyle, filter: 'sepia(1) saturate(5) hue-rotate(-50deg)' } : iconStyle}
+                />
+                <span>{label}</span>
+            </button>
+        );
+    };
+
+    return createPortal(
         <div ref={menuRef} style={style} onClick={(e) => e.stopPropagation()}>
-            <div
-                style={itemStyle}
-                onClick={() => { onPlay(); onClose(); }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={PlayMenuIcon} alt="" style={iconStyle} />
-                <span>{t('common.play')}</span>
-            </div>
-            <div
-                style={itemStyle}
-                onClick={() => { onRename(); onClose(); }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={EditIcon} alt="" style={iconStyle} />
-                <span>{t('songManagement.renamePlaylist')}</span>
-            </div>
-            <div
-                style={{ ...itemStyle, color: '#ff8080' }}
-                onClick={() => { onDelete(); onClose(); }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
-            >
-                <img src={DeleteIcon} alt="" style={{ ...iconStyle, filter: 'sepia(1) saturate(5) hue-rotate(-50deg)' }} />
-                <span>{t('songManagement.deletePlaylist')}</span>
-            </div>
-        </div>
+            {queueItems.map((item) =>
+                renderActionButton(item.key, item.label, item.icon, item.onClick, { disabled: !hasSongs })
+            )}
+            {(onRename || onDelete) && (
+                <>
+                    <div style={{ height: '1px', background: 'rgba(255,255,255,0.08)', margin: '4px 8px' }} />
+                    {onRename && renderActionButton('rename', t('songManagement.renamePlaylist'), EditIcon, onRename)}
+                    {onDelete && renderActionButton('delete', t('songManagement.deletePlaylist'), DeleteIcon, onDelete, { danger: true })}
+                </>
+            )}
+        </div>,
+        document.body
     );
 };
 
