@@ -61,7 +61,7 @@ export default {
     {
       from: 'resources/lyrics',
       to: 'lyrics',
-      filter: ['**/*'],
+      filter: ['**/*', '!**/__pycache__/**', '!**/*.pyc'],
     },
   ],
   publish: [

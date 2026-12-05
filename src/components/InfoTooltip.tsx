@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 
 interface InfoTooltipProps {
   text: string;
+  label?: string;
   size?: number;
   maxWidth?: number;
   disabled?: boolean;
@@ -11,6 +12,7 @@ interface InfoTooltipProps {
 /** Compact circular (i) badge with viewport-clamped hover/focus tooltip via portal. */
 const InfoTooltip: React.FC<InfoTooltipProps> = ({
   text,
+  label,
   size = 15,
   maxWidth = 260,
   disabled = false,
@@ -29,13 +31,13 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({
     const halfMax = maxWidth / 2;
     const center = rect.left + rect.width / 2;
     const clampedLeft = Math.max(halfMax + 10, Math.min(window.innerWidth - halfMax - 10, center));
-    const showBelow = rect.top < 84;
+    const showBelow = rect.top < (label ? window.innerHeight / 2 : 84);
     setCoords({
       left: clampedLeft,
       top: showBelow ? rect.bottom + 8 : rect.top - 8,
       placement: showBelow ? 'bottom' : 'top',
     });
-  }, [disabled, maxWidth]);
+  }, [disabled, label, maxWidth]);
 
   useEffect(() => {
     if (!coords) return;
@@ -56,13 +58,28 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({
     <>
       <span
         ref={triggerRef}
-        role="img"
-        aria-label={text}
-        aria-describedby={coords ? tooltipId : undefined}
+        role={label ? 'button' : 'img'}
+        aria-label={label ?? text}
+        aria-describedby={label || coords ? tooltipId : undefined}
         tabIndex={disabled ? -1 : 0}
-        onClick={(e) => e.stopPropagation()}
+        onClick={(event) => {
+          event.stopPropagation();
+          if (label) updatePosition();
+        }}
+        onKeyDown={label ? (event) => {
+          if (event.key === 'Escape' && coords) {
+            event.stopPropagation();
+            setCoords(null);
+          }
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            updatePosition();
+          }
+        } : undefined}
         onMouseEnter={updatePosition}
-        onMouseLeave={() => setCoords(null)}
+        onMouseLeave={() => {
+          if (!label || document.activeElement !== triggerRef.current) setCoords(null);
+        }}
         onFocus={updatePosition}
         onBlur={() => setCoords(null)}
         style={{
@@ -88,6 +105,7 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({
         i
       </span>
 
+      {label && !coords && <span id={tooltipId} hidden>{text}</span>}
       {coords && createPortal(
         <div
           id={tooltipId}
@@ -109,7 +127,7 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({
             lineHeight: 1.45,
             zIndex: 10050,
             pointerEvents: 'none',
-            whiteSpace: 'normal',
+            whiteSpace: 'pre-line',
             textAlign: 'left',
           }}
         >

@@ -457,7 +457,7 @@ function AppContent() {
       }
     });
     return () => removeListener?.();
-  }, [currentView, isStreamMode]);
+  }, [currentView, isStreamMode, isLyricsDirty]);
 
   const openLyricsView = (songId?: string | null) => {
     if (songId !== undefined) {

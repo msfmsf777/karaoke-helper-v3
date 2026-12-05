@@ -614,12 +614,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     // Auto-save effect
     useEffect(() => {
-        if (!selectedSongId || !rawTextDraft) return;
+        if (!selectedSongId || !rawTextDraft || savingLrc) return;
         const timer = setTimeout(() => {
             handleSaveRawLyrics(true);
         }, 1000);
         return () => clearTimeout(timer);
-    }, [rawTextDraft, selectedSongId, handleSaveRawLyrics]);
+    }, [rawTextDraft, selectedSongId, handleSaveRawLyrics, savingLrc]);
 
     const handleClearEmptyLines = useCallback(() => {
         const normalized = rawTextDraft.replace(/\r\n/g, '\n');
@@ -828,14 +828,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     }, [lines]);
 
     const handleSaveLrc = useCallback(async () => {
-        if (!selectedSongId || !selectedSong) return;
+        if (!selectedSongId || !selectedSong || savingLrc) return false;
         const hasTimed = lines.some((line) => line.timeSeconds !== null);
         const rawText = lines.map((l) => l.text).join('\n');
         const hasAnyText = rawText.trim().length > 0;
         const hasAnyOverride = serializeOverridesSnapshot(pronunciationOverrides) !== serializeOverridesSnapshot(createEmptyOverrides());
         if (!hasTimed && !hasAnyText && !hasAnyOverride) {
             setErrorMessage(t('lyrics.editor.errors.tapFirst'));
-            return;
+            return false;
         }
         setSavingLrc(true);
         setErrorMessage(null);
@@ -867,13 +867,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             if (hasTimed) {
                 trackLyricsAction('lrc_save');
             }
+            return true;
         } catch (err) {
             console.error('[Lyrics] Failed to save synced lyrics', err);
             setErrorMessage(t('lyrics.editor.errors.saveFailed'));
+            return false;
         } finally {
             setSavingLrc(false);
         }
-    }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage, t, trackLyricsAction]);
+    }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
+        t, trackLyricsAction, savingLrc]);
 
     const handleLyricsImport = useCallback(async (content: string, type: 'lrc' | 'txt') => {
         if (!selectedSongId || !selectedSong) return;
@@ -2551,8 +2554,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 {t('lyrics.editor.unsaved.discard')}
                             </button>
                             <button
+                                disabled={savingLrc}
                                 onClick={() => {
-                                    handleSaveLrc().then(() => {
+                                    void handleSaveLrc().then((saved) => {
+                                        if (!saved) return;
                                         if (pendingSongId) {
                                             // Internal Switch - Save Done
                                             setIsDirtyInternal(false);
