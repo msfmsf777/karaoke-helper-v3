@@ -2048,6 +2048,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             focusIndex={focusIndex}
                             onSeek={onSeek}
                             onSetLineTime={(index, time) => updateLineTime(index, time)}
+                            tapPreview={tapMode && lines[tapIndex] && lines[tapIndex].timeSeconds === null
+                                ? { index: tapIndex, text: lines[tapIndex].text, color: TAP_TARGET_COLOR }
+                                : null}
                         />
                     )}
 

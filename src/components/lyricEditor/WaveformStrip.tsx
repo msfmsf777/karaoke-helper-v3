@@ -16,12 +16,21 @@ interface WaveformStripProps {
     onSeek: (time: number) => void;
     /** Called once when a marker drag ends (one undo step). */
     onSetLineTime: (index: number, time: number) => void;
+    /** Tap mode with an untimed tap target: that line is shown at the playhead, in the tap-target yellow. */
+    tapPreview?: { index: number; text: string; color: string } | null;
 }
 
 const WINDOW_SECONDS = 6; // shown on each side of the playhead
 const HEIGHT = 64;
 const MARKER_HIT_PX = 6;
 const PEAKS_PER_SECOND = 100;
+const LABEL_TEXT_MAX_CHARS = 14; // lyric shown after a marker's number, trimmed with …
+const TAP_PREVIEW_MAX_CHARS = 28;
+
+const trimText = (text: string, max: number) => {
+    const chars = Array.from(text.trim());
+    return chars.length > max ? `${chars.slice(0, max - 1).join('')}…` : chars.join('');
+};
 
 type Waveform = { peaks: number[]; secondsPerPeak: number } | 'loading' | 'unavailable';
 
@@ -33,15 +42,18 @@ async function resolveAudioUrl(songId: string): Promise<string | null> {
 }
 
 /**
- * Waveform around the playhead (±6 s) with a marker at each line start. Click to seek; drag a marker to move that
- * line's time.
+ * Waveform around the playhead (±6 s) with a marker at each line start, labelled with its number and the start of its
+ * lyric (hover shows the whole line). Click to seek; drag a marker to move that line's time.
  */
-const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEnd, currentTime, lines, focusIndex, onSeek, onSetLineTime }) => {
+const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEnd, currentTime, lines, focusIndex, onSeek, onSetLineTime, tapPreview }) => {
     const { t } = useTranslation();
     const canvasRef = useRef<HTMLCanvasElement | null>(null);
     const [width, setWidth] = useState(0);
     const [wave, setWave] = useState<Waveform>('loading');
     const [drag, setDrag] = useState<{ index: number; time: number; moved: boolean } | null>(null);
+    // Marker labels drawn in the last frame, for the tooltip with the full lyric.
+    const labelBoxesRef = useRef<{ index: number; x0: number; x1: number }[]>([]);
+    const [hoverLabel, setHoverLabel] = useState<number | null>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -91,8 +103,8 @@ const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEn
         ctx.clearRect(0, 0, width, HEIGHT);
         const mid = HEIGHT / 2 + 6;
 
+        const accent = getComputedStyle(canvas).getPropertyValue('--accent-color').trim() || '#1db954';
         if (typeof wave === 'object') {
-            const accent = getComputedStyle(canvas).getPropertyValue('--accent-color').trim() || '#1db954';
             const fileEnd = trimEnd ?? Infinity;
             for (let x = 0; x < width; x += 3) {
                 const t0 = toTime(x);
@@ -113,23 +125,55 @@ const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEn
             }
         }
 
-        // Line markers with their line number.
-        ctx.font = '600 10px monospace';
-        for (const m of markers) {
+        // Line markers with their number and the start of their lyric; a label stops before the next marker.
+        const sorted = [...markers].sort((a, b) => a.time - b.time);
+        const boxes: { index: number; x0: number; x1: number }[] = [];
+        sorted.forEach((m, i) => {
             const x = Math.round(toX(m.time)) + 0.5;
+            const nextX = i + 1 < sorted.length ? toX(sorted[i + 1].time) - 3 : width;
             const focused = m.index === focusIndex || drag?.index === m.index;
-            ctx.strokeStyle = focused ? '#f0c36b' : 'rgba(255, 255, 255, 0.45)';
+            ctx.strokeStyle = focused ? accent : 'rgba(255, 255, 255, 0.45)';
             ctx.lineWidth = focused ? 2 : 1;
             ctx.beginPath();
             ctx.moveTo(x, 12);
             ctx.lineTo(x, HEIGHT);
             ctx.stroke();
             const label = String(m.index + 1);
+            ctx.font = '600 10px monospace';
             const w = ctx.measureText(label).width + 8;
-            ctx.fillStyle = focused ? '#f0c36b' : '#2e2e2e';
+            ctx.fillStyle = focused ? accent : '#2e2e2e';
             ctx.fillRect(x - 0.5, 0, w, 13);
-            ctx.fillStyle = focused ? '#1a1a1a' : '#ddd';
+            ctx.fillStyle = focused ? '#0b0b0b' : '#ddd';
             ctx.fillText(label, x + 3.5, 10);
+            const text = trimText(lines[m.index]?.text ?? '', LABEL_TEXT_MAX_CHARS);
+            const room = nextX - (x + w + 3);
+            if (text && room > 12) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(x + w, 0, nextX - (x + w), 13);
+                ctx.clip();
+                ctx.font = '500 10px sans-serif';
+                ctx.fillStyle = focused ? '#fff' : '#9a9a9a';
+                ctx.fillText(text, x + w + 3, 10);
+                ctx.restore();
+            }
+            boxes.push({ index: m.index, x0: x, x1: Math.max(x + w, Math.min(nextX, x + w + 3 + ctx.measureText(text).width)) });
+        });
+        labelBoxesRef.current = boxes;
+
+        // Tap mode, untimed tap target: show which line the next tap sets, at the playhead.
+        if (tapPreview) {
+            ctx.font = '600 10px sans-serif';
+            const text = `${tapPreview.index + 1}  ${trimText(tapPreview.text, TAP_PREVIEW_MAX_CHARS)}`;
+            const w = ctx.measureText(text).width + 10;
+            const x = Math.min(Math.round(width / 2) + 4, width - w);
+            ctx.fillStyle = 'rgba(16, 16, 16, 0.9)';
+            ctx.fillRect(x, 16, w, 15);
+            ctx.strokeStyle = tapPreview.color;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(x + 0.5, 16.5, w - 1, 14);
+            ctx.fillStyle = tapPreview.color;
+            ctx.fillText(text, x + 5, 27);
         }
 
         // Playhead.
@@ -146,11 +190,13 @@ const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEn
         return best?.index ?? null;
     };
     const localX = (e: React.PointerEvent) => e.clientX - e.currentTarget.getBoundingClientRect().left;
+    const labelAt = (x: number, y: number) => (y <= 14 ? labelBoxesRef.current.find((b) => x >= b.x0 && x <= b.x1)?.index ?? null : null);
+    const hoverText = hoverLabel !== null ? lines[hoverLabel]?.text : '';
 
     return (
         <div
             data-testid="waveform-strip"
-            title={t('lyrics.editor.waveform.hint')}
+            title={hoverText ? `${hoverLabel! + 1}  ${hoverText}` : t('lyrics.editor.waveform.hint')}
             style={{ position: 'relative', height: `${HEIGHT}px`, flexShrink: 0, background: '#101010', border: '1px solid #1f1f1f', borderRadius: '10px', overflow: 'hidden' }}
         >
             <canvas
@@ -166,12 +212,15 @@ const WaveformStrip: React.FC<WaveformStripProps> = ({ songId, trimStart, trimEn
                     setDrag({ index, time: lines[index].timeSeconds ?? 0, moved: false });
                 }}
                 onPointerMove={(e) => {
+                    const label = labelAt(localX(e), e.clientY - e.currentTarget.getBoundingClientRect().top);
+                    if (label !== hoverLabel) setHoverLabel(label);
                     if (drag) {
                         setDrag({ ...drag, time: toTime(localX(e)), moved: true });
                         return;
                     }
                     e.currentTarget.style.cursor = markerAt(localX(e)) === null ? 'pointer' : 'ew-resize';
                 }}
+                onPointerLeave={() => setHoverLabel(null)}
                 onPointerUp={() => {
                     if (drag?.moved) onSetLineTime(drag.index, Math.round(drag.time * 100) / 100);
                     setDrag(null);
