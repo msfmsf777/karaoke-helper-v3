@@ -19,7 +19,8 @@ const LibraryContext = createContext<LibraryContextType | null>(null);
 
 export const LibraryProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [allSongs, setAllSongs] = useState<SongMeta[]>([]);
-    const [loading, setLoading] = useState(false);
+    // Starts true: the library is fetched on mount, and the queue restore waits for it.
+    const [loading, setLoading] = useState(true);
     const processedDownloadIds = React.useRef<Set<string>>(new Set());
 
     // The UI singing library view only sees non-streaming, non-BGM songs

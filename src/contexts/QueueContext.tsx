@@ -4,6 +4,7 @@ import { bgmController } from '../audio/bgmController';
 import { getSeparatedSongPaths } from '../library/songLibrary';
 import { useLibrary } from './LibraryContext';
 import { runGuardedSwitch, type SongSwitchGuard } from './songSwitchGuard';
+import { restorableQueueIds } from './queueRestore';
 
 interface QueueContextType {
     queue: string[];
@@ -108,7 +109,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 const saved = await queueApi?.load();
                 if (saved) {
                     const rawIds: string[] = Array.isArray(saved) ? saved : (saved.songIds ?? []);
-                    const savedIds = rawIds.filter(id => getSongById(id)?.type !== 'BGM');
+                    const savedIds = restorableQueueIds(rawIds, getSongById);
                     setQueue(prev => {
                         const merged = prev.length > 0 ? [...savedIds, ...prev.filter(id => !savedIds.includes(id))] : savedIds;
                         loadedQueueSnapshot.current = prev.length > 0 ? null : JSON.stringify(savedIds);
