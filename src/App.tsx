@@ -604,6 +604,7 @@ function AppContent() {
             onOpenLyrics={handleOpenLyrics}
             onNavigate={handleViewChange}
             focusSearchRequest={focusSearchRequest}
+            inLyricsEditor={currentView === 'lyrics'}
           />
 
           <div style={{ flex: 1, display: 'flex', overflow: 'hidden', position: 'relative' }}>

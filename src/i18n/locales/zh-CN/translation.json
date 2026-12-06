@@ -823,7 +823,8 @@
       "processing": "处理中...",
       "confirmAdd": "确认添加 ({{count}})",
       "unsavedConfirm": "您有未保存的更改。还是关闭吧？"
-    }
+    },
+    "deleteBlockedInEditor": "请先离开歌词编辑器再删除歌曲"
   },
   "lyrics": {
     "search": {

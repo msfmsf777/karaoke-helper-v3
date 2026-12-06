@@ -823,7 +823,8 @@
       "processing": "処理中...",
       "confirmAdd": "追加の確認 ({{count}})",
       "unsavedConfirm": "未保存の変更があります。とにかく閉じますか？"
-    }
+    },
+    "deleteBlockedInEditor": "曲を削除するには歌詞エディターを閉じてください"
   },
   "lyrics": {
     "search": {

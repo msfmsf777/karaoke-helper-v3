@@ -27,9 +27,11 @@ interface SongContextMenuProps {
     position: { x: number; y: number };
     onClose: () => void;
     onEditLyrics?: (song: SongMeta) => void;
+    /** Delete is shown greyed out with a tooltip (e.g. while the Lyrics Editor is open). */
+    deleteDisabled?: boolean;
 }
 
-const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClose, onEditLyrics }) => {
+const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClose, onEditLyrics, deleteDisabled }) => {
     const { t } = useTranslation();
     const menuRef = useRef<HTMLDivElement>(null);
     const playlistItemRef = useRef<HTMLDivElement>(null);
@@ -375,10 +377,12 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 <span>{t('songManagement.openFolder')}</span>
             </div>
             <div
-                style={{ ...itemStyle, color: '#ff8080' }}
-                onClick={handleDeleteSong}
+                style={{ ...itemStyle, color: '#ff8080', ...(deleteDisabled ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
+                title={deleteDisabled ? t('songManagement.deleteBlockedInEditor') : undefined}
+                aria-disabled={deleteDisabled}
+                onClick={deleteDisabled ? undefined : handleDeleteSong}
                 onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                onMouseOver={(e) => { if (!deleteDisabled) e.currentTarget.style.backgroundColor = '#3d3d3d'; }}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={DeleteIcon} alt="" style={{ ...iconStyle, filter: 'sepia(1) saturate(5) hue-rotate(-50deg)' }} />

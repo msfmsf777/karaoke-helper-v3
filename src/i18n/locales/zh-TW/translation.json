@@ -823,7 +823,8 @@
       "processing": "處理中...",
       "confirmAdd": "確認新增 ({{count}})",
       "unsavedConfirm": "還有未儲存的變更，確定要關閉嗎？"
-    }
+    },
+    "deleteBlockedInEditor": "請先離開歌詞編輯器再刪除歌曲"
   },
   "lyrics": {
     "search": {

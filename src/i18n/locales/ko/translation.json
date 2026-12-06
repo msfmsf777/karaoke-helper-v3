@@ -823,7 +823,8 @@
       "processing": "처리 중...",
       "confirmAdd": "추가 확인({{count}})",
       "unsavedConfirm": "저장되지 않은 변경사항이 있습니다. 그래도 닫으시겠어요?"
-    }
+    },
+    "deleteBlockedInEditor": "노래를 삭제하려면 가사 편집기에서 나가세요"
   },
   "lyrics": {
     "search": {

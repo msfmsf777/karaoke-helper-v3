@@ -823,7 +823,8 @@
       "processing": "Memproses...",
       "confirmAdd": "Konfirmasi Tambah ({{count}})",
       "unsavedConfirm": "Anda memiliki perubahan yang belum disimpan. Tutup saja?"
-    }
+    },
+    "deleteBlockedInEditor": "Tinggalkan Editor Lirik untuk menghapus lagu"
   },
   "lyrics": {
     "search": {

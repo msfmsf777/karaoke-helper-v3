@@ -21,6 +21,8 @@ interface TopBarProps {
   onOpenLyrics?: (song: SongMeta) => void;
   onNavigate?: (view: string) => void;
   focusSearchRequest?: number;
+  /** The Lyrics Editor is open: songs cannot be deleted from the search results. */
+  inLyricsEditor?: boolean;
 }
 
 import { useUpdater } from '../contexts/UpdaterContext';
@@ -263,7 +265,7 @@ const UpdateIndicator: React.FC = () => {
 };
 
 
-const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, onOpenLyrics, onNavigate, focusSearchRequest }) => {
+const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, onOpenLyrics, onNavigate, focusSearchRequest, inLyricsEditor }) => {
   const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [isFocused, setIsFocused] = useState(false);
@@ -954,6 +956,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
           song={contextMenu.song}
           position={contextMenu.position}
           onClose={() => setContextMenu(null)}
+          deleteDisabled={inLyricsEditor}
           onEditLyrics={() => {
             if (onOpenLyrics) {
               onOpenLyrics(contextMenu.song);

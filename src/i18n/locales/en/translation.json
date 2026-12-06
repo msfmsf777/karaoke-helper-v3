@@ -823,7 +823,8 @@
       "processing": "Processing...",
       "confirmAdd": "Confirm Add ({{count}})",
       "unsavedConfirm": "You have unsaved changes. Close anyway?"
-    }
+    },
+    "deleteBlockedInEditor": "Leave the Lyrics Editor to delete songs"
   },
   "lyrics": {
     "search": {
