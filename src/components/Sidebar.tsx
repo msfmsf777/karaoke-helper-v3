@@ -238,12 +238,12 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             e.preventDefault();
             setContextMenu({ kind: 'favorites', x: e.clientX, y: e.clientY });
           }}
-          badge={favorites.length}
+          badge={resolvePlayableIds(favorites).length}
         >
           <img src={FavoritesIcon} alt="Favorites" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
           {t('shell.nav.favorites')}
         </NavItem>
-        <NavItem isActive={currentView === 'history'} onClick={() => onViewChange('history')} badge={history.length}>
+        <NavItem isActive={currentView === 'history'} onClick={() => onViewChange('history')} badge={resolvePlayableIds(history).length}>
           <img src={HistoryIcon} alt="History" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
           {t('shell.nav.recent')}
         </NavItem>
@@ -405,7 +405,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
               isActive={currentView === `playlist:${playlist.id}`}
               onClick={() => onViewChange(`playlist:${playlist.id}`)}
               onContextMenu={(e) => handleContextMenu(e, playlist.id)}
-              badge={playlist.songIds.length}
+              badge={playlist.songIds.filter((id) => getSongById(id)).length}
             >
               <img src={PlaylistItemIcon} alt="Playlist" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
               <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={playlist.name}>
