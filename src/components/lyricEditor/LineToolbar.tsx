@@ -42,9 +42,9 @@ const textButton: React.CSSProperties = {
     height: '30px',
     padding: '0 8px',
     background: 'transparent',
-    border: '1px solid transparent',
+    border: 'none',
     borderRadius: '8px',
-    color: '#ddd',
+    color: '#fff',
     cursor: 'pointer',
     fontSize: '12px',
     fontWeight: 600,
@@ -59,8 +59,11 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
     const { t } = useTranslation();
     const noLine = disabled || (multiSelect ? selectedCount === 0 : focusIndex < 0);
     const [editing, setEditing] = useState(false);
+    // A line too long for its box: while editing it, the line icons step aside (the song-wide group stays).
+    const [wide, setWide] = useState(false);
     const finishEdit = (value: string | null) => {
         setEditing(false);
+        setWide(false);
         if (value !== null && value !== lineText) onCommitText(value);
     };
     return (
@@ -80,7 +83,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
             <span
                 data-testid="toolbar-chip"
                 title={multiSelect ? t('lyrics.editor.multi.count', { count: selectedCount }) : t('lyrics.editor.toolbar.focusedLine')}
-                style={{ minWidth: '36px', padding: '3px 8px', borderRadius: '6px', background: '#222', color: 'var(--accent-color)', fontSize: '12px', fontWeight: 700, textAlign: 'center' }}
+                style={{ minWidth: '32px', padding: '3px 4px', color: 'var(--accent-color)', fontSize: '12px', fontWeight: 700, textAlign: 'center' }}
             >
                 {multiSelect ? `✓ ${selectedCount}` : focusIndex >= 0 ? `#${focusIndex + 1}` : '#–'}
             </span>
@@ -109,8 +112,11 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                         data-testid="toolbar-line-text"
                         disabled={noLine}
                         title={noLine ? undefined : t('lyrics.editor.editLineText')}
-                        onClick={() => setEditing(true)}
-                        className="lyric-editor-text-button"
+                        onClick={(e) => {
+                            setWide(e.currentTarget.scrollWidth > e.currentTarget.clientWidth);
+                            setEditing(true);
+                        }}
+                        className="lyric-editor-line-text"
                         style={{
                             display: 'block',
                             width: '100%',
@@ -118,7 +124,6 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                             padding: '0 8px',
                             textAlign: 'left',
                             background: 'transparent',
-                            border: '1px solid transparent',
                             borderRadius: '6px',
                             color: lineText ? '#eee' : '#666',
                             fontSize: '13px',
@@ -133,17 +138,21 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     </button>
                 )}
             </div>
-            <button type="button" title={t('lyrics.editor.toolbar.earlierKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(-0.05)} className="lyric-editor-text-button" style={{ ...textButton, opacity: noLine || !focusTimed ? 0.35 : 1 }}>−50</button>
-            <button type="button" title={t('lyrics.editor.toolbar.laterKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(0.05)} className="lyric-editor-text-button" style={{ ...textButton, opacity: noLine || !focusTimed ? 0.35 : 1 }}>+50</button>
-            <IconButton icon={SetToNowIcon} title={t('lyrics.editor.setToCurrentTime')} onClick={onSetToNow} disabled={noLine} />
-            <IconButton icon={LoopIcon} title={t('lyrics.editor.toolbar.loopLine')} onClick={onToggleLoop} disabled={multiSelect || noLine || !focusTimed} active={looping} />
-            <IconButton icon={EditIcon} size={15} title={t('lyrics.editor.editLineText')} onClick={onEditText} disabled={multiSelect || noLine} />
-            <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} disabled={multiSelect || noLine} />
-            <IconButton icon={DeleteIcon} title={multiSelect
-                ? (deleteArmed ? t('lyrics.editor.multi.clickAgainDelete') : t('lyrics.editor.multi.deleteSelected'))
-                : (deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete'))} onClick={onDelete} disabled={noLine} danger={deleteArmed}>
-                {deleteArmed ? `${t('common.confirm')}?` : null}
-            </IconButton>
+            {!(editing && wide) && (
+                <>
+                    <button type="button" title={t('lyrics.editor.toolbar.earlierKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(-0.05)} className="lyric-editor-text-button" style={textButton}>−50</button>
+                    <button type="button" title={t('lyrics.editor.toolbar.laterKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(0.05)} className="lyric-editor-text-button" style={textButton}>+50</button>
+                    <IconButton icon={SetToNowIcon} title={t('lyrics.editor.setToCurrentTime')} onClick={onSetToNow} disabled={noLine} />
+                    <IconButton icon={LoopIcon} title={t('lyrics.editor.toolbar.loopLine')} onClick={onToggleLoop} disabled={multiSelect || noLine || !focusTimed} active={looping} />
+                    <IconButton icon={EditIcon} size={15} title={t('lyrics.editor.editLineText')} onClick={onEditText} disabled={multiSelect || noLine} />
+                    <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} disabled={multiSelect || noLine} />
+                    <IconButton icon={DeleteIcon} color="#ff6b6b" title={multiSelect
+                        ? (deleteArmed ? t('lyrics.editor.multi.clickAgainDelete') : t('lyrics.editor.multi.deleteSelected'))
+                        : (deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete'))} onClick={onDelete} disabled={noLine} danger={deleteArmed}>
+                        {deleteArmed ? `${t('common.confirm')}?` : null}
+                    </IconButton>
+                </>
+            )}
 
             <div style={{ width: '1px', height: '20px', background: '#2a2a2a', margin: '0 6px' }} />
 
@@ -156,17 +165,17 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     aria-label={t('lyrics.editor.pronunciation.toggle')}
                     aria-pressed={showPronunciation}
                     onClick={onTogglePronunciation}
+                    className="lyric-editor-glyph-button"
                     style={{
                         width: '30px',
                         height: '30px',
                         borderRadius: '8px',
                         fontWeight: 700,
-                        fontSize: '14px',
+                        fontSize: '15px',
                         cursor: 'pointer',
                         padding: 0,
-                        backgroundColor: showPronunciation ? '#2a2a2a' : 'transparent',
-                        color: showPronunciation ? '#fff' : '#888',
-                        border: showPronunciation ? '1px solid var(--accent-color)' : '1px solid #333',
+                        background: 'transparent',
+                        border: 'none',
                     }}
                 >
                     {pronunciationGlyph}

@@ -95,9 +95,42 @@ textarea::placeholder {
 .stream-list-item {
   touch-action: none;
 }
-/* Lyric Editor icon buttons: hover tint (inline styles set the base look). */
-.lyric-editor-icon-button:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.07);
+/* Lyric Editor borderless buttons, like the top bar icons: dimmed at rest, full on hover or when toggled on. */
+.lyric-editor-icon-button,
+.lyric-editor-text-button,
+.lyric-editor-glyph-button {
+  opacity: 0.7;
+  transition: opacity 0.15s, color 0.15s;
+}
+.lyric-editor-icon-button:hover:not(:disabled),
+.lyric-editor-icon-button[aria-pressed="true"],
+.lyric-editor-icon-button.armed,
+.lyric-editor-text-button:hover:not(:disabled),
+.lyric-editor-glyph-button:hover,
+.lyric-editor-glyph-button[aria-pressed="true"] {
+  opacity: 1;
+}
+.lyric-editor-icon-button:disabled,
+.lyric-editor-text-button:disabled {
+  opacity: 0.25;
+}
+/* Pronunciation toggle (あ / 拼 / 가): grey, white on hover, green when on. */
+.lyric-editor-glyph-button {
+  color: #aaa;
+}
+.lyric-editor-glyph-button:hover {
+  color: #fff;
+}
+.lyric-editor-glyph-button[aria-pressed="true"] {
+  color: var(--accent-color);
+}
+/* Toolbar line text: a quiet border at rest, a brighter border on hover. */
+.lyric-editor-line-text {
+  border: 1px solid #2c2c2c;
+  transition: border-color 0.15s;
+}
+.lyric-editor-line-text:hover:not(:disabled) {
+  border-color: #6a6a6a;
 }
 
 /* Lyric Editor row time: plain text until hovered or focused (input. beats the global input[type="text"] box). */
@@ -121,10 +154,6 @@ input.lyric-editor-time-box.out-of-order:focus {
   border-color: #ff6b6b;
 }
 
-/* Small text buttons (−50 / +50) that look like the icon buttons: borderless at rest, tinted on hover. */
-.lyric-editor-text-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.07) !important;
-}
 
 .lyric-editor-spinner {
   width: 12px;

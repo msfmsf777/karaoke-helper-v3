@@ -5,8 +5,12 @@ interface IconButtonProps {
     title: string;
     onClick: (e: React.MouseEvent<HTMLButtonElement>) => void;
     disabled?: boolean;
+    /** Toggled on: the icon turns the accent green. */
     active?: boolean;
+    /** Armed (waiting for a second click): red box with the label. */
     danger?: boolean;
+    /** Icon colour at rest (default white), e.g. red for Delete. */
+    color?: string;
     size?: number;
     /** Button height and minimum width in px. */
     boxSize?: number;
@@ -14,45 +18,49 @@ interface IconButtonProps {
     'data-testid'?: string;
 }
 
-/** Rounded icon button with a tooltip, used across the Lyric Editor header, toolbar and rows. */
-const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, size = 16, boxSize = 30, children, ...rest }) => (
-    <button
-        type="button"
-        title={title}
-        aria-label={title}
-        aria-pressed={active}
-        disabled={disabled}
-        data-no-seek="true"
-        onClick={(e) => {
-            e.stopPropagation();
-            onClick(e);
-        }}
-        data-testid={rest['data-testid']}
-        className="lyric-editor-icon-button"
-        style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            minWidth: `${boxSize}px`,
-            height: `${boxSize}px`,
-            padding: children ? '0 8px' : 0,
-            borderRadius: '8px',
-            border: danger ? '1px solid #5a2a2a' : active ? '1px solid var(--accent-color)' : '1px solid transparent',
-            background: danger ? '#3a1a1a' : active ? 'rgba(var(--accent-color-rgb), 0.12)' : 'transparent',
-            color: danger ? '#ff6b6b' : '#ddd',
-            cursor: disabled ? 'not-allowed' : 'pointer',
-            opacity: disabled ? 0.35 : 1,
-            fontSize: '12px',
-            fontWeight: 600,
-            whiteSpace: 'nowrap',
-            flexShrink: 0,
-            transition: 'background-color 0.15s, border-color 0.15s',
-        }}
-    >
-        <img src={icon} alt="" style={{ width: `${size}px`, height: `${size}px`, opacity: 0.9 }} />
-        {children}
-    </button>
-);
+/**
+ * Borderless icon button with a tooltip, used across the Lyric Editor header, toolbar and rows. Like the top bar
+ * icons it only changes transparency: dimmed at rest, full on hover, accent green when toggled on.
+ */
+const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, color = '#fff', size = 16, boxSize = 30, children, ...rest }) => {
+    const mask = `url(${JSON.stringify(icon)}) center / contain no-repeat`;
+    return (
+        <button
+            type="button"
+            title={title}
+            aria-label={title}
+            aria-pressed={active}
+            disabled={disabled}
+            data-no-seek="true"
+            onClick={(e) => {
+                e.stopPropagation();
+                onClick(e);
+            }}
+            data-testid={rest['data-testid']}
+            className={`lyric-editor-icon-button${danger ? ' armed' : ''}`}
+            style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                minWidth: `${boxSize}px`,
+                height: `${boxSize}px`,
+                padding: children ? '0 8px' : 0,
+                borderRadius: '8px',
+                border: danger ? '1px solid #5a2a2a' : '1px solid transparent',
+                background: danger ? '#3a1a1a' : 'transparent',
+                color: danger ? '#ff6b6b' : active ? 'var(--accent-color)' : color,
+                cursor: disabled ? 'not-allowed' : 'pointer',
+                fontSize: '12px',
+                fontWeight: 600,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+            }}
+        >
+            <span aria-hidden="true" style={{ width: `${size}px`, height: `${size}px`, flexShrink: 0, background: 'currentColor', WebkitMask: mask, mask }} />
+            {children}
+        </button>
+    );
+};
 
 export default IconButton;

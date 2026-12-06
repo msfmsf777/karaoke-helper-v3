@@ -79,12 +79,13 @@ export const RowActions: React.FC<RowActionsProps> = ({
             data-testid="row-actions"
             style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, opacity: shown ? 1 : 0, pointerEvents: shown ? 'auto' : 'none', transition: 'opacity 0.15s' }}
         >
+            {/* Shown first, in the same light blue as the edited readings it resets. */}
+            {hasOverride && <IconButton icon={ResetIcon} size={14} color="#7df9ff" title={t('lyrics.editor.pronunciation.resetLine')} onClick={onResetReadings} />}
             <IconButton icon={PlayFromHereIcon} size={14} title={t('lyrics.editor.row.playFromHere')} onClick={onPlayFromHere} disabled={!timed} />
             <IconButton icon={SetToNowIcon} size={15} title={t('lyrics.editor.setToCurrentTime')} onClick={onSetToNow} />
             <IconButton icon={EditIcon} size={14} title={t('lyrics.editor.editLineText')} onClick={onEditText} />
             <IconButton icon={AddIcon} size={15} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} />
-            {hasOverride && <IconButton icon={ResetIcon} size={14} title={t('lyrics.editor.pronunciation.resetLine')} onClick={onResetReadings} />}
-            <IconButton icon={DeleteIcon} size={15} title={deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete')} onClick={onDelete} danger={deleteArmed}>
+            <IconButton icon={DeleteIcon} size={15} color="#ff6b6b" title={deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete')} onClick={onDelete} danger={deleteArmed}>
                 {deleteArmed ? `${t('common.confirm')}?` : null}
             </IconButton>
         </div>

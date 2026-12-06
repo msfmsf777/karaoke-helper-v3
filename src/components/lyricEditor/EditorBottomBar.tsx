@@ -77,21 +77,21 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                             disabled={locked}
                             title={t('lyrics.editor.tapModeTitle')}
                             aria-pressed={tapMode}
+                            className="lyric-editor-icon-button"
                             style={{
                                 cursor: locked ? 'not-allowed' : 'pointer',
-                                opacity: locked ? 0.4 : 1,
-                                color: tapMode ? 'var(--accent-color)' : '#666',
+                                color: tapMode ? 'var(--accent-color)' : '#aaa',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
                                 padding: '2px 6px',
                                 borderRadius: '8px',
-                                background: tapMode ? 'rgba(var(--accent-color-rgb), 0.1)' : 'transparent',
-                                border: tapMode ? '1px solid rgba(var(--accent-color-rgb), 0.3)' : '1px solid transparent',
+                                background: 'transparent',
+                                border: 'none',
                                 whiteSpace: 'nowrap',
                             }}
                         >
-                            <img src={TapModeIcon} alt="" style={{ width: '20px', height: '20px', filter: tapMode ? 'none' : 'grayscale(100%) opacity(0.3)' }} />
+                            <img src={TapModeIcon} alt="" style={{ width: '20px', height: '20px', filter: tapMode ? 'none' : 'grayscale(100%) opacity(0.6)' }} />
                             <span style={{ fontSize: '9px', fontWeight: 600, marginTop: '2px' }}>{t('lyrics.editor.tapMode')}</span>
                         </button>
                         <button
