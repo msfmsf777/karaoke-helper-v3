@@ -2249,7 +2249,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         const list = (await loadAllSongs()).filter((s) => s.type !== 'BGM');
                         setSongs(list);
                         const updated = list.find((s) => s.id === selectedSong.id);
-                        if (updated) {
+                        // Only a new trim start rewrites the LRC (its times shift); otherwise keep the editor as it is,
+                        // undo history included.
+                        if (updated && (updated.trimStart ?? 0) !== (selectedSong.trimStart ?? 0)) {
                             await loadLyricsForSong(updated);
                         }
                     }}
