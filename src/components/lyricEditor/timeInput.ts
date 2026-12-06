@@ -27,3 +27,11 @@ export function parseTimeInput(input: string): number | null {
     if (/^\d*\.\d*$/.test(s) && s !== '.') return Number(s);
     return null;
 }
+
+/** Playback clock with milliseconds, mm:ss.mmm. */
+export function formatPlayTime(seconds: number): string {
+    const ms = Math.round(Math.max(0, seconds) * 1000);
+    const mins = Math.floor(ms / 60000);
+    const secs = Math.floor((ms % 60000) / 1000);
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${String(ms % 1000).padStart(3, '0')}`;
+}

@@ -8,9 +8,10 @@ interface LyricsSearchPaneProps {
     initialQuery: string;
     onSelect: (content: string, type: 'lrc' | 'txt', name?: string, artist?: string) => void;
     mode?: 'sidebar' | 'overlay'; // sidebar: left of sidebar (default), overlay: right edge
+    onBack?: () => void; // shows a Back arrow (e.g. back to the Lyric Editor's raw text pane)
 }
 
-const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, initialQuery, onSelect, mode = 'sidebar' }) => {
+const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, initialQuery, onSelect, mode = 'sidebar', onBack }) => {
     const { t } = useTranslation();
     const [query, setQuery] = useState(initialQuery);
     const [results, setResults] = useState<LrcLibTrack[]>([]);
@@ -81,6 +82,16 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, in
                 gap: '12px',
                 WebkitAppRegion: 'no-drag'
             } as React.CSSProperties}>
+                {onBack && (
+                    <button
+                        onClick={onBack}
+                        title={t('common.back')}
+                        aria-label={t('common.back')}
+                        style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '18px', padding: '4px', display: 'flex', alignItems: 'center' }}
+                    >
+                        ←
+                    </button>
+                )}
                 <div style={{ flex: 1, position: 'relative' }}>
                     <input
                         type="text"

@@ -881,31 +881,20 @@
       "title": "歌詞編輯",
       "songList": "歌曲列表",
       "selectSong": "請從左側選擇歌曲",
-      "confirmResetTimes": "確定要重設所有時間標記嗎？此動作無法復原。",
-      "confirmOverwrite": "此歌曲已有歌詞，是否要覆蓋原本的歌詞檔案？",
-      "alignControls": "對齊控制",
-      "alignDescription": "開啟敲擊模式後，按下 J 鍵可將當前播放時間套用到下一行歌詞。",
       "resetAllTimes": "重設所有時間",
       "lyricsText": "歌詞文字",
       "saving": "儲存中...",
       "saved": "已儲存",
       "clearBlank": "清除空白",
-      "apply": "套用",
       "lyricsPlaceholder": "輸入歌詞...",
       "loadingLyrics": "載入歌詞中...",
-      "noLyricsHelp": "尚未有歌詞，請先貼上並儲存歌詞文字。",
       "setToCurrentTime": "設定為當前播放時間",
-      "applyCurrentTimeTitle": "套用目前播放時間",
-      "applyCurrentTime": "套用當前時間",
-      "earlier": "-50ms",
-      "later": "+50ms",
       "nextTapLine": "下一次敲擊會套用到此行",
       "addLineBelow": "向下新增一行",
       "clickAgainDelete": "再次點擊以刪除",
       "tapModeTitle": "敲擊模式 (J)",
       "tapMode": "敲擊模式",
       "tap": "敲擊",
-      "editSong": "編輯歌曲",
       "saveLrc": "儲存 LRC",
       "saveLyrics": "儲存歌詞與注音",
       "editLineText": "編輯此行歌詞",
@@ -964,6 +953,30 @@
         "outOfOrder": "部分行的時間順序不對。",
         "sortByTime": "依時間排序",
         "savedOutOfOrder": "已儲存。部分行的時間順序仍然不對。"
+      },
+      "actions": {
+        "undo": "復原 (Ctrl+Z)",
+        "redo": "重做 (Ctrl+Y)"
+      },
+      "toolbar": {
+        "focusedLine": "目前行",
+        "earlierKey": "提前 50 毫秒 ([)",
+        "laterKey": "延後 50 毫秒 (])",
+        "loopLine": "循環播放此行",
+        "clickAgainReset": "再按一次以重設所有時間"
+      },
+      "row": {
+        "playFromHere": "從這裡播放"
+      },
+      "rawPane": {
+        "paste": "貼上",
+        "import": "匯入",
+        "importTitle": "匯入 .txt 或 .lrc 檔案",
+        "savedAutomatically": "自動儲存",
+        "savedWithSave": "按「儲存 LRC」時儲存"
+      },
+      "empty": {
+        "title": "還沒有歌詞"
       }
     },
     "ruby": {

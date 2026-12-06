@@ -881,31 +881,20 @@
       "title": "Lyrics Editor",
       "songList": "Song List",
       "selectSong": "Select a song from the left",
-      "confirmResetTimes": "Reset all time markers? This cannot be undone.",
-      "confirmOverwrite": "This song already has lyrics. Overwrite the existing lyric file?",
-      "alignControls": "Alignment Controls",
-      "alignDescription": "When tap mode is on, press J to apply the current playback time to the next lyric line.",
       "resetAllTimes": "Reset All Times",
       "lyricsText": "Lyrics Text",
       "saving": "Saving...",
       "saved": "Saved",
       "clearBlank": "Clear Blank",
-      "apply": "Apply",
       "lyricsPlaceholder": "Enter lyrics...",
       "loadingLyrics": "Loading lyrics...",
-      "noLyricsHelp": "No lyrics yet. Paste and save lyrics text first.",
       "setToCurrentTime": "Set to Current Playback Time",
-      "applyCurrentTimeTitle": "Apply current playback time",
-      "applyCurrentTime": "Apply Current Time",
-      "earlier": "-50ms",
-      "later": "+50ms",
       "nextTapLine": "The next tap will apply to this line",
       "addLineBelow": "Add a line below",
       "clickAgainDelete": "Click again to delete",
       "tapModeTitle": "Tap Mode (J)",
       "tapMode": "Tap Mode",
       "tap": "Tap",
-      "editSong": "Edit Song",
       "saveLrc": "Save LRC",
       "saveLyrics": "Save Lyrics & Pronunciation",
       "editLineText": "Edit lyric line text",
@@ -964,6 +953,30 @@
         "outOfOrder": "Some line times are out of order.",
         "sortByTime": "Sort by time",
         "savedOutOfOrder": "Saved. Some line times are still out of order."
+      },
+      "actions": {
+        "undo": "Undo (Ctrl+Z)",
+        "redo": "Redo (Ctrl+Y)"
+      },
+      "toolbar": {
+        "focusedLine": "Focused line",
+        "earlierKey": "50 ms earlier ([)",
+        "laterKey": "50 ms later (])",
+        "loopLine": "Loop this line",
+        "clickAgainReset": "Click again to reset all times"
+      },
+      "row": {
+        "playFromHere": "Play from here"
+      },
+      "rawPane": {
+        "paste": "Paste",
+        "import": "Import",
+        "importTitle": "Import a .txt or .lrc file",
+        "savedAutomatically": "Saved automatically",
+        "savedWithSave": "Saved with “Save LRC”"
+      },
+      "empty": {
+        "title": "No lyrics yet"
       }
     },
     "ruby": {

@@ -95,3 +95,27 @@ textarea::placeholder {
 .stream-list-item {
   touch-action: none;
 }
+/* Lyric Editor icon buttons: hover tint (inline styles set the base look). */
+.lyric-editor-icon-button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.07);
+}
+
+/* Lyric Editor row time: plain text until hovered or focused. */
+.lyric-editor-time-box {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #fff;
+}
+.lyric-editor-time-box:hover,
+.lyric-editor-time-box:focus {
+  border-color: #444;
+  background: #101010;
+  outline: none;
+}
+.lyric-editor-time-box.out-of-order {
+  color: #ff6b6b;
+}
+.lyric-editor-time-box.out-of-order:hover,
+.lyric-editor-time-box.out-of-order:focus {
+  border-color: #ff6b6b;
+}

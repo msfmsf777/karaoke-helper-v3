@@ -871,24 +871,14 @@
       "title": "Editor Lirik",
       "songList": "Daftar Lagu",
       "selectSong": "Pilih lagu dari kiri",
-      "confirmResetTimes": "Setel ulang semua penanda waktu? Hal ini tidak dapat dibatalkan.",
-      "confirmOverwrite": "Lagu ini sudah ada liriknya. Timpa file lirik yang ada?",
-      "alignControls": "Kontrol Penyelarasan",
-      "alignDescription": "Saat mode ketuk aktif, tekan J untuk menerapkan waktu playback saat ini ke baris lirik berikutnya.",
       "resetAllTimes": "Atur Ulang Semua Waktu",
       "lyricsText": "Teks Lirik",
       "saving": "Menyimpan...",
       "saved": "Disimpan",
       "clearBlank": "Kosongkan Kosong",
-      "apply": "Terapkan",
       "lyricsPlaceholder": "Masukkan lirik...",
       "loadingLyrics": "Memuat lirik...",
-      "noLyricsHelp": "Belum ada lirik. Tempel dan simpan teks lirik terlebih dahulu.",
       "setToCurrentTime": "Atur ke Waktu Pemutaran Saat Ini",
-      "applyCurrentTimeTitle": "Terapkan waktu pemutaran saat ini",
-      "applyCurrentTime": "Terapkan Waktu Saat Ini",
-      "earlier": "-50ms",
-      "later": "+50ms",
       "nextTapLine": "Ketukan berikutnya untuk baris ini",
       "addLineBelow": "Tambahkan baris di bawah",
       "clickAgainDelete": "Klik lagi untuk menghapus",
@@ -936,7 +926,6 @@
         "editSongMessage": "Mengedit detail lagu akan membuang perubahan yang belum disimpan.",
         "skipLocked": "Simpan atau buang perubahan lirik sebelum mengganti lagu."
       },
-      "editSong": "Edit Lagu",
       "timing": {
         "earlierThanAbove": "Lebih awal dari baris di atas",
         "laterThanBelow": "Lebih lambat dari baris di bawah",
@@ -947,6 +936,30 @@
       },
       "pronunciation": {
         "toggle": "Tampilkan atau sembunyikan pelafalan"
+      },
+      "actions": {
+        "undo": "Urungkan (Ctrl+Z)",
+        "redo": "Lakukan lagi (Ctrl+Y)"
+      },
+      "toolbar": {
+        "focusedLine": "Baris terpilih",
+        "earlierKey": "50 md lebih awal ([)",
+        "laterKey": "50 md lebih lambat (])",
+        "loopLine": "Putar berulang baris ini",
+        "clickAgainReset": "Klik lagi untuk mengatur ulang semua waktu"
+      },
+      "row": {
+        "playFromHere": "Putar dari sini"
+      },
+      "rawPane": {
+        "paste": "Tempel",
+        "import": "Impor",
+        "importTitle": "Impor file .txt atau .lrc",
+        "savedAutomatically": "Tersimpan otomatis",
+        "savedWithSave": "Disimpan dengan “Simpan LRC”"
+      },
+      "empty": {
+        "title": "Belum ada lirik"
       }
     },
     "ruby": {

@@ -9,7 +9,7 @@ import {
     type EditorDoc,
 } from '../src/components/lyricEditor/editHistory';
 import { applyTextByContent, dropRemovedOverrides } from '../src/components/lyricEditor/applyTextByContent';
-import { formatLineTime, parseTimeInput } from '../src/components/lyricEditor/timeInput';
+import { formatLineTime, formatPlayTime, parseTimeInput } from '../src/components/lyricEditor/timeInput';
 import { findOutOfOrder, sortLinesByTime } from '../src/components/lyricEditor/lineTiming';
 
 const L = (id: string, text: string, timeSeconds: number | null = null) => ({ id, text, timeSeconds });
@@ -115,6 +115,8 @@ describe('time input', () => {
     it('formats without rounding into 100 hundredths', () => {
         expect(formatLineTime(1.996)).toBe('00:02.00');
         expect(formatLineTime(null)).toBe('--:--.--');
+        expect(formatPlayTime(14.4124)).toBe('00:14.412');
+        expect(formatPlayTime(59.9996)).toBe('01:00.000');
     });
 });
 

@@ -1,0 +1,154 @@
+import React from 'react';
+import { useTranslation } from 'react-i18next';
+import FitText from '../FitText';
+import { formatPlayTime } from './timeInput';
+
+import TapModeIcon from '../../assets/icons/tap_mode.svg';
+import SmartAlignIcon from '../../assets/icons/SmartAlign.svg';
+
+interface EditorBottomBarProps {
+    currentTime: number;
+    tapMode: boolean;
+    onToggleTapMode: () => void;
+    canTap: boolean;
+    onTap: () => void;
+    /** 0 = off; 1 / 2 = the two Smart Align steps (confirm start, confirm end). */
+    smartAlignStep: 0 | 1 | 2;
+    canSmartAlign: boolean;
+    onStartSmartAlign: () => void;
+    onConfirmSmartAlign: () => void;
+    onCancelSmartAlign: () => void;
+}
+
+const bigButton: React.CSSProperties = {
+    padding: '8px 32px',
+    border: 'none',
+    borderRadius: '8px',
+    fontSize: '14px',
+    fontWeight: 800,
+    height: '40px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: '8px',
+};
+
+/** Clock with milliseconds · centred Tap mode and Tap (J) · Smart Align at the right. */
+const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
+    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, onConfirmSmartAlign, onCancelSmartAlign,
+}) => {
+    const { t } = useTranslation();
+    return (
+        <div
+            data-testid="editor-bottom-bar"
+            style={{
+                background: '#121212',
+                border: '1px solid #1f1f1f',
+                borderRadius: '12px',
+                padding: '8px 16px',
+                display: 'grid',
+                gridTemplateColumns: '1fr auto 1fr',
+                alignItems: 'center',
+                gap: '16px',
+                flexShrink: 0,
+            }}
+        >
+            <div data-testid="editor-clock" style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
+                {formatPlayTime(currentTime)}
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                {smartAlignStep === 0 ? (
+                    <>
+                        <button
+                            type="button"
+                            onClick={onToggleTapMode}
+                            title={t('lyrics.editor.tapModeTitle')}
+                            aria-pressed={tapMode}
+                            style={{
+                                cursor: 'pointer',
+                                color: tapMode ? 'var(--accent-color)' : '#666',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                padding: '2px 6px',
+                                borderRadius: '8px',
+                                background: tapMode ? 'rgba(var(--accent-color-rgb), 0.1)' : 'transparent',
+                                border: tapMode ? '1px solid rgba(var(--accent-color-rgb), 0.3)' : '1px solid transparent',
+                                whiteSpace: 'nowrap',
+                            }}
+                        >
+                            <img src={TapModeIcon} alt="" style={{ width: '20px', height: '20px', filter: tapMode ? 'none' : 'grayscale(100%) opacity(0.3)' }} />
+                            <span style={{ fontSize: '9px', fontWeight: 600, marginTop: '2px' }}>{t('lyrics.editor.tapMode')}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={onTap}
+                            disabled={!tapMode || !canTap}
+                            style={{
+                                ...bigButton,
+                                background: tapMode ? 'var(--accent-color)' : '#333',
+                                color: tapMode ? '#000' : '#888',
+                                cursor: tapMode ? 'pointer' : 'not-allowed',
+                                opacity: tapMode ? 1 : 0.5,
+                            }}
+                        >
+                            <span>{t('lyrics.editor.tap')}</span>
+                            <span style={{ background: 'rgba(0,0,0,0.2)', padding: '2px 6px', borderRadius: '4px', fontSize: '11px', fontWeight: 700 }}>J</span>
+                        </button>
+                    </>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={onConfirmSmartAlign}
+                        style={{ ...bigButton, background: 'var(--accent-color)', color: '#000', cursor: 'pointer', boxShadow: '0 0 15px rgba(var(--accent-color-rgb), 0.4)' }}
+                    >
+                        {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.setStart') : t('lyrics.editor.smartAlign.setEnd')}
+                    </button>
+                )}
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                {smartAlignStep === 0 ? (
+                    <button
+                        type="button"
+                        onClick={onStartSmartAlign}
+                        disabled={!canSmartAlign}
+                        title={t('lyrics.editor.smartAlign.tooltip')}
+                        style={{
+                            background: 'transparent',
+                            border: '1px solid #333',
+                            borderRadius: '8px',
+                            padding: '2px 12px',
+                            minWidth: '60px',
+                            color: '#aaa',
+                            cursor: canSmartAlign ? 'pointer' : 'not-allowed',
+                            opacity: canSmartAlign ? 1 : 0.4,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <img src={SmartAlignIcon} alt="" style={{ width: '20px', height: '20px' }} />
+                        <FitText
+                            text={t('lyrics.editor.smartAlign.label')}
+                            baseFontSize={9}
+                            minFontSize={7}
+                            style={{ fontWeight: 600, marginTop: '2px', lineHeight: 1, textAlign: 'center', width: '42px' }}
+                        />
+                    </button>
+                ) : (
+                    <button
+                        type="button"
+                        onClick={onCancelSmartAlign}
+                        style={{ padding: '8px 16px', background: '#333', border: '1px solid #444', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
+                    >
+                        {t('common.cancel')}
+                    </button>
+                )}
+            </div>
+        </div>
+    );
+};
+
+export default EditorBottomBar;

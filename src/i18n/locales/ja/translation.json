@@ -881,24 +881,14 @@
       "title": "歌詞エディター",
       "songList": "曲リスト",
       "selectSong": "左から曲を選択してください",
-      "confirmResetTimes": "すべてのタイムマーカーをリセットしますか?これを元に戻すことはできません。",
-      "confirmOverwrite": "この曲にはすでに歌詞があります。既存の歌詞ファイルを上書きしますか?",
-      "alignControls": "アライメントコントロール",
-      "alignDescription": "タップ モードがオンの場合、J を押すと、現在の再生時間が次の歌詞行に適用されます。",
       "resetAllTimes": "常にリセット",
       "lyricsText": "歌詞テキスト",
       "saving": "保存中...",
       "saved": "保存されました",
       "clearBlank": "ブランクをクリア",
-      "apply": "申し込む",
       "lyricsPlaceholder": "歌詞を入力してください...",
       "loadingLyrics": "歌詞を読み込んでいます...",
-      "noLyricsHelp": "まだ歌詞はありません。まず歌詞テキストを貼り付けて保存します。",
       "setToCurrentTime": "現在の再生時間に設定",
-      "applyCurrentTimeTitle": "現在の再生時間を適用する",
-      "applyCurrentTime": "現在の時刻を適用",
-      "earlier": "-50ms",
-      "later": "+50ms",
       "nextTapLine": "次のタップはこの行に適用されます",
       "addLineBelow": "以下に行を追加",
       "clickAgainDelete": "削除するにはもう一度クリックします",
@@ -956,7 +946,6 @@
         "editSongMessage": "曲の詳細を編集すると、保存されていない変更は破棄されます。",
         "skipLocked": "曲を切り替える前に、歌詞の変更を保存または破棄してください。"
       },
-      "editSong": "曲情報の編集",
       "timing": {
         "earlierThanAbove": "上の行より早い時間です",
         "laterThanBelow": "下の行より遅い時間です",
@@ -964,6 +953,30 @@
         "outOfOrder": "一部の行の時間が順番どおりではありません。",
         "sortByTime": "時間順に並べ替え",
         "savedOutOfOrder": "保存しました。一部の行の時間はまだ順番どおりではありません。"
+      },
+      "actions": {
+        "undo": "元に戻す (Ctrl+Z)",
+        "redo": "やり直す (Ctrl+Y)"
+      },
+      "toolbar": {
+        "focusedLine": "選択中の行",
+        "earlierKey": "50 ms 早く ([)",
+        "laterKey": "50 ms 遅く (])",
+        "loopLine": "この行をループ再生",
+        "clickAgainReset": "もう一度クリックで全タイムをリセット"
+      },
+      "row": {
+        "playFromHere": "ここから再生"
+      },
+      "rawPane": {
+        "paste": "貼り付け",
+        "import": "読み込み",
+        "importTitle": ".txt または .lrc ファイルを読み込む",
+        "savedAutomatically": "自動で保存されます",
+        "savedWithSave": "「LRC を保存」で保存されます"
+      },
+      "empty": {
+        "title": "歌詞はまだありません"
       }
     },
     "ruby": {

@@ -32,31 +32,26 @@ import {
 } from '../../shared/kanaToRomaji';
 import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel } from '../i18n/domainLabels';
 
-import FitText from './FitText';
 import LyricsSearchPane from './LyricsSearchPane';
 
-import TapModeIcon from '../assets/icons/tap_mode.svg';
-import SaveLrcIcon from '../assets/icons/save_lrc.svg';
-import SmartAlignIcon from '../assets/icons/SmartAlign.svg';
 import PlayIcon from '../assets/icons/play.svg';
-import AddIcon from '../assets/icons/add.svg';
-import DeleteIcon from '../assets/icons/delete.svg';
-import EditIcon from '../assets/icons/edit.svg';
+import PasteIcon from '../assets/icons/paste.svg';
+import ImportIcon from '../assets/icons/file_import.svg';
+import SearchIcon from '../assets/icons/search.svg';
 import EditSongDialog from './EditSongDialog';
 import NoticeStrip from './lyricEditor/NoticeStrip';
+import EditorHeader from './lyricEditor/EditorHeader';
+import LineToolbar from './lyricEditor/LineToolbar';
+import EditorBottomBar from './lyricEditor/EditorBottomBar';
+import RawTextPane from './lyricEditor/RawTextPane';
+import IconButton from './lyricEditor/IconButton';
+import { LineTimeBox, RowActions } from './lyricEditor/LyricLineRow';
 import { useEditHistory, type EditorDoc } from './lyricEditor/editHistory';
 import { applyTextByContent, dropRemovedOverrides } from './lyricEditor/applyTextByContent';
-import { formatLineTime, parseTimeInput } from './lyricEditor/timeInput';
+import { formatLineTime } from './lyricEditor/timeInput';
 import { findOutOfOrder, sortLinesByTime } from './lyricEditor/lineTiming';
 import { useUserData } from '../contexts/UserDataContext';
 import { acceleratorFromKeyboardEvent, HOTKEY_ACTIONS, normalizeAccelerator } from '../../shared/hotkeys';
-
-const SearchIcon = (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <circle cx="11" cy="11" r="8"></circle>
-        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-    </svg>
-);
 
 
 interface LyricEditorViewProps {
@@ -136,9 +131,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [tapIndex, setTapIndex] = useState(0);
     const [tapMode, setTapMode] = useState(true);
 
-    const [headerTitle, setHeaderTitle] = useState('');
-    const headerTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    // Short notices (saved, loaded, why a switch is held) show in the notice strip for 3 s.
+    const [noticeMessage, setNoticeMessage] = useState('');
+    const noticeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    // The right-side slot holds either the raw text pane or the lyrics search (search opened from the raw pane can go back).
+    const [rawPaneOpen, setRawPaneOpen] = useState(false);
     const [showSearchPane, setShowSearchPane] = useState(false);
+    const [searchFromRawPane, setSearchFromRawPane] = useState(false);
+    const [loopLineId, setLoopLineId] = useState<string | null>(null);
+    const [resetArmed, setResetArmed] = useState(false);
+    const resetArmTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     // Smart Align State
     const [smartAlignStep, setSmartAlignStep] = useState<0 | 1 | 2>(0);
@@ -317,10 +319,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
     const showTempMessage = useCallback((msg: string) => {
-        if (headerTimeoutRef.current) clearTimeout(headerTimeoutRef.current);
-        setHeaderTitle(msg);
-        headerTimeoutRef.current = setTimeout(() => {
-            setHeaderTitle('');
+        if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
+        setNoticeMessage(msg);
+        noticeTimeoutRef.current = setTimeout(() => {
+            setNoticeMessage('');
         }, 3000);
     }, []);
 
@@ -351,6 +353,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     useEffect(() => {
         setRawTextDraft(linesText);
     }, [linesText]);
+
+    // Raw text autosaves (as before) only while the song has no timing at all.
+    const rawAutosaves = selectedSong?.lyrics_status !== 'synced' && !lines.some((l) => l.timeSeconds !== null);
 
     const updateSongMetaInList = useCallback((meta: SongMeta) => {
         setSongs((prev) => prev.map((s) => (s.id === meta.id ? meta : s)));
@@ -549,10 +554,6 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         showTempMessage(message);
     }, [lines, pronunciationOverrides.lines, autoEnrichedMap, detectedLang, commit, showTempMessage]);
 
-    const applyDraftToLines = useCallback(() => {
-        applyText(rawTextDraft, t('lyrics.editor.messages.appliedText'));
-    }, [applyText, rawTextDraft, t]);
-
     const updateLineTime = useCallback((index: number, time: number | null) => {
         editLines((prev) => (
             !prev[index] || prev[index].timeSeconds === time
@@ -695,8 +696,54 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         editLines((prev) => sortLinesByTime(prev));
     }, [editLines]);
 
+    // Loop line: while playing, jump back to the line's start when playback reaches the next timed line.
+    const loopLine = loopLineId ? lines.find((l) => l.id === loopLineId) : undefined;
+    const loopStart = loopLine?.timeSeconds ?? null;
+    const loopEnd = loopStart === null
+        ? null
+        : (lines.find((l) => l.timeSeconds !== null && l.timeSeconds > loopStart)?.timeSeconds ?? Math.min(duration, loopStart + 8));
+    useEffect(() => {
+        if (loopLineId && loopStart === null) setLoopLineId(null);
+    }, [loopLineId, loopStart]);
+    useEffect(() => {
+        if (!isPlaying || loopStart === null || loopEnd === null) return;
+        if (currentTime >= loopEnd || currentTime < loopStart - 0.25) onSeek(loopStart);
+    }, [isPlaying, currentTime, loopStart, loopEnd, onSeek]);
+    const toggleLoop = useCallback(() => {
+        const line = lines[focusIndex];
+        if (!line || line.timeSeconds === null) return;
+        if (loopLineId === line.id) {
+            setLoopLineId(null);
+            return;
+        }
+        setLoopLineId(line.id);
+        onSeek(line.timeSeconds);
+        if (!isPlaying) onPlayPause();
+    }, [lines, focusIndex, loopLineId, onSeek, isPlaying, onPlayPause]);
+
+    const startTextEdit = useCallback((idx: number) => {
+        const line = lines[idx];
+        if (!line) return;
+        setEditingTarget({ kind: 'text', lineIdx: idx, lineId: line.id, originalText: line.text });
+        setEditingDraft(line.text);
+    }, [lines]);
+
+    const playFromLine = useCallback((idx: number) => {
+        const time = lines[idx]?.timeSeconds;
+        if (time === null || time === undefined) return;
+        onSeek(Math.max(0, time - 1));
+        if (!isPlaying) onPlayPause();
+    }, [lines, onSeek, isPlaying, onPlayPause]);
+
+    // Reset all times asks for a second click within 3 s; it is one undo step.
     const handleResetAlignment = useCallback(() => {
-        if (!window.confirm(t('lyrics.editor.confirmResetTimes'))) return;
+        if (resetArmTimeoutRef.current) clearTimeout(resetArmTimeoutRef.current);
+        if (!resetArmed) {
+            setResetArmed(true);
+            resetArmTimeoutRef.current = setTimeout(() => setResetArmed(false), 3000);
+            return;
+        }
+        setResetArmed(false);
         if (isPlaying) {
             onPlayPause();
         }
@@ -704,13 +751,15 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         editLines((prev) => prev.map((line) => ({ ...line, timeSeconds: null })));
         setTapIndex(0);
         showTempMessage(t('lyrics.editor.messages.timesReset'));
-    }, [isPlaying, onPlayPause, onSeek, showTempMessage, t, editLines]);
+    }, [resetArmed, isPlaying, onPlayPause, onSeek, showTempMessage, t, editLines]);
+
 
     const handleSaveRawLyrics = useCallback(async (isAuto = false) => {
         if (!selectedSongId) return;
 
-        // Prevent background autosave from downgrading synced status in meta.json
-        if (isAuto && selectedSong?.lyrics_status === 'synced') return;
+        // Autosave only songs without timing; for timed songs the raw edits are line edits saved with Save
+        // (writing raw text alone would also downgrade a synced song's status).
+        if (isAuto && !rawAutosaves) return;
 
         // Only save if content changed
         if (rawTextDraft === lastSavedRawText) return;
@@ -741,7 +790,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         } finally {
             setSavingRaw(false);
         }
-    }, [rawTextDraft, lastSavedRawText, selectedSongId, updateSongMetaInList, selectedSong, t, trackLyricsAction]);
+    }, [rawTextDraft, lastSavedRawText, selectedSongId, updateSongMetaInList, selectedSong, t, trackLyricsAction, rawAutosaves]);
 
     // Auto-save effect
     useEffect(() => {
@@ -751,6 +800,18 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         }, 1000);
         return () => clearTimeout(timer);
     }, [rawTextDraft, selectedSongId, handleSaveRawLyrics, savingLrc]);
+
+    // Without timing, lines whose text is autosaved count as saved, so leaving does not ask about them.
+    useEffect(() => {
+        if (!rawAutosaves || linesText !== lastSavedRawText) return;
+        setOriginalLinesSnapshot(JSON.stringify(lines.map((l) => ({ text: l.text, timeSeconds: l.timeSeconds }))));
+    }, [rawAutosaves, linesText, lastSavedRawText, lines]);
+
+    // Closing the raw text pane applies its text to the lines by content, as one undo step.
+    const closeRawPane = useCallback(() => {
+        setRawPaneOpen(false);
+        if (rawTextDraft !== linesText) applyText(rawTextDraft, t('lyrics.editor.messages.appliedText'));
+    }, [rawTextDraft, linesText, applyText, t]);
 
     // Removes blank lines; the other lines keep their times.
     const handleClearEmptyLines = useCallback(() => {
@@ -917,6 +978,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         });
     }, [lines, commit]);
 
+    // Delete (row or toolbar) asks for a second click within 3 s on the same line.
+    const armOrDeleteLine = useCallback((idx: number) => {
+        const line = lines[idx];
+        if (!line) return;
+        if (deleteConfirmTimeoutRef.current) clearTimeout(deleteConfirmTimeoutRef.current);
+        if (deleteConfirmLineId === line.id) {
+            setDeleteConfirmLineId(null);
+            handleDeleteLine(idx);
+            return;
+        }
+        setDeleteConfirmLineId(line.id);
+        deleteConfirmTimeoutRef.current = setTimeout(() => setDeleteConfirmLineId(null), 3000);
+    }, [lines, deleteConfirmLineId, handleDeleteLine]);
+
     const handleSaveLrc = useCallback(async () => {
         if (!selectedSongId || !selectedSong || savingLrc) return false;
         const hasTimed = lines.some((line) => line.timeSeconds !== null);
@@ -973,42 +1048,23 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
         t, trackLyricsAction, savingLrc, amend]);
 
-    const handleLyricsImport = useCallback(async (content: string, type: 'lrc' | 'txt') => {
-        if (!selectedSongId || !selectedSong) return;
-
-        // Check if current song has lyrics
-        const hasExistingLyrics = selectedSong.lyrics_status !== 'none' || lines.length > 1 || (lines.length === 1 && lines[0].text.trim().length > 0);
-
-        if (hasExistingLyrics) {
-            if (!window.confirm(t('lyrics.editor.confirmOverwrite'))) {
+    // A picked search result or imported file replaces the lines in one undo step (text by content); Save writes it.
+    const handleLyricsImport = useCallback((content: string, type: 'lrc' | 'txt') => {
+        setShowSearchPane(false);
+        if (searchFromRawPane) setRawPaneOpen(true);
+        if (type === 'lrc') {
+            const parsed = parseLrc(content);
+            if (parsed.length === 0) {
+                setErrorMessage(t('lyrics.editor.errors.importFailed'));
                 return;
             }
+            commit((d) => ({ lines: parsed, overrides: dropRemovedOverrides(d.overrides, d.lines, parsed) }));
+            setTapIndex(parsed.findIndex((l) => l.timeSeconds === null) === -1 ? parsed.length : parsed.findIndex((l) => l.timeSeconds === null));
+            showTempMessage(t('lyrics.editor.messages.importedLrc'));
+        } else {
+            applyText(content, t('lyrics.editor.messages.importedPlain'));
         }
-
-        try {
-            setLoadingLyrics(true);
-            let result;
-            if (type === 'lrc') {
-                result = await writeSyncedLyrics(selectedSongId, content);
-                updateSongMetaInList({ ...result.meta, lyrics_status: 'synced' });
-                showTempMessage(t('lyrics.editor.messages.importedLrc'));
-            } else {
-                result = await writeRawLyrics(selectedSongId, content);
-                updateSongMetaInList({ ...result.meta, lyrics_status: 'text_only' });
-                showTempMessage(t('lyrics.editor.messages.importedPlain'));
-            }
-            setShowSearchPane(false);
-
-            // Reload lyrics
-            await loadLyricsForSong(selectedSong);
-
-        } catch (err) {
-            console.error('[Lyrics] Failed to import lyrics', err);
-            setErrorMessage(t('lyrics.editor.errors.importFailed'));
-        } finally {
-            setLoadingLyrics(false);
-        }
-    }, [selectedSongId, selectedSong, lines, updateSongMetaInList, showTempMessage, loadLyricsForSong, t]);
+    }, [searchFromRawPane, commit, applyText, showTempMessage, t]);
 
     // Smart Alignment Logic
     const startSmartAlign = useCallback(() => {
@@ -1173,8 +1229,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     }, [currentTime, lines, linesSnapshot, smartAlignStartTime, showTempMessage, t, trackLyricsAction, amend, commit]);
 
 
-    const isRawChanged = rawTextDraft !== lastSavedRawText;
-    const displayHeaderTitle = headerTitle || t('lyrics.editor.title');
+    const isEmptySong = lines.length === 0 || (lines.length === 1 && !lines[0].text.trim() && lines[0].timeSeconds === null);
+
+    const openEditSong = () => {
+        // Edit Song reloads the lyrics when it closes, so unsaved edits are settled first.
+        if (isDirtyInternal) setPendingContinue({ kind: 'editSong', run: () => setShowEditSongDialog(true) });
+        else setShowEditSongDialog(true);
+    };
 
     return (
         <div style={{ display: 'flex', height: '100%', overflow: 'hidden' }}>
@@ -1287,204 +1348,76 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             ) : (
                 <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '15px', gap: '10px' }}>
 
-                    {/* Main Content Grid with 2 Columns */}
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: '260px 1fr',
-                            gap: '16px',
-                            height: '230px', // Fixed height restored to ensure gap
-                            flexShrink: 0,
+                    <EditorHeader
+                        song={selectedSong}
+                        locked={smartAlignStep > 0}
+                        canUndo={editHistory.canUndo}
+                        canRedo={editHistory.canRedo}
+                        onUndo={() => stepHistory('undo')}
+                        onRedo={() => stepHistory('redo')}
+                        onEditSong={openEditSong}
+                        onSearch={() => {
+                            setSearchFromRawPane(false);
+                            setShowSearchPane(true);
                         }}
-                    >
-                        {/* Left Column: Header Info + Alignment Control */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', height: '100%' }}>
-                            {/* Header Info */}
-                            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', minHeight: '50px' }}>
-                                <div style={{ fontSize: '12px', transition: 'color 0.2s', color: headerTitle ? 'var(--accent-color)' : '#999' }}>
-                                    {displayHeaderTitle}
-                                </div>
-                                <div
-                                    title={selectedSong.title}
-                                    style={{
-                                        color: '#fff',
-                                        fontSize: '18px',
-                                        fontWeight: 800,
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '4px',
-                                        width: '100%' // Ensure full width
-                                    }}
-                                >
-                                    <div style={{
-                                        whiteSpace: 'nowrap',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        flex: 1, // Take remaining space
-                                        minWidth: 0 // Allow shrinking below content size
-                                    }}>
-                                        {selectedSong.title}
-                                    </div>
-                                    <button
-                                        onClick={() => setShowSearchPane(true)}
-                                        title={t('lyrics.search.title')}
-                                        style={{
-                                            flexShrink: 0, // Prevent shrinking
-                                            background: 'transparent',
-                                            border: 'none',
-                                            color: smartAlignStep > 0 ? '#555' : 'var(--accent-color)',
-                                            cursor: smartAlignStep > 0 ? 'not-allowed' : 'pointer',
-                                            padding: '4px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            opacity: 0.7,
-                                            transition: 'opacity 0.2s',
-                                        }}
-                                        onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-                                        onMouseLeave={(e) => e.currentTarget.style.opacity = '0.7'}
-                                    >
-                                        {SearchIcon}
-                                    </button>
-                                </div>
-                                <div
-                                    title={`${selectedSong.artist || t('songManagement.unknownArtist')} ・ ${selectedSong.type ? getSongTypeLabel(t, selectedSong.type) : '-'}`}
-                                    style={{
-                                        color: '#aaa',
-                                        fontSize: '12px',
-                                        marginTop: '2px',
-                                        whiteSpace: 'nowrap',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis'
-                                    }}
-                                >
-                                    {selectedSong.artist || t('songManagement.unknownArtist')} ・ {selectedSong.type ? getSongTypeLabel(t, selectedSong.type) : '-'}
-                                </div>
-                                <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>
-                                    {getLyricsStatusLabel(t, selectedSong.lyrics_status, true)}
-                                </div>
+                        onToggleRawText={() => {
+                            if (rawPaneOpen) {
+                                closeRawPane();
+                            } else {
+                                setShowSearchPane(false);
+                                setRawPaneOpen(true);
+                            }
+                        }}
+                        rawTextOpen={rawPaneOpen}
+                        saveState={savingLrc ? 'saving' : isDirtyInternal ? 'dirty' : 'clean'}
+                        saveLabel={lines.some((line) => line.timeSeconds !== null) ? t('lyrics.editor.saveLrc') : t('lyrics.editor.saveLyrics')}
+                        onSave={() => void handleSaveLrc()}
+                    />
+
+                    {smartAlignStep > 0 ? (
+                        <div style={{ background: '#1e1e1e', borderRadius: '10px', border: '1px solid var(--accent-color)', padding: '10px 14px', flexShrink: 0 }}>
+                            <div style={{ color: 'var(--accent-color)', fontWeight: 700, fontSize: '14px' }}>
+                                {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.startTitle') : t('lyrics.editor.smartAlign.endTitle')}
                             </div>
-
-                            {/* Alignment Control / Smart Align Header */}
-                            {smartAlignStep > 0 ? (
-                                <div style={{ background: '#1e1e1e', borderRadius: '12px', border: '1px solid var(--accent-color)', padding: '12px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
-                                    <div style={{ color: 'var(--accent-color)', fontWeight: 700, marginBottom: '8px', fontSize: '16px' }}>
-                                        {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.startTitle') : t('lyrics.editor.smartAlign.endTitle')}
-                                    </div>
-                                    <div style={{ color: '#ccc', fontSize: '13px', lineHeight: 1.5 }}>
-                                        {smartAlignStep === 1
-                                            ? t('lyrics.editor.smartAlign.startDescription')
-                                            : t('lyrics.editor.smartAlign.endDescription')}
-                                    </div>
-                                </div>
-                            ) : (
-                                /* Alignment Control */
-                                <div style={{ background: '#141414', borderRadius: '12px', border: '1px solid #222', padding: '12px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', flex: 1 }}>
-                                    <div>
-                                        <div style={{ color: '#fff', fontWeight: 700, marginBottom: '4px' }}>{t('lyrics.editor.alignControls')}</div>
-                                        <div style={{ color: '#888', fontSize: '12px', lineHeight: 1.4 }}>
-                                            {t('lyrics.editor.alignDescription')}
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        onClick={handleResetAlignment}
-                                        style={{
-                                            width: '100%',
-                                            padding: '4px 0',
-                                            background: '#3a1a1a',
-                                            color: '#ff6b6b',
-                                            border: '1px solid #5a2a2a',
-                                            borderRadius: '6px',
-                                            cursor: 'pointer',
-                                            fontSize: '12px',
-                                            marginTop: '8px'
-                                        }}
-                                    >
-                                        {t('lyrics.editor.resetAllTimes')}
-                                    </button>
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Right Column: Raw Text Block (Full Height) */}
-                        <div style={{ background: '#141414', borderRadius: '12px', border: '1px solid #222', padding: '12px', display: 'flex', flexDirection: 'column' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <div style={{ color: '#fff', fontWeight: 700 }}>{t('lyrics.editor.lyricsText')}</div>
-                                    {/* Auto-save Badge */}
-                                    <div style={{
-                                        fontSize: '10px',
-                                        padding: '2px 6px',
-                                        borderRadius: '4px',
-                                        background: (savingRaw || isRawChanged) ? '#3a2a1a' : '#1a2a1a',
-                                        color: (savingRaw || isRawChanged) ? '#ffcc00' : '#4caf50',
-                                        border: `1px solid ${(savingRaw || isRawChanged) ? '#5a4a2a' : '#2a3a2a'}`
-                                    }}>
-                                        {(savingRaw || isRawChanged) ? t('lyrics.editor.saving') : t('lyrics.editor.saved')}
-                                    </div>
-                                </div>
-                                <div style={{ display: 'flex', gap: '8px' }}>
-                                    <button
-                                        onClick={handleClearEmptyLines}
-                                        style={{
-                                            padding: '4px 8px',
-                                            background: '#2a2a2a',
-                                            color: '#aaa',
-                                            border: '1px solid #333',
-                                            borderRadius: '6px',
-                                            cursor: 'pointer',
-                                            fontSize: '12px',
-                                        }}
-                                    >
-                                        {t('lyrics.editor.clearBlank')}
-                                    </button>
-                                    <button
-                                        onClick={applyDraftToLines}
-                                        style={{
-                                            padding: '4px 10px',
-                                            background: '#2a2a2a',
-                                            color: '#fff',
-                                            border: '1px solid #333',
-                                            borderRadius: '6px',
-                                            cursor: 'pointer',
-                                            fontSize: '12px',
-                                        }}
-                                    >
-                                        {t('lyrics.editor.apply')}
-                                    </button>
-                                </div>
+                            <div style={{ color: '#ccc', fontSize: '12px', lineHeight: 1.5 }}>
+                                {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.startDescription') : t('lyrics.editor.smartAlign.endDescription')}
                             </div>
-                            <textarea
-                                value={rawTextDraft}
-                                onChange={(e) => setRawTextDraft(e.target.value)}
-                                placeholder={t('lyrics.editor.lyricsPlaceholder')}
-                                style={{
-                                    flex: 1,
-                                    width: '100%',
-                                    background: '#0f0f0f',
-                                    border: '1px solid #222',
-                                    color: '#fff',
-                                    borderRadius: '8px',
-                                    padding: '8px',
-                                    resize: 'none',
-                                    fontSize: '13px',
-                                    lineHeight: 1.5,
-                                    boxSizing: 'border-box',
-                                    opacity: smartAlignStep > 0 ? 0.5 : 1,
-                                    pointerEvents: smartAlignStep > 0 ? 'none' : 'auto'
-                                }}
-                            />
                         </div>
-                    </div>
+                    ) : (
+                        <LineToolbar
+                            focusIndex={focusIndex}
+                            focusTimed={(lines[focusIndex]?.timeSeconds ?? null) !== null}
+                            disabled={loadingLyrics}
+                            onNudge={(delta) => adjustLineTime(focusIndex, delta)}
+                            onSetToNow={() => updateLineTime(focusIndex, currentTime)}
+                            looping={Boolean(loopLineId) && loopLineId === lines[focusIndex]?.id}
+                            onToggleLoop={toggleLoop}
+                            onEditText={() => startTextEdit(focusIndex)}
+                            onAddBelow={() => {
+                                handleInsertLineBelow(focusIndex);
+                                setClickedIndex(focusIndex + 1);
+                                if (tapMode) setTapIndex(focusIndex + 1);
+                            }}
+                            deleteArmed={Boolean(lines[focusIndex]) && deleteConfirmLineId === lines[focusIndex]?.id}
+                            onDelete={() => armOrDeleteLine(focusIndex)}
+                            pronunciationGlyph={detectedLang === 'ja' ? 'あ' : detectedLang === 'zh' ? '拼' : detectedLang === 'ko' ? '가' : null}
+                            showPronunciation={showPronunciation}
+                            onTogglePronunciation={() => setShowPronunciation((prev) => !prev)}
+                            resetArmed={resetArmed}
+                            onResetAll={handleResetAlignment}
+                        />
+                    )}
 
-                    {hasOutOfOrder && smartAlignStep === 0 && (
+                    {smartAlignStep === 0 && (noticeMessage ? (
+                        <NoticeStrip message={noticeMessage} />
+                    ) : hasOutOfOrder ? (
                         <NoticeStrip
+                            tone="warning"
                             message={t('lyrics.editor.timing.outOfOrder')}
                             actionLabel={t('lyrics.editor.timing.sortByTime')}
                             onAction={sortByTime}
                         />
-                    )}
+                    ) : null)}
 
                     {/* Lyric Lines List */}
                     <div
@@ -1499,8 +1432,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     >
                         {loadingLyrics ? (
                             <div style={{ color: '#b3b3b3' }}>{t('lyrics.editor.loadingLyrics')}</div>
-                        ) : lines.length === 0 ? (
-                            <div style={{ color: '#777' }}>{t('lyrics.editor.noLyricsHelp')}</div>
+                        ) : isEmptySong && !rawPaneOpen ? (
+                            // No lyrics yet: every action opens the raw text pane (or the search).
+                            <div data-testid="no-lyrics" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#999' }}>
+                                <div style={{ fontSize: '15px', fontWeight: 700, color: '#ddd' }}>{t('lyrics.editor.empty.title')}</div>
+                                <div style={{ display: 'flex', gap: '8px' }}>
+                                    <IconButton icon={PasteIcon} title={t('lyrics.editor.rawPane.paste')} onClick={() => setRawPaneOpen(true)}>{t('lyrics.editor.rawPane.paste')}</IconButton>
+                                    <IconButton icon={ImportIcon} title={t('lyrics.editor.rawPane.importTitle')} onClick={() => setRawPaneOpen(true)}>{t('lyrics.editor.rawPane.import')}</IconButton>
+                                    <IconButton icon={SearchIcon} title={t('lyrics.search.title')} onClick={() => { setSearchFromRawPane(false); setShowSearchPane(true); }}>{t('common.search')}</IconButton>
+                                </div>
+                            </div>
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 
@@ -1669,9 +1610,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             }}
                                             style={{
                                                 display: 'grid',
-                                                gridTemplateColumns: '140px 1fr', // Reverted to 2 columns
+                                                gridTemplateColumns: '96px 1fr',
                                                 gap: '12px',
-                                                padding: '10px 12px',
+                                                padding: '6px 12px',
                                                 borderRadius: '10px',
                                                 background: isCurrent ? '#1e1e1e' : '#151515',
                                                 border: isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
@@ -1682,92 +1623,23 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 transition: 'opacity 0.3s, background-color 0.25s, border-color 0.25s'
                                             }}
                                         >
-                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#fff' }}>
-                                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
-                                                    <input
-                                                        type="text"
-                                                        defaultValue={formatLineTime(line.timeSeconds)}
-                                                        key={line.timeSeconds} // Force re-render on time change
-                                                        data-no-seek="true"
-                                                        title={orderFlags[idx]
-                                                            ? t(`lyrics.editor.timing.${orderFlags[idx]}`)
-                                                            : t('lyrics.editor.timing.inputHint')}
-                                                        onBlur={(e) => {
-                                                            const original = formatLineTime(line.timeSeconds);
-                                                            const val = e.target.value.trim();
-                                                            if (val === original) return;
-                                                            // Digits fill from the right ("1234" → 00:12.34); past the song end is rejected.
-                                                            const newTime = parseTimeInput(val);
-                                                            if (newTime !== null && newTime <= duration) {
-                                                                updateLineTime(idx, newTime);
-                                                            } else {
-                                                                e.target.value = original;
-                                                            }
-                                                        }}
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === 'Enter') e.currentTarget.blur();
-                                                            if (e.key === 'Escape') {
-                                                                e.currentTarget.value = formatLineTime(line.timeSeconds);
-                                                                e.currentTarget.blur();
-                                                            }
-                                                        }}
-                                                        style={{
-                                                            width: '80px', background: 'transparent',
-                                                            border: orderFlags[idx] ? '1px solid #ff6b6b' : '1px solid #333',
-                                                            color: orderFlags[idx] ? '#ff6b6b' : '#fff',
-                                                            borderRadius: '4px', padding: '2px 4px', fontFamily: 'monospace', fontSize: '12px',
-                                                            textAlign: 'center'
-                                                        }}
-                                                    />
-                                                    <button
-                                                        onClick={() => updateLineTime(idx, currentTime)}
-                                                        style={{
-                                                            padding: '2px 6px', background: '#2a2a2a', color: '#fff', border: '1px solid #333',
-                                                            borderRadius: '4px', cursor: 'pointer', fontSize: '10px', width: '100%'
-                                                        }}
-                                                        title={t('lyrics.editor.applyCurrentTimeTitle')}
-                                                    >
-                                                        {t('lyrics.editor.applyCurrentTime')}
-                                                    </button>
-                                                </div>
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-
-                                                    <button
-                                                        onClick={() => adjustLineTime(idx, -0.05)}
-                                                        disabled={line.timeSeconds === null}
-                                                        style={{
-                                                            padding: '4px 6px',
-                                                            background: '#262626',
-                                                            color: '#fff',
-                                                            border: '1px solid #333',
-                                                            borderRadius: '6px',
-                                                            cursor: line.timeSeconds === null ? 'not-allowed' : 'pointer',
-                                                            fontSize: '12px',
-                                                        }}
-                                                    >
-                                                        {t('lyrics.editor.earlier')}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => adjustLineTime(idx, 0.05)}
-                                                        disabled={line.timeSeconds === null}
-                                                        style={{
-                                                            padding: '4px 6px',
-                                                            background: '#262626',
-                                                            color: '#fff',
-                                                            border: '1px solid #333',
-                                                            borderRadius: '6px',
-                                                            cursor: line.timeSeconds === null ? 'not-allowed' : 'pointer',
-                                                            fontSize: '12px',
-                                                        }}
-                                                    >
-                                                        {t('lyrics.editor.later')}
-                                                    </button>
-                                                </div>
+                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '2px' }}>
+                                                <LineTimeBox
+                                                    time={line.timeSeconds}
+                                                    orderFlag={orderFlags[idx]}
+                                                    duration={duration}
+                                                    onCommit={(time) => updateLineTime(idx, time)}
+                                                />
+                                                {isNextTap && (
+                                                    <span data-testid="tap-cursor" title={t('lyrics.editor.nextTapLine')} style={{ color: '#f0c36b', fontSize: '10px', fontWeight: 700, paddingLeft: '6px' }}>
+                                                        ▶ J
+                                                    </span>
+                                                )}
                                             </div>
                                             <div
                                                 style={{
                                                     minWidth: 0,
-                                                    minHeight: '54px',
+                                                    minHeight: '40px',
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'space-between',
@@ -2088,161 +1960,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                             </button>
                                                         )
                                                     )}
-
-                                                    {isNextTap && (
-                                                        <div style={{ color: '#f0c36b', fontSize: '12px', marginTop: '2px' }}>
-                                                            {t('lyrics.editor.nextTapLine')}
-                                                        </div>
-                                                    )}
                                                 </div>
 
-                                                {/* Right-Side Row Action Cluster */}
-                                                <div
-                                                    style={{
-                                                        display: 'flex',
-                                                        alignItems: 'center',
-                                                        gap: '6px',
-                                                        flexShrink: 0,
-                                                    }}
-                                                >
-                                                    {hasLineOverride && (
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                resetLinePronunciationOverride(idx);
-                                                            }}
-                                                            title={t('lyrics.editor.pronunciation.resetLine', {
-                                                                defaultValue: '重設此行讀音為自動產生',
-                                                            })}
-                                                            style={{
-                                                                padding: '4px 7px',
-                                                                background: 'rgba(0, 229, 255, 0.12)',
-                                                                border: '1px solid rgba(0, 229, 255, 0.35)',
-                                                                color: '#7df9ff',
-                                                                borderRadius: '5px',
-                                                                cursor: 'pointer',
-                                                                fontSize: '12px',
-                                                                fontWeight: 600,
-                                                                lineHeight: 1,
-                                                            }}
-                                                        >
-                                                            ↺
-                                                        </button>
-                                                    )}
-
-                                                    <div
-                                                        style={{
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            gap: '4px',
-                                                            opacity: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 1 : 0,
-                                                            pointerEvents: hoveredLineIndex === idx || deleteConfirmLineId === line.id ? 'auto' : 'none',
-                                                            transition: 'opacity 0.2s',
-                                                        }}
-                                                    >
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                setEditingTarget({
-                                                                    kind: 'text',
-                                                                    lineIdx: idx,
-                                                                    lineId: line.id,
-                                                                    originalText: line.text,
-                                                                });
-                                                                setEditingDraft(line.text);
-                                                            }}
-                                                            style={{
-                                                                padding: '4px',
-                                                                background: 'transparent',
-                                                                border: 'none',
-                                                                cursor: 'pointer',
-                                                                display: 'flex',
-                                                                alignItems: 'center',
-                                                                borderRadius: '4px',
-                                                                opacity: 0.75,
-                                                            }}
-                                                            onMouseEnter={(e) => (e.currentTarget.style.opacity = '1')}
-                                                            onMouseLeave={(e) => (e.currentTarget.style.opacity = '0.75')}
-                                                            title={t('lyrics.editor.editLineText', { defaultValue: '編輯此行歌詞' })}
-                                                        >
-                                                            <img src={EditIcon} style={{ width: '15px', height: '15px' }} />
-                                                        </button>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                handleInsertLineBelow(idx);
-                                                            }}
-                                                            style={{
-                                                                padding: '4px', background: 'transparent', border: 'none', cursor: 'pointer',
-                                                                display: 'flex', alignItems: 'center',
-                                                                borderRadius: '4px',
-                                                                transition: 'opacity 0.2s',
-                                                                opacity: 0.6 // Initial opacity
-                                                            }}
-                                                            onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
-                                                            onMouseLeave={(e) => e.currentTarget.style.opacity = '0.6'}
-                                                            title={t('lyrics.editor.addLineBelow')}
-                                                        >
-                                                            <img src={AddIcon} style={{ width: '16px', height: '16px' }} />
-                                                        </button>
-
-                                                        <button
-                                                            type="button"
-                                                            onClick={(e) => {
-                                                                e.stopPropagation();
-                                                                if (deleteConfirmLineId === line.id) {
-                                                                    // Confirmed Delete
-                                                                    handleDeleteLine(idx);
-                                                                    setDeleteConfirmLineId(null);
-                                                                    if (deleteConfirmTimeoutRef.current) clearTimeout(deleteConfirmTimeoutRef.current);
-                                                                } else {
-                                                                    // First Click
-                                                                    setDeleteConfirmLineId(line.id);
-                                                                    if (deleteConfirmTimeoutRef.current) clearTimeout(deleteConfirmTimeoutRef.current);
-                                                                    deleteConfirmTimeoutRef.current = setTimeout(() => {
-                                                                        setDeleteConfirmLineId(null);
-                                                                    }, 3000); // 3s timeout
-                                                                }
-                                                            }}
-                                                            style={{
-                                                                padding: '4px 8px',
-                                                                background: 'transparent', // No background change
-                                                                border: 'none',
-                                                                borderRadius: '4px',
-                                                                cursor: 'pointer',
-                                                                display: 'flex', alignItems: 'center',
-                                                                color: deleteConfirmLineId === line.id ? '#ff4444' : '#ffffff', // White for trash icon, Red for text
-                                                                fontSize: '12px',
-                                                                fontWeight: 600,
-                                                                transition: 'all 0.2s',
-                                                                opacity: deleteConfirmLineId === line.id ? 1 : 0.6 // Full opacity for confirm, partial for trash
-                                                            }}
-                                                            onMouseEnter={(e) => {
-                                                                e.currentTarget.style.opacity = '1';
-                                                                if (deleteConfirmLineId === line.id) {
-                                                                    e.currentTarget.style.color = '#ff6666'; // Brighter red
-                                                                }
-                                                            }}
-                                                            onMouseLeave={(e) => {
-                                                                e.currentTarget.style.opacity = deleteConfirmLineId === line.id ? '1' : '0.6';
-                                                                if (deleteConfirmLineId === line.id) {
-                                                                    e.currentTarget.style.color = '#ff4444'; // Normal red
-                                                                }
-                                                            }}
-                                                            title={deleteConfirmLineId === line.id ? t('lyrics.editor.clickAgainDelete') : t('common.delete')}
-                                                        >
-                                                            {deleteConfirmLineId === line.id ? (
-                                                                <span>{t('common.confirm')}?</span>
-                                                            ) : (
-                                                                <img src={DeleteIcon} style={{ width: '16px', height: '16px' }} />
-                                                            )}
-                                                        </button>
-                                                    </div>
-                                                </div>
+                                                <RowActions
+                                                    visible={hoveredLineIndex === idx}
+                                                    timed={line.timeSeconds !== null}
+                                                    hasOverride={hasLineOverride}
+                                                    deleteArmed={deleteConfirmLineId === line.id}
+                                                    onPlayFromHere={() => playFromLine(idx)}
+                                                    onSetToNow={() => updateLineTime(idx, currentTime)}
+                                                    onEditText={() => startTextEdit(idx)}
+                                                    onAddBelow={() => handleInsertLineBelow(idx)}
+                                                    onDelete={() => armOrDeleteLine(idx)}
+                                                    onResetReadings={() => resetLinePronunciationOverride(idx)}
+                                                />
                                             </div>
                                         </div>
                                     );
@@ -2251,312 +1982,18 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         )}
                     </div>
 
-                    {/* Bottom Control Bar */}
-                    <div
-                        style={{
-                            background: '#121212',
-                            border: '1px solid #1f1f1f',
-                            borderRadius: '12px',
-                            padding: '8px 16px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'space-between',
-                            gap: '16px',
-                            position: 'relative' // For absolute centering
-                        }}
-                    >
-                        {/* Time Display & Quick Edit Song Button */}
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <div style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700, minWidth: '80px' }}>
-                                {formatLineTime(currentTime)}
-                            </div>
-                            {selectedSong && (
-                                <button
-                                    onClick={() => {
-                                        // Edit Song reloads the lyrics when it closes, so unsaved edits are settled first.
-                                        if (isDirtyInternal) {
-                                            setPendingContinue({ kind: 'editSong', run: () => setShowEditSongDialog(true) });
-                                        } else {
-                                            setShowEditSongDialog(true);
-                                        }
-                                    }}
-                                    title={t('songManagement.editDetails', { defaultValue: 'Edit Song Details' })}
-                                    style={{
-                                        background: 'transparent',
-                                        border: '1px solid #333',
-                                        borderRadius: '8px',
-                                        padding: '2px 10px',
-                                        minWidth: '56px',
-                                        color: '#aaa',
-                                        cursor: 'pointer',
-                                        display: 'flex',
-                                        flexDirection: 'column',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        transition: 'all 0.2s',
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        e.currentTarget.style.color = '#fff';
-                                        e.currentTarget.style.borderColor = '#666';
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        e.currentTarget.style.color = '#aaa';
-                                        e.currentTarget.style.borderColor = '#333';
-                                    }}
-                                >
-                                    <img src={EditIcon} alt="" style={{ width: '20px', height: '20px' }} />
-                                    <FitText
-                                        text={t('lyrics.editor.editSong', { defaultValue: '編輯歌曲' })}
-                                        baseFontSize={9}
-                                        minFontSize={7}
-                                        style={{
-                                            fontWeight: 600,
-                                            marginTop: '2px',
-                                            lineHeight: 1,
-                                            textAlign: 'center',
-                                            width: '44px',
-                                        }}
-                                    />
-                                </button>
-                            )}
-                        </div>
-
-                        {/* Center: Tap Button / Smart Align Action */}
-                        <div style={{
-                            position: 'absolute',
-                            left: '50%',
-                            transform: 'translateX(-50%)',
-                            display: 'flex',
-                            alignItems: 'center'
-                        }}>
-                            {/* Toggle (Absolute relative to this centered container) - Hidden in Smart Align */}
-                            {smartAlignStep === 0 && (
-                                <div style={{
-                                    position: 'absolute',
-                                    right: '100%',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    paddingRight: '12px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px'
-                                }}>
-                                    <div
-                                        onClick={() => setTapMode(p => !p)}
-                                        style={{
-                                            cursor: 'pointer',
-                                            color: tapMode ? 'var(--accent-color)' : '#444',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            padding: '2px 6px',
-                                            borderRadius: '8px',
-                                            background: tapMode ? 'rgba(var(--accent-color-rgb), 0.1)' : 'transparent',
-                                            transition: 'all 0.2s',
-                                            border: tapMode ? '1px solid rgba(var(--accent-color-rgb), 0.3)' : '1px solid transparent',
-                                            whiteSpace: 'nowrap'
-                                        }}
-                                        title={t('lyrics.editor.tapModeTitle')}
-                                    >
-                                        <img src={TapModeIcon} alt="Tap Mode" style={{ width: '20px', height: '20px', filter: tapMode ? 'none' : 'grayscale(100%) opacity(0.3)' }} />
-                                        <span style={{ fontSize: '9px', fontWeight: 600, marginTop: '2px' }}>{t('lyrics.editor.tapMode')}</span>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Smart Align Icon - Moved to Right of Tap Button */}
-                            {smartAlignStep === 0 && lines.length > 1 && (
-                                <div style={{
-                                    position: 'absolute',
-                                    left: '100%',
-                                    top: '50%',
-                                    transform: 'translateY(-50%)',
-                                    paddingLeft: '12px',
-                                }}>
-                                    <button
-                                        onClick={startSmartAlign}
-                                        style={{
-                                            background: 'transparent',
-                                            border: '1px solid #333',
-                                            borderRadius: '8px',
-                                            padding: '2px 12px', /* Increased horizontal padding */
-                                            minWidth: '60px', /* Minimum width to ensure text fits */
-                                            color: '#aaa',
-                                            cursor: 'pointer',
-                                            display: 'flex',
-                                            flexDirection: 'column',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            transition: 'all 0.2s',
-                                        }}
-                                        title={t('lyrics.editor.smartAlign.tooltip')}
-                                        onMouseEnter={e => {
-                                            e.currentTarget.style.color = '#fff';
-                                            e.currentTarget.style.borderColor = '#666';
-                                        }}
-                                        onMouseLeave={e => {
-                                            e.currentTarget.style.color = '#aaa';
-                                            e.currentTarget.style.borderColor = '#333';
-                                        }}
-                                    >
-                                        <img src={SmartAlignIcon} alt="Smart Align" style={{ width: '20px', height: '20px' }} />
-                                        <FitText
-                                            text={t('lyrics.editor.smartAlign.label')}
-                                            baseFontSize={9}
-                                            minFontSize={7}
-                                            style={{
-                                                fontWeight: 600,
-                                                marginTop: '2px',
-                                                lineHeight: 1,
-                                                textAlign: 'center',
-                                                width: '42px',
-                                            }}
-                                        />
-                                    </button>
-                                </div>
-                            )}
-
-                            {/* Big Action Button */}
-                            {smartAlignStep === 0 ? (
-                                <button
-                                    onClick={handleTap}
-                                    disabled={!tapMode || !selectedSong}
-                                    style={{
-                                        padding: '8px 32px',
-                                        background: tapMode ? 'var(--accent-color)' : '#333',
-                                        color: tapMode ? '#000' : '#888',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        fontSize: '14px',
-                                        fontWeight: 800,
-                                        cursor: tapMode ? 'pointer' : 'not-allowed',
-                                        transition: 'transform 0.1s',
-                                        opacity: tapMode ? 1 : 0.5,
-                                        height: '40px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        gap: '8px'
-                                    }}
-                                    onMouseDown={(e) => e.currentTarget.style.transform = 'scale(0.95)'}
-                                    onMouseUp={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                                    onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
-                                >
-                                    <span>{t('lyrics.editor.tap')}</span>
-                                    <span style={{
-                                        background: 'rgba(0,0,0,0.2)',
-                                        color: tapMode ? '#000' : '#888',
-                                        padding: '2px 6px',
-                                        borderRadius: '4px',
-                                        fontSize: '11px',
-                                        fontWeight: 700
-                                    }}>J</span>
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={smartAlignStep === 1 ? confirmSmartAlignStep1 : confirmSmartAlignStep2}
-                                    style={{
-                                        padding: '8px 32px',
-                                        background: 'var(--accent-color)',
-                                        color: '#000',
-                                        border: 'none',
-                                        borderRadius: '8px',
-                                        fontSize: '14px',
-                                        fontWeight: 800,
-                                        cursor: 'pointer',
-                                        height: '40px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        gap: '8px',
-                                        boxShadow: '0 0 15px rgba(var(--accent-color-rgb), 0.4)'
-                                    }}
-                                >
-                                    {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.setStart') : t('lyrics.editor.smartAlign.setEnd')}
-                                </button>
-                            )}
-                        </div>
-
-                        {/* Right: Pronunciation Toggles + Save / Cancel Button */}
-                        {smartAlignStep > 0 ? (
-                            <button
-                                onClick={cancelSmartAlign}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '8px',
-                                    padding: '8px 16px',
-                                    background: '#333',
-                                    border: '1px solid #444',
-                                    borderRadius: '8px',
-                                    color: '#fff',
-                                    cursor: 'pointer',
-                                    fontSize: '13px',
-                                    fontWeight: 600
-                                }}
-                            >
-                                {t('common.cancel')}
-                            </button>
-                        ) : (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                {(detectedLang === 'ja' || detectedLang === 'zh' || detectedLang === 'ko') && (
-                                    // One toggle for all pronunciation help: furigana + romaji (JA), pinyin (ZH), romanization (KO).
-                                    <button
-                                        type="button"
-                                        title={t('lyrics.editor.pronunciation.toggle')}
-                                        aria-label={t('lyrics.editor.pronunciation.toggle')}
-                                        aria-pressed={showPronunciation}
-                                        onClick={() => setShowPronunciation((prev) => !prev)}
-                                        style={{
-                                            width: '34px',
-                                            height: '34px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            borderRadius: '8px',
-                                            fontWeight: 700,
-                                            fontSize: '14px',
-                                            lineHeight: 1,
-                                            cursor: 'pointer',
-                                            padding: 0,
-                                            boxSizing: 'border-box',
-                                            transition: 'all 0.2s',
-                                            backgroundColor: showPronunciation ? '#2a2a2a' : '#1a1a1a',
-                                            color: showPronunciation ? '#fff' : '#888',
-                                            border: showPronunciation ? '1px solid var(--accent-color)' : '1px solid #333',
-                                        }}
-                                    >
-                                        {detectedLang === 'ja' ? 'あ' : detectedLang === 'zh' ? '拼' : '가'}
-                                    </button>
-                                )}
-                                <button
-                                    onClick={handleSaveLrc}
-                                    disabled={savingLrc}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '8px',
-                                        padding: '8px 16px',
-                                        background: '#2a2a2a',
-                                        border: '1px solid #333',
-                                        borderRadius: '8px',
-                                        color: '#fff',
-                                        cursor: 'pointer',
-                                        fontSize: '13px',
-                                        fontWeight: 600
-                                    }}
-                                >
-                                    <img src={SaveLrcIcon} alt="Save" style={{ width: '16px', height: '16px' }} />
-                                    {savingLrc
-                                        ? t('lyrics.editor.saving')
-                                        : (lines.some((line) => line.timeSeconds !== null)
-                                            ? t('lyrics.editor.saveLrc')
-                                            : t('lyrics.editor.saveLyrics', { defaultValue: '儲存歌詞與注音' }))}
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    <EditorBottomBar
+                        currentTime={currentTime}
+                        tapMode={tapMode}
+                        onToggleTapMode={() => setTapMode((p) => !p)}
+                        canTap={Boolean(selectedSong)}
+                        onTap={handleTap}
+                        smartAlignStep={smartAlignStep}
+                        canSmartAlign={lines.length > 1}
+                        onStartSmartAlign={startSmartAlign}
+                        onConfirmSmartAlign={smartAlignStep === 1 ? confirmSmartAlignStep1 : confirmSmartAlignStep2}
+                        onCancelSmartAlign={cancelSmartAlign}
+                    />
 
                     {errorMessage && <div style={{ color: '#ff8b8b', fontSize: '13px' }}>{errorMessage}</div>}
                 </div>
@@ -2675,9 +2112,28 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                 <LyricsSearchPane
                     isOpen={showSearchPane}
                     onClose={() => setShowSearchPane(false)}
+                    onBack={searchFromRawPane ? () => { setShowSearchPane(false); setRawPaneOpen(true); } : undefined}
                     initialQuery={`${selectedSong.title} ${selectedSong.artist || ''}`.trim()}
                     onSelect={handleLyricsImport}
                     mode="overlay"
+                />
+            )}
+
+            {rawPaneOpen && selectedSong && (
+                <RawTextPane
+                    text={rawTextDraft}
+                    onChange={setRawTextDraft}
+                    onClose={closeRawPane}
+                    onImport={handleLyricsImport}
+                    onSearch={() => {
+                        closeRawPane();
+                        setSearchFromRawPane(true);
+                        setShowSearchPane(true);
+                    }}
+                    onRemoveBlank={handleClearEmptyLines}
+                    saveNote={rawAutosaves
+                        ? (savingRaw || rawTextDraft !== lastSavedRawText ? t('lyrics.editor.saving') : t('lyrics.editor.rawPane.savedAutomatically'))
+                        : t('lyrics.editor.rawPane.savedWithSave')}
                 />
             )}
 
