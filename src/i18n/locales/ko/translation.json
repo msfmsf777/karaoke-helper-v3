@@ -880,6 +880,7 @@
       "loadingLyrics": "가사 로드 중...",
       "setToCurrentTime": "현재 재생 시간으로 설정",
       "nextTapLine": "다음 탭이 이 라인에 적용됩니다",
+      "tapBadge": "다음 탭",
       "addLineBelow": "아래에 한 줄 추가",
       "clickAgainDelete": "삭제하려면 다시 클릭하세요.",
       "tapModeTitle": "탭 모드(J)",
@@ -946,7 +947,8 @@
         "earlierKey": "50ms 앞당기기 ([)",
         "laterKey": "50ms 늦추기 (])",
         "loopLine": "이 줄 반복 재생",
-        "clickAgainReset": "한 번 더 클릭하면 모든 시간이 초기화됩니다"
+        "clickAgainReset": "한 번 더 클릭하면 모든 시간이 초기화됩니다",
+        "resetAll": "모두 재설정"
       },
       "row": {
         "playFromHere": "여기부터 재생"
@@ -956,7 +958,7 @@
         "import": "가져오기",
         "importTitle": ".txt 또는 .lrc 파일 가져오기",
         "savedAutomatically": "자동으로 저장됩니다",
-        "savedWithSave": "“LRC 저장”으로 저장됩니다"
+        "savedWithSave": "“저장”으로 저장됩니다"
       },
       "empty": {
         "title": "아직 가사가 없습니다"

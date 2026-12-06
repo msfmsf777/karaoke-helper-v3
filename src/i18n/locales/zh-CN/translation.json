@@ -890,6 +890,7 @@
       "loadingLyrics": "正在加载歌词...",
       "setToCurrentTime": "设置为当前播放时间",
       "nextTapLine": "下一次点击将应用于该行",
+      "tapBadge": "下一次点按",
       "addLineBelow": "在下面添加一行",
       "clickAgainDelete": "再次点击即可删除",
       "tapModeTitle": "敲击模式 (J)",
@@ -963,7 +964,8 @@
         "earlierKey": "提前 50 毫秒 ([)",
         "laterKey": "延后 50 毫秒 (])",
         "loopLine": "循环播放此行",
-        "clickAgainReset": "再点一次以重置所有时间"
+        "clickAgainReset": "再点一次以重置所有时间",
+        "resetAll": "全部重置"
       },
       "row": {
         "playFromHere": "从这里播放"
@@ -973,7 +975,7 @@
         "import": "导入",
         "importTitle": "导入 .txt 或 .lrc 文件",
         "savedAutomatically": "自动保存",
-        "savedWithSave": "点“保存 LRC”时保存"
+        "savedWithSave": "点“保存”时保存"
       },
       "empty": {
         "title": "还没有歌词"

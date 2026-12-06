@@ -890,6 +890,7 @@
       "loadingLyrics": "Loading lyrics...",
       "setToCurrentTime": "Set to Current Playback Time",
       "nextTapLine": "The next tap will apply to this line",
+      "tapBadge": "Next tap",
       "addLineBelow": "Add a line below",
       "clickAgainDelete": "Click again to delete",
       "tapModeTitle": "Tap Mode (J)",
@@ -963,7 +964,8 @@
         "earlierKey": "50 ms earlier ([)",
         "laterKey": "50 ms later (])",
         "loopLine": "Loop this line",
-        "clickAgainReset": "Click again to reset all times"
+        "clickAgainReset": "Click again to reset all times",
+        "resetAll": "Reset all"
       },
       "row": {
         "playFromHere": "Play from here"
@@ -973,7 +975,7 @@
         "import": "Import",
         "importTitle": "Import a .txt or .lrc file",
         "savedAutomatically": "Saved automatically",
-        "savedWithSave": "Saved with “Save LRC”"
+        "savedWithSave": "Saved with “Save”"
       },
       "empty": {
         "title": "No lyrics yet"

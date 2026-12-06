@@ -880,6 +880,7 @@
       "loadingLyrics": "Memuat lirik...",
       "setToCurrentTime": "Atur ke Waktu Pemutaran Saat Ini",
       "nextTapLine": "Ketukan berikutnya untuk baris ini",
+      "tapBadge": "Ketuk berikutnya",
       "addLineBelow": "Tambahkan baris di bawah",
       "clickAgainDelete": "Klik lagi untuk menghapus",
       "tapModeTitle": "Ketuk Mode (J)",
@@ -946,7 +947,8 @@
         "earlierKey": "50 md lebih awal ([)",
         "laterKey": "50 md lebih lambat (])",
         "loopLine": "Putar berulang baris ini",
-        "clickAgainReset": "Klik lagi untuk mengatur ulang semua waktu"
+        "clickAgainReset": "Klik lagi untuk mengatur ulang semua waktu",
+        "resetAll": "Atur ulang semua"
       },
       "row": {
         "playFromHere": "Putar dari sini"
@@ -956,7 +958,7 @@
         "import": "Impor",
         "importTitle": "Impor file .txt atau .lrc",
         "savedAutomatically": "Tersimpan otomatis",
-        "savedWithSave": "Disimpan dengan “Simpan LRC”"
+        "savedWithSave": "Disimpan dengan “Simpan”"
       },
       "empty": {
         "title": "Belum ada lirik"

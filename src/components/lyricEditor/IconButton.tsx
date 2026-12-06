@@ -8,12 +8,14 @@ interface IconButtonProps {
     active?: boolean;
     danger?: boolean;
     size?: number;
+    /** Button height and minimum width in px. */
+    boxSize?: number;
     children?: React.ReactNode;
     'data-testid'?: string;
 }
 
 /** Rounded icon button with a tooltip, used across the Lyric Editor header, toolbar and rows. */
-const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, size = 16, children, ...rest }) => (
+const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, size = 16, boxSize = 30, children, ...rest }) => (
     <button
         type="button"
         title={title}
@@ -32,8 +34,8 @@ const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled,
             alignItems: 'center',
             justifyContent: 'center',
             gap: '4px',
-            minWidth: '30px',
-            height: '30px',
+            minWidth: `${boxSize}px`,
+            height: `${boxSize}px`,
             padding: children ? '0 8px' : 0,
             borderRadius: '8px',
             border: danger ? '1px solid #5a2a2a' : active ? '1px solid var(--accent-color)' : '1px solid transparent',

@@ -880,6 +880,7 @@
       "loadingLyrics": "กำลังโหลดเนื้อเพลง...",
       "setToCurrentTime": "ตั้งเป็นเวลาเล่นปัจจุบัน",
       "nextTapLine": "การแตะครั้งต่อไปจะมีผลกับบรรทัดนี้",
+      "tapBadge": "แตะถัดไป",
       "addLineBelow": "เพิ่มบรรทัดด้านล่าง",
       "clickAgainDelete": "คลิกอีกครั้งเพื่อลบ",
       "tapModeTitle": "แตะโหมด (J)",
@@ -946,7 +947,8 @@
         "earlierKey": "เร็วขึ้น 50 มิลลิวินาที ([)",
         "laterKey": "ช้าลง 50 มิลลิวินาที (])",
         "loopLine": "เล่นวนบรรทัดนี้",
-        "clickAgainReset": "คลิกอีกครั้งเพื่อรีเซ็ตเวลาทั้งหมด"
+        "clickAgainReset": "คลิกอีกครั้งเพื่อรีเซ็ตเวลาทั้งหมด",
+        "resetAll": "รีเซ็ตทั้งหมด"
       },
       "row": {
         "playFromHere": "เล่นจากตรงนี้"
@@ -956,7 +958,7 @@
         "import": "นำเข้า",
         "importTitle": "นำเข้าไฟล์ .txt หรือ .lrc",
         "savedAutomatically": "บันทึกอัตโนมัติ",
-        "savedWithSave": "บันทึกเมื่อกด “บันทึก LRC”"
+        "savedWithSave": "บันทึกเมื่อกด “บันทึก”"
       },
       "empty": {
         "title": "ยังไม่มีเนื้อเพลง"

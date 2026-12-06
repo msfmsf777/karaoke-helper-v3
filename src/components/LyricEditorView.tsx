@@ -39,7 +39,7 @@ import PasteIcon from '../assets/icons/paste.svg';
 import ImportIcon from '../assets/icons/file_import.svg';
 import SearchIcon from '../assets/icons/search.svg';
 import EditSongDialog from './EditSongDialog';
-import NoticeStrip from './lyricEditor/NoticeStrip';
+import NoticeBanner, { type EditorNotice } from './lyricEditor/NoticeBanner';
 import EditorHeader from './lyricEditor/EditorHeader';
 import LineToolbar from './lyricEditor/LineToolbar';
 import EditorBottomBar from './lyricEditor/EditorBottomBar';
@@ -103,6 +103,9 @@ const isTypingTarget = (target: EventTarget | null) =>
     target instanceof HTMLElement
     && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
+/** The line the next tap (J) will time: its border, text and badge use this yellow. */
+const TAP_TARGET_COLOR = '#f0c36b';
+
 const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     activeSongId,
     initialSongId,
@@ -132,8 +135,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [tapMode, setTapMode] = useState(true);
 
     // Short notices (saved, loaded, why a switch is held) show in the notice strip for 3 s.
-    const [noticeMessage, setNoticeMessage] = useState('');
-    const noticeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const [noticeMessage, setNoticeMessage] = useState<{ id: number; message: string } | null>(null);
+    const noticeIdRef = useRef(0);
+    const [orderNoticeDismissed, setOrderNoticeDismissed] = useState(false);
     // The right-side slot holds either the raw text pane or the lyrics search (search opened from the raw pane can go back).
     const [rawPaneOpen, setRawPaneOpen] = useState(false);
     const [showSearchPane, setShowSearchPane] = useState(false);
@@ -319,11 +323,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
     const showTempMessage = useCallback((msg: string) => {
-        if (noticeTimeoutRef.current) clearTimeout(noticeTimeoutRef.current);
-        setNoticeMessage(msg);
-        noticeTimeoutRef.current = setTimeout(() => {
-            setNoticeMessage('');
-        }, 3000);
+        // The banner hides info notices by itself after a few seconds.
+        noticeIdRef.current += 1;
+        setNoticeMessage({ id: noticeIdRef.current, message: msg });
     }, []);
 
     const refreshSongs = useCallback(async () => {
@@ -401,6 +403,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setTapIndex(firstUntimed === -1 ? nextLines.length : firstUntimed);
             setClickedIndex(null);
             outOfOrderWarnedRef.current = false;
+            setOrderNoticeDismissed(false);
             setRawTextDraft(nextLines.map((l) => l.text).join('\n'));
             setLastSavedRawText(nextLines.map((l) => l.text).join('\n'));
 
@@ -695,6 +698,17 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const sortByTime = useCallback(() => {
         editLines((prev) => sortLinesByTime(prev));
     }, [editLines]);
+    const editorNotice: EditorNotice | null = smartAlignStep > 0
+        ? null
+        : noticeMessage
+            ? { id: noticeMessage.id, message: noticeMessage.message }
+            : hasOutOfOrder && !orderNoticeDismissed
+                ? { id: 'out-of-order', message: t('lyrics.editor.timing.outOfOrder'), tone: 'warning', actionLabel: t('lyrics.editor.timing.sortByTime'), onAction: sortByTime }
+                : null;
+    const closeNotice = () => {
+        if (noticeMessage) setNoticeMessage(null);
+        else setOrderNoticeDismissed(true);
+    };
 
     // Loop line: while playing, jump back to the line's start when playback reaches the next timed line.
     const loopLine = loopLineId ? lines.find((l) => l.id === loopLineId) : undefined;
@@ -1346,7 +1360,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     {t('lyrics.editor.selectSong')}
                 </div>
             ) : (
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '15px', gap: '10px' }}>
+                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', padding: '15px', gap: '10px', position: 'relative' }}>
+                    {/* Floating notices over the header, left of its actions; they take no layout space. */}
+                    <div style={{ position: 'absolute', top: '14px', left: '15px', right: '320px', display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 900 }}>
+                        <NoticeBanner notice={editorNotice} onClose={closeNotice} />
+                    </div>
 
                     <EditorHeader
                         song={selectedSong}
@@ -1370,7 +1388,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         }}
                         rawTextOpen={rawPaneOpen}
                         saveState={savingLrc ? 'saving' : isDirtyInternal ? 'dirty' : 'clean'}
-                        saveLabel={lines.some((line) => line.timeSeconds !== null) ? t('lyrics.editor.saveLrc') : t('lyrics.editor.saveLyrics')}
+                        saveTitle={lines.some((line) => line.timeSeconds !== null) ? t('lyrics.editor.saveLrc') : t('lyrics.editor.saveLyrics')}
                         onSave={() => void handleSaveLrc()}
                     />
 
@@ -1387,6 +1405,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         <LineToolbar
                             focusIndex={focusIndex}
                             focusTimed={(lines[focusIndex]?.timeSeconds ?? null) !== null}
+                            lineText={lines[focusIndex]?.text ?? ''}
+                            onCommitText={(text) => {
+                                const line = lines[focusIndex];
+                                if (line) commitTextEdit(focusIndex, line.id, line.text, text);
+                            }}
                             disabled={loadingLyrics}
                             onNudge={(delta) => adjustLineTime(focusIndex, delta)}
                             onSetToNow={() => updateLineTime(focusIndex, currentTime)}
@@ -1408,16 +1431,6 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         />
                     )}
 
-                    {smartAlignStep === 0 && (noticeMessage ? (
-                        <NoticeStrip message={noticeMessage} />
-                    ) : hasOutOfOrder ? (
-                        <NoticeStrip
-                            tone="warning"
-                            message={t('lyrics.editor.timing.outOfOrder')}
-                            actionLabel={t('lyrics.editor.timing.sortByTime')}
-                            onAction={sortByTime}
-                        />
-                    ) : null)}
 
                     {/* Lyric Lines List */}
                     <div
@@ -1448,6 +1461,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 {lines.map((line, idx) => {
                                     const isCurrent = idx === currentLineIndex;
                                     const isNextTap = idx === tapIndex && tapMode;
+                                    const lyricColor = isNextTap ? TAP_TARGET_COLOR : isCurrent ? '#ffffff' : '#e4e4e7';
 
                                     // Smart Align Visibility Logic
                                     let isDimmed = false;
@@ -1609,13 +1623,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 }
                                             }}
                                             style={{
+                                                position: 'relative',
                                                 display: 'grid',
-                                                gridTemplateColumns: '96px 1fr',
-                                                gap: '12px',
-                                                padding: '6px 12px',
+                                                gridTemplateColumns: '28px 88px 1fr',
+                                                gap: '8px',
+                                                padding: '6px 12px 6px 6px',
                                                 borderRadius: '10px',
-                                                background: isCurrent ? '#1e1e1e' : '#151515',
-                                                border: isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
+                                                background: isNextTap ? 'rgba(240, 195, 107, 0.06)' : isCurrent ? '#1e1e1e' : '#151515',
+                                                border: isNextTap ? `1px solid ${TAP_TARGET_COLOR}` : isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
                                                 boxShadow: idx === focusIndex ? 'inset 3px 0 0 var(--accent-color)' : undefined,
                                                 cursor: (line.timeSeconds !== null && smartAlignStep === 0) ? 'pointer' : 'default',
                                                 opacity: isDimmed ? 0.2 : 1,
@@ -1623,18 +1638,48 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 transition: 'opacity 0.3s, background-color 0.25s, border-color 0.25s'
                                             }}
                                         >
-                                            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center', gap: '2px' }}>
+                                            {isNextTap && (
+                                                // Sits on the row's top border like a legend, so it takes no space.
+                                                <span
+                                                    data-testid="tap-cursor"
+                                                    title={t('lyrics.editor.nextTapLine')}
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '-9px',
+                                                        left: '40px',
+                                                        display: 'inline-flex',
+                                                        alignItems: 'center',
+                                                        gap: '5px',
+                                                        height: '17px',
+                                                        padding: '0 7px 0 3px',
+                                                        borderRadius: '9px',
+                                                        background: '#2a2312',
+                                                        border: `1px solid ${TAP_TARGET_COLOR}`,
+                                                        color: TAP_TARGET_COLOR,
+                                                        fontSize: '10px',
+                                                        fontWeight: 700,
+                                                        whiteSpace: 'nowrap',
+                                                        pointerEvents: 'none',
+                                                        zIndex: 1,
+                                                    }}
+                                                >
+                                                    <span style={{ minWidth: '12px', height: '12px', borderRadius: '3px', background: TAP_TARGET_COLOR, color: '#1a1a1a', fontSize: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>J</span>
+                                                    {t('lyrics.editor.tapBadge')}
+                                                </span>
+                                            )}
+                                            <div
+                                                data-testid="line-number"
+                                                style={{ alignSelf: 'center', textAlign: 'right', fontFamily: 'monospace', fontSize: '11px', color: idx === focusIndex ? 'var(--accent-color)' : '#5a5a5a', userSelect: 'none' }}
+                                            >
+                                                {idx + 1}
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center' }}>
                                                 <LineTimeBox
                                                     time={line.timeSeconds}
                                                     orderFlag={orderFlags[idx]}
                                                     duration={duration}
                                                     onCommit={(time) => updateLineTime(idx, time)}
                                                 />
-                                                {isNextTap && (
-                                                    <span data-testid="tap-cursor" title={t('lyrics.editor.nextTapLine')} style={{ color: '#f0c36b', fontSize: '10px', fontWeight: 700, paddingLeft: '6px' }}>
-                                                        ▶ J
-                                                    </span>
-                                                )}
                                             </div>
                                             <div
                                                 style={{
@@ -1845,7 +1890,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                                     fontSize: '19px',
                                                                                     fontWeight: 700,
                                                                                     lineHeight: 1.3,
-                                                                                    color: isCurrent ? '#ffffff' : '#e4e4e7',
+                                                                                    color: lyricColor,
                                                                                     whiteSpace: 'pre-wrap',
                                                                                 }}
                                                                             >
@@ -1861,7 +1906,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                         fontWeight: 700,
                                                                         lineHeight: 1.3,
                                                                         color: line.text
-                                                                            ? (isCurrent ? '#ffffff' : '#e4e4e7')
+                                                                            ? lyricColor
                                                                             : '#555555',
                                                                         whiteSpace: 'pre-wrap',
                                                                     }}

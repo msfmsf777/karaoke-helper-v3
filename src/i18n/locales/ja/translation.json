@@ -881,7 +881,7 @@
       "title": "歌詞エディター",
       "songList": "曲リスト",
       "selectSong": "左から曲を選択してください",
-      "resetAllTimes": "常にリセット",
+      "resetAllTimes": "すべての時間をリセット",
       "lyricsText": "歌詞テキスト",
       "saving": "保存中...",
       "saved": "保存されました",
@@ -890,6 +890,7 @@
       "loadingLyrics": "歌詞を読み込んでいます...",
       "setToCurrentTime": "現在の再生時間に設定",
       "nextTapLine": "次のタップはこの行に適用されます",
+      "tapBadge": "次のタップ",
       "addLineBelow": "以下に行を追加",
       "clickAgainDelete": "削除するにはもう一度クリックします",
       "tapModeTitle": "タップモード(J)",
@@ -963,7 +964,8 @@
         "earlierKey": "50 ms 早く ([)",
         "laterKey": "50 ms 遅く (])",
         "loopLine": "この行をループ再生",
-        "clickAgainReset": "もう一度クリックで全タイムをリセット"
+        "clickAgainReset": "もう一度クリックで全タイムをリセット",
+        "resetAll": "すべてリセット"
       },
       "row": {
         "playFromHere": "ここから再生"
@@ -973,7 +975,7 @@
         "import": "読み込み",
         "importTitle": ".txt または .lrc ファイルを読み込む",
         "savedAutomatically": "自動で保存されます",
-        "savedWithSave": "「LRC を保存」で保存されます"
+        "savedWithSave": "「保存」で保存されます"
       },
       "empty": {
         "title": "歌詞はまだありません"
