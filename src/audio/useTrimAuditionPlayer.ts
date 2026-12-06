@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { loadOutputDevicePreferences } from '../settings/devicePreferences';
 
-function toFileUrl(filePath: string): string {
+export function toFileUrl(filePath: string): string {
   if (filePath.startsWith('file://') || filePath.startsWith('http://') || filePath.startsWith('https://') || filePath.startsWith('blob:')) {
     return filePath;
   }

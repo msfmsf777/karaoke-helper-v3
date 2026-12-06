@@ -35,8 +35,14 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
 
+    // Effects key on the notice id: the parent builds a new notice object on every render.
+    const noticeKey = notice ? notice.id : null;
+    const latestNoticeRef = useRef(notice);
+    latestNoticeRef.current = notice;
+
     // Enter on a new notice; play the exit before unmounting when it goes away.
     useEffect(() => {
+        const notice = latestNoticeRef.current;
         if (notice) {
             setShown(notice);
             setPhase('enter');
@@ -46,17 +52,19 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
         setPhase('leaving');
         const timer = setTimeout(() => setShown(null), LEAVE_MS);
         return () => clearTimeout(timer);
-    }, [notice]);
+    }, [noticeKey]);
 
     const autoHide = Boolean(shown && !shown.onAction);
     useEffect(() => {
-        if (!autoHide || hovered || !notice) return;
+        if (!autoHide || hovered || noticeKey === null) return;
         const timer = setTimeout(() => onCloseRef.current(), AUTO_HIDE_MS);
         return () => clearTimeout(timer);
-    }, [autoHide, hovered, notice]);
+    }, [autoHide, hovered, noticeKey]);
 
     if (!shown) return null;
-    const warning = shown.tone === 'warning';
+    // Show the current notice's latest content (e.g. its action); keep the last one while it leaves.
+    const current = notice && notice.id === shown.id ? notice : shown;
+    const warning = current.tone === 'warning';
     return (
         <div
             role="status"
@@ -99,15 +107,15 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
             >
                 {warning ? '!' : <img src={InfoIcon} alt="" style={{ width: '14px', height: '14px' }} />}
             </span>
-            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={shown.message}>{shown.message}</span>
-            {shown.actionLabel && shown.onAction && (
+            <span style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={current.message}>{current.message}</span>
+            {current.actionLabel && current.onAction && (
                 <>
                     <button
                         type="button"
-                        onClick={shown.onAction}
+                        onClick={current.onAction}
                         style={{ flexShrink: 0, padding: '3px 10px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}
                     >
-                        {shown.actionLabel}
+                        {current.actionLabel}
                     </button>
                     <button
                         type="button"

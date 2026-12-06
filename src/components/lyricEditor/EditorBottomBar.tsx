@@ -5,6 +5,8 @@ import { formatPlayTime } from './timeInput';
 
 import TapModeIcon from '../../assets/icons/tap_mode.svg';
 import SmartAlignIcon from '../../assets/icons/SmartAlign.svg';
+import WaveformIcon from '../../assets/icons/waveform.svg';
+import IconButton from './IconButton';
 
 interface EditorBottomBarProps {
     currentTime: number;
@@ -18,6 +20,10 @@ interface EditorBottomBarProps {
     onStartSmartAlign: () => void;
     onConfirmSmartAlign: () => void;
     onCancelSmartAlign: () => void;
+    showWaveform: boolean;
+    onToggleWaveform: () => void;
+    /** Multi-select on: tapping and Smart Align are off. */
+    locked: boolean;
 }
 
 const bigButton: React.CSSProperties = {
@@ -35,7 +41,7 @@ const bigButton: React.CSSProperties = {
 
 /** Clock with milliseconds · centred Tap mode and Tap (J) · Smart Align at the right. */
 const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
-    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, onConfirmSmartAlign, onCancelSmartAlign,
+    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, onConfirmSmartAlign, onCancelSmartAlign, showWaveform, onToggleWaveform, locked,
 }) => {
     const { t } = useTranslation();
     return (
@@ -53,8 +59,11 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                 flexShrink: 0,
             }}
         >
-            <div data-testid="editor-clock" style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
-                {formatPlayTime(currentTime)}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                <div data-testid="editor-clock" style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
+                    {formatPlayTime(currentTime)}
+                </div>
+                <IconButton icon={WaveformIcon} size={18} boxSize={32} title={t('lyrics.editor.waveform.toggle')} onClick={onToggleWaveform} active={showWaveform} data-testid="waveform-toggle" />
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -63,10 +72,12 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                         <button
                             type="button"
                             onClick={onToggleTapMode}
+                            disabled={locked}
                             title={t('lyrics.editor.tapModeTitle')}
                             aria-pressed={tapMode}
                             style={{
-                                cursor: 'pointer',
+                                cursor: locked ? 'not-allowed' : 'pointer',
+                                opacity: locked ? 0.4 : 1,
                                 color: tapMode ? 'var(--accent-color)' : '#666',
                                 display: 'flex',
                                 flexDirection: 'column',
@@ -84,13 +95,13 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                         <button
                             type="button"
                             onClick={onTap}
-                            disabled={!tapMode || !canTap}
+                            disabled={locked || !tapMode || !canTap}
                             style={{
                                 ...bigButton,
-                                background: tapMode ? 'var(--accent-color)' : '#333',
-                                color: tapMode ? '#000' : '#888',
+                                background: tapMode && !locked ? 'var(--accent-color)' : '#333',
+                                color: tapMode && !locked ? '#000' : '#888',
                                 cursor: tapMode ? 'pointer' : 'not-allowed',
-                                opacity: tapMode ? 1 : 0.5,
+                                opacity: tapMode && !locked ? 1 : 0.5,
                             }}
                         >
                             <span>{t('lyrics.editor.tap')}</span>
@@ -113,7 +124,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                     <button
                         type="button"
                         onClick={onStartSmartAlign}
-                        disabled={!canSmartAlign}
+                        disabled={locked || !canSmartAlign}
                         title={t('lyrics.editor.smartAlign.tooltip')}
                         style={{
                             background: 'transparent',
@@ -122,8 +133,8 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                             padding: '2px 12px',
                             minWidth: '60px',
                             color: '#aaa',
-                            cursor: canSmartAlign ? 'pointer' : 'not-allowed',
-                            opacity: canSmartAlign ? 1 : 0.4,
+                            cursor: canSmartAlign && !locked ? 'pointer' : 'not-allowed',
+                            opacity: canSmartAlign && !locked ? 1 : 0.4,
                             display: 'flex',
                             flexDirection: 'column',
                             alignItems: 'center',

@@ -962,6 +962,28 @@
       },
       "empty": {
         "title": "아직 가사가 없습니다"
+      },
+      "waveform": {
+        "toggle": "파형 보이기/숨기기",
+        "hint": "클릭하면 이동합니다. 줄 표시를 끌면 그 줄의 시간이 바뀝니다.",
+        "loading": "파형 불러오는 중…",
+        "unavailable": "이 곡은 파형을 표시할 수 없습니다"
+      },
+      "multi": {
+        "title": "다중 선택",
+        "toggle": "여러 줄 선택",
+        "count": "{{count}}줄 선택됨",
+        "selectAll": "모두 선택",
+        "deselectAll": "선택 해제",
+        "done": "완료",
+        "doneTitle": "다중 선택 끝내기 (Esc)",
+        "selectAbove": "이 줄과 위의 모든 줄 선택",
+        "selectBelow": "이 줄과 아래의 모든 줄 선택",
+        "deleteSelected": "선택한 줄 삭제",
+        "clickAgainDelete": "한 번 더 클릭하면 선택한 줄을 삭제합니다",
+        "resetSelected": "선택 재설정",
+        "resetSelectedTitle": "선택한 줄의 시간 지우기",
+        "clickAgainReset": "한 번 더 클릭하면 선택한 시간을 지웁니다"
       }
     },
     "ruby": {

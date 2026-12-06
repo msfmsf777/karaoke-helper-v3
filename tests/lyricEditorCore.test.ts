@@ -11,6 +11,8 @@ import {
 import { applyTextByContent, dropRemovedOverrides } from '../src/components/lyricEditor/applyTextByContent';
 import { formatLineTime, formatPlayTime, parseTimeInput } from '../src/components/lyricEditor/timeInput';
 import { findOutOfOrder, sortLinesByTime } from '../src/components/lyricEditor/lineTiming';
+import { clearSelectedTimes, clickSelection, deleteSelected, moveSelectedTo, selectThrough, shiftSelected } from '../src/components/lyricEditor/lineSelection';
+import { computePeaks } from '../src/audio/waveformPeaks';
 
 const L = (id: string, text: string, timeSeconds: number | null = null) => ({ id, text, timeSeconds });
 const doc = (lines: EditorDoc['lines']): EditorDoc => ({ lines, overrides: { version: 1, lines: {} } });
@@ -129,5 +131,45 @@ describe('line timing', () => {
     it('sorts by time, moving untimed lines with the timed line above them', () => {
         const lines = [L('h', 'h', null), L('a', 'a', 5), L('a2', 'a2', null), L('b', 'b', 1), L('c', 'c', 5)];
         expect(sortLinesByTime(lines).map((l) => l.id)).toEqual(['h', 'b', 'a', 'a2', 'c']);
+    });
+});
+
+describe('multi-select', () => {
+    const lines = [L('a', 'a', 1), L('b', 'b', 2), L('c', 'c', null), L('d', 'd', 4)];
+    const ids = (s: Set<string>) => [...s].sort();
+
+    it('toggles on click and adds a range on Shift+click', () => {
+        let s = clickSelection(lines, new Set(), null, 'b', false);
+        expect(ids(s)).toEqual(['b']);
+        s = clickSelection(lines, s, 'b', 'd', true);
+        expect(ids(s)).toEqual(['b', 'c', 'd']);
+        expect(ids(clickSelection(lines, s, 'd', 'c', false))).toEqual(['b', 'd']);
+    });
+
+    it('selects all above or below a line', () => {
+        expect(ids(selectThrough(lines, new Set(), 1, 'above'))).toEqual(['a', 'b']);
+        expect(ids(selectThrough(lines, new Set(['a']), 2, 'below'))).toEqual(['a', 'c', 'd']);
+    });
+
+    it('shifts and moves selected timed lines together, keeping spacing', () => {
+        const sel = new Set(['b', 'c', 'd']);
+        expect(shiftSelected(lines, sel, -0.05).map((l) => l.timeSeconds)).toEqual([1, 1.95, null, 3.95]);
+        expect(moveSelectedTo(lines, sel, 10).map((l) => l.timeSeconds)).toEqual([1, 10, null, 12]);
+        expect(moveSelectedTo(lines, new Set(['c']), 3).map((l) => l.timeSeconds)).toEqual([1, 2, 3, 4]);
+        expect(shiftSelected(lines, new Set(['a']), -5)[0].timeSeconds).toBe(0);
+    });
+
+    it('clears times or deletes only the selected lines', () => {
+        const sel = new Set(['a', 'd']);
+        expect(clearSelectedTimes(lines, sel).map((l) => l.timeSeconds)).toEqual([null, 2, null, null]);
+        expect(deleteSelected(lines, sel).map((l) => l.id)).toEqual(['b', 'c']);
+    });
+});
+
+describe('waveform peaks', () => {
+    it('takes the loudest sample per bucket and normalises to 1', () => {
+        const samples = new Float32Array([0, 0.2, 0, -0.4, 0, 0.1, 0, 0]);
+        expect(computePeaks(samples, 4, 1)).toEqual([0.5, 1, 0.25, 0]);
+        expect(computePeaks(new Float32Array(0), 4)).toEqual([]);
     });
 });

@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { computePeaks, decodeMono16k } from '../audio/waveformPeaks';
 
 interface WaveformTrimTrackProps {
   audioUrl: string | null;
@@ -45,42 +46,9 @@ export const WaveformTrimTrack: React.FC<WaveformTrimTrackProps> = ({
 
     const extractPeaks = async () => {
       try {
-        const response = await fetch(audioUrl);
-        const arrayBuffer = await response.arrayBuffer();
+        const samples = await decodeMono16k(audioUrl);
         if (cancelled) return;
-
-        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        const audioCtx = new AudioContextClass({ sampleRate: 16000 });
-        const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
-        if (cancelled) {
-          audioCtx.close();
-          return;
-        }
-
-        const channelData = audioBuffer.getChannelData(0);
-        const sampleCount = 240; // Number of vertical bars
-        const step = Math.floor(channelData.length / sampleCount);
-        const extracted: number[] = [];
-
-        for (let i = 0; i < sampleCount; i++) {
-          let max = 0;
-          const start = i * step;
-          const end = Math.min(start + step, channelData.length);
-          for (let j = start; j < end; j += 4) {
-            const val = Math.abs(channelData[j]);
-            if (val > max) max = val;
-          }
-          extracted.push(max);
-        }
-
-        // Normalize peaks
-        const maxPeak = Math.max(...extracted, 0.01);
-        const normalized = extracted.map(p => Math.min(1, p / maxPeak));
-
-        if (!cancelled) {
-          setPeaks(normalized);
-        }
-        audioCtx.close();
+        setPeaks(computePeaks(samples, 240)); // Number of vertical bars
       } catch (err) {
         console.warn('[WaveformTrimTrack] Failed to extract peaks', err);
         // Fallback default peak curve

@@ -10,6 +10,8 @@ import EditIcon from '../../assets/icons/edit.svg';
 import AddIcon from '../../assets/icons/add.svg';
 import DeleteIcon from '../../assets/icons/delete.svg';
 import ResetIcon from '../../assets/icons/reset_times.svg';
+import SelectAboveIcon from '../../assets/icons/select_above.svg';
+import SelectBelowIcon from '../../assets/icons/select_below.svg';
 
 interface LineTimeBoxProps {
     time: number | null;
@@ -85,6 +87,26 @@ export const RowActions: React.FC<RowActionsProps> = ({
             <IconButton icon={DeleteIcon} size={15} title={deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete')} onClick={onDelete} danger={deleteArmed}>
                 {deleteArmed ? `${t('common.confirm')}?` : null}
             </IconButton>
+        </div>
+    );
+};
+
+interface SelectActionsProps {
+    visible: boolean;
+    onSelectAbove: () => void;
+    onSelectBelow: () => void;
+}
+
+/** A row's hover icons in multi-select: add every line above or below (including this one) to the selection. */
+export const SelectActions: React.FC<SelectActionsProps> = ({ visible, onSelectAbove, onSelectBelow }) => {
+    const { t } = useTranslation();
+    return (
+        <div
+            data-testid="row-select-actions"
+            style={{ display: 'flex', alignItems: 'center', gap: '2px', flexShrink: 0, opacity: visible ? 1 : 0, pointerEvents: visible ? 'auto' : 'none', transition: 'opacity 0.15s' }}
+        >
+            <IconButton icon={SelectAboveIcon} title={t('lyrics.editor.multi.selectAbove')} onClick={onSelectAbove} />
+            <IconButton icon={SelectBelowIcon} title={t('lyrics.editor.multi.selectBelow')} onClick={onSelectBelow} />
         </div>
     );
 };

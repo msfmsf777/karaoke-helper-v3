@@ -17,6 +17,10 @@ Tabler Icons is under the MIT License, Copyright (c) 2020-2024 Paweł Kuna.
 | `paste.svg` | clipboard |
 | `file_import.svg` | file-import |
 | `arrow_left.svg` | arrow-left |
+| `multi_select.svg` | list-check |
+| `select_above.svg` | arrow-bar-to-up |
+| `select_below.svg` | arrow-bar-to-down |
+| `waveform.svg` | wave-sine |
 
 ## MIT License
 

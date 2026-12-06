@@ -979,6 +979,28 @@
       },
       "empty": {
         "title": "歌詞はまだありません"
+      },
+      "waveform": {
+        "toggle": "波形の表示／非表示",
+        "hint": "クリックで移動。行マーカーをドラッグするとその行の時間を変更します。",
+        "loading": "波形を読み込み中…",
+        "unavailable": "この曲の波形は表示できません"
+      },
+      "multi": {
+        "title": "複数選択",
+        "toggle": "行を複数選択",
+        "count": "{{count}} 行を選択中",
+        "selectAll": "すべて選択",
+        "deselectAll": "選択を解除",
+        "done": "完了",
+        "doneTitle": "複数選択を終了 (Esc)",
+        "selectAbove": "この行と上の行をすべて選択",
+        "selectBelow": "この行と下の行をすべて選択",
+        "deleteSelected": "選択した行を削除",
+        "clickAgainDelete": "もう一度クリックで選択した行を削除",
+        "resetSelected": "選択をリセット",
+        "resetSelectedTitle": "選択した行の時間を消去",
+        "clickAgainReset": "もう一度クリックで選択した時間を消去"
       }
     },
     "ruby": {

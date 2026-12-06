@@ -979,6 +979,28 @@
       },
       "empty": {
         "title": "No lyrics yet"
+      },
+      "waveform": {
+        "toggle": "Show or hide the waveform",
+        "hint": "Click to seek. Drag a line marker to change that line's time.",
+        "loading": "Loading waveform…",
+        "unavailable": "Waveform not available for this song"
+      },
+      "multi": {
+        "title": "Multi-select",
+        "toggle": "Multi-select lines",
+        "count": "{{count}} selected",
+        "selectAll": "Select all",
+        "deselectAll": "Deselect all",
+        "done": "Done",
+        "doneTitle": "Leave multi-select (Esc)",
+        "selectAbove": "Select this line and all above",
+        "selectBelow": "Select this line and all below",
+        "deleteSelected": "Delete the selected lines",
+        "clickAgainDelete": "Click again to delete the selected lines",
+        "resetSelected": "Reset selected",
+        "resetSelectedTitle": "Clear the times of the selected lines",
+        "clickAgainReset": "Click again to clear the selected times"
       }
     },
     "ruby": {

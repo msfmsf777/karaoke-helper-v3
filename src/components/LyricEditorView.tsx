@@ -45,7 +45,10 @@ import LineToolbar from './lyricEditor/LineToolbar';
 import EditorBottomBar from './lyricEditor/EditorBottomBar';
 import RawTextPane from './lyricEditor/RawTextPane';
 import IconButton from './lyricEditor/IconButton';
-import { LineTimeBox, RowActions } from './lyricEditor/LyricLineRow';
+import { LineTimeBox, RowActions, SelectActions } from './lyricEditor/LyricLineRow';
+import WaveformStrip from './lyricEditor/WaveformStrip';
+import MultiSelectBadge from './lyricEditor/MultiSelectBadge';
+import { clearSelectedTimes, clickSelection, deleteSelected, moveSelectedTo, selectThrough, shiftSelected } from './lyricEditor/lineSelection';
 import { useEditHistory, type EditorDoc } from './lyricEditor/editHistory';
 import { applyTextByContent, dropRemovedOverrides } from './lyricEditor/applyTextByContent';
 import { formatLineTime } from './lyricEditor/timeInput';
@@ -102,6 +105,12 @@ const newLineId = () => `line-${Date.now()}-${lineIdCounter++}`;
 const isTypingTarget = (target: EventTarget | null) =>
     target instanceof HTMLElement
     && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
+
+/** deleteConfirmLineId value while "delete the selected lines" waits for its second click. */
+const SELECTION_DELETE_ID = '__selection__';
+
+/** Waveform shown or hidden, remembered for this app session. */
+let waveformShownThisSession = true;
 
 /** The line the next tap (J) will time: its border, text and badge use this yellow. */
 const TAP_TARGET_COLOR = '#f0c36b';
@@ -212,6 +221,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         });
     }, [commit]);
     const [clickedIndex, setClickedIndex] = useState<number | null>(null);
+    // Multi-select: rows toggle in and out of the selection; toolbar actions apply to all selected lines.
+    const [multiSelect, setMultiSelect] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+    const selectAnchorRef = useRef<string | null>(null);
+    const [showWaveform, setShowWaveform] = useState(waveformShownThisSession);
     const outOfOrderWarnedRef = useRef(false);
 
     // Dirty Check Effect
@@ -404,6 +418,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setClickedIndex(null);
             outOfOrderWarnedRef.current = false;
             setOrderNoticeDismissed(false);
+            setMultiSelect(false);
+            setSelectedIds(new Set());
             setRawTextDraft(nextLines.map((l) => l.text).join('\n'));
             setLastSavedRawText(nextLines.map((l) => l.text).join('\n'));
 
@@ -652,6 +668,27 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         scrollToLine(changed);
     }, [undo, redo, tapMode, scrollToLine]);
 
+    const toggleMultiSelect = useCallback(() => {
+        if (multiSelect) {
+            setMultiSelect(false);
+            setSelectedIds(new Set());
+            return;
+        }
+        // Selecting is a paused activity; start with the focused line selected.
+        if (isPlaying) onPlayPause();
+        const focused = lines[focusIndex];
+        setSelectedIds(new Set(focused ? [focused.id] : []));
+        selectAnchorRef.current = focused?.id ?? null;
+        setMultiSelect(true);
+    }, [multiSelect, isPlaying, onPlayPause, lines, focusIndex]);
+
+    const selectRow = useCallback((idx: number, shift: boolean) => {
+        const line = lines[idx];
+        if (!line) return;
+        setSelectedIds((prev) => clickSelection(lines, prev, selectAnchorRef.current, line.id, shift));
+        if (!shift) selectAnchorRef.current = line.id;
+    }, [lines]);
+
     // Editor keys. Inactive while typing, during Smart Align or a prompt, and for keys bound as app hotkeys.
     const { hotkeys } = useUserData();
     const editorKeysBlocked = smartAlignStep > 0 || Boolean(pendingView || pendingSongId || pendingContinue) || showEditSongDialog;
@@ -669,8 +706,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             }
             if (ctrl || event.altKey) return;
             switch (event.code) {
+                case 'Escape':
+                    if (!multiSelect) return;
+                    event.preventDefault();
+                    toggleMultiSelect();
+                    return;
                 case 'KeyJ':
-                    if (!tapMode) return;
+                    if (!tapMode || multiSelect) return;
                     event.preventDefault();
                     handleTap();
                     return;
@@ -683,15 +725,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                 case 'BracketRight': {
                     if (focusIndex < 0) return;
                     event.preventDefault();
-                    const step = event.shiftKey ? 0.01 : 0.05;
-                    adjustLineTime(focusIndex, event.code === 'BracketLeft' ? -step : step);
+                    const step = (event.shiftKey ? 0.01 : 0.05) * (event.code === 'BracketLeft' ? -1 : 1);
+                    if (multiSelect) editLines((prev) => shiftSelected(prev, selectedIds, step), 'nudge:selection');
+                    else adjustLineTime(focusIndex, step);
                     return;
                 }
             }
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime]);
+    }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime, multiSelect, toggleMultiSelect, editLines, selectedIds]);
 
     const orderFlags = useMemo(() => findOutOfOrder(lines), [lines]);
     const hasOutOfOrder = orderFlags.some(Boolean);
@@ -758,6 +801,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             return;
         }
         setResetArmed(false);
+        if (multiSelect) {
+            editLines((prev) => clearSelectedTimes(prev, selectedIds));
+            return;
+        }
         if (isPlaying) {
             onPlayPause();
         }
@@ -765,7 +812,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         editLines((prev) => prev.map((line) => ({ ...line, timeSeconds: null })));
         setTapIndex(0);
         showTempMessage(t('lyrics.editor.messages.timesReset'));
-    }, [resetArmed, isPlaying, onPlayPause, onSeek, showTempMessage, t, editLines]);
+    }, [resetArmed, multiSelect, selectedIds, isPlaying, onPlayPause, onSeek, showTempMessage, t, editLines]);
 
 
     const handleSaveRawLyrics = useCallback(async (isAuto = false) => {
@@ -1005,6 +1052,22 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         setDeleteConfirmLineId(line.id);
         deleteConfirmTimeoutRef.current = setTimeout(() => setDeleteConfirmLineId(null), 3000);
     }, [lines, deleteConfirmLineId, handleDeleteLine]);
+
+    // Delete selected asks for a second click within 3 s; lines and their unused overrides go in one undo step.
+    const armOrDeleteSelected = useCallback(() => {
+        if (deleteConfirmTimeoutRef.current) clearTimeout(deleteConfirmTimeoutRef.current);
+        if (deleteConfirmLineId === SELECTION_DELETE_ID) {
+            setDeleteConfirmLineId(null);
+            commit((d) => {
+                const next = deleteSelected(d.lines, selectedIds);
+                return { lines: next, overrides: dropRemovedOverrides(d.overrides, d.lines, next) };
+            });
+            setSelectedIds(new Set());
+            return;
+        }
+        setDeleteConfirmLineId(SELECTION_DELETE_ID);
+        deleteConfirmTimeoutRef.current = setTimeout(() => setDeleteConfirmLineId(null), 3000);
+    }, [deleteConfirmLineId, commit, selectedIds]);
 
     const handleSaveLrc = useCallback(async () => {
         if (!selectedSongId || !selectedSong || savingLrc) return false;
@@ -1404,15 +1467,21 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     ) : (
                         <LineToolbar
                             focusIndex={focusIndex}
-                            focusTimed={(lines[focusIndex]?.timeSeconds ?? null) !== null}
+                            focusTimed={multiSelect
+                                ? lines.some((l) => selectedIds.has(l.id) && l.timeSeconds !== null)
+                                : (lines[focusIndex]?.timeSeconds ?? null) !== null}
                             lineText={lines[focusIndex]?.text ?? ''}
                             onCommitText={(text) => {
                                 const line = lines[focusIndex];
                                 if (line) commitTextEdit(focusIndex, line.id, line.text, text);
                             }}
                             disabled={loadingLyrics}
-                            onNudge={(delta) => adjustLineTime(focusIndex, delta)}
-                            onSetToNow={() => updateLineTime(focusIndex, currentTime)}
+                            onNudge={(delta) => (multiSelect
+                                ? editLines((prev) => shiftSelected(prev, selectedIds, delta), 'nudge:selection')
+                                : adjustLineTime(focusIndex, delta))}
+                            onSetToNow={() => (multiSelect
+                                ? editLines((prev) => moveSelectedTo(prev, selectedIds, currentTime))
+                                : updateLineTime(focusIndex, currentTime))}
                             looping={Boolean(loopLineId) && loopLineId === lines[focusIndex]?.id}
                             onToggleLoop={toggleLoop}
                             onEditText={() => startTextEdit(focusIndex)}
@@ -1421,13 +1490,18 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 setClickedIndex(focusIndex + 1);
                                 if (tapMode) setTapIndex(focusIndex + 1);
                             }}
-                            deleteArmed={Boolean(lines[focusIndex]) && deleteConfirmLineId === lines[focusIndex]?.id}
-                            onDelete={() => armOrDeleteLine(focusIndex)}
+                            deleteArmed={multiSelect
+                                ? deleteConfirmLineId === SELECTION_DELETE_ID
+                                : Boolean(lines[focusIndex]) && deleteConfirmLineId === lines[focusIndex]?.id}
+                            onDelete={() => (multiSelect ? armOrDeleteSelected() : armOrDeleteLine(focusIndex))}
                             pronunciationGlyph={detectedLang === 'ja' ? 'あ' : detectedLang === 'zh' ? '拼' : detectedLang === 'ko' ? '가' : null}
                             showPronunciation={showPronunciation}
                             onTogglePronunciation={() => setShowPronunciation((prev) => !prev)}
                             resetArmed={resetArmed}
                             onResetAll={handleResetAlignment}
+                            multiSelect={multiSelect}
+                            selectedCount={lines.filter((l) => selectedIds.has(l.id)).length}
+                            onToggleMultiSelect={toggleMultiSelect}
                         />
                     )}
 
@@ -1460,7 +1534,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                                 {lines.map((line, idx) => {
                                     const isCurrent = idx === currentLineIndex;
-                                    const isNextTap = idx === tapIndex && tapMode;
+                                    const isNextTap = idx === tapIndex && tapMode && !multiSelect;
+                                    const isSelected = multiSelect && selectedIds.has(line.id);
                                     const lyricColor = isNextTap ? TAP_TARGET_COLOR : isCurrent ? '#ffffff' : '#e4e4e7';
 
                                     // Smart Align Visibility Logic
@@ -1615,6 +1690,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 if (smartAlignStep > 0) return; // Disable seek click in smart align
                                                 const target = e.target as HTMLElement;
                                                 if (target.closest('input, button, [data-no-seek="true"]')) return;
+                                                if (multiSelect) {
+                                                    selectRow(idx, e.shiftKey);
+                                                    return;
+                                                }
                                                 // A click focuses the line and, in tap mode, moves the tap cursor here.
                                                 setClickedIndex(idx);
                                                 if (tapMode) setTapIndex(idx);
@@ -1629,8 +1708,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 gap: '8px',
                                                 padding: '6px 12px 6px 6px',
                                                 borderRadius: '10px',
-                                                background: isNextTap ? 'rgba(240, 195, 107, 0.06)' : isCurrent ? '#1e1e1e' : '#151515',
-                                                border: isNextTap ? `1px solid ${TAP_TARGET_COLOR}` : isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
+                                                background: isSelected ? 'rgba(var(--accent-color-rgb), 0.10)' : isNextTap ? 'rgba(240, 195, 107, 0.06)' : isCurrent ? '#1e1e1e' : '#151515',
+                                                border: isSelected ? '1px solid rgba(var(--accent-color-rgb), 0.6)' : isNextTap ? `1px solid ${TAP_TARGET_COLOR}` : isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
+                                                userSelect: multiSelect ? 'none' : undefined,
                                                 boxShadow: idx === focusIndex ? 'inset 3px 0 0 var(--accent-color)' : undefined,
                                                 cursor: (line.timeSeconds !== null && smartAlignStep === 0) ? 'pointer' : 'default',
                                                 opacity: isDimmed ? 0.2 : 1,
@@ -1671,7 +1751,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 data-testid="line-number"
                                                 style={{ alignSelf: 'center', textAlign: 'right', fontFamily: 'monospace', fontSize: '11px', color: idx === focusIndex ? 'var(--accent-color)' : '#5a5a5a', userSelect: 'none' }}
                                             >
-                                                {idx + 1}
+                                                {isSelected ? '✓' : idx + 1}
                                             </div>
                                             <div style={{ display: 'flex', alignItems: 'center' }}>
                                                 <LineTimeBox
@@ -1744,6 +1824,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                         <div
                                                             onDoubleClick={(e) => {
                                                                 e.stopPropagation();
+                                                                if (multiSelect) return;
                                                                 setEditingTarget({
                                                                     kind: 'text',
                                                                     lineIdx: idx,
@@ -2007,6 +2088,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     )}
                                                 </div>
 
+                                                {multiSelect ? (
+                                                    <SelectActions
+                                                        visible={hoveredLineIndex === idx}
+                                                        onSelectAbove={() => setSelectedIds((prev) => selectThrough(lines, prev, idx, 'above'))}
+                                                        onSelectBelow={() => setSelectedIds((prev) => selectThrough(lines, prev, idx, 'below'))}
+                                                    />
+                                                ) : (
                                                 <RowActions
                                                     visible={hoveredLineIndex === idx}
                                                     timed={line.timeSeconds !== null}
@@ -2019,6 +2107,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     onDelete={() => armOrDeleteLine(idx)}
                                                     onResetReadings={() => resetLinePronunciationOverride(idx)}
                                                 />
+                                                )}
                                             </div>
                                         </div>
                                     );
@@ -2027,6 +2116,31 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         )}
                     </div>
 
+                    {showWaveform && !multiSelect && smartAlignStep === 0 && selectedSongId && !isEmptySong && (
+                        <WaveformStrip
+                            songId={selectedSongId}
+                            trimStart={selectedSong.trimStart ?? 0}
+                            trimEnd={selectedSong.trimEnd}
+                            currentTime={currentTime}
+                            lines={lines}
+                            focusIndex={focusIndex}
+                            onSeek={onSeek}
+                            onSetLineTime={(index, time) => updateLineTime(index, time)}
+                        />
+                    )}
+
+                    <div style={{ position: 'relative', flexShrink: 0 }}>
+                    {multiSelect && (
+                        <div style={{ position: 'absolute', bottom: 'calc(100% + 12px)', left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 900 }}>
+                            <MultiSelectBadge
+                                count={lines.filter((l) => selectedIds.has(l.id)).length}
+                                total={lines.length}
+                                onSelectAll={() => setSelectedIds(new Set(lines.map((l) => l.id)))}
+                                onDeselectAll={() => setSelectedIds(new Set())}
+                                onDone={toggleMultiSelect}
+                            />
+                        </div>
+                    )}
                     <EditorBottomBar
                         currentTime={currentTime}
                         tapMode={tapMode}
@@ -2038,7 +2152,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         onStartSmartAlign={startSmartAlign}
                         onConfirmSmartAlign={smartAlignStep === 1 ? confirmSmartAlignStep1 : confirmSmartAlignStep2}
                         onCancelSmartAlign={cancelSmartAlign}
+                        showWaveform={showWaveform}
+                        onToggleWaveform={() => {
+                            waveformShownThisSession = !showWaveform;
+                            setShowWaveform(!showWaveform);
+                        }}
+                        locked={multiSelect}
                     />
+                    </div>
 
                     {errorMessage && <div style={{ color: '#ff8b8b', fontSize: '13px' }}>{errorMessage}</div>}
                 </div>

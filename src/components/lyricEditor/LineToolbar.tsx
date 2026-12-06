@@ -8,6 +8,7 @@ import EditIcon from '../../assets/icons/edit.svg';
 import AddIcon from '../../assets/icons/add.svg';
 import DeleteIcon from '../../assets/icons/delete.svg';
 import ResetIcon from '../../assets/icons/reset_times.svg';
+import MultiSelectIcon from '../../assets/icons/multi_select.svg';
 
 interface LineToolbarProps {
     /** Focused line index, or -1 when there is none. */
@@ -31,6 +32,10 @@ interface LineToolbarProps {
     onTogglePronunciation: () => void;
     resetArmed: boolean;
     onResetAll: () => void;
+    /** Multi-select: ±50, Set to now, Delete and Reset act on the selected lines; Loop, Edit and Add below are off. */
+    multiSelect: boolean;
+    selectedCount: number;
+    onToggleMultiSelect: () => void;
 }
 
 const textButton: React.CSSProperties = {
@@ -49,10 +54,10 @@ const textButton: React.CSSProperties = {
 /** Sticky toolbar acting on the focused line, plus song-wide pronunciation and Reset all. */
 const LineToolbar: React.FC<LineToolbarProps> = ({
     focusIndex, focusTimed, lineText, onCommitText, disabled, onNudge, onSetToNow, looping, onToggleLoop, onEditText, onAddBelow, deleteArmed, onDelete,
-    pronunciationGlyph, showPronunciation, onTogglePronunciation, resetArmed, onResetAll,
+    pronunciationGlyph, showPronunciation, onTogglePronunciation, resetArmed, onResetAll, multiSelect, selectedCount, onToggleMultiSelect,
 }) => {
     const { t } = useTranslation();
-    const noLine = disabled || focusIndex < 0;
+    const noLine = disabled || (multiSelect ? selectedCount === 0 : focusIndex < 0);
     const [editing, setEditing] = useState(false);
     const finishEdit = (value: string | null) => {
         setEditing(false);
@@ -73,13 +78,18 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
             }}
         >
             <span
-                title={t('lyrics.editor.toolbar.focusedLine')}
+                data-testid="toolbar-chip"
+                title={multiSelect ? t('lyrics.editor.multi.count', { count: selectedCount }) : t('lyrics.editor.toolbar.focusedLine')}
                 style={{ minWidth: '36px', padding: '3px 8px', borderRadius: '6px', background: '#222', color: 'var(--accent-color)', fontSize: '12px', fontWeight: 700, textAlign: 'center' }}
             >
-                {focusIndex >= 0 ? `#${focusIndex + 1}` : '#–'}
+                {multiSelect ? `✓ ${selectedCount}` : focusIndex >= 0 ? `#${focusIndex + 1}` : '#–'}
             </span>
             <div style={{ flex: 1, minWidth: 0, margin: '0 6px' }}>
-                {editing && !noLine ? (
+                {multiSelect ? (
+                    <span style={{ display: 'block', padding: '0 8px', color: '#aaa', fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {t('lyrics.editor.multi.count', { count: selectedCount })}
+                    </span>
+                ) : editing && !noLine ? (
                     <input
                         autoFocus
                         defaultValue={lineText}
@@ -126,14 +136,18 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
             <button type="button" title={t('lyrics.editor.toolbar.earlierKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(-0.05)} className="lyric-editor-text-button" style={{ ...textButton, opacity: noLine || !focusTimed ? 0.35 : 1 }}>−50</button>
             <button type="button" title={t('lyrics.editor.toolbar.laterKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(0.05)} className="lyric-editor-text-button" style={{ ...textButton, opacity: noLine || !focusTimed ? 0.35 : 1 }}>+50</button>
             <IconButton icon={SetToNowIcon} title={t('lyrics.editor.setToCurrentTime')} onClick={onSetToNow} disabled={noLine} />
-            <IconButton icon={LoopIcon} title={t('lyrics.editor.toolbar.loopLine')} onClick={onToggleLoop} disabled={noLine || !focusTimed} active={looping} />
-            <IconButton icon={EditIcon} size={15} title={t('lyrics.editor.editLineText')} onClick={onEditText} disabled={noLine} />
-            <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} disabled={noLine} />
-            <IconButton icon={DeleteIcon} title={deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete')} onClick={onDelete} disabled={noLine} danger={deleteArmed}>
+            <IconButton icon={LoopIcon} title={t('lyrics.editor.toolbar.loopLine')} onClick={onToggleLoop} disabled={multiSelect || noLine || !focusTimed} active={looping} />
+            <IconButton icon={EditIcon} size={15} title={t('lyrics.editor.editLineText')} onClick={onEditText} disabled={multiSelect || noLine} />
+            <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} disabled={multiSelect || noLine} />
+            <IconButton icon={DeleteIcon} title={multiSelect
+                ? (deleteArmed ? t('lyrics.editor.multi.clickAgainDelete') : t('lyrics.editor.multi.deleteSelected'))
+                : (deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete'))} onClick={onDelete} disabled={noLine} danger={deleteArmed}>
                 {deleteArmed ? `${t('common.confirm')}?` : null}
             </IconButton>
 
             <div style={{ width: '1px', height: '20px', background: '#2a2a2a', margin: '0 6px' }} />
+
+            <IconButton icon={MultiSelectIcon} size={17} title={t('lyrics.editor.multi.toggle')} onClick={onToggleMultiSelect} disabled={disabled} active={multiSelect} data-testid="toolbar-multi-select" />
 
             {pronunciationGlyph && (
                 <button
@@ -161,9 +175,11 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
             <button
                 type="button"
                 data-testid="toolbar-reset-all"
-                title={resetArmed ? t('lyrics.editor.toolbar.clickAgainReset') : t('lyrics.editor.resetAllTimes')}
+                title={multiSelect
+                    ? (resetArmed ? t('lyrics.editor.multi.clickAgainReset') : t('lyrics.editor.multi.resetSelectedTitle'))
+                    : (resetArmed ? t('lyrics.editor.toolbar.clickAgainReset') : t('lyrics.editor.resetAllTimes'))}
                 onClick={onResetAll}
-                disabled={disabled}
+                disabled={multiSelect ? noLine : disabled}
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -175,8 +191,8 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     border: '1px solid #6a3030',
                     background: resetArmed ? '#3a1a1a' : 'transparent',
                     color: '#ff6b6b',
-                    cursor: disabled ? 'not-allowed' : 'pointer',
-                    opacity: disabled ? 0.35 : 1,
+                    cursor: (multiSelect ? noLine : disabled) ? 'not-allowed' : 'pointer',
+                    opacity: (multiSelect ? noLine : disabled) ? 0.35 : 1,
                     fontSize: '12px',
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
@@ -184,7 +200,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                 }}
             >
                 <span aria-hidden="true" style={{ width: '14px', height: '14px', background: 'currentColor', WebkitMask: `url(${JSON.stringify(ResetIcon)}) center / contain no-repeat`, mask: `url(${JSON.stringify(ResetIcon)}) center / contain no-repeat` }} />
-                {resetArmed ? `${t('common.confirm')}?` : t('lyrics.editor.toolbar.resetAll')}
+                {resetArmed ? `${t('common.confirm')}?` : multiSelect ? t('lyrics.editor.multi.resetSelected') : t('lyrics.editor.toolbar.resetAll')}
             </button>
         </div>
     );

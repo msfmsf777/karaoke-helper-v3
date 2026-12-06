@@ -979,6 +979,28 @@
       },
       "empty": {
         "title": "還沒有歌詞"
+      },
+      "waveform": {
+        "toggle": "顯示或隱藏波形",
+        "hint": "點擊跳轉。拖曳行標記可更改該行的時間。",
+        "loading": "正在載入波形…",
+        "unavailable": "這首歌無法顯示波形"
+      },
+      "multi": {
+        "title": "多選",
+        "toggle": "多選行",
+        "count": "已選 {{count}} 行",
+        "selectAll": "全選",
+        "deselectAll": "取消全選",
+        "done": "完成",
+        "doneTitle": "結束多選 (Esc)",
+        "selectAbove": "選取此行及以上所有行",
+        "selectBelow": "選取此行及以下所有行",
+        "deleteSelected": "刪除所選行",
+        "clickAgainDelete": "再點一次刪除所選行",
+        "resetSelected": "重設所選",
+        "resetSelectedTitle": "清除所選行的時間",
+        "clickAgainReset": "再點一次清除所選時間"
       }
     },
     "ruby": {

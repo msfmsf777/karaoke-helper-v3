@@ -962,6 +962,28 @@
       },
       "empty": {
         "title": "Belum ada lirik"
+      },
+      "waveform": {
+        "toggle": "Tampilkan atau sembunyikan gelombang suara",
+        "hint": "Klik untuk melompat. Seret penanda baris untuk mengubah waktu baris itu.",
+        "loading": "Memuat gelombang suara…",
+        "unavailable": "Gelombang suara tidak tersedia untuk lagu ini"
+      },
+      "multi": {
+        "title": "Pilih banyak",
+        "toggle": "Pilih beberapa baris",
+        "count": "{{count}} dipilih",
+        "selectAll": "Pilih semua",
+        "deselectAll": "Batalkan semua",
+        "done": "Selesai",
+        "doneTitle": "Keluar dari pilih banyak (Esc)",
+        "selectAbove": "Pilih baris ini dan semua di atasnya",
+        "selectBelow": "Pilih baris ini dan semua di bawahnya",
+        "deleteSelected": "Hapus baris yang dipilih",
+        "clickAgainDelete": "Klik lagi untuk menghapus baris yang dipilih",
+        "resetSelected": "Atur ulang pilihan",
+        "resetSelectedTitle": "Hapus waktu baris yang dipilih",
+        "clickAgainReset": "Klik lagi untuk menghapus waktu yang dipilih"
       }
     },
     "ruby": {
