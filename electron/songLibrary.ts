@@ -5,6 +5,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { parseFile } from 'music-metadata';
 import type { AudioStatus, LyricsStatus, SongMeta, SongType } from '../shared/songTypes';
+import { compareSongsNewestFirst } from '../shared/songOrder';
 import { getPythonPath } from './pythonRuntime';
 
 const APP_FOLDER_NAME = 'KHelperLive';
@@ -540,7 +541,7 @@ export function loadAllSongs(): Promise<SongMeta[]> {
       }
 
       console.log('[Library] Loaded songs from disk', { count: metas.length, songsDir });
-      const sorted = metas.sort((a, b) => Number(b.id) - Number(a.id));
+      const sorted = metas.sort(compareSongsNewestFirst);
       cachedSongs = sorted;
       return sorted;
     } finally {
