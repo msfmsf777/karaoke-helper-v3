@@ -17,7 +17,9 @@ interface EditorBottomBarProps {
     /** 0 = off; 1 / 2 = the two Smart Align steps (confirm start, confirm end). */
     smartAlignStep: 0 | 1 | 2;
     canSmartAlign: boolean;
+    /** Opens or closes the Smart Align pane. */
     onStartSmartAlign: () => void;
+    smartAlignOpen: boolean;
     onConfirmSmartAlign: () => void;
     onCancelSmartAlign: () => void;
     showWaveform: boolean;
@@ -41,7 +43,7 @@ const bigButton: React.CSSProperties = {
 
 /** Clock with milliseconds · centred Tap mode and Tap (J) · Smart Align at the right. */
 const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
-    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, onConfirmSmartAlign, onCancelSmartAlign, showWaveform, onToggleWaveform, locked,
+    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, smartAlignOpen, onConfirmSmartAlign, onCancelSmartAlign, showWaveform, onToggleWaveform, locked,
 }) => {
     const { t } = useTranslation();
     return (
@@ -119,7 +121,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                 )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div data-smart-align-toggle="true" style={{ display: 'flex', justifyContent: 'flex-end' }}>
                 {smartAlignStep === 0 ? (
                     <button
                         type="button"
@@ -128,7 +130,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                         title={t('lyrics.editor.smartAlign.tooltip')}
                         style={{
                             background: 'transparent',
-                            border: '1px solid #333',
+                            border: smartAlignOpen ? '1px solid var(--accent-color)' : '1px solid #333',
                             borderRadius: '8px',
                             padding: '2px 12px',
                             minWidth: '60px',

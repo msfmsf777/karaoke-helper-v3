@@ -936,7 +936,10 @@
         "startDescription": "請將播放器移動到第一句歌詞的正確開始時間，然後點擊下方「設定起始」按鈕。",
         "endDescription": "請將播放器移動到最後一句歌詞的正確開始時間，然後點擊下方「設定結束」按鈕。系統將自動調整中間所有歌詞的時間。",
         "setStart": "設定起始 (Offset)",
-        "setEnd": "設定結束 (Scale)"
+        "setEnd": "設定結束 (Scale)",
+        "manualTitle": "手動平移 / 伸縮",
+        "manualDescription": "設定起點和終點，所有時間會隨之平移並伸縮。",
+        "needsTwoTimed": "至少需要 2 行有時間的歌詞。"
       },
       "unsaved": {
         "title": "未儲存的變更",

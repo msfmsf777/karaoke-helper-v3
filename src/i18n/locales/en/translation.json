@@ -936,7 +936,10 @@
         "startDescription": "Move the player to the correct start time for the first lyric line, then click Set Start below.",
         "endDescription": "Move the player to the correct start time for the last lyric line, then click Set End below. KHelper will adjust the timing for all lyrics in between.",
         "setStart": "Set Start (Offset)",
-        "setEnd": "Set End (Scale)"
+        "setEnd": "Set End (Scale)",
+        "manualTitle": "Shift / stretch by hand",
+        "manualDescription": "Set a start and an end point; every time is moved and stretched to fit.",
+        "needsTwoTimed": "Needs at least 2 timed lines."
       },
       "unsaved": {
         "title": "Unsaved Changes",

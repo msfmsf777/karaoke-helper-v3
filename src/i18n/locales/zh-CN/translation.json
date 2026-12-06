@@ -936,7 +936,10 @@
         "startDescription": "将播放器移至第一句歌词的正确开始时间，然后单击下面的“设置开始”。",
         "endDescription": "将播放器移动到最后一句歌词的正确开始时间，然后单击下面的“设置结束”。 KHelper 将调整其间所有歌词的时间。",
         "setStart": "设置开始（偏移）",
-        "setEnd": "设置结束（比例）"
+        "setEnd": "设置结束（比例）",
+        "manualTitle": "手动平移 / 拉伸",
+        "manualDescription": "设定起点和终点，所有时间会随之平移并拉伸。",
+        "needsTwoTimed": "至少需要 2 行有时间的歌词。"
       },
       "unsaved": {
         "title": "未保存的更改",

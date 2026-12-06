@@ -41,6 +41,7 @@ import EditSongDialog from './EditSongDialog';
 import NoticeBanner, { type EditorNotice } from './lyricEditor/NoticeBanner';
 import EditorHeader from './lyricEditor/EditorHeader';
 import EditorSongList from './lyricEditor/EditorSongList';
+import SmartAlignPane from './lyricEditor/SmartAlignPane';
 import LineToolbar from './lyricEditor/LineToolbar';
 import EditorBottomBar from './lyricEditor/EditorBottomBar';
 import RawTextPane from './lyricEditor/RawTextPane';
@@ -156,6 +157,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     // Smart Align State
     const [smartAlignStep, setSmartAlignStep] = useState<0 | 1 | 2>(0);
+    const [smartAlignPaneOpen, setSmartAlignPaneOpen] = useState(false);
     // Snapshot of lines before any alignment (to revert on cancel)
     const [linesSnapshot, setLinesSnapshot] = useState<EditableLyricLine[]>([]);
     // We only need to store the start time set in Step 1
@@ -417,6 +419,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setClickedIndex(null);
             outOfOrderWarnedRef.current = false;
             setOrderNoticeDismissed(false);
+            setSmartAlignPaneOpen(false);
             setMultiSelect(false);
             setSelectedIds(new Set());
             setRawTextDraft(nextLines.map((l) => l.text).join('\n'));
@@ -2049,6 +2052,18 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     )}
 
                     <div style={{ position: 'relative', flexShrink: 0 }}>
+                    {smartAlignPaneOpen && (
+                        <div style={{ position: 'absolute', bottom: 'calc(100% + 12px)', right: 0, zIndex: 900 }}>
+                            <SmartAlignPane
+                                timedCount={lines.filter((l) => l.timeSeconds !== null).length}
+                                onClose={() => setSmartAlignPaneOpen(false)}
+                                onManual={() => {
+                                    setSmartAlignPaneOpen(false);
+                                    startSmartAlign();
+                                }}
+                            />
+                        </div>
+                    )}
                     {multiSelect && (
                         <div style={{ position: 'absolute', bottom: 'calc(100% + 12px)', left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', zIndex: 900 }}>
                             <MultiSelectBadge
@@ -2067,8 +2082,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         canTap={Boolean(selectedSong)}
                         onTap={handleTap}
                         smartAlignStep={smartAlignStep}
-                        canSmartAlign={lines.length > 1}
-                        onStartSmartAlign={startSmartAlign}
+                        canSmartAlign={!isEmptySong}
+                        onStartSmartAlign={() => setSmartAlignPaneOpen((open) => !open)}
+                        smartAlignOpen={smartAlignPaneOpen}
                         onConfirmSmartAlign={smartAlignStep === 1 ? confirmSmartAlignStep1 : confirmSmartAlignStep2}
                         onCancelSmartAlign={cancelSmartAlign}
                         showWaveform={showWaveform}

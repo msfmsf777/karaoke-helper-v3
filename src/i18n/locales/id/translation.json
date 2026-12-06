@@ -916,7 +916,10 @@
         "startDescription": "Pindahkan pemutar ke waktu mulai yang benar untuk baris lirik pertama, lalu klik Setel Mulai di bawah.",
         "endDescription": "Pindahkan pemutar ke waktu mulai yang benar untuk baris lirik terakhir, lalu klik Setel Akhir di bawah. KHelper akan menyesuaikan waktu untuk semua lirik di antaranya.",
         "setStart": "Atur Mulai (Offset)",
-        "setEnd": "Tetapkan Akhir (Skala)"
+        "setEnd": "Tetapkan Akhir (Skala)",
+        "manualTitle": "Geser / regangkan manual",
+        "manualDescription": "Tetapkan titik awal dan akhir; semua waktu digeser dan direntangkan agar pas.",
+        "needsTwoTimed": "Perlu minimal 2 baris yang sudah diberi waktu."
       },
       "unsaved": {
         "title": "Perubahan yang Belum Disimpan",
