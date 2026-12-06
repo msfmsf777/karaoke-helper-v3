@@ -913,7 +913,6 @@
         "loadedLrc": "LRCをロードしました",
         "loadedPlain": "ロードされたプレーンテキスト",
         "noLyrics": "歌詞なし",
-        "appliedAndReset": "適用およびリセット",
         "appliedText": "文字を適用しました",
         "timesReset": "時間がリセットされました",
         "emptyLinesCleared": "空白行が消去されました",
@@ -926,7 +925,8 @@
       "pronunciation": {
         "hint": "歌詞をダブルクリックまたは ✏️ で編集｜ふりがな・ローマ字をクリックして直接編集（Tab で次へ）",
         "addRomaji": "+ ローマ字",
-        "resetLine": "この行の読みを自動生成に戻す"
+        "resetLine": "この行の読みを自動生成に戻す",
+        "toggle": "読みの表示を切り替え"
       },
       "errors": {
         "readFailed": "歌詞の読み取りに失敗しました",
@@ -956,7 +956,15 @@
         "editSongMessage": "曲の詳細を編集すると、保存されていない変更は破棄されます。",
         "skipLocked": "曲を切り替える前に、歌詞の変更を保存または破棄してください。"
       },
-      "editSong": "曲情報の編集"
+      "editSong": "曲情報の編集",
+      "timing": {
+        "earlierThanAbove": "上の行より早い時間です",
+        "laterThanBelow": "下の行より遅い時間です",
+        "inputHint": "時間を入力：数字は右から埋まります（1234 = 00:12.34）。m:ss.xx も使えます",
+        "outOfOrder": "一部の行の時間が順番どおりではありません。",
+        "sortByTime": "時間順に並べ替え",
+        "savedOutOfOrder": "保存しました。一部の行の時間はまだ順番どおりではありません。"
+      }
     },
     "ruby": {
       "furigana": "振仮名 (Furigana)",

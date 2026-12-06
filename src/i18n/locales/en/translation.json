@@ -914,7 +914,6 @@
         "loadedLrc": "Loaded LRC",
         "loadedPlain": "Loaded plain text",
         "noLyrics": "No lyrics",
-        "appliedAndReset": "Applied and reset",
         "appliedText": "Text applied",
         "timesReset": "Times reset",
         "emptyLinesCleared": "Blank lines cleared",
@@ -927,7 +926,8 @@
       "pronunciation": {
         "hint": "Double-click text or click ✏️ to edit words | Click readings or romaji to customize (Tab for next)",
         "addRomaji": "+ Romaji",
-        "resetLine": "Reset line pronunciation to auto-generated"
+        "resetLine": "Reset line pronunciation to auto-generated",
+        "toggle": "Show or hide pronunciation"
       },
       "errors": {
         "readFailed": "Failed to read lyrics",
@@ -956,6 +956,14 @@
         "saveAndContinue": "Save and Continue",
         "editSongMessage": "Editing song details will discard unsaved changes.",
         "skipLocked": "Save or discard your lyric changes before switching songs."
+      },
+      "timing": {
+        "earlierThanAbove": "Earlier than the line above",
+        "laterThanBelow": "Later than the line below",
+        "inputHint": "Type a time: digits fill from the right (1234 = 00:12.34), or m:ss.xx",
+        "outOfOrder": "Some line times are out of order.",
+        "sortByTime": "Sort by time",
+        "savedOutOfOrder": "Saved. Some line times are still out of order."
       }
     },
     "ruby": {

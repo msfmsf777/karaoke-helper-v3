@@ -900,7 +900,6 @@
         "loadedLrc": "LRC 로드됨",
         "loadedPlain": "로드된 일반 텍스트",
         "noLyrics": "가사 없음",
-        "appliedAndReset": "적용 및 재설정",
         "appliedText": "텍스트 적용됨",
         "timesReset": "시간 재설정",
         "emptyLinesCleared": "빈 줄이 지워졌습니다.",
@@ -937,7 +936,18 @@
         "editSongMessage": "곡 정보를 편집하면 저장하지 않은 변경 사항이 사라집니다.",
         "skipLocked": "곡을 바꾸기 전에 가사 변경 사항을 저장하거나 취소하세요."
       },
-      "editSong": "곡 정보 편집"
+      "editSong": "곡 정보 편집",
+      "timing": {
+        "earlierThanAbove": "위 줄보다 이른 시간입니다",
+        "laterThanBelow": "아래 줄보다 늦은 시간입니다",
+        "inputHint": "시간 입력: 숫자는 오른쪽부터 채워집니다 (1234 = 00:12.34). m:ss.xx도 쓸 수 있습니다",
+        "outOfOrder": "일부 줄의 시간 순서가 맞지 않습니다.",
+        "sortByTime": "시간순 정렬",
+        "savedOutOfOrder": "저장했습니다. 일부 줄의 시간 순서가 아직 맞지 않습니다."
+      },
+      "pronunciation": {
+        "toggle": "발음 표시 켜기/끄기"
+      }
     },
     "ruby": {
       "furigana": "후리가나 (Furigana)",

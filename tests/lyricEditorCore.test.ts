@@ -1,0 +1,131 @@
+import { describe, it, expect } from 'vitest';
+import {
+    firstChangedLine,
+    historyAmend,
+    historyCommit,
+    historyInit,
+    historyRedo,
+    historyUndo,
+    type EditorDoc,
+} from '../src/components/lyricEditor/editHistory';
+import { applyTextByContent, dropRemovedOverrides } from '../src/components/lyricEditor/applyTextByContent';
+import { formatLineTime, parseTimeInput } from '../src/components/lyricEditor/timeInput';
+import { findOutOfOrder, sortLinesByTime } from '../src/components/lyricEditor/lineTiming';
+
+const L = (id: string, text: string, timeSeconds: number | null = null) => ({ id, text, timeSeconds });
+const doc = (lines: EditorDoc['lines']): EditorDoc => ({ lines, overrides: { version: 1, lines: {} } });
+
+describe('edit history', () => {
+    it('undoes and redoes one step at a time', () => {
+        const a = doc([L('1', 'a', 1)]);
+        const b = doc([L('1', 'a', 2)]);
+        const c = doc([L('1', 'a', 3)]);
+        let h = historyCommit(historyCommit(historyInit(a), b, undefined, 0), c, undefined, 5000);
+        h = historyUndo(h);
+        expect(h.present).toBe(b);
+        h = historyUndo(h);
+        expect(h.present).toBe(a);
+        expect(historyUndo(h)).toBe(h);
+        h = historyRedo(h);
+        expect(h.present).toBe(b);
+    });
+
+    it('merges same-key commits within 1 s, not after', () => {
+        const a = doc([L('1', 'a', 1)]);
+        let h = historyCommit(historyInit(a), doc([L('1', 'a', 1.05)]), 'nudge:1', 1000);
+        h = historyCommit(h, doc([L('1', 'a', 1.1)]), 'nudge:1', 1500);
+        expect(h.past).toHaveLength(1);
+        h = historyCommit(h, doc([L('1', 'a', 1.15)]), 'nudge:1', 3000);
+        expect(h.past).toHaveLength(2);
+    });
+
+    it('a new commit clears redo; amend adds no step', () => {
+        const a = doc([L('1', 'a', 1)]);
+        let h = historyUndo(historyCommit(historyInit(a), doc([L('1', 'a', 2)])));
+        h = historyCommit(h, doc([L('1', 'b', 1)]));
+        expect(h.future).toHaveLength(0);
+        const amended = historyAmend(h, doc([L('1', 'c', 1)]));
+        expect(amended.past).toHaveLength(h.past.length);
+    });
+
+    it('caps history at 200 steps', () => {
+        let h = historyInit(doc([]));
+        for (let i = 0; i < 250; i++) h = historyCommit(h, doc([L('1', 'a', i)]));
+        expect(h.past).toHaveLength(200);
+    });
+
+    it('reports the first changed line, including override changes', () => {
+        const a = doc([L('1', 'a', 1), L('2', 'b', 2)]);
+        expect(firstChangedLine(a, doc([L('1', 'a', 1), L('2', 'b', 3)]))).toBe(1);
+        expect(firstChangedLine(a, a)).toBe(-1);
+        const withOverride: EditorDoc = { lines: a.lines, overrides: { version: 1, lines: { b: { romaji: 'x', romajiCustom: true } } } };
+        expect(firstChangedLine(a, withOverride)).toBe(1);
+    });
+});
+
+describe('applyTextByContent', () => {
+    let n = 0;
+    const newId = () => `new${n++}`;
+    const prev = [L('a', 'one', 1), L('b', 'two', 2), L('c', '', null), L('d', 'three', 3)];
+
+    it('keeps times when a line is inserted above', () => {
+        const { lines } = applyTextByContent(prev, 'zero\none\ntwo\n\nthree', newId);
+        expect(lines.map((l) => [l.text, l.timeSeconds])).toEqual([['zero', null], ['one', 1], ['two', 2], ['', null], ['three', 3]]);
+        expect(lines[1].id).toBe('a');
+    });
+
+    it('keeps the time of a line fixed in place and reports the edit', () => {
+        const { lines, edited } = applyTextByContent(prev, 'one\ntwo!\n\nthree', newId);
+        expect(lines.map((l) => [l.id, l.text, l.timeSeconds])).toEqual([['a', 'one', 1], ['b', 'two!', 2], ['c', '', null], ['d', 'three', 3]]);
+        expect(edited).toEqual([{ from: 'two', to: 'two!' }]);
+    });
+
+    it('drops overrides only for lines that are gone', () => {
+        const overrides = { version: 1 as const, lines: { two: { romaji: 'x', romajiCustom: true }, one: { romaji: 'y', romajiCustom: true } } };
+        const next = applyTextByContent(prev, 'one\nthree', newId).lines;
+        expect(Object.keys(dropRemovedOverrides(overrides, prev, next).lines)).toEqual(['one']);
+        expect(dropRemovedOverrides(overrides, prev, prev)).toBe(overrides);
+    });
+
+    it('drops removed lines and keeps the rest', () => {
+        const { lines } = applyTextByContent(prev, 'one\nthree', newId);
+        expect(lines.map((l) => [l.id, l.timeSeconds])).toEqual([['a', 1], ['d', 3]]);
+    });
+});
+
+describe('time input', () => {
+    it('fills digits from the right', () => {
+        expect(parseTimeInput('512')).toBeCloseTo(5.12);
+        expect(parseTimeInput('1234')).toBeCloseTo(12.34);
+        expect(parseTimeInput('12345')).toBeCloseTo(83.45);
+        expect(parseTimeInput('9000')).toBeCloseTo(90);
+        expect(formatLineTime(parseTimeInput('9000'))).toBe('01:30.00');
+    });
+
+    it('still accepts m:ss.xx and plain seconds', () => {
+        expect(parseTimeInput('1:23.45')).toBeCloseTo(83.45);
+        expect(parseTimeInput('01:05')).toBeCloseTo(65);
+        expect(parseTimeInput('83.4')).toBeCloseTo(83.4);
+    });
+
+    it('rejects non-times', () => {
+        for (const s of ['', 'abc', '1:2:3', '.', '-5']) expect(parseTimeInput(s)).toBeNull();
+    });
+
+    it('formats without rounding into 100 hundredths', () => {
+        expect(formatLineTime(1.996)).toBe('00:02.00');
+        expect(formatLineTime(null)).toBe('--:--.--');
+    });
+});
+
+describe('line timing', () => {
+    it('flags lines out of time order', () => {
+        const lines = [L('a', 'a', 1), L('b', 'b', 5), L('c', 'c', null), L('d', 'd', 3), L('e', 'e', 6)];
+        expect(findOutOfOrder(lines)).toEqual([null, 'laterThanBelow', null, 'earlierThanAbove', null]);
+    });
+
+    it('sorts by time, moving untimed lines with the timed line above them', () => {
+        const lines = [L('h', 'h', null), L('a', 'a', 5), L('a2', 'a2', null), L('b', 'b', 1), L('c', 'c', 5)];
+        expect(sortLinesByTime(lines).map((l) => l.id)).toEqual(['h', 'b', 'a', 'a2', 'c']);
+    });
+});

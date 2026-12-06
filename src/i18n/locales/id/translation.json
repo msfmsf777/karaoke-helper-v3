@@ -900,7 +900,6 @@
         "loadedLrc": "Dimuat LRC",
         "loadedPlain": "Memuat teks biasa",
         "noLyrics": "Tidak ada lirik",
-        "appliedAndReset": "Diterapkan dan diatur ulang",
         "appliedText": "Teks diterapkan",
         "timesReset": "Waktu disetel ulang",
         "emptyLinesCleared": "Garis kosong dihapus",
@@ -937,7 +936,18 @@
         "editSongMessage": "Mengedit detail lagu akan membuang perubahan yang belum disimpan.",
         "skipLocked": "Simpan atau buang perubahan lirik sebelum mengganti lagu."
       },
-      "editSong": "Edit Lagu"
+      "editSong": "Edit Lagu",
+      "timing": {
+        "earlierThanAbove": "Lebih awal dari baris di atas",
+        "laterThanBelow": "Lebih lambat dari baris di bawah",
+        "inputHint": "Ketik waktu: angka diisi dari kanan (1234 = 00:12.34), atau m:ss.xx",
+        "outOfOrder": "Beberapa waktu baris tidak berurutan.",
+        "sortByTime": "Urutkan menurut waktu",
+        "savedOutOfOrder": "Tersimpan. Beberapa waktu baris masih tidak berurutan."
+      },
+      "pronunciation": {
+        "toggle": "Tampilkan atau sembunyikan pelafalan"
+      }
     },
     "ruby": {
       "furigana": "Furigana",

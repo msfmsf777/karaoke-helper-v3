@@ -914,7 +914,6 @@
         "loadedLrc": "已加载 LRC",
         "loadedPlain": "加载纯文本",
         "noLyrics": "没有歌词",
-        "appliedAndReset": "应用并重置",
         "appliedText": "已套用文字",
         "timesReset": "时间重置",
         "emptyLinesCleared": "空白行已清除",
@@ -927,7 +926,8 @@
       "pronunciation": {
         "hint": "双击歌词或点 ✏️ 改字｜点上方注音或下方罗马字即可编辑（Tab 切换下一个）",
         "addRomaji": "+ 罗马字",
-        "resetLine": "重置此行读音为自动生成"
+        "resetLine": "重置此行读音为自动生成",
+        "toggle": "显示或隐藏读音"
       },
       "errors": {
         "readFailed": "无法读取歌词",
@@ -956,6 +956,14 @@
         "saveAndContinue": "保存并继续",
         "editSongMessage": "编辑歌曲信息将丢弃未保存的更改。",
         "skipLocked": "切换歌曲前，请先保存或放弃歌词更改。"
+      },
+      "timing": {
+        "earlierThanAbove": "早于上一行",
+        "laterThanBelow": "晚于下一行",
+        "inputHint": "输入时间：数字从右往左填（1234 = 00:12.34），也可输入 m:ss.xx",
+        "outOfOrder": "部分行的时间顺序不对。",
+        "sortByTime": "按时间排序",
+        "savedOutOfOrder": "已保存。部分行的时间顺序仍然不对。"
       }
     },
     "ruby": {

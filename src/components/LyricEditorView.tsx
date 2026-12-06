@@ -43,6 +43,13 @@ import AddIcon from '../assets/icons/add.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
 import EditIcon from '../assets/icons/edit.svg';
 import EditSongDialog from './EditSongDialog';
+import NoticeStrip from './lyricEditor/NoticeStrip';
+import { useEditHistory, type EditorDoc } from './lyricEditor/editHistory';
+import { applyTextByContent, dropRemovedOverrides } from './lyricEditor/applyTextByContent';
+import { formatLineTime, parseTimeInput } from './lyricEditor/timeInput';
+import { findOutOfOrder, sortLinesByTime } from './lyricEditor/lineTiming';
+import { useUserData } from '../contexts/UserDataContext';
+import { acceleratorFromKeyboardEvent, HOTKEY_ACTIONS, normalizeAccelerator } from '../../shared/hotkeys';
 
 const SearchIcon = (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -94,20 +101,12 @@ const getEnrichCacheKey = (lang: LyricLanguage, text: string) => `${lang}\0${tex
 const isEditableRubySegment = (seg: RubySegment): boolean =>
     Boolean((seg.furigana && seg.furigana.length > 0) || /[\u4e00-\u9faf\u3400-\u4dbf々]/.test(seg.surface));
 
-const formatDisplayTime = (seconds: number | null) => {
-    if (seconds === null || Number.isNaN(seconds)) return '--:--.--';
-    const total = Math.max(0, seconds);
-    const mins = Math.floor(total / 60)
-        .toString()
-        .padStart(2, '0');
-    const secs = Math.floor(total % 60)
-        .toString()
-        .padStart(2, '0');
-    const hundredths = Math.round((total - Math.floor(total)) * 100)
-        .toString()
-        .padStart(2, '0');
-    return `${mins}:${secs}.${hundredths}`;
-};
+let lineIdCounter = 0;
+const newLineId = () => `line-${Date.now()}-${lineIdCounter++}`;
+
+const isTypingTarget = (target: EventTarget | null) =>
+    target instanceof HTMLElement
+    && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 
 const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     activeSongId,
@@ -132,7 +131,6 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [loadingLyrics, setLoadingLyrics] = useState(false);
     const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
-    const [lines, setLines] = useState<EditableLyricLine[]>([]);
     const [rawTextDraft, setRawTextDraft] = useState('');
     const [lastSavedRawText, setLastSavedRawText] = useState('');
     const [tapIndex, setTapIndex] = useState(0);
@@ -162,13 +160,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [originalLinesSnapshot, setOriginalLinesSnapshot] = useState<string>(JSON.stringify([]));
 
     // Pronunciation & Inline Edit State
-    const [pronunciationOverrides, setPronunciationOverrides] = useState<SongPronunciationOverrides>(createEmptyOverrides);
     const [originalPronunciationSnapshot, setOriginalPronunciationSnapshot] = useState<string>(
         serializeOverridesSnapshot(createEmptyOverrides()),
     );
     const [autoEnrichedMap, setAutoEnrichedMap] = useState<Record<string, EnrichedLyricLine>>({});
-    const [showEditorFurigana, setShowEditorFurigana] = useState(true);
-    const [showEditorRomaji, setShowEditorRomaji] = useState(true);
+    const [showPronunciation, setShowPronunciation] = useState(true);
     const [editingTarget, setEditingTarget] = useState<InlineEditTarget | null>(null);
     const [editingDraft, setEditingDraft] = useState('');
     const [hoveredRubyChip, setHoveredRubyChip] = useState<{ lineIdx: number; tokenIdx: number } | null>(null);
@@ -186,6 +182,31 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     // Dirty Check State - Exposed for internal logic
     const [isDirtyInternal, setIsDirtyInternal] = useState(false);
+
+    // Lines and pronunciation overrides live in one undo history. Every user action is one step;
+    // during Smart Align the in-between previews change the present without adding steps.
+    const editHistory = useEditHistory({ lines: [], overrides: createEmptyOverrides() });
+    const { commit, amend, reset: resetHistory, undo, redo } = editHistory;
+    const lines = editHistory.doc.lines;
+    const pronunciationOverrides = editHistory.doc.overrides;
+    const smartAlignStepRef = useRef(smartAlignStep);
+    smartAlignStepRef.current = smartAlignStep;
+    const editLines = useCallback((fn: (prev: EditableLyricLine[]) => EditableLyricLine[], mergeKey?: string) => {
+        const update = (d: EditorDoc) => {
+            const next = fn(d.lines);
+            return next === d.lines ? d : { ...d, lines: next };
+        };
+        if (smartAlignStepRef.current > 0) amend(update);
+        else commit(update, mergeKey);
+    }, [amend, commit]);
+    const editOverrides = useCallback((fn: (prev: SongPronunciationOverrides) => SongPronunciationOverrides) => {
+        commit((d) => {
+            const next = fn(d.overrides);
+            return serializeOverridesSnapshot(next) === serializeOverridesSnapshot(d.overrides) ? d : { ...d, overrides: next };
+        });
+    }, [commit]);
+    const [clickedIndex, setClickedIndex] = useState<number | null>(null);
+    const outOfOrderWarnedRef = useRef(false);
 
     // Dirty Check Effect
     useEffect(() => {
@@ -278,8 +299,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         }
 
         if (updates.length > 0) {
-            setPronunciationOverrides((prev) => {
-                const nextLines = { ...prev.lines };
+            // Part of the text edit that queued it, so it joins that undo step.
+            amend((d) => {
+                const nextLines = { ...d.overrides.lines };
                 for (const { lineKey, override } of updates) {
                     if (override && !isPronunciationOverrideEmpty(override)) {
                         nextLines[lineKey] = override;
@@ -287,10 +309,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         delete nextLines[lineKey];
                     }
                 }
-                return { version: 1, lines: nextLines };
+                return { ...d, overrides: { version: 1, lines: nextLines } };
             });
         }
-    }, [autoEnrichedMap, lines]);
+    }, [autoEnrichedMap, lines, amend]);
 
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
@@ -319,10 +341,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         refreshSongs();
     }, [refreshSongs]);
 
+    // The tap cursor moves only by taps, clicks and keys; keep it inside the list when lines are removed.
     useEffect(() => {
-        const idx = lines.findIndex((line) => line.timeSeconds === null);
-        setTapIndex(idx === -1 ? lines.length : idx);
-    }, [lines]);
+        setTapIndex((idx) => Math.min(idx, lines.length));
+    }, [lines.length]);
+
+    // The raw text follows the lines' text (row edits, undo); timing-only changes leave an unapplied draft alone.
+    const linesText = useMemo(() => lines.map((l) => l.text).join('\n'), [lines]);
+    useEffect(() => {
+        setRawTextDraft(linesText);
+    }, [linesText]);
 
     const updateSongMetaInList = useCallback((meta: SongMeta) => {
         setSongs((prev) => prev.map((s) => (s.id === meta.id ? meta : s)));
@@ -363,10 +391,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             const loadedOverrides = overrides ?? createEmptyOverrides();
             pendingCarryOversRef.current = {};
             setEditingTarget(null);
-            setLines(nextLines);
+            resetHistory({ lines: nextLines, overrides: loadedOverrides });
+            const firstUntimed = nextLines.findIndex((l) => l.timeSeconds === null);
+            setTapIndex(firstUntimed === -1 ? nextLines.length : firstUntimed);
+            setClickedIndex(null);
+            outOfOrderWarnedRef.current = false;
             setRawTextDraft(nextLines.map((l) => l.text).join('\n'));
             setLastSavedRawText(nextLines.map((l) => l.text).join('\n'));
-            setPronunciationOverrides(loadedOverrides);
 
             // Take snapshot for dirty check
             setOriginalLinesSnapshot(JSON.stringify(nextLines.map(l => ({ text: l.text, timeSeconds: l.timeSeconds }))));
@@ -379,17 +410,17 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             console.error('[Lyrics] Failed to load lyrics', song.id, err);
             setErrorMessage(t('lyrics.editor.errors.readFailed'));
             const emptyOverrides = createEmptyOverrides();
-            setLines([{ id: `line-${Date.now()}`, text: '', timeSeconds: null }]);
+            resetHistory({ lines: [{ id: `line-${Date.now()}`, text: '', timeSeconds: null }], overrides: emptyOverrides });
+            setTapIndex(0);
             setRawTextDraft('');
             setLastSavedRawText('');
-            setPronunciationOverrides(emptyOverrides);
             setOriginalPronunciationSnapshot(serializeOverridesSnapshot(emptyOverrides));
         } finally {
             if (token === lyricsLoadTokenRef.current) {
                 setLoadingLyrics(false);
             }
         }
-    }, [t, updateSongMetaInList, showTempMessage]);
+    }, [t, updateSongMetaInList, showTempMessage, resetHistory]);
 
     const performSongSelection = useCallback(async (songId: string) => {
         const song = songs.find(s => s.id === songId);
@@ -493,82 +524,67 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     // Drop unsaved edits by reloading the song's saved lyrics.
     const discardEdits = () => (selectedSong ? loadLyricsForSong(selectedSong) : Promise.resolve());
 
-    const applyDraftToLines = useCallback(
-        (resetTimes = false) => {
-            const normalized = rawTextDraft.replace(/\r\n/g, '\n');
-            const texts = normalized.split('\n');
-            setLines((prev) =>
-                texts.map((text, idx) => ({
-                    id: prev[idx]?.id ?? `line-${Date.now()}-${idx}`,
-                    text,
-                    timeSeconds: resetTimes ? null : prev[idx]?.timeSeconds ?? null,
-                })),
-            );
-            showTempMessage(resetTimes ? t('lyrics.editor.messages.appliedAndReset') : t('lyrics.editor.messages.appliedText'));
-        },
-        [rawTextDraft, showTempMessage, t],
-    );
+    /** Replace the lines' text by content (times stay on the right lines) as one undo step. */
+    const applyText = useCallback((text: string, message: string) => {
+        const { lines: nextLines, edited } = applyTextByContent(lines, text, newLineId);
+        const unchanged = nextLines.length === lines.length
+            && nextLines.every((l, i) => l.id === lines[i].id && l.text === lines[i].text);
+        if (unchanged) {
+            showTempMessage(message);
+            return;
+        }
+        // Custom readings follow a line whose words were fixed in place, once the new words are enriched.
+        for (const { from, to } of edited) {
+            const oldOverride = pronunciationOverrides.lines[from.trim()];
+            if (to.trim() && oldOverride?.ruby?.length) {
+                pendingCarryOversRef.current[to.trim()] = {
+                    targetText: to,
+                    oldOverride,
+                    oldBase: autoEnrichedMap[getEnrichCacheKey(detectedLang, from)],
+                    lang: detectedLang,
+                };
+            }
+        }
+        commit((d) => ({ lines: nextLines, overrides: dropRemovedOverrides(d.overrides, d.lines, nextLines) }));
+        showTempMessage(message);
+    }, [lines, pronunciationOverrides.lines, autoEnrichedMap, detectedLang, commit, showTempMessage]);
 
-    const updateLineText = useCallback((lineId: string, text: string) => {
-        setLines((prev) => {
-            const next = prev.map((line) => (line.id === lineId ? { ...line, text } : line));
-            setRawTextDraft(next.map((l) => l.text).join('\n'));
-            return next;
-        });
-    }, []);
+    const applyDraftToLines = useCallback(() => {
+        applyText(rawTextDraft, t('lyrics.editor.messages.appliedText'));
+    }, [applyText, rawTextDraft, t]);
 
     const updateLineTime = useCallback((index: number, time: number | null) => {
-        setLines((prev) =>
-            prev.map((line, idx) => {
-                if (idx !== index) return line;
-                return { ...line, timeSeconds: time };
-            }),
-        );
-    }, []);
+        editLines((prev) => (
+            !prev[index] || prev[index].timeSeconds === time
+                ? prev
+                : prev.map((line, idx) => (idx === index ? { ...line, timeSeconds: time } : line))
+        ));
+    }, [editLines]);
 
     const adjustLineTime = useCallback((index: number, delta: number) => {
-        setLines((prev) =>
-            prev.map((line, idx) => {
-                if (idx !== index || line.timeSeconds === null) return line;
-                const nextTime = Math.max(0, line.timeSeconds + delta);
-                return { ...line, timeSeconds: nextTime };
-            }),
-        );
-    }, []);
+        const line = lines[index];
+        if (!line || line.timeSeconds === null) return;
+        // Repeated nudges on one line within a second are one undo step.
+        editLines((prev) => prev.map((l, idx) => (
+            idx === index && l.timeSeconds !== null ? { ...l, timeSeconds: Math.max(0, l.timeSeconds + delta) } : l
+        )), `nudge:${line.id}`);
+    }, [lines, editLines]);
 
+    // Tap stamps the line at the tap cursor (even if it already has a time) and moves the cursor down.
     const handleTap = useCallback(() => {
         if (!selectedSongId) return;
         if (tapIndex >= lines.length) {
-            console.log('[Lyrics] Tap ignored: all lines aligned');
+            console.log('[Lyrics] Tap ignored: past the last line');
             return;
         }
         if (tapIndex === 0) {
             trackLyricsAction('tap_sync');
         }
         const timestamp = currentTime;
-        setLines((prev) =>
-            prev.map((line, idx) => (idx === tapIndex ? { ...line, timeSeconds: timestamp } : line)),
-        );
-        setTapIndex((idx) => Math.min(idx + 1, lines.length));
+        editLines((prev) => prev.map((line, idx) => (idx === tapIndex ? { ...line, timeSeconds: timestamp } : line)));
+        setTapIndex(Math.min(tapIndex + 1, lines.length));
         console.log('[Lyrics] Tap captured', { lineIndex: tapIndex, time: timestamp, text: lines[tapIndex]?.text });
-    }, [currentTime, lines, selectedSongId, tapIndex, trackLyricsAction]);
-
-    useEffect(() => {
-        const onKeyDown = (event: KeyboardEvent) => {
-            if (!tapMode) return;
-            // Changed from Space to KeyJ
-            if (event.code === 'KeyJ') {
-                const target = event.target as HTMLElement | null;
-                if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
-                    return;
-                }
-                event.preventDefault();
-                handleTap();
-            }
-        };
-        window.addEventListener('keydown', onKeyDown);
-        return () => window.removeEventListener('keydown', onKeyDown);
-    }, [handleTap, tapMode]);
+    }, [currentTime, lines, selectedSongId, tapIndex, trackLyricsAction, editLines]);
 
     const currentLineIndex = useMemo(() => {
         if (lines.length === 0) return -1;
@@ -599,16 +615,96 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         }
     }, [currentLineIndex, lines, smartAlignStep, editingTarget]);
 
+    // The focused line, which keyboard nudges act on: the tap cursor in tap mode; otherwise the playing line
+    // while playing, and the clicked line while paused.
+    const focusIndex = lines.length === 0
+        ? -1
+        : tapMode
+            ? Math.min(tapIndex, lines.length - 1)
+            : (isPlaying || clickedIndex === null ? currentLineIndex : Math.min(clickedIndex, lines.length - 1));
+
+    const scrollToLine = useCallback((idx: number) => {
+        setTimeout(() => {
+            document.querySelector(`[data-editor-line-index="${idx}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 50);
+    }, []);
+
+    const moveFocus = useCallback((delta: number) => {
+        if (lines.length === 0) return;
+        const next = Math.max(0, Math.min(lines.length - 1, (focusIndex < 0 ? 0 : focusIndex) + delta));
+        if (tapMode) setTapIndex(next);
+        setClickedIndex(next);
+        scrollToLine(next);
+    }, [lines.length, focusIndex, tapMode, scrollToLine]);
+
+    // Undo/redo select the first changed line; undoing a tap puts the tap cursor back on that line.
+    const stepHistory = useCallback((direction: 'undo' | 'redo') => {
+        const changed = direction === 'undo' ? undo() : redo();
+        if (changed === null) return;
+        setEditingTarget(null);
+        if (changed < 0) return;
+        if (tapMode && direction === 'undo') setTapIndex(changed);
+        setClickedIndex(changed);
+        scrollToLine(changed);
+    }, [undo, redo, tapMode, scrollToLine]);
+
+    // Editor keys. Inactive while typing, during Smart Align or a prompt, and for keys bound as app hotkeys.
+    const { hotkeys } = useUserData();
+    const editorKeysBlocked = smartAlignStep > 0 || Boolean(pendingView || pendingSongId || pendingContinue) || showEditSongDialog;
+    useEffect(() => {
+        const onKeyDown = (event: KeyboardEvent) => {
+            if (event.defaultPrevented || editorKeysBlocked || isTypingTarget(event.target)) return;
+            const accelerator = normalizeAccelerator(acceleratorFromKeyboardEvent(event));
+            if (accelerator && HOTKEY_ACTIONS.some(({ action }) => normalizeAccelerator(hotkeys.bindings[action].local) === accelerator)) return;
+
+            const ctrl = event.ctrlKey || event.metaKey;
+            if (ctrl && !event.altKey && (event.code === 'KeyZ' || event.code === 'KeyY')) {
+                event.preventDefault();
+                stepHistory(event.code === 'KeyY' || event.shiftKey ? 'redo' : 'undo');
+                return;
+            }
+            if (ctrl || event.altKey) return;
+            switch (event.code) {
+                case 'KeyJ':
+                    if (!tapMode) return;
+                    event.preventDefault();
+                    handleTap();
+                    return;
+                case 'ArrowUp':
+                case 'ArrowDown':
+                    event.preventDefault();
+                    moveFocus(event.code === 'ArrowUp' ? -1 : 1);
+                    return;
+                case 'BracketLeft':
+                case 'BracketRight': {
+                    if (focusIndex < 0) return;
+                    event.preventDefault();
+                    const step = event.shiftKey ? 0.01 : 0.05;
+                    adjustLineTime(focusIndex, event.code === 'BracketLeft' ? -step : step);
+                    return;
+                }
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime]);
+
+    const orderFlags = useMemo(() => findOutOfOrder(lines), [lines]);
+    const hasOutOfOrder = orderFlags.some(Boolean);
+    const sortByTime = useCallback(() => {
+        editLines((prev) => sortLinesByTime(prev));
+    }, [editLines]);
+
     const handleResetAlignment = useCallback(() => {
         if (!window.confirm(t('lyrics.editor.confirmResetTimes'))) return;
         if (isPlaying) {
             onPlayPause();
         }
         onSeek(0);
-        setLines((prev) => prev.map((line) => ({ ...line, timeSeconds: null })));
+        editLines((prev) => prev.map((line) => ({ ...line, timeSeconds: null })));
         setTapIndex(0);
         showTempMessage(t('lyrics.editor.messages.timesReset'));
-    }, [isPlaying, onPlayPause, onSeek, showTempMessage, t]);
+    }, [isPlaying, onPlayPause, onSeek, showTempMessage, t, editLines]);
 
     const handleSaveRawLyrics = useCallback(async (isAuto = false) => {
         if (!selectedSongId) return;
@@ -656,23 +752,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         return () => clearTimeout(timer);
     }, [rawTextDraft, selectedSongId, handleSaveRawLyrics, savingLrc]);
 
+    // Removes blank lines; the other lines keep their times.
     const handleClearEmptyLines = useCallback(() => {
-        const normalized = rawTextDraft.replace(/\r\n/g, '\n');
-        const nonEmpty = normalized
+        const nonEmpty = rawTextDraft
+            .replace(/\r\n/g, '\n')
             .split('\n')
             .filter((line) => line.trim().length > 0)
             .join('\n');
         setRawTextDraft(nonEmpty);
-        const texts = nonEmpty.split('\n');
-        setLines(() => {
-            return texts.map((text, idx) => ({
-                id: `line-${Date.now()}-${idx}`,
-                text,
-                timeSeconds: null,
-            }));
-        });
-        showTempMessage(t('lyrics.editor.messages.emptyLinesCleared'));
-    }, [rawTextDraft, showTempMessage, t]);
+        applyText(nonEmpty, t('lyrics.editor.messages.emptyLinesCleared'));
+    }, [rawTextDraft, applyText, t]);
 
     const commitRubyEdit = useCallback((lineIdx: number, tokenIdx: number, rawValue: string) => {
         const line = lines[lineIdx];
@@ -681,7 +770,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const base = autoEnrichedMap[getEnrichCacheKey(detectedLang, line.text)];
         const trimmed = rawValue.trim();
 
-        setPronunciationOverrides((prev) => {
+        editOverrides((prev) => {
             const existingOverride = prev.lines[lineKey];
             const resolved = base
                 ? mergePronunciationOverride(base, existingOverride, detectedLang)
@@ -718,7 +807,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             }
             return { version: 1, lines: nextLines };
         });
-    }, [lines, autoEnrichedMap, detectedLang]);
+    }, [lines, autoEnrichedMap, detectedLang, editOverrides]);
 
     const commitRomajiEdit = useCallback((lineIdx: number, rawValue: string) => {
         const line = lines[lineIdx];
@@ -727,7 +816,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const base = autoEnrichedMap[getEnrichCacheKey(detectedLang, line.text)];
         const trimmed = rawValue.trim();
 
-        setPronunciationOverrides((prev) => {
+        editOverrides((prev) => {
             const existingOverride = prev.lines[lineKey];
             const nextOverride: LinePronunciationOverride = existingOverride ? { ...existingOverride } : {};
             const autoFallback = nextOverride.ruby && detectedLang === 'ja'
@@ -754,7 +843,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             }
             return { version: 1, lines: nextLines };
         });
-    }, [lines, autoEnrichedMap, detectedLang]);
+    }, [lines, autoEnrichedMap, detectedLang, editOverrides]);
 
     const commitTextEdit = useCallback((lineIdx: number, lineId: string, originalText: string, rawValue: string) => {
         const nextText = rawValue.replace(/\r?\n/g, '');
@@ -767,37 +856,15 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const oldStillUsedElsewhere = Boolean(
             oldKey && lines.some((l, i) => i !== lineIdx && l.text.trim() === oldKey),
         );
+        const dropOld = Boolean(oldOverride && oldKey && !oldStillUsedElsewhere && oldKey !== nextKey);
 
-        updateLineText(lineId, nextText);
-
-        if (!nextKey) {
-            if (oldOverride && !oldStillUsedElsewhere && oldKey) {
-                setPronunciationOverrides((prev) => {
-                    const nextLines = { ...prev.lines };
-                    delete nextLines[oldKey];
-                    return { version: 1, lines: nextLines };
-                });
-            }
-            return;
-        }
-
-        if (oldKey === nextKey) return;
-
-        if (oldOverride?.ruby && oldOverride.ruby.length > 0) {
+        // The text and its pronunciation change together as one undo step.
+        let carried: LinePronunciationOverride | null = null;
+        if (nextKey && oldKey !== nextKey && oldOverride?.ruby && oldOverride.ruby.length > 0) {
             const newBase = autoEnrichedMap[getEnrichCacheKey(detectedLang, nextText)];
             if (newBase) {
                 delete pendingCarryOversRef.current[nextKey];
-                const carried = carryOverPronunciationOverride(oldOverride, oldBase, newBase, detectedLang);
-                setPronunciationOverrides((prev) => {
-                    const nextLines = { ...prev.lines };
-                    if (oldKey && !oldStillUsedElsewhere) {
-                        delete nextLines[oldKey];
-                    }
-                    if (carried && !isPronunciationOverrideEmpty(carried)) {
-                        nextLines[nextKey] = carried;
-                    }
-                    return { version: 1, lines: nextLines };
-                });
+                carried = carryOverPronunciationOverride(oldOverride, oldBase, newBase, detectedLang);
             } else {
                 pendingCarryOversRef.current[nextKey] = {
                     targetText: nextText,
@@ -805,62 +872,50 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     oldBase,
                     lang: detectedLang,
                 };
-                if (oldKey && !oldStillUsedElsewhere) {
-                    setPronunciationOverrides((prev) => {
-                        const nextLines = { ...prev.lines };
-                        delete nextLines[oldKey];
-                        return { version: 1, lines: nextLines };
-                    });
-                }
             }
-        } else if (oldOverride && oldKey && !oldStillUsedElsewhere) {
-            setPronunciationOverrides((prev) => {
-                const nextLines = { ...prev.lines };
-                delete nextLines[oldKey];
-                return { version: 1, lines: nextLines };
-            });
         }
-    }, [autoEnrichedMap, detectedLang, lines, pronunciationOverrides.lines, updateLineText]);
+
+        commit((d) => {
+            const nextOverrides = { ...d.overrides.lines };
+            if (dropOld) delete nextOverrides[oldKey];
+            if (carried && !isPronunciationOverrideEmpty(carried)) nextOverrides[nextKey] = carried;
+            return {
+                lines: d.lines.map((line) => (line.id === lineId ? { ...line, text: nextText } : line)),
+                overrides: dropOld || carried ? { version: 1, lines: nextOverrides } : d.overrides,
+            };
+        });
+    }, [autoEnrichedMap, detectedLang, lines, pronunciationOverrides.lines, commit]);
 
     const resetLinePronunciationOverride = useCallback((lineIdx: number) => {
         const lineKey = lines[lineIdx]?.text.trim() ?? '';
         if (!lineKey) return;
         delete pendingCarryOversRef.current[lineKey];
-        setPronunciationOverrides((prev) => {
+        editOverrides((prev) => {
             if (!prev.lines[lineKey]) return prev;
             const nextLines = { ...prev.lines };
             delete nextLines[lineKey];
             return { version: 1, lines: nextLines };
         });
-    }, [lines]);
+    }, [lines, editOverrides]);
 
     const handleInsertLineBelow = useCallback((idx: number) => {
-        setLines((prev) => {
-            const next = [...prev];
-            next.splice(idx + 1, 0, { id: `line-${Date.now()}-${idx}`, text: '', timeSeconds: null });
-            setRawTextDraft(next.map((l) => l.text).join('\n'));
-            return next;
-        });
-    }, []);
+        editLines((prev) => [...prev.slice(0, idx + 1), { id: newLineId(), text: '', timeSeconds: null }, ...prev.slice(idx + 1)]);
+    }, [editLines]);
 
     const handleDeleteLine = useCallback((idx: number) => {
         const removedKey = lines[idx]?.text.trim() ?? '';
         const stillUsed = Boolean(removedKey && lines.some((l, i) => i !== idx && l.text.trim() === removedKey));
-        setLines((prev) => {
-            const next = [...prev];
-            next.splice(idx, 1);
-            setRawTextDraft(next.map((l) => l.text).join('\n'));
-            return next;
+        // The line and its pronunciation override go in one undo step.
+        commit((d) => {
+            const nextOverrides = { ...d.overrides.lines };
+            const dropOverride = Boolean(removedKey && !stillUsed && nextOverrides[removedKey]);
+            if (dropOverride) delete nextOverrides[removedKey];
+            return {
+                lines: d.lines.filter((_, i) => i !== idx),
+                overrides: dropOverride ? { version: 1, lines: nextOverrides } : d.overrides,
+            };
         });
-        if (removedKey && !stillUsed) {
-            setPronunciationOverrides((prev) => {
-                if (!prev.lines[removedKey]) return prev;
-                const nextLines = { ...prev.lines };
-                delete nextLines[removedKey];
-                return { version: 1, lines: nextLines };
-            });
-        }
-    }, [lines]);
+    }, [lines, commit]);
 
     const handleSaveLrc = useCallback(async () => {
         if (!selectedSongId || !selectedSong || savingLrc) return false;
@@ -886,10 +941,15 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             }
 
             const savedOverrides = await writePronunciationOverrides(selectedSongId, pronunciationOverrides);
-            setPronunciationOverrides(savedOverrides);
+            amend((d) => ({ ...d, overrides: savedOverrides }));
 
+            // Out-of-order times are saved as they are; say so once per song.
+            const warnOrder = hasTimed && !outOfOrderWarnedRef.current && findOutOfOrder(lines).some(Boolean);
+            if (warnOrder) outOfOrderWarnedRef.current = true;
             showTempMessage(
-                hasTimed
+                warnOrder
+                    ? t('lyrics.editor.timing.savedOutOfOrder')
+                    : hasTimed
                     ? t('lyrics.editor.messages.savedLrc')
                     : t('lyrics.editor.messages.savedLyricsAndPronunciation', { defaultValue: '已儲存歌詞與注音設定' }),
             );
@@ -911,7 +971,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setSavingLrc(false);
         }
     }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
-        t, trackLyricsAction, savingLrc]);
+        t, trackLyricsAction, savingLrc, amend]);
 
     const handleLyricsImport = useCallback(async (content: string, type: 'lrc' | 'txt') => {
         if (!selectedSongId || !selectedSong) return;
@@ -976,11 +1036,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     }, [lines, onSeek, selectedSong]);
 
     const cancelSmartAlign = useCallback(() => {
-        setLines(linesSnapshot); // Revert
+        amend((d) => ({ ...d, lines: linesSnapshot })); // Revert
         setSmartAlignStep(0);
         setSmartAlignStartTime(null);
         setTapMode(true);
-    }, [linesSnapshot]);
+    }, [linesSnapshot, amend]);
 
     const confirmSmartAlignStep1 = useCallback(() => {
         // 1. Find the Anchor (First Valid Line) in Snapshot
@@ -1007,7 +1067,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const offset = newStartTime - oldStartTime;
 
         // 3. Apply Offset Visually
-        setLines(linesSnapshot.map(l => ({
+        editLines(() => linesSnapshot.map(l => ({
             ...l,
             timeSeconds: l.timeSeconds !== null ? Math.max(0, l.timeSeconds + offset) : null
         })));
@@ -1041,7 +1101,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         } else {
             onSeek(currentTime);
         }
-    }, [currentTime, lines, linesSnapshot, onSeek, t]);
+    }, [currentTime, lines, linesSnapshot, onSeek, t, editLines]);
 
 
     const confirmSmartAlignStep2 = useCallback(() => {
@@ -1097,18 +1157,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
         // Apply Transform: t_new = t_new_start + (t_old - t_old_start) * ratio
         // This ensures the first line is exactly t_new_start
-        setLines(linesSnapshot.map(line => {
+        // One undo step from before Smart Align to the result.
+        amend((d) => ({ ...d, lines: linesSnapshot }));
+        commit((d) => ({ ...d, lines: linesSnapshot.map(line => {
             if (line.timeSeconds === null) return line;
             const offsetFromStart = line.timeSeconds - oldStartTime;
             const newTime = smartAlignStartTime + (offsetFromStart * ratio);
             return { ...line, timeSeconds: Math.max(0, newTime) };
-        }));
+        }) }));
 
         setSmartAlignStep(0);
         showTempMessage(t('lyrics.editor.messages.smartAlignDone'));
         setTapMode(true);
         trackLyricsAction('smart_align');
-    }, [currentTime, lines, linesSnapshot, smartAlignStartTime, showTempMessage, t, trackLyricsAction]);
+    }, [currentTime, lines, linesSnapshot, smartAlignStartTime, showTempMessage, t, trackLyricsAction, amend, commit]);
 
 
     const isRawChanged = rawTextDraft !== lastSavedRawText;
@@ -1378,7 +1440,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                         {t('lyrics.editor.clearBlank')}
                                     </button>
                                     <button
-                                        onClick={() => applyDraftToLines(false)}
+                                        onClick={applyDraftToLines}
                                         style={{
                                             padding: '4px 10px',
                                             background: '#2a2a2a',
@@ -1415,6 +1477,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             />
                         </div>
                     </div>
+
+                    {hasOutOfOrder && smartAlignStep === 0 && (
+                        <NoticeStrip
+                            message={t('lyrics.editor.timing.outOfOrder')}
+                            actionLabel={t('lyrics.editor.timing.sortByTime')}
+                            onAction={sortByTime}
+                        />
+                    )}
 
                     {/* Lyric Lines List */}
                     <div
@@ -1524,7 +1594,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                                                 {/* Time Display */}
                                                 <div style={{ fontSize: '20px', fontFamily: 'monospace', color: '#fff', fontWeight: 700 }}>
-                                                    {formatDisplayTime(line.timeSeconds)}
+                                                    {formatLineTime(line.timeSeconds)}
                                                 </div>
                                             </div>
                                         );
@@ -1548,10 +1618,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                     const isEditingText = editingTarget?.kind === 'text' && editingTarget.lineIdx === idx;
                                     const isEditingRomaji = editingTarget?.kind === 'romaji' && editingTarget.lineIdx === idx;
                                     const showRubyRow = (detectedLang === 'ja' || detectedLang === 'zh')
-                                        && showEditorFurigana
+                                        && showPronunciation
                                         && Boolean(mergedEnriched?.ruby && mergedEnriched.ruby.length > 0);
                                     const showRomajiRow = (detectedLang === 'ja' || detectedLang === 'ko')
-                                        && showEditorRomaji
+                                        && showPronunciation
                                         && line.text.trim().length > 0
                                         && Boolean(mergedEnriched?.romaji || isEditingRomaji || hoveredLineIndex === idx || hasLineOverride);
 
@@ -1590,6 +1660,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 if (smartAlignStep > 0) return; // Disable seek click in smart align
                                                 const target = e.target as HTMLElement;
                                                 if (target.closest('input, button, [data-no-seek="true"]')) return;
+                                                // A click focuses the line and, in tap mode, moves the tap cursor here.
+                                                setClickedIndex(idx);
+                                                if (tapMode) setTapIndex(idx);
                                                 if (line.timeSeconds !== null) {
                                                     onSeek(line.timeSeconds);
                                                 }
@@ -1602,6 +1675,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 borderRadius: '10px',
                                                 background: isCurrent ? '#1e1e1e' : '#151515',
                                                 border: isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
+                                                boxShadow: idx === focusIndex ? 'inset 3px 0 0 var(--accent-color)' : undefined,
                                                 cursor: (line.timeSeconds !== null && smartAlignStep === 0) ? 'pointer' : 'default',
                                                 opacity: isDimmed ? 0.2 : 1,
                                                 pointerEvents: isDimmed ? 'none' : 'auto',
@@ -1612,32 +1686,36 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' }}>
                                                     <input
                                                         type="text"
-                                                        defaultValue={formatDisplayTime(line.timeSeconds)}
+                                                        defaultValue={formatLineTime(line.timeSeconds)}
                                                         key={line.timeSeconds} // Force re-render on time change
+                                                        data-no-seek="true"
+                                                        title={orderFlags[idx]
+                                                            ? t(`lyrics.editor.timing.${orderFlags[idx]}`)
+                                                            : t('lyrics.editor.timing.inputHint')}
                                                         onBlur={(e) => {
+                                                            const original = formatLineTime(line.timeSeconds);
                                                             const val = e.target.value.trim();
-                                                            const parts = val.split(':');
-                                                            let newTime = null;
-                                                            if (parts.length === 2) {
-                                                                const m = parseFloat(parts[0]);
-                                                                const s = parseFloat(parts[1]);
-                                                                if (!isNaN(m) && !isNaN(s)) newTime = m * 60 + s;
-                                                            } else {
-                                                                const s = parseFloat(val);
-                                                                if (!isNaN(s)) newTime = s;
-                                                            }
-                                                            if (newTime !== null && newTime >= 0 && newTime <= duration) {
+                                                            if (val === original) return;
+                                                            // Digits fill from the right ("1234" → 00:12.34); past the song end is rejected.
+                                                            const newTime = parseTimeInput(val);
+                                                            if (newTime !== null && newTime <= duration) {
                                                                 updateLineTime(idx, newTime);
                                                             } else {
-                                                                e.target.value = formatDisplayTime(line.timeSeconds);
+                                                                e.target.value = original;
                                                             }
                                                         }}
                                                         onKeyDown={(e) => {
                                                             if (e.key === 'Enter') e.currentTarget.blur();
+                                                            if (e.key === 'Escape') {
+                                                                e.currentTarget.value = formatLineTime(line.timeSeconds);
+                                                                e.currentTarget.blur();
+                                                            }
                                                         }}
                                                         style={{
-                                                            width: '80px', background: 'transparent', border: '1px solid #333',
-                                                            color: '#fff', borderRadius: '4px', padding: '2px 4px', fontFamily: 'monospace', fontSize: '12px',
+                                                            width: '80px', background: 'transparent',
+                                                            border: orderFlags[idx] ? '1px solid #ff6b6b' : '1px solid #333',
+                                                            color: orderFlags[idx] ? '#ff6b6b' : '#fff',
+                                                            borderRadius: '4px', padding: '2px 4px', fontFamily: 'monospace', fontSize: '12px',
                                                             textAlign: 'center'
                                                         }}
                                                     />
@@ -2190,7 +2268,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         {/* Time Display & Quick Edit Song Button */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <div style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700, minWidth: '80px' }}>
-                                {formatDisplayTime(currentTime)}
+                                {formatLineTime(currentTime)}
                             </div>
                             {selectedSong && (
                                 <button
@@ -2422,36 +2500,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             </button>
                         ) : (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                {detectedLang !== 'none' && ([
-                                    ...(detectedLang === 'ja' || detectedLang === 'zh'
-                                        ? [{
-                                            key: 'ruby',
-                                            label: detectedLang === 'ja' ? 'あ' : '拼',
-                                            title: detectedLang === 'ja'
-                                                ? t('lyrics.ruby.furigana', { defaultValue: '振假名 (Furigana)' })
-                                                : t('lyrics.ruby.pinyin', { defaultValue: '拼音 (Pinyin)' }),
-                                            active: showEditorFurigana,
-                                            onToggle: () => setShowEditorFurigana((prev) => !prev),
-                                        }]
-                                        : []),
-                                    ...(detectedLang === 'ja' || detectedLang === 'ko'
-                                        ? [{
-                                            key: 'romaji',
-                                            label: 'a',
-                                            title: detectedLang === 'ja'
-                                                ? t('lyrics.ruby.romaji', { defaultValue: '羅馬字 (Romaji)' })
-                                                : t('lyrics.ruby.koreanRomanization', { defaultValue: '韓語羅馬拼音 (Korean Romanization)' }),
-                                            active: showEditorRomaji,
-                                            onToggle: () => setShowEditorRomaji((prev) => !prev),
-                                        }]
-                                        : []),
-                                ]).map((btn) => (
+                                {(detectedLang === 'ja' || detectedLang === 'zh' || detectedLang === 'ko') && (
+                                    // One toggle for all pronunciation help: furigana + romaji (JA), pinyin (ZH), romanization (KO).
                                     <button
-                                        key={btn.key}
                                         type="button"
-                                        title={btn.title}
-                                        aria-label={btn.title}
-                                        onClick={btn.onToggle}
+                                        title={t('lyrics.editor.pronunciation.toggle')}
+                                        aria-label={t('lyrics.editor.pronunciation.toggle')}
+                                        aria-pressed={showPronunciation}
+                                        onClick={() => setShowPronunciation((prev) => !prev)}
                                         style={{
                                             width: '34px',
                                             height: '34px',
@@ -2460,30 +2516,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             justifyContent: 'center',
                                             borderRadius: '8px',
                                             fontWeight: 700,
+                                            fontSize: '14px',
                                             lineHeight: 1,
                                             cursor: 'pointer',
                                             padding: 0,
                                             boxSizing: 'border-box',
                                             transition: 'all 0.2s',
-                                            backgroundColor: btn.active ? '#2a2a2a' : '#1a1a1a',
-                                            color: btn.active ? '#fff' : '#888',
-                                            border: btn.active
-                                                ? '1px solid var(--accent-color)'
-                                                : '1px solid #333',
+                                            backgroundColor: showPronunciation ? '#2a2a2a' : '#1a1a1a',
+                                            color: showPronunciation ? '#fff' : '#888',
+                                            border: showPronunciation ? '1px solid var(--accent-color)' : '1px solid #333',
                                         }}
                                     >
-                                        <span
-                                            style={{
-                                                display: 'inline-block',
-                                                lineHeight: 1,
-                                                fontSize: btn.label === 'a' ? '15px' : '14px',
-                                                transform: btn.label === 'a' ? 'translateY(-1.5px)' : undefined,
-                                            }}
-                                        >
-                                            {btn.label}
-                                        </span>
+                                        {detectedLang === 'ja' ? 'あ' : detectedLang === 'zh' ? '拼' : '가'}
                                     </button>
-                                ))}
+                                )}
                                 <button
                                     onClick={handleSaveLrc}
                                     disabled={savingLrc}
