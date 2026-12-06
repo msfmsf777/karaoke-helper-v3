@@ -87,8 +87,15 @@ function AppContent() {
     isPreviewingBgm,
     exitBgmPreview,
     playbackMode,
+    isSongSwitchLocked,
+    notifySongSwitchBlocked,
   } = useQueue();
   const { getSongById } = useLibrary();
+  // Read by the audio "ended" handler without resubscribing it.
+  const currentViewRef = useRef(currentView);
+  currentViewRef.current = currentView;
+  const playbackModeRef = useRef(playbackMode);
+  playbackModeRef.current = playbackMode;
   const { hotkeys } = useUserData();
   const [focusSearchRequest, setFocusSearchRequest] = useState(0);
   const [updatedNoticeVersion, setUpdatedNoticeVersion] = useState<string | null>(null);
@@ -128,6 +135,12 @@ function AppContent() {
       });
     });
     const unsubscribeEnded = audioEngine.onEnded(() => {
+      // The Lyric Editor stays on its song when it ends; repeat-one still loops it.
+      if (currentViewRef.current === 'lyrics' && playbackModeRef.current !== 'repeat_one') {
+        setIsPlaying(false);
+        setCurrentTime(audioEngine.getCurrentTime());
+        return;
+      }
       // Auto-play next song
       playNext(true);
     });
@@ -249,10 +262,15 @@ function AppContent() {
         }
         break;
       case 'nextTrack':
-        playNext(false);
-        break;
       case 'previousTrack':
-        playPrev();
+        // Global hotkeys also fire in the background, so a held switch is ignored rather than prompted.
+        if (isSongSwitchLocked) {
+          notifySongSwitchBlocked();
+        } else if (action === 'nextTrack') {
+          playNext(false);
+        } else {
+          playPrev();
+        }
         break;
       case 'toggleMiniPlayer':
         window.khelper?.miniPlayer?.toggle();

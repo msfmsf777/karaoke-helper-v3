@@ -953,7 +953,9 @@
         "switchSongMessage": "Switching songs will discard unsaved changes.",
         "leavePageMessage": "Leaving this page will discard unsaved changes.",
         "discard": "Don't Save",
-        "saveAndContinue": "Save and Continue"
+        "saveAndContinue": "Save and Continue",
+        "editSongMessage": "Editing song details will discard unsaved changes.",
+        "skipLocked": "Save or discard your lyric changes before switching songs."
       }
     },
     "ruby": {

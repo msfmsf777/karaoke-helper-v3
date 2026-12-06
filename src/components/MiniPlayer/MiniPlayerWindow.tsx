@@ -541,7 +541,8 @@ export default function MiniPlayerWindow() {
         currentIndex: 0,
         isFavorite: false,
         displayTitle: '',
-        displayArtist: ''
+        displayArtist: '',
+        skipLocked: false,
     });
     const [hovered, setHovered] = useState(false);
     const [isVolumeHovered, setIsVolumeHovered] = useState(false);
@@ -988,7 +989,7 @@ export default function MiniPlayerWindow() {
 
                                 {/* Transport: Prev, Play, Next */}
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                    <ControlButton icon={PrevIcon} onClick={() => window.khelper?.miniPlayer?.sendCommand('prev')} title={t('shell.player.previous')} />
+                                    <ControlButton icon={PrevIcon} onClick={() => window.khelper?.miniPlayer?.sendCommand('prev')} title={state.skipLocked ? t('lyrics.editor.unsaved.skipLocked') : t('shell.player.previous')} disabled={state.skipLocked} />
                                     <div style={{ position: 'relative', width: '34px', height: '34px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         {state.isPlaybackLoading && (
                                             <div
@@ -1026,7 +1027,7 @@ export default function MiniPlayerWindow() {
                                             <img src={state.isPlaying ? PauseIcon : PlayIcon} style={{ width: '12px', height: '12px', filter: 'brightness(0)' }} />
                                         </button>
                                     </div>
-                                    <ControlButton icon={NextIcon} onClick={() => window.khelper?.miniPlayer?.sendCommand('next')} title={t('shell.player.next')} />
+                                    <ControlButton icon={NextIcon} onClick={() => window.khelper?.miniPlayer?.sendCommand('next')} title={state.skipLocked ? t('lyrics.editor.unsaved.skipLocked') : t('shell.player.next')} disabled={state.skipLocked} />
                                 </div>
 
                                 {/* Volumes (Merged) */}

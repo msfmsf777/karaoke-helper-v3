@@ -953,7 +953,9 @@
         "switchSongMessage": "切换歌曲将丢弃未保存的更改。",
         "leavePageMessage": "离开此页面将放弃未保存的更改。",
         "discard": "不保存",
-        "saveAndContinue": "保存并继续"
+        "saveAndContinue": "保存并继续",
+        "editSongMessage": "编辑歌曲信息将丢弃未保存的更改。",
+        "skipLocked": "切换歌曲前，请先保存或放弃歌词更改。"
       }
     },
     "ruby": {

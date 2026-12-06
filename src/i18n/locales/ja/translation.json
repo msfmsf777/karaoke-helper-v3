@@ -952,7 +952,9 @@
         "switchSongMessage": "曲を切り替えると、保存されていない変更は破棄されます。",
         "leavePageMessage": "このページを離れると、保存されていない変更が破棄されます。",
         "discard": "保存しないでください",
-        "saveAndContinue": "保存して続行"
+        "saveAndContinue": "保存して続行",
+        "editSongMessage": "曲の詳細を編集すると、保存されていない変更は破棄されます。",
+        "skipLocked": "曲を切り替える前に、歌詞の変更を保存または破棄してください。"
       },
       "editSong": "曲情報の編集"
     },

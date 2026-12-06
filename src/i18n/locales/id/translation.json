@@ -933,7 +933,9 @@
         "switchSongMessage": "Mengganti lagu akan membuang perubahan yang belum disimpan.",
         "leavePageMessage": "Meninggalkan halaman ini akan membuang perubahan yang belum disimpan.",
         "discard": "Jangan Simpan",
-        "saveAndContinue": "Simpan dan Lanjutkan"
+        "saveAndContinue": "Simpan dan Lanjutkan",
+        "editSongMessage": "Mengedit detail lagu akan membuang perubahan yang belum disimpan.",
+        "skipLocked": "Simpan atau buang perubahan lirik sebelum mengganti lagu."
       },
       "editSong": "Edit Lagu"
     },

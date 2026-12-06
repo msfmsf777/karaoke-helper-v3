@@ -953,7 +953,9 @@
         "switchSongMessage": "切換歌曲將會導致未儲存的變更遺失。",
         "leavePageMessage": "離開頁面將會導致未儲存的變更遺失。",
         "discard": "不儲存",
-        "saveAndContinue": "儲存並繼續"
+        "saveAndContinue": "儲存並繼續",
+        "editSongMessage": "編輯歌曲資訊將會導致未儲存的變更遺失。",
+        "skipLocked": "切換歌曲前，請先儲存或捨棄歌詞變更。"
       }
     },
     "ruby": {

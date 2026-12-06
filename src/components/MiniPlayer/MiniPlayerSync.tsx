@@ -36,6 +36,8 @@ interface MiniPlayerState {
     isFavorite: boolean;
     displayTitle: string;
     displayArtist: string;
+    /** Song switches are held (the Lyric Editor has unsaved edits). */
+    skipLocked: boolean;
 }
 
 export default function MiniPlayerSync() {
@@ -52,7 +54,9 @@ export default function MiniPlayerSync() {
         resetStream,
         playbackMode,
         isStreamWaiting, // Destructure from hook
-        isPlaybackLoading
+        isPlaybackLoading,
+        isSongSwitchLocked,
+        notifySongSwitchBlocked,
     } = useQueue();
 
     const { isFavorite, toggleFavorite } = useUserData();
@@ -148,11 +152,18 @@ export default function MiniPlayerSync() {
     // Calculate Waiting State Logic (Match PlayerBar)
     const isWaiting = isStreamWaiting;
 
+    // The mini player can't show the editor's save prompt, so held switches are ignored here.
+    const skipBlocked = () => {
+        if (!isSongSwitchLocked) return false;
+        notifySongSwitchBlocked();
+        return true;
+    };
+
     const handlePlayPauseLogic = () => {
         if (isPlaybackLoading) return;
         if (isWaiting) {
             // In Waiting State, Play button acts as "Start Next Song"
-            playNext(false);
+            if (!skipBlocked()) playNext(false);
         } else if (!currentSongId && queue.length > 0) {
             if (playbackMode === 'stream' && currentIndex < 0) {
                 resetStream();
@@ -175,10 +186,10 @@ export default function MiniPlayerSync() {
                     handlePlayPauseLogic();
                     break;
                 case 'next':
-                    playNext(false); // Manual click = false (Logic: Resume if waiting, or Go Next)
+                    if (!skipBlocked()) playNext(false); // Manual click = false (Logic: Resume if waiting, or Go Next)
                     break;
                 case 'prev':
-                    playPrev();
+                    if (!skipBlocked()) playPrev();
                     break;
                 case 'seek':
                     const [time] = args;
@@ -218,12 +229,12 @@ export default function MiniPlayerSync() {
                 case 'removeFromQueue':
                     // @ts-ignore
                     const [rmIdx] = args;
-                    if (typeof rmIdx === 'number') removeFromQueue(rmIdx);
+                    if (typeof rmIdx === 'number' && !(rmIdx === currentIndex && skipBlocked())) removeFromQueue(rmIdx);
                     break;
                 case 'playQueueIndex':
                     // @ts-ignore
                     const [qIdx] = args;
-                    if (typeof qIdx === 'number') playQueueIndex(qIdx);
+                    if (typeof qIdx === 'number' && !skipBlocked()) playQueueIndex(qIdx);
                     break;
                 case 'toggleFavorite':
                     if (currentSongId) toggleFavorite(currentSongId);
@@ -232,7 +243,7 @@ export default function MiniPlayerSync() {
         });
 
         return () => removeListener?.();
-    }, [togglePlayPause, playNext, playPrev, removeFromQueue, playQueueIndex, resetStream, playbackMode, currentSongId, currentIndex, queue.length, toggleFavorite, isPlaybackLoading, isWaiting]);
+    }, [togglePlayPause, playNext, playPrev, removeFromQueue, playQueueIndex, resetStream, playbackMode, currentSongId, currentIndex, queue.length, toggleFavorite, isPlaybackLoading, isWaiting, isSongSwitchLocked, notifySongSwitchBlocked]);
 
     // State Broadcaster
     const broadcastState = useCallback((force = false) => {
@@ -303,11 +314,12 @@ export default function MiniPlayerSync() {
             currentIndex: currentIndex,
             isFavorite: currentSongId ? isFavorite(currentSongId) : false,
             displayTitle,
-            displayArtist
+            displayArtist,
+            skipLocked: isSongSwitchLocked,
         };
 
         window.khelper.miniPlayer.sendStateUpdate(state);
-    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, t]);
+    }, [currentSongId, queue, getSongById, currentIndex, isFavorite, isStreamWaiting, isPlaybackLoading, isSongSwitchLocked, t]);
 
     useEffect(() => {
         const unsubTime = audioEngine.onTimeUpdate(() => broadcastState(false));

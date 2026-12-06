@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import audioEngine from '../audio/AudioEngine';
 import { bgmController } from '../audio/bgmController';
 import { getSeparatedSongPaths } from '../library/songLibrary';
 import { useLibrary } from './LibraryContext';
+import { runGuardedSwitch, type SongSwitchGuard } from './songSwitchGuard';
 
 interface QueueContextType {
     queue: string[];
@@ -33,6 +34,12 @@ interface QueueContextType {
     replaceQueue: (songIds: string[]) => void;
     resetStream: () => void;
     togglePlayPause: () => void;
+    /** Hold user-initiated song switches (see SongSwitchGuard); pass null to release. */
+    setSongSwitchGuard: (guard: SongSwitchGuard | null) => void;
+    /** True while a guard holds song switches. */
+    isSongSwitchLocked: boolean;
+    /** Tell the guard that a skip from outside the main window was ignored. */
+    notifySongSwitchBlocked: () => void;
 }
 
 export type PlaybackMode = 'normal' | 'repeat_one' | 'random' | 'stream';
@@ -46,6 +53,8 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const [isStreamWaiting, setIsStreamWaiting] = useState(false);
     const [loadingSongId, setLoadingSongId] = useState<string | null>(null);
     const [previewBgmSongId, setPreviewBgmSongId] = useState<string | null>(null);
+    const songSwitchGuardRef = useRef<SongSwitchGuard | null>(null);
+    const [isSongSwitchLocked, setIsSongSwitchLocked] = useState(false);
     const { getSongById, loading: libraryLoading, updateSong } = useLibrary();
     const isInitialized = useRef(false);
     const loadedQueueSnapshot = useRef<string | null>(null);
@@ -813,6 +822,53 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         }
     }, []);
 
+    const setSongSwitchGuard = useCallback((guard: SongSwitchGuard | null) => {
+        songSwitchGuardRef.current = guard;
+        setIsSongSwitchLocked(guard !== null);
+    }, []);
+
+    const notifySongSwitchBlocked = useCallback(() => {
+        songSwitchGuardRef.current?.blocked();
+    }, []);
+
+    // Latest switch actions and queue position, read by the stable guarded wrappers below.
+    const switchActions = {
+        playSong, playNext, playPrev, playQueueIndex, removeFromQueue, playSongList, playVisibleList,
+        loadListToQueue, playImmediate, playAtFront, clearQueue, replaceQueue, resetStream,
+        currentIndex, isStreamWaiting,
+    };
+    const switchActionsRef = useRef(switchActions);
+    switchActionsRef.current = switchActions;
+
+    // User-initiated song switches ask the guard first when one is set; otherwise they run as before.
+    const guardedSwitches = useMemo(() => {
+        const guardSwitch = <R,>(run: (actions: typeof switchActionsRef.current) => R): R | undefined =>
+            runGuardedSwitch(songSwitchGuardRef.current, () => run(switchActionsRef.current));
+        return {
+            playSong: (songId: string) => guardSwitch((a) => a.playSong(songId)) ?? Promise.resolve(),
+            // Auto-advance (song ended) is not a user switch; App decides when it applies.
+            playNext: (auto = false) => (auto
+                ? switchActionsRef.current.playNext(true)
+                : guardSwitch((a) => a.playNext(false))),
+            playPrev: () => guardSwitch((a) => a.playPrev()),
+            playQueueIndex: (index: number) => guardSwitch((a) => a.playQueueIndex(index)),
+            removeFromQueue: (index: number) => {
+                const a = switchActionsRef.current;
+                const removesCurrentSong = index === a.currentIndex && !a.isStreamWaiting;
+                if (removesCurrentSong) guardSwitch((latest) => latest.removeFromQueue(index));
+                else a.removeFromQueue(index);
+            },
+            playSongList: (songIds: string[]) => guardSwitch((a) => a.playSongList(songIds)),
+            playVisibleList: (songIds: string[], startIndex?: number) => guardSwitch((a) => a.playVisibleList(songIds, startIndex)),
+            loadListToQueue: (songIds: string[]) => guardSwitch((a) => a.loadListToQueue(songIds)),
+            playImmediate: (songId: string) => guardSwitch((a) => a.playImmediate(songId)),
+            playAtFront: (songId: string) => guardSwitch((a) => a.playAtFront(songId)),
+            clearQueue: () => guardSwitch((a) => a.clearQueue()),
+            replaceQueue: (songIds: string[]) => guardSwitch((a) => a.replaceQueue(songIds)),
+            resetStream: () => guardSwitch((a) => a.resetStream()),
+        };
+    }, []);
+
     return (
         <QueueContext.Provider
             value={{
@@ -824,26 +880,29 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 isPlaybackLoading: loadingSongId !== null,
                 isPreviewingBgm: previewBgmSongId !== null,
                 setPlaybackMode,
-                playSong,
+                playSong: guardedSwitches.playSong,
                 previewBgm,
                 exitBgmPreview,
                 addToQueue,
-                playNext,
-                playPrev,
-                playQueueIndex,
-                removeFromQueue,
+                playNext: guardedSwitches.playNext,
+                playPrev: guardedSwitches.playPrev,
+                playQueueIndex: guardedSwitches.playQueueIndex,
+                removeFromQueue: guardedSwitches.removeFromQueue,
                 moveQueueItem,
-                playSongList,
-                playVisibleList,
-                loadListToQueue,
+                playSongList: guardedSwitches.playSongList,
+                playVisibleList: guardedSwitches.playVisibleList,
+                loadListToQueue: guardedSwitches.loadListToQueue,
                 addSongsToQueue,
-                playImmediate,
-                playAtFront,
+                playImmediate: guardedSwitches.playImmediate,
+                playAtFront: guardedSwitches.playAtFront,
                 loadImmediate,
-                clearQueue,
-                replaceQueue,
-                resetStream,
+                clearQueue: guardedSwitches.clearQueue,
+                replaceQueue: guardedSwitches.replaceQueue,
+                resetStream: guardedSwitches.resetStream,
                 togglePlayPause,
+                setSongSwitchGuard,
+                isSongSwitchLocked,
+                notifySongSwitchBlocked,
             }}
         >
             {children}

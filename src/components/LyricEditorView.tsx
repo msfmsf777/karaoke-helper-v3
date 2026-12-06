@@ -181,6 +181,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [deleteConfirmLineId, setDeleteConfirmLineId] = useState<string | null>(null);
     const deleteConfirmTimeoutRef = useRef<NodeJS.Timeout | null>(null);
     const [showEditSongDialog, setShowEditSongDialog] = useState(false);
+    // An action held until unsaved edits are saved or discarded (player song switch, Edit Song).
+    const [pendingContinue, setPendingContinue] = useState<{ kind: 'switch' | 'editSong'; run: () => void } | null>(null);
 
     // Dirty Check State - Exposed for internal logic
     const [isDirtyInternal, setIsDirtyInternal] = useState(false);
@@ -457,6 +459,39 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             initialSelectDone.current = true;
         }
     }, [songs, initialSongId, selectedSongId, activeSongId, performSongSelection]);
+
+    // Follow the player: when its song changes (footer, queue, mini player), open that song here.
+    // Only reacts to a change, so the moment between picking a song here and the player loading it is ignored.
+    // Song switches are held while there are unsaved edits (guard below), so none are lost here.
+    const prevActiveSongIdRef = useRef(activeSongId);
+    useEffect(() => {
+        const changed = activeSongId !== prevActiveSongIdRef.current;
+        prevActiveSongIdRef.current = activeSongId;
+        if (!changed || !activeSongId || activeSongId === selectedSongId) return;
+        if (!songs.some((s) => s.id === activeSongId)) return;
+        void performSongSelection(activeSongId);
+    }, [activeSongId, selectedSongId, songs, performSongSelection]);
+
+    // While there are unsaved edits, player song switches ask first; skips from the mini player
+    // or global hotkeys are ignored with a short note.
+    const { setSongSwitchGuard } = queue;
+    useEffect(() => {
+        if (!isDirtyInternal) return;
+        setSongSwitchGuard({
+            confirm: (proceed) => setPendingContinue({ kind: 'switch', run: proceed }),
+            blocked: () => showTempMessage(t('lyrics.editor.unsaved.skipLocked')),
+        });
+        return () => setSongSwitchGuard(null);
+    }, [isDirtyInternal, setSongSwitchGuard, showTempMessage, t]);
+
+    const cancelPendingAction = () => {
+        onCancelLeave();
+        setPendingSongId(null);
+        setPendingContinue(null);
+    };
+
+    // Drop unsaved edits by reloading the song's saved lyrics.
+    const discardEdits = () => (selectedSong ? loadLyricsForSong(selectedSong) : Promise.resolve());
 
     const applyDraftToLines = useCallback(
         (resetTimes = false) => {
@@ -2159,7 +2194,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             </div>
                             {selectedSong && (
                                 <button
-                                    onClick={() => setShowEditSongDialog(true)}
+                                    onClick={() => {
+                                        // Edit Song reloads the lyrics when it closes, so unsaved edits are settled first.
+                                        if (isDirtyInternal) {
+                                            setPendingContinue({ kind: 'editSong', run: () => setShowEditSongDialog(true) });
+                                        } else {
+                                            setShowEditSongDialog(true);
+                                        }
+                                    }}
                                     title={t('songManagement.editDetails', { defaultValue: 'Edit Song Details' })}
                                     style={{
                                         background: 'transparent',
@@ -2475,13 +2517,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             )}
 
             {/* Unsaved Changes Modal */}
-            {(pendingView || pendingSongId) && (
+            {(pendingView || pendingSongId || pendingContinue) && (
                 <div
-                    onClick={() => {
-                        // Click outside to cancel
-                        onCancelLeave();
-                        setPendingSongId(null);
-                    }}
+                    onClick={cancelPendingAction} // Click outside to cancel
                     style={{
                         position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
                         background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center'
@@ -2500,10 +2538,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     >
                         {/* Cross Button */}
                         <button
-                            onClick={() => {
-                                onCancelLeave();
-                                setPendingSongId(null);
-                            }}
+                            onClick={cancelPendingAction}
                             style={{
                                 position: 'absolute', top: '12px', right: '12px',
                                 background: 'transparent', border: 'none', color: '#888',
@@ -2515,16 +2550,17 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                         <h3 style={{ margin: '0 0 12px', color: '#fff', fontSize: '16px' }}>{t('lyrics.editor.unsaved.title')}</h3>
                         <p style={{ color: '#aaa', marginBottom: '20px', fontSize: '13px' }}>
-                            {pendingSongId ? t('lyrics.editor.unsaved.switchSongMessage') : t('lyrics.editor.unsaved.leavePageMessage')}
+                            {pendingContinue?.kind === 'editSong'
+                                ? t('lyrics.editor.unsaved.editSongMessage')
+                                : (pendingSongId || pendingContinue)
+                                    ? t('lyrics.editor.unsaved.switchSongMessage')
+                                    : t('lyrics.editor.unsaved.leavePageMessage')}
                         </p>
 
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             {/* Left Aligned Cancel */}
                             <button
-                                onClick={() => {
-                                    onCancelLeave();
-                                    setPendingSongId(null);
-                                }}
+                                onClick={cancelPendingAction}
                                 style={{
                                     padding: '6px 12px', background: 'transparent', border: '1px solid #555',
                                     color: '#ccc', borderRadius: '6px', cursor: 'pointer', fontSize: '13px',
@@ -2536,7 +2572,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                             <button
                                 onClick={() => {
-                                    if (pendingSongId) {
+                                    if (pendingContinue) {
+                                        // Player switch or Edit Song - reload the saved lyrics, then continue
+                                        const { run } = pendingContinue;
+                                        setPendingContinue(null);
+                                        void discardEdits().then(run);
+                                    } else if (pendingSongId) {
                                         // Internal Switch - Don't Save
                                         setIsDirtyInternal(false); // Reset dirty so interceptor doesn't block again
                                         // Wait a tick for state update
@@ -2558,7 +2599,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 onClick={() => {
                                     void handleSaveLrc().then((saved) => {
                                         if (!saved) return;
-                                        if (pendingSongId) {
+                                        if (pendingContinue) {
+                                            // Player switch or Edit Song - Save Done
+                                            setPendingContinue(null);
+                                            pendingContinue.run();
+                                        } else if (pendingSongId) {
                                             // Internal Switch - Save Done
                                             setIsDirtyInternal(false);
                                             setTimeout(() => performSongSelection(pendingSongId), 0);
