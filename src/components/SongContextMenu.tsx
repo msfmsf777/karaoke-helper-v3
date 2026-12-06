@@ -33,7 +33,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
     const { t } = useTranslation();
     const menuRef = useRef<HTMLDivElement>(null);
     const playlistItemRef = useRef<HTMLDivElement>(null);
-    const { playImmediate, previewBgm, addToQueue, queue, removeFromQueue } = useQueue();
+    const { playImmediate, previewBgm, addToQueue, removeDeletedSong } = useQueue();
     const { isFavorite, toggleFavorite, cleanupSong } = useUserData();
     const { requestSeparation } = useSeparationEnv();
     const { deleteSong } = useLibrary();
@@ -164,10 +164,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
 
             // Only cleanup if deletion was confirmed and successful
             if (success) {
-                const index = queue.indexOf(song.id);
-                if (index !== -1) {
-                    removeFromQueue(index);
-                }
+                removeDeletedSong(song.id);
                 cleanupSong(song.id);
             }
         } catch (err) {

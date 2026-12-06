@@ -23,6 +23,8 @@ interface QueueContextType {
     playPrev: () => void;
     playQueueIndex: (index: number) => void;
     removeFromQueue: (index: number) => void;
+    /** Takes a deleted song out of the queue without asking the song-switch guard. */
+    removeDeletedSong: (songId: string) => void;
     moveQueueItem: (fromIndex: number, toIndex: number) => void;
     playSongList: (songIds: string[]) => void;
     playVisibleList: (songIds: string[], startIndex?: number) => void;
@@ -552,6 +554,12 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         });
     }, [queue.length]);
 
+    // A deleted song cannot stay in the queue, and unsaved edits to it cannot be saved, so this is not a guarded switch.
+    const removeDeletedSong = useCallback((songId: string) => {
+        const index = queue.indexOf(songId);
+        if (index !== -1) removeFromQueue(index);
+    }, [queue, removeFromQueue]);
+
     const moveQueueItem = useCallback((fromIndex: number, toIndex: number) => {
         if (fromIndex < 0 || fromIndex >= queue.length || toIndex < 0 || toIndex >= queue.length) return;
 
@@ -889,6 +897,7 @@ export const QueueProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                 playPrev: guardedSwitches.playPrev,
                 playQueueIndex: guardedSwitches.playQueueIndex,
                 removeFromQueue: guardedSwitches.removeFromQueue,
+                removeDeletedSong,
                 moveQueueItem,
                 playSongList: guardedSwitches.playSongList,
                 playVisibleList: guardedSwitches.playVisibleList,
