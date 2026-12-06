@@ -1001,6 +1001,10 @@
         "resetSelected": "重置所选",
         "resetSelectedTitle": "清除所选行的时间",
         "clickAgainReset": "再点一次清除所选时间"
+      },
+      "songSections": {
+        "local": "本地",
+        "online": "在线"
       }
     },
     "ruby": {

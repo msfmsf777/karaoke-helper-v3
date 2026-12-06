@@ -984,6 +984,10 @@
         "resetSelected": "รีเซ็ตที่เลือก",
         "resetSelectedTitle": "ล้างเวลาของบรรทัดที่เลือก",
         "clickAgainReset": "คลิกอีกครั้งเพื่อล้างเวลาที่เลือก"
+      },
+      "songSections": {
+        "local": "ในเครื่อง",
+        "online": "ออนไลน์"
       }
     },
     "ruby": {

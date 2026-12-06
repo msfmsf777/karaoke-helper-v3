@@ -30,7 +30,6 @@ import {
     isPronunciationOverrideEmpty,
     mergePronunciationOverride,
 } from '../../shared/kanaToRomaji';
-import { getAudioStatusLabel, getLyricsStatusLabel, getSongTypeLabel } from '../i18n/domainLabels';
 
 import LyricsSearchPane from './LyricsSearchPane';
 
@@ -41,6 +40,7 @@ import SearchIcon from '../assets/icons/search.svg';
 import EditSongDialog from './EditSongDialog';
 import NoticeBanner, { type EditorNotice } from './lyricEditor/NoticeBanner';
 import EditorHeader from './lyricEditor/EditorHeader';
+import EditorSongList from './lyricEditor/EditorSongList';
 import LineToolbar from './lyricEditor/LineToolbar';
 import EditorBottomBar from './lyricEditor/EditorBottomBar';
 import RawTextPane from './lyricEditor/RawTextPane';
@@ -137,7 +137,6 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const [loadingSongs, setLoadingSongs] = useState(false);
     const [loadingLyrics, setLoadingLyrics] = useState(false);
     const [selectedSongId, setSelectedSongId] = useState<string | null>(null);
-    const [searchQuery, setSearchQuery] = useState('');
     const [rawTextDraft, setRawTextDraft] = useState('');
     const [lastSavedRawText, setLastSavedRawText] = useState('');
     const [tapIndex, setTapIndex] = useState(0);
@@ -1328,93 +1327,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     gap: '12px',
                 }}
             >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h2 style={{ margin: 0, color: '#fff', fontSize: '16px' }}>{t('lyrics.editor.songList')}</h2>
-                    <span style={{ color: '#888', fontSize: '11px' }}>{loadingSongs ? '...' : `${songs.length}`}</span>
-                </div>
-
-                <input
-                    type="text"
-                    placeholder={t('common.search')}
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    style={{
-                        width: '100%',
-                        padding: '6px 10px',
-                        borderRadius: '6px',
-                        border: '1px solid #333',
-                        background: '#1a1a1a',
-                        color: '#fff',
-                        fontSize: '12px',
-                        boxSizing: 'border-box',
-                    }}
+                <EditorSongList
+                    songs={songs}
+                    loading={loadingSongs}
+                    selectedSongId={selectedSongId}
+                    locked={smartAlignStep > 0}
+                    onSelect={handleSelectSong}
                 />
-
-                {songs.length === 0 ? (
-                    <div style={{ color: '#777', fontSize: '12px' }}>{t('songList.empty')}</div>
-                ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                        {songs
-                            .filter(
-                                (s) =>
-                                    s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                                    (s.artist && s.artist.toLowerCase().includes(searchQuery.toLowerCase())),
-                            )
-                            .map((song) => {
-                                const active = song.id === selectedSongId;
-                                const lyricLabel = getLyricsStatusLabel(t, song.lyrics_status, true);
-                                const songTypeLabel = getSongTypeLabel(t, song.type);
-                                const artist = song.artist || t('songManagement.unknownArtist');
-                                return (
-                                    <div
-                                        key={song.id}
-                                        onClick={() => smartAlignStep === 0 && handleSelectSong(song)}
-                                        style={{
-                                            padding: '8px',
-                                            borderRadius: '8px',
-                                            background: active ? '#1f1f1f' : '#161616',
-                                            border: active ? '1px solid var(--accent-color)' : '1px solid #222',
-                                            cursor: smartAlignStep > 0 ? 'not-allowed' : 'pointer',
-                                            overflow: 'hidden',
-                                            opacity: smartAlignStep > 0 && !active ? 0.3 : 1
-                                        }}
-                                    >
-                                        <div
-                                            title={song.title}
-                                            style={{
-                                                color: '#fff',
-                                                fontWeight: 700,
-                                                marginBottom: '2px',
-                                                fontSize: '13px',
-                                                whiteSpace: 'nowrap',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis'
-                                            }}
-                                        >
-                                            {song.title}
-                                        </div>
-                                        <div
-                                            title={`${artist} ・ ${songTypeLabel}`}
-                                            style={{
-                                                color: '#aaa',
-                                                fontSize: '11px',
-                                                marginBottom: '4px',
-                                                whiteSpace: 'nowrap',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis'
-                                            }}
-                                        >
-                                            {artist} ・ {songTypeLabel}
-                                        </div>
-                                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontSize: '11px', color: '#888', whiteSpace: 'nowrap', overflow: 'hidden' }}>
-                                            <span>{getAudioStatusLabel(t, song.audio_status)}</span>
-                                            <span>| {lyricLabel}</span>
-                                        </div>
-                                    </div>
-                                );
-                            })}
-                    </div>
-                )}
             </div>
 
             {/* Main Content Area */}

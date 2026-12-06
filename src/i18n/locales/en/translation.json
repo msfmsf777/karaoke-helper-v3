@@ -1001,6 +1001,10 @@
         "resetSelected": "Reset selected",
         "resetSelectedTitle": "Clear the times of the selected lines",
         "clickAgainReset": "Click again to clear the selected times"
+      },
+      "songSections": {
+        "local": "Local",
+        "online": "Online"
       }
     },
     "ruby": {

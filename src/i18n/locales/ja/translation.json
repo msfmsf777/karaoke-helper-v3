@@ -1001,6 +1001,10 @@
         "resetSelected": "選択をリセット",
         "resetSelectedTitle": "選択した行の時間を消去",
         "clickAgainReset": "もう一度クリックで選択した時間を消去"
+      },
+      "songSections": {
+        "local": "ローカル",
+        "online": "オンライン"
       }
     },
     "ruby": {

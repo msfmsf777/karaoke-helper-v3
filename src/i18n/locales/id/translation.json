@@ -984,6 +984,10 @@
         "resetSelected": "Atur ulang pilihan",
         "resetSelectedTitle": "Hapus waktu baris yang dipilih",
         "clickAgainReset": "Klik lagi untuk menghapus waktu yang dipilih"
+      },
+      "songSections": {
+        "local": "Lokal",
+        "online": "Online"
       }
     },
     "ruby": {

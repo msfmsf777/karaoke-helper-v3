@@ -984,6 +984,10 @@
         "resetSelected": "선택 재설정",
         "resetSelectedTitle": "선택한 줄의 시간 지우기",
         "clickAgainReset": "한 번 더 클릭하면 선택한 시간을 지웁니다"
+      },
+      "songSections": {
+        "local": "로컬",
+        "online": "온라인"
       }
     },
     "ruby": {
