@@ -1,0 +1,193 @@
+// Smarter LRCLIB lyrics search: clean a stored song title into search terms, run a short fixed sequence of
+// requests, and rank the merged results. Pure apart from the injected `getJson`, so it can be tested with fixtures.
+
+export interface LrcLibTrack {
+    id: number;
+    name: string;
+    artistName: string;
+    albumName: string;
+    duration: number;
+    instrumental: boolean;
+    plainLyrics: string;
+    syncedLyrics: string;
+}
+
+export interface LyricsQuery {
+    /** Best guess at the song title. */
+    title: string;
+    /** Best guess at the artist ('' when unknown). */
+    artist: string;
+    /** Cleaned title and artist words for a free-text search. */
+    text: string;
+    /** Every part of the title that might be the song name, for ranking. */
+    titleCandidates: string[];
+    /** Every part that might be the artist, for ranking. */
+    artistCandidates: string[];
+}
+
+export interface RankedTrack {
+    track: LrcLibTrack;
+    titleMatch: boolean;
+    artistMatch: boolean;
+    /** Seconds between the result and the song's audio; null when either length is unknown. */
+    durationDiff: number | null;
+    /** Same song and within 2 s of the audio. */
+    bestMatch: boolean;
+}
+
+const BEST_MATCH_SECONDS = 2;
+
+// Tags found in video titles that are not part of the song name.
+const TAGS = [
+    'official\\s*(?:music\\s*)?(?:video|mv|audio|lyrics?\\s*video|visualizer)',
+    'music\\s*video', 'lyrics?\\s*video', 'lyrics?', 'mv', 'pv', '4k', 'hd', 'hq',
+    'the\\s*first\\s*take', 'first\\s*take',
+    'acoustic\\s*(?:ver(?:sion)?\\.?|cover)?', '(?:full|short|tv)\\s*(?:ver(?:sion)?\\.?|size)', 'ver(?:sion)?\\.',
+    'covered\\s*by', 'cover(?:ed)?', 'karaoke', 'instrumental', 'off\\s*vocal',
+    '歌ってみた', '弾き語り', 'フル', '歌詞付き', '中字', '動態歌詞', '动态歌词',
+];
+const TAG_RE = new RegExp(`(?<![\\p{L}\\p{N}])(?:${TAGS.join('|')})(?![\\p{L}\\p{N}])`, 'giu');
+const BRACKETS_RE = /\([^()]*\)|\[[^\]]*\]|【[^】]*】|〔[^〕]*〕|〈[^〉]*〉|《[^》]*》/gu;
+const QUOTED_RE = /[『「]([^』」]+)[』」]/u;
+const SEPARATOR_RE = /\s*[/|｜]\s*|\s+[-~～]\s+/u;
+const ARTIST_SPLIT_RE = /\s+(?:x|×|&|and|feat\.?|ft\.?|with|\/)\s+|[,、]/iu;
+const DATE_RE = /(?<![\p{L}\p{N}])\d{6,8}(?![\p{L}\p{N}])/gu;
+
+const tidy = (s: string) => s.replace(/\s+/g, ' ').replace(/^[\s\-–—~.。・:|/]+|[\s\-–—~.。・:|/]+$/g, '').trim();
+
+/** Comparable form: width-folded, lower case, letters and digits only. */
+export const normalizeForMatch = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+const sameName = (a: string, b: string) => {
+    const x = normalizeForMatch(a);
+    const y = normalizeForMatch(b);
+    return x.length > 0 && y.length > 0 && (x === y || (Math.min(x.length, y.length) >= 2 && (x.includes(y) || y.includes(x))));
+};
+
+const stripTags = (s: string) => tidy(s.replace(BRACKETS_RE, ' ').replace(TAG_RE, ' ').replace(DATE_RE, ' '));
+
+/** Splits a stored title (often a video title) and artist (often a channel name) into search terms. */
+export function buildLyricsQuery(rawTitle: string, rawArtist = ''): LyricsQuery {
+    const title = rawTitle.normalize('NFKC').replace(/[‐-―−]/g, '-');
+    // Artists keep their punctuation (e.g. "DISH//"); only tags and credits are removed.
+    const artistPieces = rawArtist.normalize('NFKC').replace(BRACKETS_RE, ' ').replace(TAG_RE, ' ')
+        .split(ARTIST_SPLIT_RE).map((a) => a.replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+    // 『糸』acoustic cover. → 糸, when nothing else is left outside the quotes.
+    const quoted = QUOTED_RE.exec(title)?.[1];
+    const outside = quoted !== undefined ? stripTags(title.replace(QUOTED_RE, ' ')) : '';
+    const base = quoted !== undefined && !outside ? quoted : title.replace(/[『』「」]/g, ' ');
+
+    const separator = SEPARATOR_RE.exec(stripTags(base))?.[0].trim() ?? '';
+    const parts = stripTags(base).split(SEPARATOR_RE).map(stripTags).filter(Boolean);
+    const isArtist = (p: string) => artistPieces.some((a) => sameName(a, p));
+    const named = parts.filter((p) => !isArtist(p));
+    const artistParts = parts.filter(isArtist);
+
+    let songTitle = named[0] ?? parts[0] ?? stripTags(base);
+    let artist = artistParts[0] ?? artistPieces[0] ?? '';
+    if (named.length >= 2) {
+        // Two names and no known artist among them: "Artist - Title" or "Title / Artist".
+        const [first, second] = named;
+        if (separator === '-' || separator === '~' || separator === '～') {
+            songTitle = second;
+            artist = first;
+        } else {
+            songTitle = first;
+            artist = second;
+        }
+    }
+    // When the title already names the artist, the stored artist is usually the uploading channel: leave it out.
+    const textParts = named.length >= 2 ? named : [...named, ...(artistParts[0] ? [artistParts[0]] : artistPieces.slice(0, 1))];
+    // "情緒廢物 Emotional Waste": the title in each script on its own.
+    const scripts = songTitle.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー々]+(?:\s+[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー々]+)*|[\p{Script=Latin}\d][\p{Script=Latin}\d'’.!?&-]*(?:\s+[\p{Script=Latin}\d][\p{Script=Latin}\d'’.!?&-]*)*/gu) ?? [];
+    const scriptTitles = scripts.length >= 2 ? scripts.map(tidy).filter(Boolean) : [];
+    return {
+        title: songTitle,
+        artist,
+        text: tidy([...new Set(textParts)].join(' ')),
+        titleCandidates: [...new Set([songTitle, ...named, ...scriptTitles, ...(quoted ? [quoted] : [])])],
+        artistCandidates: [...new Set([artist, ...artistParts, ...artistPieces, ...named.filter((p) => p !== songTitle)].filter(Boolean))],
+    };
+}
+
+/** Same song first, then closest length, then artist, then synced lyrics. */
+export function rankLyricsResults(results: LrcLibTrack[], query: LyricsQuery, audioDuration?: number | null): RankedTrack[] {
+    const seen = new Set<number>();
+    const ranked: RankedTrack[] = [];
+    for (const track of results) {
+        if (!track || seen.has(track.id)) continue;
+        seen.add(track.id);
+        const titleMatch = query.titleCandidates.some((c) => sameName(c, track.name ?? ''));
+        const artistMatch = query.artistCandidates.some((c) => sameName(c, track.artistName ?? ''));
+        const durationDiff = audioDuration && track.duration ? Math.abs(track.duration - audioDuration) : null;
+        ranked.push({ track, titleMatch, artistMatch, durationDiff, bestMatch: titleMatch && durationDiff !== null && durationDiff <= BEST_MATCH_SECONDS });
+    }
+    // Once the artist is confirmed by a result, a same-titled song by someone else is never the best match.
+    if (ranked.some((r) => r.titleMatch && r.artistMatch)) {
+        for (const r of ranked) r.bestMatch = r.bestMatch && r.artistMatch;
+    }
+    // Length bands: same version, near, same song but another cut, far (e.g. a live medley).
+    const bucket = (d: number | null) => (d === null ? 2 : d <= BEST_MATCH_SECONDS ? 0 : d <= 5 ? 1 : d <= 15 ? 2 : 3);
+    const noLyrics = (t: LrcLibTrack) => t.instrumental || (!t.syncedLyrics && !t.plainLyrics);
+    return ranked.sort((a, b) =>
+        Number(noLyrics(a.track)) - Number(noLyrics(b.track))
+        || Number(b.titleMatch) - Number(a.titleMatch)
+        || Number(b.artistMatch) - Number(a.artistMatch)
+        || bucket(a.durationDiff) - bucket(b.durationDiff)
+        || Number(!!b.track.syncedLyrics) - Number(!!a.track.syncedLyrics)
+        || (a.durationDiff ?? 0) - (b.durationDiff ?? 0));
+}
+
+/** Fetches JSON from an LRCLIB API path (e.g. "/api/search?q=…"); resolves null for "not found". */
+export type LrcLibGet = (pathAndQuery: string) => Promise<unknown>;
+
+const params = (o: Record<string, string>) => new URLSearchParams(o).toString();
+
+/**
+ * Finds lyrics for a song in at most four requests, stopping once a best match turns up:
+ * exact lookup by title + artist + length, field search by title + artist, free-text search by the cleaned
+ * title and artist, then by the title alone (the other name when the title had two, e.g. "Title - Artist").
+ */
+export async function findLyrics(getJson: LrcLibGet, rawTitle: string, rawArtist = '', audioDuration?: number | null): Promise<RankedTrack[]> {
+    const query = buildLyricsQuery(rawTitle, rawArtist);
+    const steps: string[] = [];
+    if (query.artist && audioDuration) {
+        steps.push(`/api/get?${params({ track_name: query.title, artist_name: query.artist, duration: String(Math.round(audioDuration)) })}`);
+    }
+    if (query.artist) steps.push(`/api/search?${params({ track_name: query.title, artist_name: query.artist })}`);
+    if (query.text) steps.push(`/api/search?${params({ q: query.text })}`);
+    const lastTitle = query.titleCandidates.find((c) => c !== query.title) ?? query.title;
+    if (lastTitle && lastTitle !== query.text) steps.push(`/api/search?${params({ q: lastTitle })}`);
+
+    const found: LrcLibTrack[] = [];
+    let ranked: RankedTrack[] = [];
+    for (const step of steps) {
+        const data = await getJson(step);
+        if (Array.isArray(data)) found.push(...(data as LrcLibTrack[]));
+        else if (data && typeof data === 'object' && 'id' in data) found.push(data as LrcLibTrack);
+        ranked = rankLyricsResults(found, query, audioDuration);
+        if (ranked[0]?.bestMatch) break;
+    }
+    return ranked;
+}
+
+/**
+ * A search typed by the user: run as typed, plus as a title field search. Ranked against what was typed and, when the
+ * search is for a known song, against that song too.
+ */
+export async function searchTypedLyrics(getJson: LrcLibGet, typed: string, audioDuration?: number | null, song?: LyricsQuery): Promise<RankedTrack[]> {
+    const query = buildLyricsQuery(typed);
+    const found: LrcLibTrack[] = [];
+    const steps = [`/api/search?${params({ q: typed.trim() })}`];
+    if (query.title && query.title !== typed.trim()) steps.push(`/api/search?${params({ track_name: query.title })}`);
+    for (const step of steps) {
+        const data = await getJson(step);
+        if (Array.isArray(data)) found.push(...(data as LrcLibTrack[]));
+    }
+    return rankLyricsResults(found, {
+        ...query,
+        titleCandidates: [...new Set([...query.titleCandidates, typed.trim(), ...(song?.titleCandidates ?? [])])],
+        artistCandidates: [...new Set([...query.artistCandidates, ...(song?.artistCandidates ?? [])])],
+    }, audioDuration);
+}

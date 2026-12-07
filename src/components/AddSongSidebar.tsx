@@ -581,7 +581,10 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
             <LyricsSearchPane
                 isOpen={showSearchPane}
                 onClose={() => { setShowSearchPane(false); setActiveEntryId(null); }}
-                initialQuery={activeEntryId ? (entries.find(e => e.id === activeEntryId)?.title || '') + ' ' + (entries.find(e => e.id === activeEntryId)?.artist || '') : ''}
+                song={(() => {
+                    const entry = activeEntryId ? entries.find(e => e.id === activeEntryId) : undefined;
+                    return entry && (entry.title || entry.artist) ? { title: entry.title || entry.artist, artist: entry.title ? entry.artist : '' } : null;
+                })()}
                 onSelect={(content, type, name, artist) => handleLyricsSelect(content, type, name, artist)}
             />
 

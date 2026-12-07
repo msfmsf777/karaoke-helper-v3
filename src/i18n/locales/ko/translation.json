@@ -834,7 +834,9 @@
       "noResults": "결과 없음",
       "preview": "미리보기",
       "hidePreview": "미리보기 숨기기",
-      "useLyrics": "이 가사를 사용하세요"
+      "useLyrics": "이 가사를 사용하세요",
+      "bestMatch": "가장 일치",
+      "bestMatchTooltip": "같은 곡이며 오디오와 길이가 같습니다 (2초 이내)"
     },
     "style": {
       "title": "인앱 가사 표시",

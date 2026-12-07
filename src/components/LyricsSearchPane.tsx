@@ -1,44 +1,66 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LrcLibTrack, searchLyrics } from '../library/lyricsSearch';
+import { lrclibGet } from '../library/lyricsSearch';
+import { buildLyricsQuery, findLyrics, searchTypedLyrics, type RankedTrack } from '../library/lyricsQuery';
+
+/** The song lyrics are searched for. Duration is the full audio length, when known, to rank by length. */
+export interface LyricsSearchSong {
+    title: string;
+    artist?: string;
+    duration?: number | null;
+}
 
 interface LyricsSearchPaneProps {
     isOpen: boolean;
     onClose: () => void;
-    initialQuery: string;
+    song: LyricsSearchSong | null;
     onSelect: (content: string, type: 'lrc' | 'txt', name?: string, artist?: string) => void;
     mode?: 'sidebar' | 'overlay'; // sidebar: left of sidebar (default), overlay: right edge
     onBack?: () => void; // shows a Back arrow (e.g. back to the Lyric Editor's raw text pane)
 }
 
-const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, initialQuery, onSelect, mode = 'sidebar', onBack }) => {
+const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, song, onSelect, mode = 'sidebar', onBack }) => {
     const { t } = useTranslation();
-    const [query, setQuery] = useState(initialQuery);
-    const [results, setResults] = useState<LrcLibTrack[]>([]);
+    const songTitle = song?.title ?? '';
+    const songArtist = song?.artist ?? '';
+    const songDuration = song?.duration ?? null;
+    const songQuery = songTitle ? buildLyricsQuery(songTitle, songArtist) : null;
+    // The cleaned title and artist, shown in the box and searched on open.
+    const autoQuery = songQuery ? songQuery.text || songTitle : '';
+    const [query, setQuery] = useState(autoQuery);
+    const [results, setResults] = useState<RankedTrack[]>([]);
     const [searching, setSearching] = useState(false);
     const [previewId, setPreviewId] = useState<number | null>(null);
+    // Only the latest search may show its results.
+    const searchRun = useRef(0);
 
-    // Update query when initialQuery changes or pane opens
-    useEffect(() => {
-        if (isOpen && initialQuery) {
-            setQuery(initialQuery);
-            handleSearch(initialQuery);
-        }
-    }, [isOpen, initialQuery]); // Auto-search on open if query exists
-
-    const handleSearch = async (q: string) => {
+    // On open: the song's own search (stops at the first best match). Search button / Enter: the box as typed,
+    // which also lists other versions, still ranked against the song.
+    const handleSearch = async (q: string, forSong = false) => {
         if (!q.trim()) return;
         void window.khelper?.analytics.track({ type: 'Feature.LyricsActionUsed', action: 'online_search' });
+        const run = ++searchRun.current;
         setSearching(true);
         setResults([]);
         setPreviewId(null);
         try {
-            const data = await searchLyrics(q);
-            setResults(data);
+            const data = forSong
+                ? await findLyrics(lrclibGet, songTitle, songArtist, songDuration)
+                : await searchTypedLyrics(lrclibGet, q, songDuration, songQuery ?? undefined);
+            if (run === searchRun.current) setResults(data);
         } finally {
-            setSearching(false);
+            if (run === searchRun.current) setSearching(false);
         }
     };
+
+    // Search for the song when the pane opens or the song changes.
+    useEffect(() => {
+        if (isOpen && autoQuery) {
+            setQuery(autoQuery);
+            void handleSearch(autoQuery, true);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isOpen, songTitle, songArtist, songDuration]);
 
     const formatDuration = (seconds: number) => {
         const m = Math.floor(seconds / 60);
@@ -151,12 +173,12 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, in
                 {!searching && results.length === 0 && <div style={{ color: '#666', textAlign: 'center', padding: '20px' }}>{t('lyrics.search.noResults')}</div>}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    {results.map(track => (
-                        <div key={track.id} style={{
+                    {results.map(({ track, bestMatch }, index) => (
+                        <div key={track.id} data-testid="lyrics-search-result" style={{
                             background: '#252525',
                             borderRadius: '8px',
                             padding: '12px',
-                            border: '1px solid #333'
+                            border: index === 0 && bestMatch ? '1px solid var(--accent-color)' : '1px solid #333'
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                                 <div style={{ overflow: 'hidden' }}>
@@ -173,6 +195,11 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, in
                             </div>
 
                             <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+                                {index === 0 && bestMatch && (
+                                    <span data-testid="lyrics-best-match" title={t('lyrics.search.bestMatchTooltip')} style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', border: '1px solid var(--accent-color)', color: 'var(--accent-color)', fontWeight: 'bold' }}>
+                                        {t('lyrics.search.bestMatch')}
+                                    </span>
+                                )}
                                 {track.syncedLyrics && (
                                     <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'var(--accent-color)', color: '#000', fontWeight: 'bold' }}>LRC</span>
                                 )}

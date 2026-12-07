@@ -834,7 +834,9 @@
       "noResults": "Tidak ada hasil",
       "preview": "Pratinjau",
       "hidePreview": "Sembunyikan Pratinjau",
-      "useLyrics": "Gunakan Lirik Ini"
+      "useLyrics": "Gunakan Lirik Ini",
+      "bestMatch": "Paling cocok",
+      "bestMatchTooltip": "Lagu yang sama dengan durasi yang sama seperti audio Anda (selisih maks. 2 dtk)"
     },
     "style": {
       "title": "Tampilan Lirik Dalam Aplikasi",

@@ -1,0 +1,1340 @@
+{
+ "/api/get?track_name=%E3%83%AC%E3%82%AA&artist_name=%E5%84%AA%E9%87%8C&duration=271": {
+  "id": 34366859,
+  "name": "レオ",
+  "artistName": "優里",
+  "albumName": "2141万回視聴",
+  "duration": 271,
+  "instrumental": false,
+  "plainLyrics": "plain 34366859",
+  "syncedLyrics": "[00:01.00] synced 34366859"
+ },
+ "/api/get?track_name=%EC%8D%B8&artist_name=SoYou&duration=211": null,
+ "/api/search?track_name=%EC%8D%B8&artist_name=SoYou": [
+  {
+   "id": 12751065,
+   "name": "Some 2 (Feat. JUNG YONG HWA) (썸 2",
+   "artistName": "SOYOU",
+   "albumName": "The 1st Mini Album 'Day & Night' (The 1st Mini Album 'Day & Night')",
+   "duration": 213,
+   "instrumental": false,
+   "plainLyrics": "plain 12751065",
+   "syncedLyrics": "[00:01.00] synced 12751065"
+  },
+  {
+   "id": 41094643,
+   "name": "Some (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 41094643",
+   "syncedLyrics": "[00:01.00] synced 41094643"
+  },
+  {
+   "id": 9050210,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 9050210",
+   "syncedLyrics": "[00:01.00] synced 9050210"
+  },
+  {
+   "id": 11478228,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "Junggigo",
+   "duration": 211.36,
+   "instrumental": false,
+   "plainLyrics": "plain 11478228",
+   "syncedLyrics": "[00:01.00] synced 11478228"
+  },
+  {
+   "id": 28651928,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "SOYOU",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 28651928",
+   "syncedLyrics": "[00:01.00] synced 28651928"
+  },
+  {
+   "id": 30086080,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 140,
+   "instrumental": false,
+   "plainLyrics": "plain 30086080",
+   "syncedLyrics": "[00:01.00] synced 30086080"
+  },
+  {
+   "id": 30086016,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 80,
+   "instrumental": false,
+   "plainLyrics": "plain 30086016",
+   "syncedLyrics": "[00:01.00] synced 30086016"
+  },
+  {
+   "id": 15143825,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "3:32",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 15143825",
+   "syncedLyrics": "[00:01.00] synced 15143825"
+  },
+  {
+   "id": 12056721,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 12056721",
+   "syncedLyrics": "[00:01.00] synced 12056721"
+  },
+  {
+   "id": 19964456,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "3:32",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 19964456",
+   "syncedLyrics": "[00:01.00] synced 19964456"
+  },
+  {
+   "id": 16467556,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "null",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 16467556",
+   "syncedLyrics": "[00:01.00] synced 16467556"
+  },
+  {
+   "id": 13667102,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 13667102",
+   "syncedLyrics": "[00:01.00] synced 13667102"
+  },
+  {
+   "id": 15355629,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 15355629",
+   "syncedLyrics": "[00:01.00] synced 15355629"
+  },
+  {
+   "id": 38149550,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "",
+   "duration": 180,
+   "instrumental": false,
+   "plainLyrics": "plain 38149550",
+   "syncedLyrics": "[00:01.00] synced 38149550"
+  }
+ ],
+ "/api/search?q=%EC%8D%B8+SoYou": [
+  {
+   "id": 28651928,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "SOYOU",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 28651928",
+   "syncedLyrics": "[00:01.00] synced 28651928"
+  },
+  {
+   "id": 41094643,
+   "name": "Some (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 41094643",
+   "syncedLyrics": "[00:01.00] synced 41094643"
+  },
+  {
+   "id": 9050210,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 9050210",
+   "syncedLyrics": "[00:01.00] synced 9050210"
+  },
+  {
+   "id": 30086080,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 140,
+   "instrumental": false,
+   "plainLyrics": "plain 30086080",
+   "syncedLyrics": "[00:01.00] synced 30086080"
+  },
+  {
+   "id": 30086016,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 80,
+   "instrumental": false,
+   "plainLyrics": "plain 30086016",
+   "syncedLyrics": "[00:01.00] synced 30086016"
+  },
+  {
+   "id": 12056721,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 12056721",
+   "syncedLyrics": "[00:01.00] synced 12056721"
+  },
+  {
+   "id": 13667102,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 13667102",
+   "syncedLyrics": "[00:01.00] synced 13667102"
+  },
+  {
+   "id": 15355629,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 15355629",
+   "syncedLyrics": "[00:01.00] synced 15355629"
+  },
+  {
+   "id": 34343656,
+   "name": "Some (韩语）",
+   "artistName": "SOYOU",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 34343656",
+   "syncedLyrics": "[00:01.00] synced 34343656"
+  },
+  {
+   "id": 15913094,
+   "name": "Blind (Twilight Mix) (BLIND (TWILIGHT MIX))",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 15913094",
+   "syncedLyrics": "[00:01.00] synced 15913094"
+  },
+  {
+   "id": 12751065,
+   "name": "Some 2 (Feat. JUNG YONG HWA) (썸 2",
+   "artistName": "SOYOU",
+   "albumName": "The 1st Mini Album 'Day & Night' (The 1st Mini Album 'Day & Night')",
+   "duration": 213,
+   "instrumental": false,
+   "plainLyrics": "plain 12751065",
+   "syncedLyrics": "[00:01.00] synced 12751065"
+  },
+  {
+   "id": 11478228,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "Junggigo",
+   "duration": 211.36,
+   "instrumental": false,
+   "plainLyrics": "plain 11478228",
+   "syncedLyrics": "[00:01.00] synced 11478228"
+  },
+  {
+   "id": 15143825,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "3:32",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 15143825",
+   "syncedLyrics": "[00:01.00] synced 15143825"
+  },
+  {
+   "id": 19964456,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "3:32",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 19964456",
+   "syncedLyrics": "[00:01.00] synced 19964456"
+  },
+  {
+   "id": 16467556,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "null",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 16467556",
+   "syncedLyrics": "[00:01.00] synced 16467556"
+  },
+  {
+   "id": 38149550,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "",
+   "duration": 180,
+   "instrumental": false,
+   "plainLyrics": "plain 38149550",
+   "syncedLyrics": "[00:01.00] synced 38149550"
+  }
+ ],
+ "/api/search?q=%EC%8D%B8": [
+  {
+   "id": 14605153,
+   "name": "썸",
+   "artistName": "소유",
+   "albumName": "썸",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 14605153",
+   "syncedLyrics": "[00:01.00] synced 14605153"
+  },
+  {
+   "id": 33643823,
+   "name": "썸",
+   "artistName": "Junggigo (소유",
+   "albumName": "썸 (Some)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 33643823",
+   "syncedLyrics": "[00:01.00] synced 33643823"
+  },
+  {
+   "id": 31041129,
+   "name": "썸 (feat. 긱스 릴보이)",
+   "artistName": "소유,  및 , 정기고",
+   "albumName": "썸",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 31041129",
+   "syncedLyrics": "[00:01.00] synced 31041129"
+  },
+  {
+   "id": 30878859,
+   "name": "썸 (Feat. 릴보이 of 긱스)",
+   "artistName": "소유 & 정기고(Junggigo)",
+   "albumName": "썸",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 30878859",
+   "syncedLyrics": "[00:01.00] synced 30878859"
+  },
+  {
+   "id": 12866465,
+   "name": "썸 (Feat. 릴보이 Of 긱스 )",
+   "artistName": "소유, 정기고",
+   "albumName": "썸",
+   "duration": 210,
+   "instrumental": false,
+   "plainLyrics": "plain 12866465",
+   "syncedLyrics": "[00:01.00] synced 12866465"
+  },
+  {
+   "id": 9116887,
+   "name": "썸 (You’ll Be Mine)",
+   "artistName": "NATURE",
+   "albumName": "썸&러브",
+   "duration": 217,
+   "instrumental": false,
+   "plainLyrics": "plain 9116887",
+   "syncedLyrics": "[00:01.00] synced 9116887"
+  },
+  {
+   "id": 41094643,
+   "name": "Some (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 41094643",
+   "syncedLyrics": "[00:01.00] synced 41094643"
+  },
+  {
+   "id": 16440215,
+   "name": "썸 (You'll Be Mine)",
+   "artistName": "NATURE (네이처)",
+   "albumName": "썸&러브 - Single",
+   "duration": 217.347729,
+   "instrumental": false,
+   "plainLyrics": "plain 16440215",
+   "syncedLyrics": "[00:01.00] synced 16440215"
+  },
+  {
+   "id": 30086080,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 140,
+   "instrumental": false,
+   "plainLyrics": "plain 30086080",
+   "syncedLyrics": "[00:01.00] synced 30086080"
+  },
+  {
+   "id": 30086016,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 80,
+   "instrumental": false,
+   "plainLyrics": "plain 30086016",
+   "syncedLyrics": "[00:01.00] synced 30086016"
+  },
+  {
+   "id": 12056721,
+   "name": "Some (feat.Geeks Lil Boi) (썸",
+   "artistName": "SOYOU & Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 12056721",
+   "syncedLyrics": "[00:01.00] synced 12056721"
+  },
+  {
+   "id": 4745317,
+   "name": "썸 (You'll Be Mine)",
+   "artistName": "NATURE",
+   "albumName": "썸&러브 (Some&Love)",
+   "duration": 217,
+   "instrumental": false,
+   "plainLyrics": "plain 4745317",
+   "syncedLyrics": "[00:01.00] synced 4745317"
+  },
+  {
+   "id": 9050210,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 9050210",
+   "syncedLyrics": "[00:01.00] synced 9050210"
+  },
+  {
+   "id": 13667102,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU • Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 13667102",
+   "syncedLyrics": "[00:01.00] synced 13667102"
+  },
+  {
+   "id": 15355629,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "SOYOU, Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 15355629",
+   "syncedLyrics": "[00:01.00] synced 15355629"
+  },
+  {
+   "id": 13035229,
+   "name": "Some (feat.Geeks Lil Boi) (썸 (feat. Lil Boi)",
+   "artistName": "Junggigo",
+   "albumName": "Some (썸)",
+   "duration": 212,
+   "instrumental": false,
+   "plainLyrics": "plain 13035229",
+   "syncedLyrics": "[00:01.00] synced 13035229"
+  },
+  {
+   "id": 36465806,
+   "name": "썸 SOME (You'll Be Mine)",
+   "artistName": "NATURE (네이처)",
+   "albumName": "썸&러브 SOME&LOVE",
+   "duration": 221,
+   "instrumental": false,
+   "plainLyrics": "plain 36465806",
+   "syncedLyrics": "[00:01.00] synced 36465806"
+  },
+  {
+   "id": 36465807,
+   "name": "썸 SOME (You'll Be Mine)",
+   "artistName": "NATURE (네이처)",
+   "albumName": "썸&러브 SOME&LOVE",
+   "duration": 223,
+   "instrumental": false,
+   "plainLyrics": "plain 36465807",
+   "syncedLyrics": "[00:01.00] synced 36465807"
+  },
+  {
+   "id": 9122795,
+   "name": "꿈꿨어 (Dream About U)",
+   "artistName": "NATURE",
+   "albumName": "썸&러브",
+   "duration": 200,
+   "instrumental": false,
+   "plainLyrics": "plain 9122795",
+   "syncedLyrics": "[00:01.00] synced 9122795"
+  },
+  {
+   "id": 9116783,
+   "name": "별자리 (La Historia)",
+   "artistName": "NATURE",
+   "albumName": "썸&러브",
+   "duration": 209,
+   "instrumental": false,
+   "plainLyrics": "plain 9116783",
+   "syncedLyrics": "[00:01.00] synced 9116783"
+  }
+ ],
+ "/api/get?track_name=%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3&artist_name=back+number&duration=264": null,
+ "/api/search?track_name=%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3&artist_name=back+number": [
+  {
+   "id": 29995879,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "TOKYO - WINTER MAGIC",
+   "duration": 269,
+   "instrumental": false,
+   "plainLyrics": "plain 29995879",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 15152573,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 14167759,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "アンコール (disc 2)",
+   "duration": 272.053333,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 14277780,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "アンコール",
+   "duration": 272.053333,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 23388420,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Ballad Collection",
+   "duration": 270.906667,
+   "instrumental": false,
+   "plainLyrics": "plain 23388420",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11002425,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "シャンデリア",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 11002425",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11403634,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン - EP",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 11403634",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11403633,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "アンコール",
+   "duration": 269,
+   "instrumental": false,
+   "plainLyrics": "plain 11403633",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 36471309,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "觀看次數：7372萬次",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 36471309",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 35013679,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Chandelier",
+   "duration": 269,
+   "instrumental": false,
+   "plainLyrics": "plain 35013679",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34553939,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 34553939",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34595575,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Heroine - Single",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 34595575",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 29272897,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "JR SKISKI 30th Anniversary COLLECTION スタンダードエディション",
+   "duration": 272,
+   "instrumental": false,
+   "plainLyrics": "plain 29272897",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 27418556,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "シャンデリア",
+   "duration": 273.606531,
+   "instrumental": false,
+   "plainLyrics": "plain 27418556",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 27620221,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "TOKYO - CHRISTMAS -",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 27620221",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 26132289,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 26132289",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 28214501,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Winter & Spring",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 28214501",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 28267872,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Chandelier",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 28267872",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 27886220,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Encore",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 27886220",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 41461099,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "Billboard JAPAN Hot 100 (2025-11-26)",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  }
+ ],
+ "/api/search?q=%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3+back+number": [
+  {
+   "id": 34322668,
+   "name": "back number - ヒロイン",
+   "artistName": "back number",
+   "albumName": "back number - ヒロイン",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34322666,
+   "name": "back number - ヒロイン (full)",
+   "artistName": "back number",
+   "albumName": "back number - ヒロイン (full)",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 15152573,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34553939,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 34553939",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 38704780,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 370,
+   "instrumental": false,
+   "plainLyrics": "plain 38704780",
+   "syncedLyrics": "[00:01.00] synced 38704780"
+  },
+  {
+   "id": 25316721,
+   "name": "back number - ヒロイン (full)",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11403634,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン - EP",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 11403634",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 16496666,
+   "name": "ヒロイン (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270.04,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 14125898,
+   "name": "ヒロイン (女主角)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11403635,
+   "name": "ヒロイン (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン - EP",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 26132289,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 26132289",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 37605343,
+   "name": "ヒロイン - Heroine",
+   "artistName": "back number",
+   "albumName": "back number",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 37605343",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 18356232,
+   "name": "ヒロイン (full)",
+   "artistName": "back number",
+   "albumName": "back number Songs",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 13877311,
+   "name": "ヒロイン (full)",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 17424348,
+   "name": "アップルパイ",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 161.48,
+   "instrumental": false,
+   "plainLyrics": "plain 17424348",
+   "syncedLyrics": "[00:01.00] synced 17424348"
+  },
+  {
+   "id": 18566133,
+   "name": "アーバンライフ",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 188.706667,
+   "instrumental": false,
+   "plainLyrics": "plain 18566133",
+   "syncedLyrics": "[00:01.00] synced 18566133"
+  },
+  {
+   "id": 16400688,
+   "name": "アップルパイ (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 160.6,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 16400542,
+   "name": "アーバンライフ (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 188.706667,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 37642318,
+   "name": "アップルパイ",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 164,
+   "instrumental": false,
+   "plainLyrics": "plain 37642318",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 29995879,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "TOKYO - WINTER MAGIC",
+   "duration": 269,
+   "instrumental": false,
+   "plainLyrics": "plain 29995879",
+   "syncedLyrics": ""
+  }
+ ],
+ "/api/search?q=%E3%83%92%E3%83%AD%E3%82%A4%E3%83%B3": [
+  {
+   "id": 15152573,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 13845423,
+   "name": "ヒロイン",
+   "artistName": "BUCK-TICK",
+   "albumName": "ヒロイン",
+   "duration": 262,
+   "instrumental": false,
+   "plainLyrics": "plain 13845423",
+   "syncedLyrics": "[00:01.00] synced 13845423"
+  },
+  {
+   "id": 15449057,
+   "name": "ヒロイン",
+   "artistName": "メガテラ・ゼロ",
+   "albumName": "ヒロイン",
+   "duration": 180,
+   "instrumental": false,
+   "plainLyrics": "plain 15449057",
+   "syncedLyrics": "[00:01.00] synced 15449057"
+  },
+  {
+   "id": 23894182,
+   "name": "ヒロイン",
+   "artistName": "終電間際≦オンライン。",
+   "albumName": "ヒロイン",
+   "duration": 215,
+   "instrumental": false,
+   "plainLyrics": "plain 23894182",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 10346548,
+   "name": "ヒロイン",
+   "artistName": "imase",
+   "albumName": "ヒロイン",
+   "duration": 201,
+   "instrumental": false,
+   "plainLyrics": "plain 10346548",
+   "syncedLyrics": "[00:01.00] synced 10346548"
+  },
+  {
+   "id": 10346550,
+   "name": "ヒロイン",
+   "artistName": "imase",
+   "albumName": "ヒロイン",
+   "duration": 206,
+   "instrumental": false,
+   "plainLyrics": "plain 10346550",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34553939,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 34553939",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 38704780,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 370,
+   "instrumental": false,
+   "plainLyrics": "plain 38704780",
+   "syncedLyrics": "[00:01.00] synced 38704780"
+  },
+  {
+   "id": 11403634,
+   "name": "ヒロイン",
+   "artistName": "back number",
+   "albumName": "ヒロイン - EP",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 11403634",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 16496666,
+   "name": "ヒロイン (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270.04,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 14125898,
+   "name": "ヒロイン (女主角)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 11403635,
+   "name": "ヒロイン (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン - EP",
+   "duration": 270,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 39700847,
+   "name": "Heroine (ヒロイン)",
+   "artistName": "Pikasonic",
+   "albumName": "Heroine (ヒロイン)",
+   "duration": 252,
+   "instrumental": false,
+   "plainLyrics": "plain 39700847",
+   "syncedLyrics": "[00:01.00] synced 39700847"
+  },
+  {
+   "id": 39411781,
+   "name": "ヒロイック・ヒロイン",
+   "artistName": "SoraCh. ときのそらチャンネル",
+   "albumName": "ヒロイック・ヒロイン",
+   "duration": 268,
+   "instrumental": false,
+   "plainLyrics": "plain 39411781",
+   "syncedLyrics": "[00:01.00] synced 39411781"
+  },
+  {
+   "id": 34322668,
+   "name": "back number - ヒロイン",
+   "artistName": "back number",
+   "albumName": "back number - ヒロイン",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34322666,
+   "name": "back number - ヒロイン (full)",
+   "artistName": "back number",
+   "albumName": "back number - ヒロイン (full)",
+   "duration": 274,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 17424348,
+   "name": "アップルパイ",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 161.48,
+   "instrumental": false,
+   "plainLyrics": "plain 17424348",
+   "syncedLyrics": "[00:01.00] synced 17424348"
+  },
+  {
+   "id": 18566133,
+   "name": "アーバンライフ",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 188.706667,
+   "instrumental": false,
+   "plainLyrics": "plain 18566133",
+   "syncedLyrics": "[00:01.00] synced 18566133"
+  },
+  {
+   "id": 16400688,
+   "name": "アップルパイ (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 160.6,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 16400542,
+   "name": "アーバンライフ (instrumental)",
+   "artistName": "back number",
+   "albumName": "ヒロイン",
+   "duration": 188.706667,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  }
+ ],
+ "/api/get?track_name=Despacito&artist_name=Luis+Fonsi&duration=282": {
+  "id": 6803788,
+  "name": "Despacito",
+  "artistName": "Luis Fonsi",
+  "albumName": "Luis Fonsi",
+  "duration": 282,
+  "instrumental": false,
+  "plainLyrics": "plain 6803788",
+  "syncedLyrics": "[00:01.00] synced 6803788"
+ },
+ "/api/get?track_name=back+number&artist_name=%E9%AB%98%E5%B6%BA%E3%81%AE%E8%8A%B1%E5%AD%90%E3%81%95%E3%82%93&duration=292": null,
+ "/api/search?track_name=back+number&artist_name=%E9%AB%98%E5%B6%BA%E3%81%AE%E8%8A%B1%E5%AD%90%E3%81%95%E3%82%93": [],
+ "/api/search?q=%E9%AB%98%E5%B6%BA%E3%81%AE%E8%8A%B1%E5%AD%90%E3%81%95%E3%82%93+back+number": [
+  {
+   "id": 35083443,
+   "name": "back number - 高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "back number - 高嶺の花子さん",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 35083443",
+   "syncedLyrics": "[00:01.00] synced 35083443"
+  },
+  {
+   "id": 11948797,
+   "name": "back number - 高嶺の花子さん (full)",
+   "artistName": "back number",
+   "albumName": "back number",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 11948797",
+   "syncedLyrics": "[00:01.00] synced 11948797"
+  },
+  {
+   "id": 10800435,
+   "name": "高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 294,
+   "instrumental": false,
+   "plainLyrics": "plain 10800435",
+   "syncedLyrics": "[00:01.00] synced 10800435"
+  },
+  {
+   "id": 25622348,
+   "name": "高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 25622348",
+   "syncedLyrics": "[00:01.00] synced 25622348"
+  },
+  {
+   "id": 17315144,
+   "name": "back number - 高嶺の花子さん (full)",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 300,
+   "instrumental": false,
+   "plainLyrics": "plain 17315144",
+   "syncedLyrics": "[00:01.00] synced 17315144"
+  },
+  {
+   "id": 40096997,
+   "name": "高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん - EP",
+   "duration": 295,
+   "instrumental": false,
+   "plainLyrics": "plain 40096997",
+   "syncedLyrics": "[00:01.00] synced 40096997"
+  },
+  {
+   "id": 15676663,
+   "name": "高嶺の花子さん (instrumental)",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 294,
+   "instrumental": false,
+   "plainLyrics": "plain 15676663",
+   "syncedLyrics": "[00:01.00] synced 15676663"
+  },
+  {
+   "id": 11502871,
+   "name": "高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 296.629,
+   "instrumental": false,
+   "plainLyrics": "plain 11502871",
+   "syncedLyrics": "[00:01.00] synced 11502871"
+  },
+  {
+   "id": 41556929,
+   "name": "高嶺の花子さん (高岭之花小姐)",
+   "artistName": "back number (バックナンバー)",
+   "albumName": "高嶺の花子さん (高岭之花小姐)",
+   "duration": 294,
+   "instrumental": false,
+   "plainLyrics": "plain 41556929",
+   "syncedLyrics": "[00:01.00] synced 41556929"
+  },
+  {
+   "id": 13217968,
+   "name": "高嶺の花子さん (full)",
+   "artistName": "back number",
+   "albumName": "back number Songs",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 13217968",
+   "syncedLyrics": "[00:01.00] synced 13217968"
+  },
+  {
+   "id": 9621372,
+   "name": "高嶺の花子さん (full)",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 9621372",
+   "syncedLyrics": "[00:01.00] synced 9621372"
+  },
+  {
+   "id": 36521228,
+   "name": "高嶺の花子さん (full) - Takaneno Hanakosan",
+   "artistName": "back number",
+   "albumName": "back number Videos",
+   "duration": 297,
+   "instrumental": false,
+   "plainLyrics": "plain 36521228",
+   "syncedLyrics": "[00:01.00] synced 36521228"
+  },
+  {
+   "id": 18524599,
+   "name": "君がドアを閉めた後 - instrumental",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 18524599",
+   "syncedLyrics": "[00:01.00] synced 18524599"
+  },
+  {
+   "id": 16408836,
+   "name": "バースデー",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 225.92,
+   "instrumental": false,
+   "plainLyrics": "plain 16408836",
+   "syncedLyrics": "[00:01.00] synced 16408836"
+  },
+  {
+   "id": 16411308,
+   "name": "バースデー (instrumental)",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 225.413333,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 24306251,
+   "name": "Birthday",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 226,
+   "instrumental": false,
+   "plainLyrics": "plain 24306251",
+   "syncedLyrics": "[00:01.00] synced 24306251"
+  },
+  {
+   "id": 23870000,
+   "name": "Birthday (Instrumental)",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 224,
+   "instrumental": false,
+   "plainLyrics": "plain 23870000",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 36312539,
+   "name": "バースデー",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 259,
+   "instrumental": false,
+   "plainLyrics": "plain 36312539",
+   "syncedLyrics": "[00:01.00] synced 36312539"
+  },
+  {
+   "id": 28781922,
+   "name": "君がドアを閉めた後",
+   "artistName": "back number",
+   "albumName": "高嶺の花子さん",
+   "duration": 237,
+   "instrumental": false,
+   "plainLyrics": "plain 28781922",
+   "syncedLyrics": "[00:01.00] synced 28781922"
+  },
+  {
+   "id": 5873007,
+   "name": "高嶺の花子さん",
+   "artistName": "back number",
+   "albumName": "アンコール",
+   "duration": 295,
+   "instrumental": false,
+   "plainLyrics": "plain 5873007",
+   "syncedLyrics": "[00:01.00] synced 5873007"
+  }
+ ]
+}

@@ -834,7 +834,9 @@
       "noResults": "No results",
       "preview": "Preview",
       "hidePreview": "Hide Preview",
-      "useLyrics": "Use These Lyrics"
+      "useLyrics": "Use These Lyrics",
+      "bestMatch": "Best match",
+      "bestMatchTooltip": "Same song and the same length as your audio (within 2 s)"
     },
     "style": {
       "title": "In-App Lyrics Display",

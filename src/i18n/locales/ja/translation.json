@@ -834,7 +834,9 @@
       "noResults": "結果はありません",
       "preview": "プレビュー",
       "hidePreview": "プレビューを非表示にする",
-      "useLyrics": "これらの歌詞を使用してください"
+      "useLyrics": "これらの歌詞を使用してください",
+      "bestMatch": "最適な候補",
+      "bestMatchTooltip": "同じ曲で、音源と長さが一致しています（誤差2秒以内）"
     },
     "style": {
       "title": "アプリ内歌詞表示",

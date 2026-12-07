@@ -114,7 +114,7 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
             <LyricsSearchPane
                 isOpen={showSearchPane}
                 onClose={() => setShowSearchPane(false)}
-                initialQuery={`${title} ${artist}`.trim()}
+                song={title || artist ? { title: title || artist, artist: title ? artist : '' } : null}
                 onSelect={handleLyricsSelect}
             />
 

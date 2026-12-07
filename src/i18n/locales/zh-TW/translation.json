@@ -834,7 +834,9 @@
       "noResults": "無結果",
       "preview": "預覽",
       "hidePreview": "隱藏預覽",
-      "useLyrics": "使用此歌詞"
+      "useLyrics": "使用此歌詞",
+      "bestMatch": "最佳符合",
+      "bestMatchTooltip": "同一首歌，且長度與你的音訊一致（誤差 2 秒內）"
     },
     "style": {
       "title": "App 內歌詞顯示",

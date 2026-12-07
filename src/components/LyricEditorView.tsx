@@ -2217,7 +2217,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     isOpen={showSearchPane}
                     onClose={() => setShowSearchPane(false)}
                     onBack={searchFromRawPane ? () => { setShowSearchPane(false); setRawPaneOpen(true); } : undefined}
-                    initialQuery={`${selectedSong.title} ${selectedSong.artist || ''}`.trim()}
+                    song={{ title: selectedSong.title, artist: selectedSong.artist, duration: selectedSong.duration }}
                     onSelect={handleLyricsImport}
                     mode="overlay"
                 />

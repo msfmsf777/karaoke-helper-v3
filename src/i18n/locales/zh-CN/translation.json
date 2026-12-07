@@ -834,7 +834,9 @@
       "noResults": "没有结果",
       "preview": "预览",
       "hidePreview": "隐藏预览",
-      "useLyrics": "使用这些歌词"
+      "useLyrics": "使用这些歌词",
+      "bestMatch": "最佳匹配",
+      "bestMatchTooltip": "同一首歌，且长度与你的音频一致（误差 2 秒内）"
     },
     "style": {
       "title": "应用内歌词显示",
