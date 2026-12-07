@@ -59,11 +59,10 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
     const { t } = useTranslation();
     const noLine = disabled || (multiSelect ? selectedCount === 0 : focusIndex < 0);
     const [editing, setEditing] = useState(false);
-    // A line too long for its box: while editing it, the line icons step aside (the song-wide group stays).
-    const [wide, setWide] = useState(false);
+    // While the line text is being edited, the line icons step aside so the box can use their room (the song-wide group stays).
+    const editingText = editing && !multiSelect && !noLine;
     const finishEdit = (value: string | null) => {
         setEditing(false);
-        setWide(false);
         if (value !== null && value !== lineText) onCommitText(value);
     };
     return (
@@ -112,10 +111,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                         data-testid="toolbar-line-text"
                         disabled={noLine}
                         title={noLine ? undefined : t('lyrics.editor.editLineText')}
-                        onClick={(e) => {
-                            setWide(e.currentTarget.scrollWidth > e.currentTarget.clientWidth);
-                            setEditing(true);
-                        }}
+                        onClick={() => setEditing(true)}
                         className="lyric-editor-line-text"
                         style={{
                             display: 'block',
@@ -138,7 +134,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     </button>
                 )}
             </div>
-            {!(editing && wide) && (
+            {!editingText && (
                 <>
                     <button type="button" title={t('lyrics.editor.toolbar.earlierKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(-0.05)} className="lyric-editor-text-button" style={textButton}>−50</button>
                     <button type="button" title={t('lyrics.editor.toolbar.laterKey')} disabled={noLine || !focusTimed} onClick={() => onNudge(0.05)} className="lyric-editor-text-button" style={textButton}>+50</button>

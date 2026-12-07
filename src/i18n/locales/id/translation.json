@@ -971,7 +971,8 @@
         "toggle": "Tampilkan atau sembunyikan gelombang suara",
         "hint": "Klik untuk melompat. Seret penanda baris untuk mengubah waktu baris itu.",
         "loading": "Memuat gelombang suara…",
-        "unavailable": "Gelombang suara tidak tersedia untuk lagu ini"
+        "unavailable": "Gelombang suara tidak tersedia untuk lagu ini",
+        "label": "Gelombang"
       },
       "multi": {
         "title": "Pilih banyak",

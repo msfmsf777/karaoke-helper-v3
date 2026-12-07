@@ -6,7 +6,9 @@ import { formatPlayTime } from './timeInput';
 import TapModeIcon from '../../assets/icons/tap_mode.svg';
 import SmartAlignIcon from '../../assets/icons/SmartAlign.svg';
 import WaveformIcon from '../../assets/icons/waveform.svg';
-import IconButton from './IconButton';
+
+// The waveform icon is drawn as a mask so it takes the button colour (green when shown).
+const waveformMask = `url(${JSON.stringify(WaveformIcon)}) center / contain no-repeat`;
 
 interface EditorBottomBarProps {
     currentTime: number;
@@ -65,7 +67,27 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                 <div data-testid="editor-clock" style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
                     {formatPlayTime(currentTime)}
                 </div>
-                <IconButton icon={WaveformIcon} size={18} boxSize={32} title={t('lyrics.editor.waveform.toggle')} onClick={onToggleWaveform} active={showWaveform} data-testid="waveform-toggle" />
+                <button
+                    type="button"
+                    onClick={onToggleWaveform}
+                    title={t('lyrics.editor.waveform.toggle')}
+                    aria-pressed={showWaveform}
+                    data-testid="waveform-toggle"
+                    style={{
+                        background: 'transparent',
+                        border: showWaveform ? '1px solid var(--accent-color)' : '1px solid #333',
+                        borderRadius: '8px',
+                        padding: '2px 10px',
+                        color: showWaveform ? 'var(--accent-color)' : '#aaa',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                    }}
+                >
+                    <span aria-hidden="true" style={{ width: '20px', height: '20px', background: 'currentColor', WebkitMask: waveformMask, mask: waveformMask }} />
+                    <span style={{ fontSize: '9px', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap' }}>{t('lyrics.editor.waveform.label')}</span>
+                </button>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

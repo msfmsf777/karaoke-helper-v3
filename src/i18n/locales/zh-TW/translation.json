@@ -988,7 +988,8 @@
         "toggle": "顯示或隱藏波形",
         "hint": "點擊跳轉。拖曳行標記可更改該行的時間。",
         "loading": "正在載入波形…",
-        "unavailable": "這首歌無法顯示波形"
+        "unavailable": "這首歌無法顯示波形",
+        "label": "波形"
       },
       "multi": {
         "title": "多選",

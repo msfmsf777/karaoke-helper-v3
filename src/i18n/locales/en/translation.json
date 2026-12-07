@@ -988,7 +988,8 @@
         "toggle": "Show or hide the waveform",
         "hint": "Click to seek. Drag a line marker to change that line's time.",
         "loading": "Loading waveform…",
-        "unavailable": "Waveform not available for this song"
+        "unavailable": "Waveform not available for this song",
+        "label": "Waveform"
       },
       "multi": {
         "title": "Multi-select",
