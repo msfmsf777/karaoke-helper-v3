@@ -1128,7 +1128,9 @@
         "markNeeds": "推定",
         "markNeedsHint": "AI がこの行を配置できませんでした。前後の行から推定した時間です。",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI はこの行を別の時間に聞き取っています。クリックか A で使い、Enter でそのままにします。"
+        "markSuggestHint": "AI はこの行を別の時間に聞き取っています。クリックか A で使い、Enter でそのままにします。",
+        "stepInstrumental": "インストゥルメンタル",
+        "noteInstrumental": "同期するボーカルがありません。オンラインで歌詞を検索できます。同期済みの歌詞はタイミングがそのまま使われます。"
       }
     },
     "ruby": {

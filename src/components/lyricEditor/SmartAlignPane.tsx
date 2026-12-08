@@ -143,6 +143,17 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
                 </div>
             </div>
         );
+    } else if (song.type === '伴奏') {
+        // Instrumentals have no vocals to align: lyrics search (a synced result keeps its timing) and the manual tools.
+        body = (
+            <>
+                <Step title={t('lyrics.editor.smartLyrics.stepInstrumental')} note={t('lyrics.editor.smartLyrics.noteInstrumental')} />
+                <button type="button" data-testid="smart-lyrics-find" disabled={finding} onClick={onFindLyrics} style={{ ...primaryButton, borderRadius: '6px', alignSelf: 'flex-start', opacity: finding ? 0.6 : 1 }}>
+                    {finding ? t('lyrics.editor.smartLyrics.finding') : t('lyrics.editor.smartLyrics.findLyrics')}
+                </button>
+                {timed && manual}
+            </>
+        );
     } else if (song.audio_status === 'streaming') {
         body = (
             <>

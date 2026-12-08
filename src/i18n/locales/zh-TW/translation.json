@@ -1128,7 +1128,9 @@
         "markNeeds": "估計",
         "markNeedsHint": "AI 無法對到這一行，時間是依前後行估計的。",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI 聽到這一行在另一個時間。點一下或按 A 採用，按 Enter 保留你的。"
+        "markSuggestHint": "AI 聽到這一行在另一個時間。點一下或按 A 採用，按 Enter 保留你的。",
+        "stepInstrumental": "伴奏音軌",
+        "noteInstrumental": "沒有人聲可供同步。可在線上尋找歌詞，已同步的結果會保留時間軸。"
       }
     },
     "ruby": {

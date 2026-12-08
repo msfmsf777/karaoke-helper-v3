@@ -1111,7 +1111,9 @@
         "markNeeds": "추정",
         "markNeedsHint": "AI가 이 줄을 배치하지 못했습니다. 앞뒤 줄로 추정한 시간입니다.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다. 클릭하거나 A를 눌러 사용하고, Enter로 내 시간을 유지하세요."
+        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다. 클릭하거나 A를 눌러 사용하고, Enter로 내 시간을 유지하세요.",
+        "stepInstrumental": "반주 트랙",
+        "noteInstrumental": "동기화할 보컬이 없습니다. 온라인에서 가사를 찾을 수 있으며, 싱크된 가사는 타이밍이 그대로 유지됩니다."
       }
     },
     "ruby": {

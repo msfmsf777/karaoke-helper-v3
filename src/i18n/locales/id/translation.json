@@ -1111,7 +1111,9 @@
         "markNeeds": "Perkiraan",
         "markNeedsHint": "AI tidak dapat menempatkan baris ini; waktunya diperkirakan dari baris sekitarnya.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya, Enter untuk mempertahankan waktu Anda."
+        "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya, Enter untuk mempertahankan waktu Anda.",
+        "stepInstrumental": "Trek instrumental",
+        "noteInstrumental": "Tidak ada vokal untuk disinkronkan. Cari lirik online: hasil yang sudah tersinkron tetap memakai waktunya."
       }
     },
     "ruby": {

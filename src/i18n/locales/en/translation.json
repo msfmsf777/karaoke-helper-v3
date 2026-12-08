@@ -1128,7 +1128,9 @@
         "markNeeds": "Estimated",
         "markNeedsHint": "AI could not place this line; the time is an estimate between its neighbours.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI hears this line at another time. Click or press A to use it, Enter to keep yours."
+        "markSuggestHint": "AI hears this line at another time. Click or press A to use it, Enter to keep yours.",
+        "stepInstrumental": "Instrumental track",
+        "noteInstrumental": "There are no vocals to sync. Find lyrics online: synced results keep their timing."
       }
     },
     "ruby": {
