@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildLyricsQuery, findLyrics, rankLyricsResults, searchTypedLyrics, type LrcLibTrack } from '../src/library/lyricsQuery';
+import { foldHanzi, hanziScript } from '../src/library/hanziVariants';
+import { buildLyricsQuery, findLyrics, normalizeForMatch, rankLyricsResults, searchTypedLyrics, type LrcLibTrack } from '../src/library/lyricsQuery';
 
 // LRCLIB responses recorded for a few library songs (lyrics replaced by short markers).
 const recorded: Record<string, unknown> = JSON.parse(fs.readFileSync(path.join(__dirname, 'lrclibResponses.fixture.json'), 'utf8'));
@@ -115,6 +116,12 @@ describe('findLyrics (recorded LRCLIB responses)', () => {
         expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: 'Despacito', artistName: 'Luis Fonsi' } });
     });
 
+    it('matches 周杰倫 to 周杰伦 and picks his version of Mojito with the right length', async () => {
+        const ranked = await findLyrics(replay(), 'Mojito', '周杰倫', 188.352);
+        expect(ranked[0]).toMatchObject({ bestMatch: true, artistMatch: true, track: { id: 24714703, artistName: '周杰伦' } });
+        expect(ranked.find((r) => r.track.artistName === 'Gionathan')?.bestMatch).toBe(false);
+    });
+
     it('handles "Title - Artist" uploads from another channel', async () => {
         const ranked = await findLyrics(replay(), '高嶺の花子さん - back number フル', 'high_note Music Lounge', 292);
         expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: '高嶺の花子さん', artistName: 'back number' } });
@@ -130,5 +137,33 @@ describe('searchTypedLyrics', () => {
         const ranked = await searchTypedLyrics(async (p) => { log.push(p); return results[p] ?? []; }, 'hiroin back number', 264, buildLyricsQuery('ヒロイン', 'back number'));
         expect(log[0]).toBe('/api/search?q=hiroin+back+number');
         expect(ranked[0]).toMatchObject({ bestMatch: true, track: { id: 2 } });
+    });
+});
+
+describe('traditional and simplified Chinese', () => {
+    it('folds traditional characters for matching and tells the two scripts apart', () => {
+        expect(normalizeForMatch('周杰倫')).toBe(normalizeForMatch('周杰伦'));
+        expect(foldHanzi('告白氣球 レオ')).toBe('告白气球 レオ');
+        expect(hanziScript('告白氣球')).toBe(1);
+        expect(hanziScript('告白气球')).toBe(-1);
+        // 台 and 后 are written the same way in both scripts; Japanese and Latin text has no lean.
+        expect(hanziScript('台北以后')).toBe(0);
+        expect(hanziScript('夜に駆ける Mojito')).toBe(0);
+    });
+
+    it('breaks a tie toward the script of the search, before the length difference', () => {
+        const results = [track(1, '告白气球', '周杰伦', 215.5), track(2, '告白氣球', '周杰倫', 216.5)];
+        expect(rankLyricsResults(results, buildLyricsQuery('告白氣球', '周杰倫'), 215).map((r) => r.track.id)).toEqual([2, 1]);
+        expect(rankLyricsResults(results, buildLyricsQuery('告白气球', '周杰伦'), 215).map((r) => r.track.id)).toEqual([1, 2]);
+        // Both are the same song: both count as best matches.
+        expect(rankLyricsResults(results, buildLyricsQuery('告白氣球', '周杰倫'), 215).every((r) => r.bestMatch)).toBe(true);
+    });
+
+    it('uses the script of the typed text, or the song script when the typed text has none', async () => {
+        const results = [track(1, '告白气球', '周杰伦', 215.5), track(2, '告白氣球', '周杰倫', 216.5)];
+        const get = async () => results;
+        const song = buildLyricsQuery('告白氣球', '周杰倫');
+        expect((await searchTypedLyrics(get, '告白气球', 215, song)).map((r) => r.track.id)).toEqual([1, 2]);
+        expect((await searchTypedLyrics(get, 'Love Confession Jay Chou', 215, song)).map((r) => r.track.id)).toEqual([2, 1]);
     });
 });

@@ -1,3 +1,5 @@
+import { foldHanzi, hanziScript } from './hanziVariants';
+
 // Smarter LRCLIB lyrics search: clean a stored song title into search terms, run a short fixed sequence of
 // requests, and rank the merged results. Pure apart from the injected `getJson`, so it can be tested with fixtures.
 
@@ -55,8 +57,8 @@ const DATE_RE = /(?<![\p{L}\p{N}])\d{6,8}(?![\p{L}\p{N}])/gu;
 
 const tidy = (s: string) => s.replace(/\s+/g, ' ').replace(/^[\s\-–—~.。・:|/]+|[\s\-–—~.。・:|/]+$/g, '').trim();
 
-/** Comparable form: width-folded, lower case, letters and digits only. */
-export const normalizeForMatch = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** Comparable form: width-folded, traditional Chinese folded to simplified, lower case, letters and digits only. */
+export const normalizeForMatch = (s: string) => foldHanzi(s.normalize('NFKC')).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 
 const sameName = (a: string, b: string) => {
     const x = normalizeForMatch(a);
@@ -111,7 +113,10 @@ export function buildLyricsQuery(rawTitle: string, rawArtist = ''): LyricsQuery 
     };
 }
 
-/** Same song first, then closest length, then artist, then synced lyrics. */
+/**
+ * Songs with lyrics first, then same title, same artist, length band and synced lyrics. Remaining ties go to the
+ * result written in the same Chinese script as the search (traditional or simplified), then to the closest length.
+ */
 export function rankLyricsResults(results: LrcLibTrack[], query: LyricsQuery, audioDuration?: number | null): RankedTrack[] {
     const seen = new Set<number>();
     const ranked: RankedTrack[] = [];
@@ -130,12 +135,16 @@ export function rankLyricsResults(results: LrcLibTrack[], query: LyricsQuery, au
     // Length bands: same version, near, same song but another cut, far (e.g. a live medley).
     const bucket = (d: number | null) => (d === null ? 2 : d <= BEST_MATCH_SECONDS ? 0 : d <= 5 ? 1 : d <= 15 ? 2 : 3);
     const noLyrics = (t: LrcLibTrack) => t.instrumental || (!t.syncedLyrics && !t.plainLyrics);
+    // The script typed or stored for the song; a Latin search for a known song falls back to the song's names.
+    const lean = hanziScript(query.text) || hanziScript([...query.titleCandidates, ...query.artistCandidates].join(' '));
+    const sameScript = (t: LrcLibTrack) => lean * hanziScript(`${t.name ?? ''} ${t.artistName ?? ''}`);
     return ranked.sort((a, b) =>
         Number(noLyrics(a.track)) - Number(noLyrics(b.track))
         || Number(b.titleMatch) - Number(a.titleMatch)
         || Number(b.artistMatch) - Number(a.artistMatch)
         || bucket(a.durationDiff) - bucket(b.durationDiff)
         || Number(!!b.track.syncedLyrics) - Number(!!a.track.syncedLyrics)
+        || sameScript(b.track) - sameScript(a.track)
         || (a.durationDiff ?? 0) - (b.durationDiff ?? 0));
 }
 

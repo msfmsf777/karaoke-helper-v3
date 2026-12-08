@@ -1336,5 +1336,210 @@
    "plainLyrics": "plain 5873007",
    "syncedLyrics": "[00:01.00] synced 5873007"
   }
+ ],
+ "/api/get?track_name=Mojito&artist_name=%E5%91%A8%E6%9D%B0%E5%80%AB&duration=188": null,
+ "/api/search?track_name=Mojito&artist_name=%E5%91%A8%E6%9D%B0%E5%80%AB": [],
+ "/api/search?q=Mojito+%E5%91%A8%E6%9D%B0%E5%80%AB": [],
+ "/api/search?q=Mojito": [
+  {
+   "id": 8250738,
+   "name": "MOJITO",
+   "artistName": "BAZOOKA",
+   "albumName": "MOJITO",
+   "duration": 130,
+   "instrumental": false,
+   "plainLyrics": "plain 8250738",
+   "syncedLyrics": "[00:01.00] synced 8250738"
+  },
+  {
+   "id": 5869305,
+   "name": "Mojito",
+   "artistName": "周杰伦",
+   "albumName": "Mojito",
+   "duration": 185,
+   "instrumental": false,
+   "plainLyrics": "plain 5869305",
+   "syncedLyrics": "[00:01.00] synced 5869305"
+  },
+  {
+   "id": 9008170,
+   "name": "Mojito",
+   "artistName": "Jay Chou",
+   "albumName": "Mojito",
+   "duration": 185,
+   "instrumental": false,
+   "plainLyrics": "plain 9008170",
+   "syncedLyrics": "[00:01.00] synced 9008170"
+  },
+  {
+   "id": 32778991,
+   "name": "Mojito",
+   "artistName": "Ellis",
+   "albumName": "Mojito",
+   "duration": 235,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 16565523,
+   "name": "Mojito",
+   "artistName": "Gionathan",
+   "albumName": "Mojito",
+   "duration": 188,
+   "instrumental": false,
+   "plainLyrics": "plain 16565523",
+   "syncedLyrics": "[00:01.00] synced 16565523"
+  },
+  {
+   "id": 14807083,
+   "name": "Mojito",
+   "artistName": "Thalia",
+   "albumName": "Mojito",
+   "duration": 181,
+   "instrumental": false,
+   "plainLyrics": "plain 14807083",
+   "syncedLyrics": "[00:01.00] synced 14807083"
+  },
+  {
+   "id": 13879956,
+   "name": "Mojito",
+   "artistName": "Aritz Aren",
+   "albumName": "Mojito",
+   "duration": 140,
+   "instrumental": false,
+   "plainLyrics": "plain 13879956",
+   "syncedLyrics": "[00:01.00] synced 13879956"
+  },
+  {
+   "id": 14010049,
+   "name": "Mojito",
+   "artistName": "Skywalkeri",
+   "albumName": "Mojito",
+   "duration": 193,
+   "instrumental": false,
+   "plainLyrics": "plain 14010049",
+   "syncedLyrics": "[00:01.00] synced 14010049"
+  },
+  {
+   "id": 14114043,
+   "name": "Mojito",
+   "artistName": "Raylee",
+   "albumName": "Mojito",
+   "duration": 151,
+   "instrumental": false,
+   "plainLyrics": "plain 14114043",
+   "syncedLyrics": "[00:01.00] synced 14114043"
+  },
+  {
+   "id": 15479216,
+   "name": "Mojito",
+   "artistName": "Nikita",
+   "albumName": "Mojito",
+   "duration": 167,
+   "instrumental": false,
+   "plainLyrics": "plain 15479216",
+   "syncedLyrics": "[00:01.00] synced 15479216"
+  },
+  {
+   "id": 23676008,
+   "name": "Mojito",
+   "artistName": "Zsoze",
+   "albumName": "Mojito",
+   "duration": 192,
+   "instrumental": false,
+   "plainLyrics": "plain 23676008",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 22539782,
+   "name": "Mojito",
+   "artistName": "House Rulez, 이채 Lee Chae, 허인창 Huh InChang",
+   "albumName": "Mojito",
+   "duration": 251,
+   "instrumental": false,
+   "plainLyrics": "plain 22539782",
+   "syncedLyrics": "[00:01.00] synced 22539782"
+  },
+  {
+   "id": 24714703,
+   "name": "Mojito",
+   "artistName": "周杰伦",
+   "albumName": "Mojito",
+   "duration": 188.472,
+   "instrumental": false,
+   "plainLyrics": "plain 24714703",
+   "syncedLyrics": "[00:01.00] synced 24714703"
+  },
+  {
+   "id": 11224985,
+   "name": "Mojito",
+   "artistName": "Thalía",
+   "albumName": "Mojito",
+   "duration": 173,
+   "instrumental": false,
+   "plainLyrics": "plain 11224985",
+   "syncedLyrics": "[00:01.00] synced 11224985"
+  },
+  {
+   "id": 13004189,
+   "name": "Mojito",
+   "artistName": "Sandra Afrika",
+   "albumName": "Mojito",
+   "duration": 191,
+   "instrumental": false,
+   "plainLyrics": "plain 13004189",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 10037484,
+   "name": "Mojito",
+   "artistName": "ellis",
+   "albumName": "Mojito",
+   "duration": 155.238,
+   "instrumental": true,
+   "plainLyrics": "",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 36288656,
+   "name": "Mojito",
+   "artistName": "L'Allemand",
+   "albumName": "Mojito",
+   "duration": 202,
+   "instrumental": false,
+   "plainLyrics": "plain 36288656",
+   "syncedLyrics": ""
+  },
+  {
+   "id": 34799923,
+   "name": "Mojito",
+   "artistName": "House Rulez feat. Lee Chae & In-Chang Huh",
+   "albumName": "Mojito",
+   "duration": 250,
+   "instrumental": false,
+   "plainLyrics": "plain 34799923",
+   "syncedLyrics": "[00:01.00] synced 34799923"
+  },
+  {
+   "id": 34494111,
+   "name": "Mojito",
+   "artistName": "周杰伦",
+   "albumName": "Mojito",
+   "duration": 60,
+   "instrumental": false,
+   "plainLyrics": "plain 34494111",
+   "syncedLyrics": "[00:01.00] synced 34494111"
+  },
+  {
+   "id": 35702049,
+   "name": "MOJITO",
+   "artistName": "BAZOOKA",
+   "albumName": "MOJITO",
+   "duration": 180,
+   "instrumental": false,
+   "plainLyrics": "plain 35702049",
+   "syncedLyrics": "[00:01.00] synced 35702049"
+  }
  ]
 }
