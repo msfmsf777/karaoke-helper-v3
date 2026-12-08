@@ -43,7 +43,6 @@ import EditorHeader from './lyricEditor/EditorHeader';
 import EditorSongList from './lyricEditor/EditorSongList';
 import SmartAlignPane from './lyricEditor/SmartAlignPane';
 import { useSmartLyrics } from './lyricEditor/useSmartLyrics';
-import { recommendedTimingMode } from '../../shared/lyricsAlign';
 import type { LyricsAlignMode, LyricsAlignOptions } from '../../shared/lyricsAlignTypes';
 import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
@@ -2185,14 +2184,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         <div style={{ position: 'absolute', bottom: 'calc(100% + 12px)', right: 0, zIndex: 900 }}>
                             <SmartAlignPane
                                 song={selectedSong}
+                                sungCount={lines.filter((l) => l.text.trim()).length}
+                                timedSungCount={lines.filter((l) => l.text.trim() && l.timeSeconds !== null).length}
                                 timedCount={lines.filter((l) => l.timeSeconds !== null).length}
-                                hasLyrics={!isEmptySong}
                                 dirty={isDirtyInternal}
                                 job={smart.job}
                                 defaultQuality={separationQuality}
                                 finding={findingLyrics}
-                                onRun={(mode) => runSmartLyrics(mode)}
-                                onSeparate={(quality) => runSmartLyrics(recommendedTimingMode(lines), { quality })}
+                                onRun={runSmartLyrics}
                                 onFindLyrics={() => void handleFindLyrics()}
                                 onCancelJob={(jobId) => void window.khelper?.lyricsAlign.cancel(jobId)}
                                 onClose={() => setSmartAlignPaneOpen(false)}

@@ -1,31 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SongMeta } from '../../../shared/songTypes';
-import type { LyricsAlignJob, LyricsAlignMode } from '../../../shared/lyricsAlignTypes';
+import type { LyricsAlignJob, LyricsAlignMode, LyricsAlignOptions, SeparationQuality } from '../../../shared/lyricsAlignTypes';
 
 import CloseIcon from '../../assets/icons/cancel.svg';
-
-type Quality = 'high' | 'normal' | 'fast';
+import SeparateIcon from '../../assets/icons/separate.svg';
 
 interface SmartAlignPaneProps {
     song: SongMeta;
+    /** Lines with text, and how many of them have a time. */
+    sungCount: number;
+    timedSungCount: number;
     /** Timed lines in the song; shift / stretch needs a start and an end line. */
     timedCount: number;
-    hasLyrics: boolean;
     dirty: boolean;
-    /** The song's AI timing run, while it is queued or running. */
+    /** The song's Smart Lyrics task, while it is running. */
     job?: LyricsAlignJob;
-    defaultQuality: Quality;
+    /** The Separation setting: the quality used when the song still needs separating. */
+    defaultQuality: SeparationQuality;
     finding: boolean;
-    onRun: (mode: LyricsAlignMode) => void;
-    onSeparate: (quality: Quality) => void;
+    onRun: (mode: LyricsAlignMode, options: LyricsAlignOptions) => void;
     onFindLyrics: () => void;
     onCancelJob: (jobId: string) => void;
     onManual: () => void;
     onClose: () => void;
 }
 
-const QUALITIES: Quality[] = ['high', 'normal', 'fast'];
+const QUALITIES: SeparationQuality[] = ['high', 'normal', 'fast'];
 
 const BetaBadge: React.FC = () => {
     const { t } = useTranslation();
@@ -36,24 +37,35 @@ const BetaBadge: React.FC = () => {
     );
 };
 
-const Card: React.FC<{ title: React.ReactNode; desc: string; onClick?: () => void; primary?: boolean; testid?: string }> = ({ title, desc, onClick, primary, testid }) => {
+/** One action: the whole card is the button (no separate start), with a hover highlight. */
+const Card: React.FC<{ title: string; desc: string; note?: string; recommended?: boolean; disabled?: boolean; onClick: () => void; testid: string }> = ({
+    title, desc, note, recommended, disabled, onClick, testid,
+}) => {
     const { t } = useTranslation();
+    const [hover, setHover] = useState(false);
+    const lit = hover && !disabled;
     return (
         <button
             type="button"
             data-testid={testid}
+            data-recommended={recommended ? 'true' : undefined}
+            disabled={disabled}
             onClick={onClick}
+            onMouseEnter={() => setHover(true)}
+            onMouseLeave={() => setHover(false)}
             style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '8px', cursor: 'pointer', color: '#fff',
-                background: primary ? 'rgba(var(--accent-color-rgb), 0.08)' : '#232323',
-                border: `1px solid ${primary ? 'rgba(var(--accent-color-rgb), 0.45)' : '#2f2f2f'}`,
+                display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '8px',
+                cursor: disabled ? 'default' : 'pointer', color: disabled ? '#777' : '#fff',
+                background: lit ? '#2c2c2c' : '#232323', border: `1px solid ${lit ? '#444' : '#2f2f2f'}`,
+                transition: 'background-color 0.12s ease, border-color 0.12s ease',
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
                 {title}
-                {primary && <span style={{ marginLeft: 'auto', fontSize: '10px', color: 'var(--accent-color)' }}>{t('lyrics.editor.smartLyrics.recommended')}</span>}
+                {recommended && <span style={{ marginLeft: 'auto', fontSize: '11px', fontWeight: 500, color: '#9a9a9a' }}>{t('lyrics.editor.smartLyrics.recommended')}</span>}
             </div>
-            <div style={{ fontSize: '12px', color: '#b3b3b3', marginTop: '3px', lineHeight: 1.4 }}>{desc}</div>
+            <div style={{ fontSize: '12px', color: disabled ? '#777' : '#b3b3b3', marginTop: '3px', lineHeight: 1.4 }}>{desc}</div>
+            {note && <div style={{ fontSize: '12px', color: '#f0c36b', marginTop: '3px', lineHeight: 1.4 }}>{note}</div>}
         </button>
     );
 };
@@ -69,18 +81,81 @@ const primaryButton: React.CSSProperties = {
     padding: '6px 12px', background: 'var(--accent-color)', border: 'none', color: '#000', fontWeight: 700, fontSize: '13px', cursor: 'pointer',
 };
 
+/** "Not separated yet · Separates first at [Normal ▾]": the quality for this run (the setting stays as it is). */
+const QualityLine: React.FC<{ quality: SeparationQuality; onChange: (q: SeparationQuality) => void; defaultQuality: SeparationQuality }> = ({ quality, onChange, defaultQuality }) => {
+    const { t } = useTranslation();
+    const [open, setOpen] = useState(false);
+    const label = (q: SeparationQuality) => t(`settings.separation.${q}`);
+    // The quality sits where the translation puts {{quality}}.
+    const [before, after = ''] = t('lyrics.editor.smartLyrics.separatesFirst', { quality: '\u0000' }).split('\u0000');
+    return (
+        <div data-testid="smart-lyrics-separation" style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: '#b3b3b3', padding: '0 2px 2px', flexWrap: 'wrap' }}>
+            <img src={SeparateIcon} alt="" style={{ width: '14px', height: '14px', filter: 'invert(1)', opacity: 0.6, flexShrink: 0, marginRight: '2px' }} />
+            {before.trim() && <span>{before.trim()}</span>}
+            <div style={{ position: 'relative' }}>
+                <button
+                    type="button"
+                    data-testid="smart-lyrics-quality"
+                    aria-haspopup="listbox"
+                    aria-expanded={open}
+                    title={t('lyrics.editor.smartLyrics.qualityHint')}
+                    onClick={() => setOpen((o) => !o)}
+                    style={{
+                        display: 'flex', alignItems: 'center', gap: '4px', padding: '2px 6px', background: open ? 'rgba(255,255,255,0.08)' : 'transparent',
+                        border: 'none', borderRadius: '6px', color: '#e6e6e6', fontSize: '12px', fontWeight: 600, cursor: 'pointer',
+                    }}
+                >
+                    {label(quality)}
+                    <span aria-hidden="true" style={{ color: '#aaa', fontSize: '11px' }}>▾</span>
+                </button>
+                {open && (
+                    <div
+                        role="listbox"
+                        aria-label={t('lyrics.editor.smartLyrics.qualityHint')}
+                        style={{
+                            position: 'absolute', top: 'calc(100% + 4px)', left: 0, minWidth: '150px', padding: '4px', zIndex: 2,
+                            backgroundColor: '#252525', border: '1px solid #444', borderRadius: '8px', boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
+                        }}
+                    >
+                        {QUALITIES.map((q) => (
+                            <button
+                                key={q}
+                                type="button"
+                                role="option"
+                                aria-selected={q === quality}
+                                onClick={() => { onChange(q); setOpen(false); }}
+                                onMouseEnter={(e) => { if (q !== quality) e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.06)'; }}
+                                onMouseLeave={(e) => { if (q !== quality) e.currentTarget.style.backgroundColor = 'transparent'; }}
+                                style={{
+                                    display: 'flex', width: '100%', gap: '8px', alignItems: 'baseline', padding: '6px 8px', border: 'none', borderRadius: '6px',
+                                    backgroundColor: q === quality ? 'rgba(255,255,255,0.12)' : 'transparent', color: '#fff', fontSize: '12px', textAlign: 'left', cursor: 'pointer',
+                                }}
+                            >
+                                {label(q)}
+                                {q === defaultQuality && <span style={{ color: '#888', fontSize: '11px' }}>{t('common.default')}</span>}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+            {after.trim() && <span>{after.trim()}</span>}
+        </div>
+    );
+};
+
 /**
- * Smart Lyrics, opened from the bottom-right button. Shows the next step the song needs (download, separation,
- * lyrics), then the AI timing choices and the manual shift / stretch. Closes on Esc or an outside click.
+ * Smart Lyrics, opened from the bottom-right button. Lists the actions for the song's lyrics (the suggested one
+ * first, marked Recommended); a click starts the action as one background task. A song that still needs separating
+ * shows the separation quality for the run at the top. Closes on Esc or an outside click.
  */
 const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
-    song, timedCount, hasLyrics, dirty, job, defaultQuality, finding, onRun, onSeparate, onFindLyrics, onCancelJob, onManual, onClose,
+    song, sungCount, timedSungCount, timedCount, dirty, job, defaultQuality, finding, onRun, onFindLyrics, onCancelJob, onManual, onClose,
 }) => {
     const { t } = useTranslation();
     const ref = useRef<HTMLDivElement | null>(null);
     const onCloseRef = useRef(onClose);
     onCloseRef.current = onClose;
-    const [qualityOpen, setQualityOpen] = useState(false);
+    const [quality, setQuality] = useState<SeparationQuality>(defaultQuality);
 
     useEffect(() => {
         const onPointerDown = (e: PointerEvent) => {
@@ -100,45 +175,39 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
     }, []);
 
     const timed = timedCount > 0;
-    const blocked = timedCount < 2;
-    const qualityLabel = (q: Quality) => t(`settings.separation.${q}`);
+    const k = (key: string) => t(`lyrics.editor.smartLyrics.${key}`);
     const manual = (
-        <button
-            type="button"
-            data-testid="smart-align-manual"
-            disabled={blocked}
+        <Card
+            testid="smart-align-manual"
+            title={k('shiftTitle')}
+            desc={timedCount < 2 ? t('lyrics.editor.smartAlign.needsTwoTimed') : t('lyrics.editor.smartAlign.manualDescription')}
+            disabled={timedCount < 2}
             onClick={onManual}
-            style={{
-                display: 'block', width: '100%', textAlign: 'left', padding: '10px 12px', borderRadius: '8px', background: '#232323',
-                border: '1px solid #2f2f2f', color: blocked ? '#777' : '#fff', cursor: blocked ? 'default' : 'pointer',
-            }}
-        >
-            <div style={{ fontSize: '13px', fontWeight: 600 }}>{t('lyrics.editor.smartAlign.manualTitle')}</div>
-            <div style={{ fontSize: '12px', color: blocked ? '#777' : '#b3b3b3', marginTop: '3px', lineHeight: 1.4 }}>
-                {blocked ? t('lyrics.editor.smartAlign.needsTwoTimed') : t('lyrics.editor.smartAlign.manualDescription')}
-            </div>
-        </button>
+        />
     );
 
     let body: React.ReactNode;
     if (job) {
         const percent = Math.round(job.progress * 100);
-        const status = job.status === 'waiting-separation' ? t('tasks.lyricsAlign.waitingSeparation')
+        const status = job.status === 'finding' ? t('tasks.lyricsAlign.finding')
+            : job.status === 'waiting-separation' ? (job.stage === 'engine' ? t('tasks.lyricsAlign.waitingEngine')
+                : job.separationJobId ? t('tasks.lyricsAlign.separating') : t('tasks.lyricsAlign.waitingSeparation'))
             : job.status === 'setup' ? (job.stage === 'downloading' || !job.stage ? t('tasks.lyricsAlign.setup', { percent }) : t('tasks.lyricsAlign.setupInstalling'))
             : job.status === 'queued' ? t('tasks.lyricsAlign.queued')
             : job.stage === 'listening' ? t('tasks.lyricsAlign.listening', { percent })
             : job.stage === 'aligning' ? t('tasks.lyricsAlign.aligning', { percent }) : t('tasks.lyricsAlign.loading');
+        const name = job.find === 'sync' ? k('findSyncTitle') : job.find === 'only' ? k('findOnlyTitle') : job.mode === 'fix' ? k('refineTitle') : k('autoSyncTitle');
         body = (
             <div data-testid="smart-lyrics-running" style={{ background: '#232323', border: '1px solid #2f2f2f', borderRadius: '8px', padding: '10px 12px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '13px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{t('lyrics.editor.smartLyrics.running')} <BetaBadge /></span>
+                    <span style={{ fontWeight: 600 }}>{name}</span>
                     <span style={{ color: '#e0a040', fontSize: '12px', textAlign: 'right' }}>{status}</span>
                 </div>
                 <div style={{ height: '3px', background: '#333', borderRadius: '2px', overflow: 'hidden', marginTop: '8px' }}>
                     <div style={{ width: `${job.status === 'running' || job.status === 'setup' ? percent : 0}%`, height: '100%', background: 'var(--accent-color)', transition: 'width 0.3s ease' }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', gap: '8px' }}>
-                    <span style={{ fontSize: '12px', color: '#888' }}>{t('lyrics.editor.smartLyrics.runningNote')}</span>
+                    <span style={{ fontSize: '12px', color: '#888' }}>{k('runningNote')}</span>
                     <button type="button" onClick={() => onCancelJob(job.id)} style={{ background: 'none', border: 'none', color: '#ff8888', cursor: 'pointer', fontSize: '12px' }}>{t('common.cancel')}</button>
                 </div>
             </div>
@@ -147,9 +216,9 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
         // Instrumentals have no vocals to align: lyrics search (a synced result keeps its timing) and the manual tools.
         body = (
             <>
-                <Step title={t('lyrics.editor.smartLyrics.stepInstrumental')} note={t('lyrics.editor.smartLyrics.noteInstrumental')} />
+                <Step title={k('stepInstrumental')} note={k('noteInstrumental')} />
                 <button type="button" data-testid="smart-lyrics-find" disabled={finding} onClick={onFindLyrics} style={{ ...primaryButton, borderRadius: '6px', alignSelf: 'flex-start', opacity: finding ? 0.6 : 1 }}>
-                    {finding ? t('lyrics.editor.smartLyrics.finding') : t('lyrics.editor.smartLyrics.findLyrics')}
+                    {finding ? k('finding') : k('findLyrics')}
                 </button>
                 {timed && manual}
             </>
@@ -157,70 +226,41 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
     } else if (song.audio_status === 'streaming') {
         body = (
             <>
-                <Step title={t('lyrics.editor.smartLyrics.stepStreaming')} note={t('lyrics.editor.smartLyrics.noteStreaming')} />
+                <Step title={k('stepStreaming')} note={k('noteStreaming')} />
                 {timed && manual}
-            </>
-        );
-    } else if (song.audio_status !== 'separated' && song.audio_status !== 'separating' && song.audio_status !== 'separation_pending') {
-        body = (
-            <>
-                <Step title={t('lyrics.editor.smartLyrics.stepSeparate')} note={t('lyrics.editor.smartLyrics.noteSeparate')} />
-                <div style={{ position: 'relative', display: 'inline-flex', alignSelf: 'flex-start' }}>
-                    <button type="button" data-testid="smart-lyrics-separate" onClick={() => onSeparate(defaultQuality)} style={{ ...primaryButton, borderRadius: '6px 0 0 6px' }}>
-                        {t('lyrics.editor.smartLyrics.separateAndTime', { quality: qualityLabel(defaultQuality) })}
-                    </button>
-                    <button
-                        type="button"
-                        aria-label={t('lyrics.editor.smartLyrics.otherQualities')}
-                        title={t('lyrics.editor.smartLyrics.otherQualities')}
-                        onClick={() => setQualityOpen((o) => !o)}
-                        style={{ ...primaryButton, borderRadius: '0 6px 6px 0', borderLeft: '1px solid rgba(0,0,0,0.3)', padding: '6px 8px' }}
-                    >
-                        ▾
-                    </button>
-                    {qualityOpen && (
-                        <div role="menu" style={{ position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#2a2a2a', border: '1px solid #3a3a3a', borderRadius: '8px', padding: '4px', zIndex: 2, minWidth: '180px' }}>
-                            {QUALITIES.map((q) => (
-                                <button
-                                    key={q}
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => { setQualityOpen(false); onSeparate(q); }}
-                                    style={{ display: 'block', width: '100%', textAlign: 'left', padding: '7px 10px', background: 'none', border: 'none', color: '#e6e6e6', fontSize: '13px', cursor: 'pointer', borderRadius: '6px' }}
-                                >
-                                    {qualityLabel(q)}{q === defaultQuality ? ` · ${t('common.default')}` : ''}
-                                </button>
-                            ))}
-                        </div>
-                    )}
-                </div>
-                {timed && manual}
-            </>
-        );
-    } else if (!hasLyrics) {
-        body = (
-            <>
-                <Step title={t('lyrics.editor.smartLyrics.stepLyrics')} note={t('lyrics.editor.smartLyrics.noteLyrics')} />
-                <button type="button" data-testid="smart-lyrics-find" disabled={finding} onClick={onFindLyrics} style={{ ...primaryButton, borderRadius: '6px', alignSelf: 'flex-start', opacity: finding ? 0.6 : 1 }}>
-                    {finding ? t('lyrics.editor.smartLyrics.finding') : t('lyrics.editor.smartLyrics.findLyrics')}
-                </button>
             </>
         );
     } else {
-        const title = (key: string) => <>{t(key)} <BetaBadge /></>;
+        const run = (mode: LyricsAlignMode, find?: 'sync') => onRun(mode, { quality, ...(find ? { find } : {}) });
+        const hasLyrics = sungCount > 0;
+        const findSync = (recommended: boolean) => (
+            <Card key="findSync" testid="smart-lyrics-find-sync" recommended={recommended} title={k('findSyncTitle')} desc={k('findSyncDescription')}
+                note={hasLyrics ? k('replacesLyrics') : undefined} onClick={() => run('auto', 'sync')} />
+        );
+        const findOnly = (
+            <Card key="findOnly" testid="smart-lyrics-find" disabled={finding} title={finding ? k('finding') : k('findOnlyTitle')} desc={k('findOnlyDescription')} onClick={onFindLyrics} />
+        );
+        const autoSync = (recommended: boolean) => (
+            <Card key="auto" testid="smart-lyrics-auto" recommended={recommended} title={k('autoSyncTitle')} desc={k('autoSyncDescription')} onClick={() => run('auto')} />
+        );
+        const refine = (recommended: boolean) => (
+            <Card key="refine" testid="smart-lyrics-refine" recommended={recommended} disabled={timedSungCount < 2} title={k('refineTitle')}
+                desc={timedSungCount < 2 ? t('lyrics.editor.smartAlign.needsTwoTimed') : k('refineDescription')} onClick={() => run('fix')} />
+        );
+        // Suggested first: no lyrics → find & sync; text only or under half timed → sync every line; else refine.
+        let cards: React.ReactNode[];
+        if (!hasLyrics) cards = [findSync(true), findOnly];
+        else if (timedSungCount === 0) cards = [autoSync(true), findSync(false), findOnly];
+        else if (timedSungCount * 2 < sungCount || timedSungCount < 2) cards = [autoSync(true), refine(false), findSync(false), manual];
+        else cards = [refine(true), autoSync(false), findSync(false), manual];
+        const separating = song.audio_status === 'separating' || song.audio_status === 'separation_pending';
         body = (
             <>
-                {song.audio_status !== 'separated' && <div style={{ fontSize: '12px', color: '#b3b3b3' }}>{t('lyrics.editor.smartLyrics.noteSeparating')}</div>}
-                {dirty && <div style={{ fontSize: '12px', color: '#f0c36b' }}>{t('lyrics.editor.smartLyrics.savedFirst')}</div>}
-                {timed ? (
-                    <>
-                        <Card testid="smart-lyrics-fix" primary title={title('lyrics.editor.smartLyrics.fixTitle')} desc={t('lyrics.editor.smartLyrics.fixDescription')} onClick={() => onRun('fix')} />
-                        <Card testid="smart-lyrics-retime" title={title('lyrics.editor.smartLyrics.retimeTitle')} desc={t('lyrics.editor.smartLyrics.retimeDescription')} onClick={() => onRun('retime')} />
-                    </>
-                ) : (
-                    <Card testid="smart-lyrics-auto" primary title={title('lyrics.editor.smartLyrics.autoTitle')} desc={t('lyrics.editor.smartLyrics.autoDescription')} onClick={() => onRun('auto')} />
-                )}
-                {manual}
+                {song.type === '原曲' && song.audio_status !== 'separated' && (separating
+                    ? <div style={{ fontSize: '12px', color: '#b3b3b3', padding: '0 2px 2px' }}>{k('noteSeparating')}</div>
+                    : <QualityLine quality={quality} onChange={setQuality} defaultQuality={defaultQuality} />)}
+                {dirty && hasLyrics && <div style={{ fontSize: '12px', color: '#f0c36b', padding: '0 2px' }}>{k('savedFirst')}</div>}
+                {cards}
             </>
         );
     }
@@ -243,8 +283,9 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
                 pointerEvents: 'auto',
             }}
         >
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-                <span style={{ fontWeight: 700, fontSize: '14px' }}>{t('lyrics.editor.smartLyrics.label')}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
+                <span style={{ fontWeight: 700, fontSize: '14px' }}>{k('label')}</span>
+                <BetaBadge />
                 <button
                     type="button"
                     title={t('common.close')}
