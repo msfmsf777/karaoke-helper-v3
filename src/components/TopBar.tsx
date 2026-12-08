@@ -277,7 +277,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
   const [isMiniPlayerOpen, setIsMiniPlayerOpen] = useState(false);
   const [showTaskPane, setShowTaskPane] = useState(false);
   const taskPaneRef = useRef<HTMLDivElement>(null);
-  const { activeCount, failedCount, hasFailures, showCompletionCheck, dismissCompletion, badgeJustUpdated } = useTaskCounts();
+  const { activeCount, failedCount, hasFailures, showCompletionCheck, dismissCompletion, badgeJustUpdated, needsReview } = useTaskCounts();
   const totalBadge = activeCount + failedCount;
 
   // Context Menu States
@@ -863,11 +863,15 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                 </span>
               </>
             )}
+            {!(totalBadge > 0 || showCompletionCheck) && needsReview && (
+              <span data-testid="task-review-dot" style={{ position: 'absolute', top: '6px', right: '5px', width: '8px', height: '8px', borderRadius: '50%', background: '#e0a040', pointerEvents: 'none' }} />
+            )}
           </button>
           {showTaskPane && (
             <TaskPaneDropdown
               onClose={() => setShowTaskPane(false)}
               onNavigate={onNavigate}
+              onOpenSong={onOpenLyrics ? (songId) => onOpenLyrics({ id: songId } as SongMeta) : undefined}
             />
           )}
         </div>

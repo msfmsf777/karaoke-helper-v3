@@ -28,6 +28,7 @@ const DebugUpdaterUI = React.lazy(() => import('./DebugUpdaterUI'));
 import { useUpdater } from '../contexts/UpdaterContext';
 import { StorageSettingsSection } from './StorageSettingsSection';
 import { SeparationSettingsSection } from './SeparationSettingsSection';
+import { LyricsAlignSettingsSection } from './LyricsAlignSettingsSection';
 import { VocalRangeSetupModal } from './VocalRangeSetupModal';
 import type { LoudnessPreset } from '../audio/loudness';
 
@@ -77,6 +78,7 @@ const NAV_ITEMS = [
     { id: 'settings-bgm', labelKey: 'settings.nav.bgm' },
     { id: 'settings-hotkeys', labelKey: 'settings.nav.hotkeys' },
     { id: 'settings-separation', labelKey: 'settings.nav.separation' },
+    { id: 'settings-lyrics-align', labelKey: 'settings.nav.lyricsAlign' },
     { id: 'settings-storage', labelKey: 'settings.nav.storage' },
     { id: 'settings-privacy', labelKey: 'settings.nav.privacy' },
     { id: 'settings-updates', labelKey: 'settings.nav.updates' },
@@ -1597,6 +1599,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             </div>
                         </div>
                     </section>
+
+                    <LyricsAlignSettingsSection />
 
                     {/* Section: Song Library Storage */}
                     <StorageSettingsSection />

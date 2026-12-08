@@ -36,7 +36,8 @@
       "storage": "Storage",
       "privacy": "Privacy",
       "updates": "Updates",
-      "bgm": "Intermission BGM"
+      "bgm": "Intermission BGM",
+      "lyricsAlign": "Lyrics Auto-Align"
     },
     "language": {
       "title": "Interface Language",
@@ -283,6 +284,39 @@
       "routeHeadphoneTooltip": "Outputs intermission BGM exclusively to your Headphone monitor device without sending it to viewers.",
       "routeCustomTooltip": "Routes intermission BGM to a dedicated audio output device selected below, independent of your singing outputs.",
       "applyTransitionOnRepeatTooltip": "Turning this on applies the silence buffer and fade out/in whenever the same BGM auto-repeats. Keep this off if the track is designed as a seamless loop."
+    },
+    "lyricsAlign": {
+      "title": "Lyrics Auto-Align",
+      "beta": "Beta",
+      "description": "Smart Lyrics times lyric lines against a song's separated vocals. It runs on this computer; nothing is uploaded.",
+      "model": "Alignment model",
+      "ready": "Ready · {{size}}",
+      "notInstalled": "Not downloaded · about {{size}}, downloaded on first use",
+      "downloading": "Downloading… {{percent}}%",
+      "installing": "Installing…",
+      "verifying": "Checking files…",
+      "download": "Download now",
+      "remove": "Remove",
+      "device": "Processing device",
+      "deviceAuto": "Automatic (GPU when available)",
+      "deviceCpu": "CPU only",
+      "usesGpu": "Uses the GPU ({{name}}).",
+      "usesGpuUnnamed": "Uses the GPU.",
+      "usesCpu": "Uses the CPU. Slower: about half a minute per song.",
+      "noGpuRuntime": "Uses the CPU: the GPU separation engine is not installed.",
+      "failed": {
+        "network": "The download failed. Check your connection and try again.",
+        "verification": "A downloaded file did not pass its check. Try again.",
+        "packages": "Installing the components failed. Try again.",
+        "disk-space": "There is not enough disk space.",
+        "permissions": "KHelper cannot write to the separation engine folder.",
+        "unknown": "Setup failed. Try again."
+      },
+      "prompt": {
+        "title": "Download the alignment model?",
+        "body": "Smart Lyrics needs a one-time download of about {{size}}. It is saved next to the separation engine and can be removed in Settings.",
+        "download": "Download"
+      }
     }
   },
   "analyticsConsent": {
@@ -388,6 +422,39 @@
       "gpu": "GPU Accelerated",
       "cpu": "CPU Processing",
       "fallback": "GPU acceleration failed, switched to CPU (Fallback)"
+    },
+    "lyricsAlign": {
+      "title": "Lyrics alignment",
+      "queued": "Queued",
+      "waitingSeparation": "Waiting for separation",
+      "setup": "Downloading model · {{percent}}%",
+      "setupInstalling": "Setting up the model…",
+      "loading": "Loading…",
+      "listening": "Listening · {{percent}}%",
+      "aligning": "Aligning · {{percent}}%",
+      "aligned": "Aligned",
+      "alignedToCheck": "Aligned · {{n}} to check",
+      "review": "Ready to review",
+      "mismatch": "Lyrics may not match",
+      "needsLyrics": "No lyrics to align",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "open": "Open in editor",
+      "reviewAnyway": "Review anyway",
+      "dismiss": "Dismiss",
+      "modes": {
+        "auto": "AI timing",
+        "fix": "Fix my timing",
+        "retime": "Re-time everything"
+      },
+      "errors": {
+        "notSeparated": "Separate the vocals first.",
+        "songMissing": "The song could not be found.",
+        "noLyrics": "The lyrics have no singable lines.",
+        "tooShort": "The vocals are too short for these lyrics.",
+        "setup": "The model download failed.",
+        "failed": "Alignment failed."
+      }
     }
   },
   "playbackControl": {
@@ -640,7 +707,15 @@
       "duration": "Duration",
       "index": "#"
     },
-    "reorderLockedHint": "Sort by # ↑ with no active filters to reorder tracks"
+    "reorderLockedHint": "Sort by # ↑ with no active filters to reorder tracks",
+    "smartLyrics": {
+      "aligning": "Smart Lyrics: AI timing in progress",
+      "mismatch": "Smart Lyrics: the lyrics may not match the vocals",
+      "toCheck": "Smart Lyrics: {{n}} lines to check in the Lyric Editor",
+      "aligningShort": "AI timing…",
+      "mismatchShort": "! May not match",
+      "toCheckShort": "≈ {{n}} to check"
+    }
   },
   "songManagement": {
     "libraryTitle": "Library",
@@ -824,7 +899,8 @@
       "confirmAdd": "Confirm Add ({{count}})",
       "unsavedConfirm": "You have unsaved changes. Close anyway?"
     },
-    "deleteBlockedInEditor": "Leave the Lyrics Editor to delete songs"
+    "deleteBlockedInEditor": "Leave the Lyrics Editor to delete songs",
+    "smartLyrics": "Smart Lyrics"
   },
   "lyrics": {
     "search": {
@@ -1012,6 +1088,47 @@
       "songSections": {
         "local": "Local",
         "online": "Online"
+      },
+      "smartLyrics": {
+        "label": "Smart Lyrics",
+        "tooltip": "Smart Lyrics: AI timing and timing tools",
+        "toCheckHint": "Smart Lyrics: {{n}} lines to check (N: next line)",
+        "recommended": "Recommended",
+        "running": "AI timing",
+        "runningNote": "Runs in the background. You can leave this page.",
+        "stepStreaming": "Download this song first",
+        "noteStreaming": "Online songs can't be separated. Right-click the song in a song list and download it.",
+        "stepSeparate": "Separate the vocals",
+        "noteSeparate": "AI timing listens to the separated vocals. It starts by itself when separation finishes.",
+        "separateAndTime": "Separate + time · {{quality}}",
+        "otherQualities": "Other separation qualities",
+        "stepLyrics": "Add lyrics",
+        "noteLyrics": "AI timing needs the lyrics text. KHelper looks them up online and imports a best match.",
+        "findLyrics": "Find lyrics",
+        "finding": "Searching…",
+        "noteSeparating": "Separation is still running: AI timing waits for it.",
+        "savedFirst": "Your edits are saved first: AI timing reads the saved lyrics.",
+        "fixTitle": "Fix my timing",
+        "fixDescription": "Keeps your times and corrects them against the vocals. Lines that still differ get a suggestion.",
+        "retimeTitle": "Re-time everything",
+        "retimeDescription": "Replaces all times with the AI timing. Undo brings yours back.",
+        "autoTitle": "AI timing for every line",
+        "autoDescription": "Times each line from the vocals. Unsure lines get ≈ for a quick check.",
+        "appliedFix": "Your timing was moved by {{offset}} s. {{n}} lines have an AI suggestion (A: use it, Enter: keep yours).",
+        "appliedFixNoShift": "Your timing fits the vocals. {{n}} lines have an AI suggestion (A: use it, Enter: keep yours).",
+        "appliedAuto": "AI timing applied. {{n}} lines to check: press N to go to the next one.",
+        "appliedAutoAll": "AI timing applied to every line.",
+        "mismatch": "These lyrics may not match the vocals.",
+        "timeAnyway": "Time anyway",
+        "resultReady": "An AI timing result is ready for this song.",
+        "applyResult": "Apply",
+        "failed": "AI timing failed: {{error}}",
+        "markCheck": "Check",
+        "markCheckHint": "AI placed this line but isn't sure. Enter: looks right.",
+        "markNeeds": "Estimated",
+        "markNeedsHint": "AI could not place this line; the time is an estimate between its neighbours.",
+        "markSuggest": "AI {{time}}",
+        "markSuggestHint": "AI hears this line at another time. Click or press A to use it, Enter to keep yours."
       }
     },
     "ruby": {

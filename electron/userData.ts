@@ -8,6 +8,7 @@ import { SupportedLanguage, normalizeLanguage } from '../shared/i18n';
 import { AnalyticsSettings, createDefaultAnalyticsSettings, normalizeAnalyticsSettings } from '../shared/analytics';
 import { type BgmSettings, DEFAULT_BGM_SETTINGS, normalizeBgmSettings } from '../shared/bgm';
 import type { UserVocalRange } from '../shared/vocalRange';
+import type { LyricsAlignDevice } from '../shared/lyricsAlignTypes';
 
 export interface UserData {
     favorites: string[];
@@ -448,6 +449,7 @@ async function saveSettingsNow(settings: UserSettings): Promise<void> {
             'pendingUpdateTargetVersion',
             'pendingUpdateFromVersion',
             'pendingUpdateReleaseNotes',
+            'lyricsAlign',
         ] as const;
         for (const key of preservedKeys) {
             if (!(key in settings) && current[key] !== undefined) {
@@ -545,6 +547,8 @@ export interface UserSettings {
     targetLoudnessPreset?: 'standard' | 'voice_priority' | 'gentle' | 'custom';
     targetLoudnessCustom?: number;
     bgm?: BgmSettings;
+    /** Lyrics auto-align (Smart Lyrics, Beta). */
+    lyricsAlign?: { device?: LyricsAlignDevice };
     pendingUpdateTargetVersion?: string;
     pendingUpdateFromVersion?: string;
     pendingUpdateReleaseNotes?: string | Array<{ note?: string }>;

@@ -14,6 +14,7 @@ import OnlineDownloadPanel from './OnlineDownloadPanel';
 import YouTubeDownloadControl, { YouTubeDownloadTarget } from './YouTubeDownloadControl';
 import ArtworkTile from './ArtworkTile';
 import FitText from './FitText';
+import SmartLyricsPill from './SmartLyricsPill';
 import { useEnsureYoutubeThumbnail } from '../hooks/useEnsureYoutubeThumbnail';
 import FavoritesIcon from '../assets/icons/favorites.svg';
 import FavoritesFilledIcon from '../assets/icons/favorites_filled.svg';
@@ -208,18 +209,21 @@ const SongRow: React.FC<SongRowProps> = ({
 
                 {/* Title + Artist */}
                 <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', paddingLeft: '8px', paddingRight: '10px', overflow: 'hidden' }}>
-                    <div
-                        title={song.title}
-                        style={{
-                            fontWeight: isActive ? 700 : 500,
-                            color: isActive ? 'var(--accent-color)' : '#fff',
-                            marginBottom: '2px',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis'
-                        }}
-                    >
-                        {song.title}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, marginBottom: '2px' }}>
+                        <div
+                            title={song.title}
+                            style={{
+                                fontWeight: isActive ? 700 : 500,
+                                color: isActive ? 'var(--accent-color)' : '#fff',
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                minWidth: 0
+                            }}
+                        >
+                            {song.title}
+                        </div>
+                        {!isBgmTrack && !isStreaming && <SmartLyricsPill song={song} />}
                     </div>
                     <div
                         title={song.artist || t('songManagement.unknownArtist')}

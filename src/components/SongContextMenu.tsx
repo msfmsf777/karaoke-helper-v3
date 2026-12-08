@@ -21,6 +21,9 @@ import DeleteIcon from '../assets/icons/delete.svg';
 import SeparateIcon from '../assets/icons/separate.svg';
 import FolderOpenIcon from '../assets/icons/folder_open.svg';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
+import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
+import { BetaBadge } from './LyricsAlignSettingsSection';
+import { startSmartLyricsForSong } from '../library/smartLyricsForSong';
 
 interface SongContextMenuProps {
     song: SongMeta;
@@ -43,6 +46,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
 
     const [activeSubmenu, setActiveSubmenu] = useState<'playlist' | 'separation' | null>(null);
     const [showEditDialog, setShowEditDialog] = useState(false);
+    const [alignPromptBytes, setAlignPromptBytes] = useState<number | null>(null);
     const [adjustedPosition, setAdjustedPosition] = useState(position);
     const [playlistMenuPosition, setPlaylistMenuPosition] = useState({ x: 0, y: 0 });
 
@@ -173,6 +177,33 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
             console.error('Failed to delete song', err);
         }
     };
+
+    const runSmartLyrics = () => {
+        void startSmartLyricsForSong(song, (id) => requestSeparation(id)).catch((err) => console.error('Failed to start Smart Lyrics', err));
+    };
+
+    const handleSmartLyrics = async () => {
+        const status = await window.khelper?.lyricsAlign.getSetupStatus();
+        if (status?.state === 'not-installed') {
+            setAlignPromptBytes(status.bytes);
+            return;
+        }
+        runSmartLyrics();
+        onClose();
+    };
+
+    if (alignPromptBytes !== null) {
+        return (
+            <LyricsAlignDownloadPrompt
+                bytes={alignPromptBytes}
+                onDownload={() => {
+                    runSmartLyrics();
+                    onClose();
+                }}
+                onCancel={onClose}
+            />
+        );
+    }
 
     if (showEditDialog) {
         return (
@@ -351,6 +382,19 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
                     <span>{t('songManagement.editLyrics')}</span>
+                </div>
+            )}
+            {!isBgm && song.type === '原曲' && (
+                <div
+                    data-testid="song-menu-smart-lyrics"
+                    style={itemStyle}
+                    onClick={() => void handleSmartLyrics()}
+                    onMouseEnter={clearSubmenu}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                    <img src={LyricsIcon} alt="" style={iconStyle} />
+                    <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{t('songManagement.smartLyrics')} <BetaBadge /></span>
                 </div>
             )}
             <div

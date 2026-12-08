@@ -36,7 +36,8 @@
       "storage": "Penyimpanan",
       "privacy": "Privasi",
       "updates": "Pembaruan",
-      "bgm": "BGM Jeda"
+      "bgm": "BGM Jeda",
+      "lyricsAlign": "Sinkron Lirik Otomatis"
     },
     "language": {
       "title": "Bahasa Antarmuka",
@@ -283,6 +284,39 @@
       "routeHeadphoneTooltip": "Memutar BGM khusus di headphone monitor Anda tanpa mengirimkannya ke siaran penonton.",
       "routeCustomTooltip": "Mengarahkan BGM ke perangkat output audio khusus yang dipilih di bawah ini secara terpisah dari audio bernyanyi.",
       "applyTransitionOnRepeatTooltip": "Jika diaktifkan, jeda hening dan efek fade tetap diterapkan saat lagu BGM yang sama berulang otomatis. Biarkan nonaktif untuk musik loop seamless."
+    },
+    "lyricsAlign": {
+      "title": "Sinkron Lirik Otomatis",
+      "beta": "Beta",
+      "description": "Lirik Pintar menyetel waktu setiap baris lirik berdasarkan vokal lagu yang sudah dipisahkan. Semuanya berjalan di komputer ini; tidak ada yang diunggah.",
+      "model": "Model sinkron",
+      "ready": "Siap · {{size}}",
+      "notInstalled": "Belum diunduh · sekitar {{size}}, diunduh saat pertama dipakai",
+      "downloading": "Mengunduh… {{percent}}%",
+      "installing": "Memasang…",
+      "verifying": "Memeriksa file…",
+      "download": "Unduh sekarang",
+      "remove": "Hapus",
+      "device": "Perangkat pemrosesan",
+      "deviceAuto": "Otomatis (GPU bila tersedia)",
+      "deviceCpu": "Hanya CPU",
+      "usesGpu": "Memakai GPU ({{name}}).",
+      "usesGpuUnnamed": "Memakai GPU.",
+      "usesCpu": "Memakai CPU. Lebih lambat: sekitar setengah menit per lagu.",
+      "noGpuRuntime": "Memakai CPU: mesin pemisahan GPU belum dipasang.",
+      "failed": {
+        "network": "Unduhan gagal. Periksa koneksi Anda lalu coba lagi.",
+        "verification": "File yang diunduh tidak lolos pemeriksaan. Coba lagi.",
+        "packages": "Pemasangan komponen gagal. Coba lagi.",
+        "disk-space": "Ruang disk tidak cukup.",
+        "permissions": "KHelper tidak dapat menulis ke folder mesin pemisahan.",
+        "unknown": "Penyiapan gagal. Coba lagi."
+      },
+      "prompt": {
+        "title": "Unduh model sinkron?",
+        "body": "Lirik Pintar memerlukan unduhan satu kali sekitar {{size}}. File disimpan di samping mesin pemisahan dan dapat dihapus di Pengaturan.",
+        "download": "Unduh"
+      }
     }
   },
   "analyticsConsent": {
@@ -388,6 +422,39 @@
       "gpu": "Akselerasi GPU",
       "cpu": "Pemrosesan CPU",
       "fallback": "Akselerasi GPU gagal, dialihkan ke CPU (Fallback)"
+    },
+    "lyricsAlign": {
+      "title": "Sinkron lirik",
+      "queued": "Dalam antrean",
+      "waitingSeparation": "Menunggu pemisahan vokal",
+      "setup": "Mengunduh model · {{percent}}%",
+      "setupInstalling": "Menyiapkan model…",
+      "loading": "Memuat…",
+      "listening": "Mendengarkan · {{percent}}%",
+      "aligning": "Menyinkronkan · {{percent}}%",
+      "aligned": "Tersinkron",
+      "alignedToCheck": "Tersinkron · {{n}} perlu dicek",
+      "review": "Siap ditinjau",
+      "mismatch": "Lirik mungkin tidak cocok",
+      "needsLyrics": "Tidak ada lirik untuk disinkronkan",
+      "failed": "Gagal",
+      "cancelled": "Dibatalkan",
+      "open": "Buka di editor",
+      "reviewAnyway": "Tetap tinjau",
+      "dismiss": "Tutup",
+      "modes": {
+        "auto": "Waktu AI",
+        "fix": "Perbaiki waktu saya",
+        "retime": "Atur ulang semua waktu"
+      },
+      "errors": {
+        "notSeparated": "Pisahkan vokal terlebih dahulu.",
+        "songMissing": "Lagu tidak ditemukan.",
+        "noLyrics": "Lirik tidak memiliki baris yang dinyanyikan.",
+        "tooShort": "Vokal terlalu pendek untuk lirik ini.",
+        "setup": "Unduhan model gagal.",
+        "failed": "Sinkronisasi gagal."
+      }
     }
   },
   "playbackControl": {
@@ -640,7 +707,15 @@
       "duration": "Durasi",
       "index": "#"
     },
-    "reorderLockedHint": "Urutkan berdasarkan # ↑ dan hapus filter untuk mengatur urutan lagu"
+    "reorderLockedHint": "Urutkan berdasarkan # ↑ dan hapus filter untuk mengatur urutan lagu",
+    "smartLyrics": {
+      "aligning": "Lirik Pintar: penyelarasan waktu AI sedang berjalan",
+      "mismatch": "Lirik Pintar: lirik mungkin tidak cocok dengan vokal",
+      "toCheck": "Lirik Pintar: {{n}} baris perlu diperiksa di Editor Lirik",
+      "aligningShort": "Waktu AI…",
+      "mismatchShort": "! Mungkin tak cocok",
+      "toCheckShort": "≈ {{n}} perlu dicek"
+    }
   },
   "songManagement": {
     "libraryTitle": "Perpustakaan",
@@ -824,7 +899,8 @@
       "confirmAdd": "Konfirmasi Tambah ({{count}})",
       "unsavedConfirm": "Anda memiliki perubahan yang belum disimpan. Tutup saja?"
     },
-    "deleteBlockedInEditor": "Tinggalkan Editor Lirik untuk menghapus lagu"
+    "deleteBlockedInEditor": "Tinggalkan Editor Lirik untuk menghapus lagu",
+    "smartLyrics": "Lirik Pintar"
   },
   "lyrics": {
     "search": {
@@ -995,6 +1071,47 @@
       "songSections": {
         "local": "Lokal",
         "online": "Online"
+      },
+      "smartLyrics": {
+        "label": "Lirik Pintar",
+        "tooltip": "Lirik Pintar: sinkron AI dan alat sinkron",
+        "toCheckHint": "Lirik Pintar: {{n}} baris perlu dicek (N: baris berikutnya)",
+        "recommended": "Disarankan",
+        "running": "Sinkron AI",
+        "runningNote": "Berjalan di latar belakang. Anda boleh meninggalkan halaman ini.",
+        "stepStreaming": "Unduh lagu ini dulu",
+        "noteStreaming": "Lagu online tidak bisa dipisahkan vokalnya. Klik kanan lagu di daftar lagu lalu unduh.",
+        "stepSeparate": "Pisahkan vokal",
+        "noteSeparate": "Sinkron AI mendengarkan vokal yang sudah dipisahkan. Dimulai otomatis setelah pemisahan selesai.",
+        "separateAndTime": "Pisahkan + sinkron · {{quality}}",
+        "otherQualities": "Kualitas pemisahan lain",
+        "stepLyrics": "Tambahkan lirik",
+        "noteLyrics": "Sinkron AI memerlukan teks lirik. KHelper mencarinya online dan mengimpor hasil terbaik.",
+        "findLyrics": "Cari lirik",
+        "finding": "Mencari…",
+        "noteSeparating": "Pemisahan vokal masih berjalan; sinkron AI menunggunya.",
+        "savedFirst": "Suntingan Anda disimpan dulu: sinkron AI membaca lirik yang tersimpan.",
+        "fixTitle": "Perbaiki waktu saya",
+        "fixDescription": "Mempertahankan waktu Anda dan mengoreksinya sesuai vokal. Baris yang masih berbeda mendapat saran.",
+        "retimeTitle": "Atur ulang semua waktu",
+        "retimeDescription": "Mengganti semua waktu dengan waktu AI. Urungkan untuk mengembalikan waktu Anda.",
+        "autoTitle": "Waktu AI untuk setiap baris",
+        "autoDescription": "Menyetel waktu tiap baris dari vokal. Baris yang kurang pasti diberi ≈ untuk dicek cepat.",
+        "appliedFix": "Waktu Anda digeser {{offset}} dtk. {{n}} baris punya saran AI (A: pakai, Enter: pertahankan).",
+        "appliedFixNoShift": "Waktu Anda sudah sesuai vokal. {{n}} baris punya saran AI (A: pakai, Enter: pertahankan).",
+        "appliedAuto": "Waktu AI diterapkan. {{n}} baris perlu dicek: tekan N untuk ke baris berikutnya.",
+        "appliedAutoAll": "Waktu AI diterapkan ke setiap baris.",
+        "mismatch": "Lirik ini mungkin tidak cocok dengan vokal.",
+        "timeAnyway": "Tetap sinkronkan",
+        "resultReady": "Hasil sinkron AI untuk lagu ini sudah siap.",
+        "applyResult": "Terapkan",
+        "failed": "Sinkron AI gagal: {{error}}",
+        "markCheck": "Cek",
+        "markCheckHint": "AI sudah menempatkan baris ini tetapi kurang yakin. Enter: sudah benar.",
+        "markNeeds": "Perkiraan",
+        "markNeedsHint": "AI tidak dapat menempatkan baris ini; waktunya diperkirakan dari baris sekitarnya.",
+        "markSuggest": "AI {{time}}",
+        "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya, Enter untuk mempertahankan waktu Anda."
       }
     },
     "ruby": {

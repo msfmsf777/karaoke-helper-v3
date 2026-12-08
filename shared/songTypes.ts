@@ -72,6 +72,8 @@ export interface SongMeta {
   loudness_lufs?: number;
   trimStart?: number;
   trimEnd?: number;
+  /** Lyrics auto-align (Beta) summary for the song list; older builds ignore it. */
+  lyrics_align?: import('./lyricsAlignTypes').LyricsAlignSummary;
 }
 
 export interface DownloadJob {

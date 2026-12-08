@@ -88,6 +88,23 @@ interface Window {
         callback: (jobs: import('../shared/separationTypes').SeparationJob[]) => void
       ) => () => void;
     };
+    lyricsAlign: {
+      getSetupStatus: () => Promise<import('../shared/lyricsAlignTypes').LyricsAlignSetupStatus>;
+      install: () => Promise<{ ok: boolean; reason?: import('../shared/lyricsAlignTypes').LyricsAlignSetupFailure }>;
+      cancelInstall: () => Promise<void>;
+      remove: () => Promise<void>;
+      setDevice: (device: import('../shared/lyricsAlignTypes').LyricsAlignDevice) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignSetupStatus>;
+      getJobs: () => Promise<import('../shared/lyricsAlignTypes').LyricsAlignJob[]>;
+      queue: (songId: string, mode: import('../shared/lyricsAlignTypes').LyricsAlignMode) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignJob>;
+      cancel: (jobId: string) => Promise<void>;
+      retry: (jobId: string) => Promise<void>;
+      dismiss: (jobId: string) => Promise<void>;
+      setEditorSong: (songId: string | null) => Promise<void>;
+      readSidecar: (songId: string) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignSidecar | null>;
+      saveMarks: (songId: string, marks: import('../shared/lyricsAlignTypes').LyricsAlignSidecar['marks']) => Promise<void>;
+      subscribeSetupProgress: (callback: (progress: import('../shared/lyricsAlignTypes').LyricsAlignSetupProgress) => void) => () => void;
+      subscribeJobs: (callback: (jobs: import('../shared/lyricsAlignTypes').LyricsAlignJob[]) => void) => () => void;
+    };
     separationEnv: {
       getStatus: () => Promise<import('../shared/separationTypes').SeparationEnvStatus>;
       getGpuInfo: () => Promise<import('../shared/separationTypes').GpuDeviceInfo>;

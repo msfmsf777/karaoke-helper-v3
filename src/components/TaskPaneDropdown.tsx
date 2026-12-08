@@ -5,10 +5,14 @@ import { getAllJobs, subscribeJobUpdates, cancelSeparationJob, retrySeparationJo
 import { loadAllSongs, SongMeta } from '../library/songLibrary';
 import { DownloadJob, MigrationProgress } from '../../shared/songTypes';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
+import type { LyricsAlignJob } from '../../shared/lyricsAlignTypes';
+import { useLyricsAlignJobs } from '../hooks/useLyricsAlignJobs';
 
 interface TaskPaneDropdownProps {
   onClose: () => void;
   onNavigate?: (view: string) => void;
+  /** Opens a song in the Lyric Editor. */
+  onOpenSong?: (songId: string) => void;
 }
 
 /* ── Status helpers ─────────────────────────────────────────── */
@@ -225,9 +229,96 @@ const EngineBadge: React.FC<{ job: SeparationJob }> = ({ job }) => {
   return null;
 };
 
+/* ── Lyrics alignment (Beta) ────────────────────────────────── */
+
+const AMBER = '#e0a040';
+const smallButton = (color: string): React.CSSProperties => ({
+  background: 'none', border: 'none', color, cursor: 'pointer', fontSize: '11px', padding: '2px 6px', borderRadius: '4px',
+});
+
+const alignErrorKey = (error?: string) => {
+  if (error === 'not-separated') return 'tasks.lyricsAlign.errors.notSeparated';
+  if (error === 'song-missing') return 'tasks.lyricsAlign.errors.songMissing';
+  if (error === 'no_lyrics') return 'tasks.lyricsAlign.errors.noLyrics';
+  if (error === 'too_short') return 'tasks.lyricsAlign.errors.tooShort';
+  if (error?.startsWith('setup-')) return 'tasks.lyricsAlign.errors.setup';
+  return 'tasks.lyricsAlign.errors.failed';
+};
+
+const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (songId: string) => void }> = ({ job, name, onOpen }) => {
+  const { t } = useTranslation();
+  const api = window.khelper?.lyricsAlign;
+  const percent = Math.round(job.progress * 100);
+  let label: string;
+  let color = '#b3b3b3';
+  if (job.status === 'queued') label = t('tasks.lyricsAlign.queued');
+  else if (job.status === 'waiting-separation') { label = t('tasks.lyricsAlign.waitingSeparation'); color = '#a5b4fc'; }
+  else if (job.status === 'setup') {
+    label = job.stage === 'downloading' || !job.stage ? t('tasks.lyricsAlign.setup', { percent }) : t('tasks.lyricsAlign.setupInstalling');
+    color = AMBER;
+  } else if (job.status === 'running') {
+    label = job.stage === 'listening' ? t('tasks.lyricsAlign.listening', { percent })
+      : job.stage === 'aligning' ? t('tasks.lyricsAlign.aligning', { percent }) : t('tasks.lyricsAlign.loading');
+    color = AMBER;
+  } else if (job.status === 'failed') { label = t('tasks.lyricsAlign.failed'); color = '#ff8b8b'; }
+  else if (job.status === 'cancelled') { label = t('tasks.lyricsAlign.cancelled'); color = '#888'; }
+  else if (job.outcome === 'mismatch') { label = t('tasks.lyricsAlign.mismatch'); color = AMBER; }
+  else if (job.outcome === 'review') { label = t('tasks.lyricsAlign.review'); color = AMBER; }
+  else if (job.outcome === 'needs-lyrics') { label = t('tasks.lyricsAlign.needsLyrics'); color = AMBER; }
+  else if (job.toCheck) { label = t('tasks.lyricsAlign.alignedToCheck', { n: job.toCheck }); color = AMBER; }
+  else { label = t('tasks.lyricsAlign.aligned'); color = '#8be28b'; }
+
+  const active = job.status === 'queued' || job.status === 'waiting-separation' || job.status === 'setup' || job.status === 'running';
+  const open = () => {
+    void api?.dismiss(job.id);
+    onOpen?.(job.songId);
+  };
+  const error = job.status === 'failed' ? [t(alignErrorKey(job.error)), job.errorDetail].filter(Boolean).join('\n') : '';
+
+  return (
+    <div data-testid="lyrics-align-task" style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+        <div style={{ fontSize: '13px', color: '#e6e6e6', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>
+          {name}
+        </div>
+        {job.status === 'running' && job.device && <EngineBadge job={{ engineMode: job.device } as SeparationJob} />}
+        <div style={{ fontSize: '11px', color, display: 'flex', alignItems: 'center', gap: '4px', flexShrink: 0, maxWidth: '55%', textAlign: 'right' }}>
+          <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: color, display: 'inline-block', flexShrink: 0 }} />
+          {label}
+        </div>
+      </div>
+      {(job.status === 'running' || job.status === 'setup') && <ProgressBar value={percent} />}
+      {error && (
+        <>
+          <div style={{ fontSize: '11px', color: '#ff9999', marginTop: '4px' }}>{t(alignErrorKey(job.error))}</div>
+          <ErrorBlock message={error} />
+        </>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
+        <div style={{ fontSize: '11px', color: '#666' }}>{t(`tasks.lyricsAlign.modes.${job.mode}`)}</div>
+        <div style={{ display: 'flex', gap: '4px' }}>
+          {active && <button type="button" style={smallButton('#ff8888')} onClick={() => void api?.cancel(job.id)}>{t('common.cancel')}</button>}
+          {(job.status === 'failed' || job.status === 'cancelled') && (
+            <button type="button" style={smallButton('var(--accent-color)')} onClick={() => void api?.retry(job.id)}>{t('common.retry')}</button>
+          )}
+          {job.status === 'done' && job.outcome === 'mismatch' && (
+            <button type="button" style={smallButton(AMBER)} onClick={open}>{t('tasks.lyricsAlign.reviewAnyway')}</button>
+          )}
+          {job.status === 'done' && job.outcome !== 'mismatch' && onOpen && (
+            <button type="button" style={smallButton('var(--accent-color)')} onClick={open}>{t('tasks.lyricsAlign.open')}</button>
+          )}
+          {!active && (
+            <button type="button" style={smallButton('#888')} onClick={() => void api?.dismiss(job.id)}>{t('tasks.lyricsAlign.dismiss')}</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 /* ── Main component ─────────────────────────────────────────── */
 
-const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate }) => {
+const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate, onOpenSong }) => {
   const { t } = useTranslation();
   /* Separation jobs state */
   const [sepJobs, setSepJobs] = useState<SeparationJob[]>([]);
@@ -238,6 +329,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
   /* Separation Engine state */
   const { installProgress, isInstalling, cancelInstall, openSetupModal } = useSeparationEnv();
+  const alignJobs = useLyricsAlignJobs();
 
   const refreshSongs = useCallback(async () => {
     try {
@@ -358,7 +450,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
   const hasMigrationSection = Boolean(migration && migration.status !== 'idle');
   const hasSepMigrationSection = Boolean(sepMigration && sepMigration.status !== 'idle');
 
-  const isEmpty = !hasSepSection && !hasDownloadSection && !hasMigrationSection && !hasSepMigrationSection && !isInstalling && (!installProgress || installProgress.stage !== 'error');
+  const isEmpty = alignJobs.length === 0 && !hasSepSection && !hasDownloadSection && !hasMigrationSection && !hasSepMigrationSection && !isInstalling && (!installProgress || installProgress.stage !== 'error');
 
   const getSongName = (songId: string) => {
     if (songId === 'mock-song-gpu') return '測試歌曲 1';
@@ -634,6 +726,19 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 </button>
               </div>
             )}
+          </div>
+        )}
+
+        {/* ── Lyrics Alignment Section (Beta) ─────────────── */}
+        {alignJobs.length > 0 && (
+          <div style={{ borderBottom: '1px solid #2a2a2a' }}>
+            <div style={{ padding: '10px 16px 6px', fontSize: '12px', color: '#aaa', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+              {t('tasks.lyricsAlign.title')}
+              <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--accent-color)', border: '1px solid var(--accent-color)', borderRadius: '999px', padding: '0 6px' }}>{t('settings.lyricsAlign.beta')}</span>
+            </div>
+            {[...alignJobs].reverse().map((job) => (
+              <LyricsAlignRow key={job.id} job={job} name={songs[job.songId] ? getSongName(job.songId) : job.title} onOpen={onOpenSong ? (id) => { onOpenSong(id); onClose(); } : undefined} />
+            ))}
           </div>
         )}
 

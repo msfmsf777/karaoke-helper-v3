@@ -9,6 +9,9 @@ import type {
   SeparationStorageInfo,
   SeparationMigrationProgress,
 } from '../shared/separationTypes'
+import type {
+  LyricsAlignDevice, LyricsAlignJob, LyricsAlignMode, LyricsAlignSetupFailure, LyricsAlignSetupProgress, LyricsAlignSetupStatus, LyricsAlignSidecar,
+} from '../shared/lyricsAlignTypes'
 import type { HotkeyAction, HotkeyRegistrationStatus } from '../shared/hotkeys'
 import type {
   LyricsOverlayDesign,
@@ -200,6 +203,31 @@ contextBridge.exposeInMainWorld('khelper', {
       const listener = (_event: Electron.IpcRendererEvent, progress: SeparationMigrationProgress) => callback(progress)
       ipcRenderer.on('separationEnv:migration-progress', listener)
       return () => ipcRenderer.off('separationEnv:migration-progress', listener)
+    },
+  },
+  lyricsAlign: {
+    getSetupStatus: (): Promise<LyricsAlignSetupStatus> => ipcRenderer.invoke('lyricsAlign:get-setup-status'),
+    install: (): Promise<{ ok: boolean; reason?: LyricsAlignSetupFailure }> => ipcRenderer.invoke('lyricsAlign:install'),
+    cancelInstall: (): Promise<void> => ipcRenderer.invoke('lyricsAlign:cancel-install'),
+    remove: (): Promise<void> => ipcRenderer.invoke('lyricsAlign:remove'),
+    setDevice: (device: LyricsAlignDevice): Promise<LyricsAlignSetupStatus> => ipcRenderer.invoke('lyricsAlign:set-device', device),
+    getJobs: (): Promise<LyricsAlignJob[]> => ipcRenderer.invoke('lyricsAlign:get-jobs'),
+    queue: (songId: string, mode: LyricsAlignMode): Promise<LyricsAlignJob> => ipcRenderer.invoke('lyricsAlign:queue', songId, mode),
+    cancel: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:cancel', jobId),
+    retry: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:retry', jobId),
+    dismiss: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:dismiss', jobId),
+    setEditorSong: (songId: string | null): Promise<void> => ipcRenderer.invoke('lyricsAlign:set-editor-song', songId),
+    readSidecar: (songId: string): Promise<LyricsAlignSidecar | null> => ipcRenderer.invoke('lyricsAlign:read-sidecar', songId),
+    saveMarks: (songId: string, marks: LyricsAlignSidecar['marks']): Promise<void> => ipcRenderer.invoke('lyricsAlign:save-marks', songId, marks),
+    subscribeSetupProgress: (callback: (progress: LyricsAlignSetupProgress) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, progress: LyricsAlignSetupProgress) => callback(progress)
+      ipcRenderer.on('lyricsAlign:setup-progress', listener)
+      return () => ipcRenderer.off('lyricsAlign:setup-progress', listener)
+    },
+    subscribeJobs: (callback: (jobs: LyricsAlignJob[]) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, jobs: LyricsAlignJob[]) => callback(jobs)
+      ipcRenderer.on('lyricsAlign:jobs', listener)
+      return () => ipcRenderer.off('lyricsAlign:jobs', listener)
     },
   },
   downloads: {

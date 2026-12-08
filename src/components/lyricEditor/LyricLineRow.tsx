@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import IconButton from './IconButton';
 import { formatLineTime, parseTimeInput } from './timeInput';
 import type { OrderFlag } from './lineTiming';
+import type { AlignMark } from '../../../shared/lyricsAlign';
 
 import PlayFromHereIcon from '../../assets/icons/play_from_here.svg';
 import SetToNowIcon from '../../assets/icons/set_to_now.svg';
@@ -109,5 +110,42 @@ export const SelectActions: React.FC<SelectActionsProps> = ({ visible, onSelectA
             <IconButton icon={SelectAboveIcon} title={t('lyrics.editor.multi.selectAbove')} onClick={onSelectAbove} />
             <IconButton icon={SelectBelowIcon} title={t('lyrics.editor.multi.selectBelow')} onClick={onSelectBelow} />
         </div>
+    );
+};
+
+interface SmartMarkBadgeProps {
+    mark: AlignMark;
+    /** Uses the AI time (or, for a line already at it, accepts it). */
+    onAccept: () => void;
+}
+
+/**
+ * AI timing mark on a row's top-right border: ≈ to check, an estimate the aligner could not place, or the time the
+ * aligner hears for your line (click or A to use it). Enter keeps the line's time as it is.
+ */
+export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onAccept }) => {
+    const { t } = useTranslation();
+    const label = mark.kind === 'check' ? `≈ ${t('lyrics.editor.smartLyrics.markCheck')}`
+        : mark.kind === 'needs' ? t('lyrics.editor.smartLyrics.markNeeds')
+        : t('lyrics.editor.smartLyrics.markSuggest', { time: formatLineTime(mark.ai) });
+    const title = mark.kind === 'check' ? t('lyrics.editor.smartLyrics.markCheckHint')
+        : mark.kind === 'needs' ? t('lyrics.editor.smartLyrics.markNeedsHint')
+        : t('lyrics.editor.smartLyrics.markSuggestHint');
+    return (
+        <button
+            type="button"
+            data-testid="align-mark"
+            data-kind={mark.kind}
+            data-no-seek="true"
+            title={title}
+            onClick={mark.kind === 'suggest' ? onAccept : undefined}
+            style={{
+                position: 'absolute', top: '-9px', right: '12px', height: '17px', padding: '0 7px', borderRadius: '9px',
+                background: '#2a2312', border: `1px ${mark.kind === 'needs' ? 'dashed' : 'solid'} #e0a040`, color: '#e0a040',
+                fontSize: '10px', fontWeight: 700, whiteSpace: 'nowrap', zIndex: 1, cursor: mark.kind === 'suggest' ? 'pointer' : 'default',
+            }}
+        >
+            {label}
+        </button>
     );
 };

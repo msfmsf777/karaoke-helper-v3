@@ -36,7 +36,8 @@
       "storage": "存储路径",
       "privacy": "隐私改善",
       "updates": "软件更新",
-      "bgm": "串场 BGM"
+      "bgm": "串场 BGM",
+      "lyricsAlign": "歌词自动对齐"
     },
     "language": {
       "title": "界面语言",
@@ -283,6 +284,39 @@
       "routeHeadphoneTooltip": "串场 BGM 仅在自己的监听耳机中播放、不发送给观众，便于个人准备与监听而不影响直播声道。",
       "routeCustomTooltip": "将串场 BGM 独立路由到下方选择的专属音频输出设备，完全独立于主演唱通道。",
       "applyTransitionOnRepeatTooltip": "开启后，单曲循环（Repeat One）自动重播同一首 BGM 时也会淡出、等待静音缓冲后再淡入；如果是无缝循环音乐请保持关闭。"
+    },
+    "lyricsAlign": {
+      "title": "歌词自动对齐",
+      "beta": "Beta",
+      "description": "智能歌词会根据歌曲分离后的人声为每行歌词对时。全程在本机运行，不会上传任何内容。",
+      "model": "对齐模型",
+      "ready": "已就绪 · {{size}}",
+      "notInstalled": "尚未下载 · 约 {{size}}，首次使用时下载",
+      "downloading": "下载中… {{percent}}%",
+      "installing": "安装中…",
+      "verifying": "正在检查文件…",
+      "download": "立即下载",
+      "remove": "移除",
+      "device": "运算设备",
+      "deviceAuto": "自动（可用时使用 GPU）",
+      "deviceCpu": "仅使用 CPU",
+      "usesGpu": "使用 GPU（{{name}}）。",
+      "usesGpuUnnamed": "使用 GPU。",
+      "usesCpu": "使用 CPU。速度较慢：每首歌约半分钟。",
+      "noGpuRuntime": "使用 CPU：尚未安装 GPU 版分离引擎。",
+      "failed": {
+        "network": "下载失败，请检查网络连接后重试。",
+        "verification": "下载的文件未通过校验，请重试。",
+        "packages": "组件安装失败，请重试。",
+        "disk-space": "磁盘空间不足。",
+        "permissions": "KHelper 无法写入分离引擎文件夹。",
+        "unknown": "设置失败，请重试。"
+      },
+      "prompt": {
+        "title": "要下载对齐模型吗？",
+        "body": "智能歌词需要一次性下载约 {{size}}。文件会存放在分离引擎旁，可在设置中移除。",
+        "download": "下载"
+      }
     }
   },
   "analyticsConsent": {
@@ -388,6 +422,39 @@
       "gpu": "GPU 加速处理",
       "cpu": "CPU 运算处理",
       "fallback": "GPU 加速失败，已切换为 CPU (Fallback)"
+    },
+    "lyricsAlign": {
+      "title": "歌词对齐",
+      "queued": "排队中",
+      "waitingSeparation": "等待人声分离",
+      "setup": "正在下载模型 · {{percent}}%",
+      "setupInstalling": "正在设置模型…",
+      "loading": "加载中…",
+      "listening": "聆听中 · {{percent}}%",
+      "aligning": "对齐中 · {{percent}}%",
+      "aligned": "已对齐",
+      "alignedToCheck": "已对齐 · {{n}} 行待检查",
+      "review": "可以检查了",
+      "mismatch": "歌词可能不符",
+      "needsLyrics": "没有可对齐的歌词",
+      "failed": "失败",
+      "cancelled": "已取消",
+      "open": "在编辑器中打开",
+      "reviewAnyway": "仍要检查",
+      "dismiss": "忽略",
+      "modes": {
+        "auto": "AI 对时",
+        "fix": "修正我的对时",
+        "retime": "全部重新对时"
+      },
+      "errors": {
+        "notSeparated": "请先分离人声。",
+        "songMissing": "找不到这首歌。",
+        "noLyrics": "歌词中没有可演唱的行。",
+        "tooShort": "人声太短，无法对齐这些歌词。",
+        "setup": "模型下载失败。",
+        "failed": "对齐失败。"
+      }
     }
   },
   "playbackControl": {
@@ -640,7 +707,15 @@
       "duration": "持续时间",
       "index": "#"
     },
-    "reorderLockedHint": "请切换为 # ↑ 排序并清空搜索／筛选后再拖拽调整顺序"
+    "reorderLockedHint": "请切换为 # ↑ 排序并清空搜索／筛选后再拖拽调整顺序",
+    "smartLyrics": {
+      "aligning": "智能歌词：AI 对时进行中",
+      "mismatch": "智能歌词：歌词可能与人声不符",
+      "toCheck": "智能歌词：歌词编辑器中有 {{n}} 行待检查",
+      "aligningShort": "AI 对时中…",
+      "mismatchShort": "! 可能不符",
+      "toCheckShort": "≈ {{n}} 行待检查"
+    }
   },
   "songManagement": {
     "libraryTitle": "曲库",
@@ -824,7 +899,8 @@
       "confirmAdd": "确认添加 ({{count}})",
       "unsavedConfirm": "您有未保存的更改。还是关闭吧？"
     },
-    "deleteBlockedInEditor": "请先离开歌词编辑器再删除歌曲"
+    "deleteBlockedInEditor": "请先离开歌词编辑器再删除歌曲",
+    "smartLyrics": "智能歌词"
   },
   "lyrics": {
     "search": {
@@ -1012,6 +1088,47 @@
       "songSections": {
         "local": "本地",
         "online": "在线"
+      },
+      "smartLyrics": {
+        "label": "智能歌词",
+        "tooltip": "智能歌词：AI 对时与对时工具",
+        "toCheckHint": "智能歌词：{{n}} 行待检查（N：下一行）",
+        "recommended": "推荐",
+        "running": "AI 对时",
+        "runningNote": "在后台运行，可以离开此页面。",
+        "stepStreaming": "请先下载这首歌",
+        "noteStreaming": "在线歌曲无法分离人声。请在歌曲列表中右键点击这首歌并下载。",
+        "stepSeparate": "分离人声",
+        "noteSeparate": "AI 对时需要分离后的人声。分离完成后会自动开始。",
+        "separateAndTime": "分离 + 对时 · {{quality}}",
+        "otherQualities": "其他分离质量",
+        "stepLyrics": "添加歌词",
+        "noteLyrics": "AI 对时需要歌词文本。KHelper 会在网上搜索，并导入最佳结果。",
+        "findLyrics": "查找歌词",
+        "finding": "搜索中…",
+        "noteSeparating": "人声分离仍在进行，AI 对时会等它完成。",
+        "savedFirst": "会先保存你的编辑：AI 对时使用已保存的歌词。",
+        "fixTitle": "修正我的对时",
+        "fixDescription": "保留你的时间，并根据人声校正。仍有差异的行会附上建议。",
+        "retimeTitle": "全部重新对时",
+        "retimeDescription": "用 AI 对时替换所有时间。撤销即可找回你的时间。",
+        "autoTitle": "AI 为每行对时",
+        "autoDescription": "根据人声为每行歌词对时。不确定的行会标上 ≈，方便快速检查。",
+        "appliedFix": "你的对时已移动 {{offset}} 秒。{{n}} 行有 AI 建议（A：采用，Enter：保留你的）。",
+        "appliedFixNoShift": "你的对时与人声吻合。{{n}} 行有 AI 建议（A：采用，Enter：保留你的）。",
+        "appliedAuto": "已应用 AI 对时。{{n}} 行待检查：按 N 前往下一行。",
+        "appliedAutoAll": "已为每一行应用 AI 对时。",
+        "mismatch": "这些歌词可能与人声不符。",
+        "timeAnyway": "仍要对时",
+        "resultReady": "这首歌的 AI 对时结果已准备好。",
+        "applyResult": "应用",
+        "failed": "AI 对时失败：{{error}}",
+        "markCheck": "检查",
+        "markCheckHint": "AI 已对时但不确定。Enter：没问题。",
+        "markNeeds": "估计",
+        "markNeedsHint": "AI 无法对上这一行，时间是根据前后行估计的。",
+        "markSuggest": "AI {{time}}",
+        "markSuggestHint": "AI 听到这一行在另一个时间。点击或按 A 采用，按 Enter 保留你的。"
       }
     },
     "ruby": {

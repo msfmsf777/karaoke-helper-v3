@@ -36,7 +36,8 @@
       "storage": "保存先",
       "privacy": "プライバシー",
       "updates": "アップデート",
-      "bgm": "待機 BGM"
+      "bgm": "待機 BGM",
+      "lyricsAlign": "歌詞の自動タイミング"
     },
     "language": {
       "title": "インターフェース言語",
@@ -283,6 +284,39 @@
       "routeHeadphoneTooltip": "自分のヘッドホンモニターにのみBGMを出力し、視聴者・配信側には送りません。",
       "routeCustomTooltip": "メインの歌唱出力とは別に、下で指定した任意のオーディオ出力デバイスへBGMを送ります。",
       "applyTransitionOnRepeatTooltip": "オンにすると、同じBGMが自動リピートする際も待機時間とフェードを挟みます。シームレスループ用音源ではオフのままにしてください。"
+    },
+    "lyricsAlign": {
+      "title": "歌詞の自動タイミング",
+      "beta": "Beta",
+      "description": "スマート歌詞は、分離したボーカルに合わせて歌詞の各行にタイミングを付けます。処理はこのパソコン上で行われ、何もアップロードされません。",
+      "model": "タイミングモデル",
+      "ready": "準備完了 · {{size}}",
+      "notInstalled": "未ダウンロード · 約 {{size}}、初回使用時にダウンロード",
+      "downloading": "ダウンロード中… {{percent}}%",
+      "installing": "インストール中…",
+      "verifying": "ファイルを確認中…",
+      "download": "今すぐダウンロード",
+      "remove": "削除",
+      "device": "処理デバイス",
+      "deviceAuto": "自動（使用可能なら GPU）",
+      "deviceCpu": "CPU のみ",
+      "usesGpu": "GPU（{{name}}）を使用します。",
+      "usesGpuUnnamed": "GPU を使用します。",
+      "usesCpu": "CPU を使用します。1 曲あたり約 30 秒かかります。",
+      "noGpuRuntime": "CPU を使用します：GPU 版の分離エンジンがインストールされていません。",
+      "failed": {
+        "network": "ダウンロードに失敗しました。接続を確認してもう一度お試しください。",
+        "verification": "ダウンロードしたファイルの確認に失敗しました。もう一度お試しください。",
+        "packages": "コンポーネントのインストールに失敗しました。もう一度お試しください。",
+        "disk-space": "ディスクの空き容量が足りません。",
+        "permissions": "KHelper が分離エンジンのフォルダーに書き込めません。",
+        "unknown": "セットアップに失敗しました。もう一度お試しください。"
+      },
+      "prompt": {
+        "title": "タイミングモデルをダウンロードしますか？",
+        "body": "スマート歌詞には約 {{size}} の初回ダウンロードが必要です。分離エンジンと同じ場所に保存され、設定から削除できます。",
+        "download": "ダウンロード"
+      }
     }
   },
   "analyticsConsent": {
@@ -388,6 +422,39 @@
       "gpu": "GPU 高速処理",
       "cpu": "CPU 演算処理",
       "fallback": "GPU 加速に失敗したため CPU に切り替えました (Fallback)"
+    },
+    "lyricsAlign": {
+      "title": "歌詞のタイミング",
+      "queued": "待機中",
+      "waitingSeparation": "ボーカル分離を待機中",
+      "setup": "モデルをダウンロード中 · {{percent}}%",
+      "setupInstalling": "モデルを準備中…",
+      "loading": "読み込み中…",
+      "listening": "聞き取り中 · {{percent}}%",
+      "aligning": "タイミング調整中 · {{percent}}%",
+      "aligned": "完了",
+      "alignedToCheck": "完了 · 要確認 {{n}} 行",
+      "review": "確認できます",
+      "mismatch": "歌詞が合っていない可能性",
+      "needsLyrics": "タイミングを付ける歌詞がありません",
+      "failed": "失敗",
+      "cancelled": "キャンセル済み",
+      "open": "エディターで開く",
+      "reviewAnyway": "それでも確認",
+      "dismiss": "閉じる",
+      "modes": {
+        "auto": "AI タイミング",
+        "fix": "タイミングを修正",
+        "retime": "すべて付け直す"
+      },
+      "errors": {
+        "notSeparated": "先にボーカルを分離してください。",
+        "songMissing": "曲が見つかりません。",
+        "noLyrics": "歌詞に歌われる行がありません。",
+        "tooShort": "この歌詞に対してボーカルが短すぎます。",
+        "setup": "モデルのダウンロードに失敗しました。",
+        "failed": "タイミング調整に失敗しました。"
+      }
     }
   },
   "playbackControl": {
@@ -640,7 +707,15 @@
       "duration": "期間",
       "index": "#"
     },
-    "reorderLockedHint": "曲順を並び替えるには # ↑ でソートし検索・絞り込みを解除してください"
+    "reorderLockedHint": "曲順を並び替えるには # ↑ でソートし検索・絞り込みを解除してください",
+    "smartLyrics": {
+      "aligning": "スマート歌詞：AI タイミング処理中",
+      "mismatch": "スマート歌詞：歌詞がボーカルと一致しない可能性があります",
+      "toCheck": "スマート歌詞：歌詞エディターで確認する行が {{n}} 行あります",
+      "aligningShort": "AI タイミング中…",
+      "mismatchShort": "! 不一致の可能性",
+      "toCheckShort": "≈ 確認 {{n}} 行"
+    }
   },
   "songManagement": {
     "libraryTitle": "ライブラリ",
@@ -824,7 +899,8 @@
       "confirmAdd": "追加の確認 ({{count}})",
       "unsavedConfirm": "未保存の変更があります。とにかく閉じますか？"
     },
-    "deleteBlockedInEditor": "曲を削除するには歌詞エディターを閉じてください"
+    "deleteBlockedInEditor": "曲を削除するには歌詞エディターを閉じてください",
+    "smartLyrics": "スマート歌詞"
   },
   "lyrics": {
     "search": {
@@ -1012,6 +1088,47 @@
       "songSections": {
         "local": "ローカル",
         "online": "オンライン"
+      },
+      "smartLyrics": {
+        "label": "スマート歌詞",
+        "tooltip": "スマート歌詞：AI タイミングとタイミングツール",
+        "toCheckHint": "スマート歌詞：要確認 {{n}} 行（N：次の行）",
+        "recommended": "おすすめ",
+        "running": "AI タイミング",
+        "runningNote": "バックグラウンドで実行されます。このページを離れても大丈夫です。",
+        "stepStreaming": "先にこの曲をダウンロード",
+        "noteStreaming": "オンラインの曲はボーカル分離できません。曲リストで曲を右クリックしてダウンロードしてください。",
+        "stepSeparate": "ボーカルを分離",
+        "noteSeparate": "AI タイミングは分離したボーカルを聞き取ります。分離が終わると自動で始まります。",
+        "separateAndTime": "分離 + タイミング · {{quality}}",
+        "otherQualities": "ほかの分離品質",
+        "stepLyrics": "歌詞を追加",
+        "noteLyrics": "AI タイミングには歌詞のテキストが必要です。KHelper がオンラインで検索し、最適な結果を取り込みます。",
+        "findLyrics": "歌詞を探す",
+        "finding": "検索中…",
+        "noteSeparating": "ボーカル分離の実行中です。AI タイミングは完了を待ちます。",
+        "savedFirst": "先に編集を保存します。AI タイミングは保存済みの歌詞を使います。",
+        "fixTitle": "タイミングを修正",
+        "fixDescription": "あなたのタイミングを保ったまま、ボーカルに合わせて補正します。ずれが残る行には提案が付きます。",
+        "retimeTitle": "すべて付け直す",
+        "retimeDescription": "すべてのタイミングを AI のものに置き換えます。元に戻すとあなたのタイミングに戻ります。",
+        "autoTitle": "全行に AI タイミング",
+        "autoDescription": "ボーカルから各行のタイミングを付けます。自信のない行には ≈ が付き、すぐ確認できます。",
+        "appliedFix": "タイミングを {{offset}} 秒ずらしました。{{n}} 行に AI の提案があります（A：使う、Enter：そのまま）。",
+        "appliedFixNoShift": "タイミングはボーカルに合っています。{{n}} 行に AI の提案があります（A：使う、Enter：そのまま）。",
+        "appliedAuto": "AI タイミングを適用しました。要確認 {{n}} 行：N で次の行へ。",
+        "appliedAutoAll": "すべての行に AI タイミングを適用しました。",
+        "mismatch": "この歌詞はボーカルと合っていない可能性があります。",
+        "timeAnyway": "それでも付ける",
+        "resultReady": "この曲の AI タイミングの結果があります。",
+        "applyResult": "適用",
+        "failed": "AI タイミングに失敗しました：{{error}}",
+        "markCheck": "確認",
+        "markCheckHint": "AI が配置しましたが確信がありません。Enter：問題なし。",
+        "markNeeds": "推定",
+        "markNeedsHint": "AI がこの行を配置できませんでした。前後の行から推定した時間です。",
+        "markSuggest": "AI {{time}}",
+        "markSuggestHint": "AI はこの行を別の時間に聞き取っています。クリックか A で使い、Enter でそのままにします。"
       }
     },
     "ruby": {

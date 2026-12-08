@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import type { SeparationJob } from '../jobs/separationJobs';
 import { getAllJobs, subscribeJobUpdates } from '../jobs/separationJobs';
 import { DownloadJob, MigrationProgress } from '../../shared/songTypes';
+import { isLyricsAlignActive, lyricsAlignNeedsReview, useLyricsAlignJobs } from './useLyricsAlignJobs';
 
 interface TaskCounts {
   activeCount: number;
@@ -10,6 +11,8 @@ interface TaskCounts {
   showCompletionCheck: boolean;
   dismissCompletion: () => void;
   badgeJustUpdated: boolean;
+  /** A finished lyrics alignment waits for review (amber dot). */
+  needsReview: boolean;
 }
 
 export function useTaskCounts(): TaskCounts {
@@ -18,6 +21,7 @@ export function useTaskCounts(): TaskCounts {
   const [migrationProgress, setMigrationProgress] = useState<MigrationProgress | null>(null);
   const [showCompletionCheck, setShowCompletionCheck] = useState(false);
   const [badgeJustUpdated, setBadgeJustUpdated] = useState(false);
+  const alignJobs = useLyricsAlignJobs();
 
   const prevActiveRef = useRef<number>(0);
   const completionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -112,14 +116,16 @@ export function useTaskCounts(): TaskCounts {
     dlJobs.filter(j => ['queued', 'downloading', 'processing'].includes(j.status)).length +
     (isMigrationActive ? 1 : 0) +
     (isEnvActive ? 1 : 0) +
-    (isSepMigrationActive ? 1 : 0);
+    (isSepMigrationActive ? 1 : 0) +
+    alignJobs.filter(isLyricsAlignActive).length;
 
   const failedCount =
     sepJobs.filter(j => j.status === 'failed').length +
     dlJobs.filter(j => j.status === 'failed').length +
     (isMigrationFailed ? 1 : 0) +
     (isEnvFailed ? 1 : 0) +
-    (isSepMigrationFailed ? 1 : 0);
+    (isSepMigrationFailed ? 1 : 0) +
+    alignJobs.filter(j => j.status === 'failed').length;
 
   const hasFailures = failedCount > 0;
 
@@ -188,5 +194,6 @@ export function useTaskCounts(): TaskCounts {
     showCompletionCheck,
     dismissCompletion,
     badgeJustUpdated,
+    needsReview: alignJobs.some(lyricsAlignNeedsReview),
   };
 }

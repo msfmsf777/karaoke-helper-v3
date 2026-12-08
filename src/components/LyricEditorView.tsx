@@ -42,11 +42,16 @@ import NoticeBanner, { type EditorNotice } from './lyricEditor/NoticeBanner';
 import EditorHeader from './lyricEditor/EditorHeader';
 import EditorSongList from './lyricEditor/EditorSongList';
 import SmartAlignPane from './lyricEditor/SmartAlignPane';
+import { useSmartLyrics } from './lyricEditor/useSmartLyrics';
+import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
+import { useSeparationEnv } from '../contexts/SeparationEnvContext';
+import { lrclibGet } from '../library/lyricsSearch';
+import { findLyrics } from '../library/lyricsQuery';
 import LineToolbar from './lyricEditor/LineToolbar';
 import EditorBottomBar from './lyricEditor/EditorBottomBar';
 import RawTextPane from './lyricEditor/RawTextPane';
 import IconButton from './lyricEditor/IconButton';
-import { LineTimeBox, RowActions, SelectActions } from './lyricEditor/LyricLineRow';
+import { LineTimeBox, RowActions, SelectActions, SmartMarkBadge } from './lyricEditor/LyricLineRow';
 import WaveformStrip from './lyricEditor/WaveformStrip';
 import MultiSelectBadge from './lyricEditor/MultiSelectBadge';
 import { clearSelectedTimes, clickSelection, deleteSelected, moveSelectedTo, selectThrough, shiftSelected } from './lyricEditor/lineSelection';
@@ -339,6 +344,21 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
+    // Smart Lyrics (AI timing, Beta). Saving goes through a ref: the save handler is defined further down.
+    const smartSaveRef = useRef<() => Promise<boolean>>(async () => false);
+    const applySmartLines = useCallback((next: EditableLyricLine[]) => commit((d) => ({ ...d, lines: next })), [commit]);
+    const smart = useSmartLyrics({
+        song: selectedSong,
+        lines,
+        dirty: isDirtyInternal,
+        save: () => smartSaveRef.current(),
+        applyLines: applySmartLines,
+        t,
+    });
+    const { loadForSong: loadSmartLyrics, saveMarks: saveSmartMarks } = smart;
+    const [findingLyrics, setFindingLyrics] = useState(false);
+    const { requestSeparation } = useSeparationEnv();
+
     const showTempMessage = useCallback((msg: string) => {
         // The banner hides info notices by itself after a few seconds.
         noticeIdRef.current += 1;
@@ -416,6 +436,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             pendingCarryOversRef.current = {};
             setEditingTarget(null);
             resetHistory({ lines: nextLines, overrides: loadedOverrides });
+            void loadSmartLyrics(song.id, nextLines);
             const firstUntimed = nextLines.findIndex((l) => l.timeSeconds === null);
             setTapIndex(firstUntimed === -1 ? nextLines.length : firstUntimed);
             setClickedIndex(null);
@@ -448,7 +469,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                 setLoadingLyrics(false);
             }
         }
-    }, [t, updateSongMetaInList, showTempMessage, resetHistory]);
+    }, [t, updateSongMetaInList, showTempMessage, resetHistory, loadSmartLyrics]);
 
     const performSongSelection = useCallback(async (songId: string) => {
         const song = songs.find(s => s.id === songId);
@@ -698,7 +719,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     }, [lines]);
 
     // Editor keys. Inactive while typing, during Smart Align or a prompt, and for keys bound as app hotkeys.
-    const { hotkeys } = useUserData();
+    const { hotkeys, separationQuality } = useUserData();
+    const { marks: smartMarks, resolveMark } = smart;
     const editorKeysBlocked = smartAlignStep > 0 || Boolean(pendingView || pendingSongId || pendingContinue) || showEditSongDialog;
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -729,6 +751,40 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     event.preventDefault();
                     moveFocus(event.code === 'ArrowUp' ? -1 : 1);
                     return;
+                case 'KeyN': {
+                    // Lines marked by AI timing: N goes to the next one, Shift+N to the previous one.
+                    const marked = lines.map((l, i) => (smartMarks[l.id] ? i : -1)).filter((i) => i >= 0);
+                    if (multiSelect || marked.length === 0) return;
+                    event.preventDefault();
+                    const next = event.shiftKey
+                        ? [...marked].reverse().find((i) => i < focusIndex) ?? marked[marked.length - 1]
+                        : marked.find((i) => i > focusIndex) ?? marked[0];
+                    if (tapMode) setTapIndex(next);
+                    setClickedIndex(next);
+                    scrollToLine(next);
+                    const time = lines[next].timeSeconds;
+                    if (time !== null) onSeek(time);
+                    return;
+                }
+                case 'Enter':
+                case 'NumpadEnter': {
+                    // Enter: the marked time looks right.
+                    const line = lines[focusIndex];
+                    if (multiSelect || !line || !smartMarks[line.id]) return;
+                    event.preventDefault();
+                    resolveMark(line.id);
+                    return;
+                }
+                case 'KeyA': {
+                    // A: use the AI time for the marked line.
+                    const line = lines[focusIndex];
+                    const mark = line ? smartMarks[line.id] : undefined;
+                    if (multiSelect || !mark || mark.ai === null) return;
+                    event.preventDefault();
+                    updateLineTime(focusIndex, mark.ai);
+                    resolveMark(line.id);
+                    return;
+                }
                 case 'BracketLeft':
                 case 'BracketRight': {
                     if (focusIndex < 0) return;
@@ -742,7 +798,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime, multiSelect, toggleMultiSelect, editLines, selectedIds]);
+    }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime, multiSelect, toggleMultiSelect, editLines, selectedIds,
+        lines, smartMarks, resolveMark, updateLineTime, scrollToLine, onSeek]);
 
     const orderFlags = useMemo(() => findOutOfOrder(lines), [lines]);
     const hasOutOfOrder = orderFlags.some(Boolean);
@@ -753,11 +810,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         ? null
         : noticeMessage
             ? { id: noticeMessage.id, message: noticeMessage.message }
+            : smart.notice
+            ? smart.notice
             : hasOutOfOrder && !orderNoticeDismissed
                 ? { id: 'out-of-order', message: t('lyrics.editor.timing.outOfOrder'), tone: 'warning', actionLabel: t('lyrics.editor.timing.sortByTime'), onAction: sortByTime }
                 : null;
     const closeNotice = () => {
         if (noticeMessage) setNoticeMessage(null);
+        else if (smart.notice) smart.closeNotice();
         else setOrderNoticeDismissed(true);
     };
 
@@ -1119,6 +1179,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setOriginalLinesSnapshot(JSON.stringify(lines.map(l => ({ text: l.text, timeSeconds: l.timeSeconds }))));
             setOriginalPronunciationSnapshot(serializeOverridesSnapshot(savedOverrides));
             setLastSavedRawText(rawText);
+            saveSmartMarks(lines);
             if (hasTimed) {
                 trackLyricsAction('lrc_save');
             }
@@ -1131,7 +1192,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             setSavingLrc(false);
         }
     }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
-        t, trackLyricsAction, savingLrc, amend]);
+        t, trackLyricsAction, savingLrc, amend, saveSmartMarks]);
+    smartSaveRef.current = handleSaveLrc;
 
     // A picked search result or imported file replaces the lines in one undo step (text by content); Save writes it.
     const handleLyricsImport = useCallback((content: string, type: 'lrc' | 'txt') => {
@@ -1156,6 +1218,28 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const after = getDoc();
         if (after !== before) importCursorsRef.current.set(after, { before: tapIndex, after: cursorAfter });
     }, [searchFromRawPane, commit, getDoc, tapIndex, applyText, showTempMessage, t]);
+
+    // Smart Lyrics, song without lyrics: a best match is imported (one undo step); otherwise the results open.
+    const handleFindLyrics = useCallback(async () => {
+        if (!selectedSong) return;
+        setFindingLyrics(true);
+        try {
+            const ranked = await findLyrics(lrclibGet, selectedSong.title, selectedSong.artist ?? '', selectedSong.duration);
+            const best = ranked[0]?.bestMatch ? ranked[0].track : null;
+            const content = best?.syncedLyrics || best?.plainLyrics;
+            if (best && content) {
+                handleLyricsImport(content, best.syncedLyrics ? 'lrc' : 'txt');
+                return;
+            }
+        } catch (err) {
+            console.warn('[Lyrics] Smart Lyrics search failed', err);
+        } finally {
+            setFindingLyrics(false);
+        }
+        setSmartAlignPaneOpen(false);
+        setSearchFromRawPane(false);
+        setShowSearchPane(true);
+    }, [selectedSong, handleLyricsImport]);
 
     // Smart Alignment Logic
     const startSmartAlign = useCallback(() => {
@@ -1687,7 +1771,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             >
                                                 {isSelected ? '✓' : idx + 1}
                                             </div>
-                                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            {smartMarks[line.id] && (
+                                                <SmartMarkBadge
+                                                    mark={smartMarks[line.id]}
+                                                    onAccept={() => {
+                                                        const ai = smartMarks[line.id]?.ai;
+                                                        if (ai !== null && ai !== undefined) updateLineTime(idx, ai);
+                                                        resolveMark(line.id);
+                                                    }}
+                                                />
+                                            )}
+                                            <div
+                                                data-testid={smartMarks[line.id]?.kind === 'needs' ? 'needs-timing' : undefined}
+                                                style={{ display: 'flex', alignItems: 'center', borderRadius: '5px', outline: smartMarks[line.id]?.kind === 'needs' ? '1px dashed #e0a040' : undefined }}
+                                            >
                                                 <LineTimeBox
                                                     time={line.timeSeconds}
                                                     orderFlag={orderFlags[idx]}
@@ -2067,10 +2164,23 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     )}
 
                     <div style={{ position: 'relative', flexShrink: 0 }}>
-                    {smartAlignPaneOpen && (
+                    {smartAlignPaneOpen && selectedSong && (
                         <div style={{ position: 'absolute', bottom: 'calc(100% + 12px)', right: 0, zIndex: 900 }}>
                             <SmartAlignPane
+                                song={selectedSong}
                                 timedCount={lines.filter((l) => l.timeSeconds !== null).length}
+                                hasLyrics={!isEmptySong}
+                                dirty={isDirtyInternal}
+                                job={smart.job}
+                                defaultQuality={separationQuality}
+                                finding={findingLyrics}
+                                onRun={(mode) => void smart.run(mode)}
+                                onSeparate={(quality) => {
+                                    const mode = lines.some((l) => l.timeSeconds !== null) ? 'fix' : 'auto';
+                                    void requestSeparation(selectedSong.id, quality).then(() => smart.run(mode));
+                                }}
+                                onFindLyrics={() => void handleFindLyrics()}
+                                onCancelJob={(jobId) => void window.khelper?.lyricsAlign.cancel(jobId)}
                                 onClose={() => setSmartAlignPaneOpen(false)}
                                 onManual={() => {
                                     setSmartAlignPaneOpen(false);
@@ -2097,9 +2207,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         canTap={Boolean(selectedSong)}
                         onTap={handleTap}
                         smartAlignStep={smartAlignStep}
-                        canSmartAlign={!isEmptySong}
+                        canSmartAlign={Boolean(selectedSong)}
                         onStartSmartAlign={() => setSmartAlignPaneOpen((open) => !open)}
                         smartAlignOpen={smartAlignPaneOpen}
+                        toCheck={smart.toCheck}
                         onConfirmSmartAlign={smartAlignStep === 1 ? confirmSmartAlignStep1 : confirmSmartAlignStep2}
                         onCancelSmartAlign={cancelSmartAlign}
                         showWaveform={showWaveform}
@@ -2251,6 +2362,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         ? (savingRaw || rawTextDraft !== lastSavedRawText ? t('lyrics.editor.saving') : t('lyrics.editor.rawPane.savedAutomatically'))
                         : t('lyrics.editor.rawPane.savedWithSave')}
                 />
+            )}
+
+            {smart.prompt && (
+                <LyricsAlignDownloadPrompt bytes={smart.prompt.bytes} onDownload={smart.confirmPrompt} onCancel={smart.cancelPrompt} />
             )}
 
             {showEditSongDialog && selectedSong && (

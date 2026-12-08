@@ -12,12 +12,15 @@ import {
   getSeparatedSongPaths,
   getSongFilePath, getSongsBaseDir, loadAllSongs,
   deleteSong, updateSong, getSongDirById, addOnlineSong, ensureYoutubeThumbnail,
-  analyzeSongVocalRange,
+  analyzeSongVocalRange, getSongMeta,
   setCustomSongsDir
 } from './songLibrary'
 import { migrationManager } from './migrationManager'
 import { getAllJobs, queueSeparationJob, subscribeJobUpdates, cancelSeparationJob, retrySeparationJob, removeSeparationJob, killActiveSeparation } from './separationJobs'
 import { separationEnvManager } from './separationEnvManager'
+import { lyricsAlignSetup } from './lyricsAlignSetup'
+import { lyricsAlignJobs, readSidecar as readLyricsAlignSidecar, saveSidecarMarks as saveLyricsAlignMarks } from './lyricsAlignJobs'
+import type { LyricsAlignDevice, LyricsAlignMode, LyricsAlignSidecar } from '../shared/lyricsAlignTypes'
 import { detectGpuHardware } from './gpuDetector'
 import { downloadManager, searchYouTube, searchYouTubeMore, getYouTubeStreamUrl, getYouTubeSuggestions } from './downloadJobs'
 import {
@@ -804,6 +807,10 @@ app.on('before-quit', () => {
     miniWin = null
   }
   killActiveSeparation()
+
+  lyricsAlignSetup.cancel()
+
+  lyricsAlignJobs.killActive()
   unregisterGlobalHotkeys()
   void shutdownAnalytics()
 })
@@ -1074,6 +1081,68 @@ const broadcastLyricsUpdated = (songId: string) => {
   })
 }
 
+/* ── Lyrics auto-align (Smart Lyrics, Beta) IPC ───────────── */
+
+ipcMain.handle('lyricsAlign:get-setup-status', async () => lyricsAlignSetup.getStatus())
+ipcMain.handle('lyricsAlign:install', async () => {
+  try {
+    await lyricsAlignSetup.install()
+    return { ok: true }
+  } catch (error) {
+    return { ok: false, reason: (error as { reason?: string }).reason ?? 'unknown' }
+  }
+})
+ipcMain.handle('lyricsAlign:cancel-install', async () => lyricsAlignSetup.cancel())
+ipcMain.handle('lyricsAlign:remove', async () => lyricsAlignSetup.remove())
+ipcMain.handle('lyricsAlign:set-device', async (_event, device: LyricsAlignDevice) => {
+  const settings = await loadSettings()
+  await saveSettings({ ...settings, lyricsAlign: { ...settings.lyricsAlign, device: device === 'cpu' ? 'cpu' : 'auto' } })
+  return lyricsAlignSetup.getStatus()
+})
+ipcMain.handle('lyricsAlign:get-jobs', async () => {
+  await lyricsAlignJobs.init()
+  return lyricsAlignJobs.getAll()
+})
+ipcMain.handle('lyricsAlign:queue', async (_event, songId: string, mode: LyricsAlignMode) => lyricsAlignJobs.queue(songId, mode))
+ipcMain.handle('lyricsAlign:cancel', async (_event, jobId: string) => lyricsAlignJobs.cancel(jobId))
+ipcMain.handle('lyricsAlign:retry', async (_event, jobId: string) => lyricsAlignJobs.retry(jobId))
+ipcMain.handle('lyricsAlign:dismiss', async (_event, jobId: string) => lyricsAlignJobs.dismiss(jobId))
+ipcMain.handle('lyricsAlign:set-editor-song', async (_event, songId: string | null) => lyricsAlignJobs.setEditorSong(songId))
+ipcMain.handle('lyricsAlign:read-sidecar', async (_event, songId: string) => readLyricsAlignSidecar(songId))
+ipcMain.handle('lyricsAlign:save-marks', async (_event, songId: string, marks: LyricsAlignSidecar['marks']) => {
+  await saveLyricsAlignMarks(songId, marks)
+  await broadcastSongMeta(songId)
+})
+
+const broadcastAll = (channel: string, payload: unknown) => {
+  BrowserWindow.getAllWindows().forEach((w) => {
+    if (!w.isDestroyed()) w.webContents.send(channel, payload)
+  })
+}
+// The song lists read the Smart Lyrics summary (and lyrics status) from meta.json.
+const broadcastSongMeta = async (songId: string) => {
+  const meta = await getSongMeta(songId)
+  if (meta) broadcastAll('library:song-updated', meta)
+}
+lyricsAlignSetup.subscribe((progress) => broadcastAll('lyricsAlign:setup-progress', progress))
+const writtenLyricsAlignJobs = new Set<string>()
+const finishedLyricsAlignJobs = new Set<string>()
+const lyricsAlignWatchFrom = new Date().toISOString()
+lyricsAlignJobs.subscribe((jobs) => {
+  broadcastAll('lyricsAlign:jobs', jobs)
+  for (const job of jobs) {
+    if (job.status === 'done' && job.updatedAt >= lyricsAlignWatchFrom && !finishedLyricsAlignJobs.has(job.id)) {
+      finishedLyricsAlignJobs.add(job.id)
+      void broadcastSongMeta(job.songId)
+    }
+    // A run that wrote the LRC refreshes the lyrics wherever they are shown.
+    if (job.outcome === 'written' && !writtenLyricsAlignJobs.has(job.id)) {
+      writtenLyricsAlignJobs.add(job.id)
+      broadcastLyricsUpdated(job.songId)
+    }
+  }
+})
+
 ipcMain.handle('lyrics:read-raw', async (_event, songId: string) => {
   return readRawLyrics(songId)
 })
@@ -1306,6 +1375,10 @@ if (!gotTheLock) {
         await flushPendingUserDataWrites().catch(() => {})
         vocalRangeAutoQueue.destroy()
         killActiveSeparation()
+
+        lyricsAlignSetup.cancel()
+
+        lyricsAlignJobs.killActive()
         separationEnvManager.cancelInstallation()
         unregisterGlobalHotkeys()
         stopOverlayServer()
