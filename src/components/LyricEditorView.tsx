@@ -50,7 +50,7 @@ import { LineTimeBox, RowActions, SelectActions } from './lyricEditor/LyricLineR
 import WaveformStrip from './lyricEditor/WaveformStrip';
 import MultiSelectBadge from './lyricEditor/MultiSelectBadge';
 import { clearSelectedTimes, clickSelection, deleteSelected, moveSelectedTo, selectThrough, shiftSelected } from './lyricEditor/lineSelection';
-import { useEditHistory, type EditorDoc } from './lyricEditor/editHistory';
+import { cursorAfterStep, useEditHistory, type CursorMarks, type EditorDoc } from './lyricEditor/editHistory';
 import { applyTextByContent, dropRemovedOverrides } from './lyricEditor/applyTextByContent';
 import { formatLineTime } from './lyricEditor/timeInput';
 import { findOutOfOrder, sortLinesByTime } from './lyricEditor/lineTiming';
@@ -202,7 +202,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     // Lines and pronunciation overrides live in one undo history. Every user action is one step;
     // during Smart Align the in-between previews change the present without adding steps.
     const editHistory = useEditHistory({ lines: [], overrides: createEmptyOverrides() });
-    const { commit, amend, reset: resetHistory, undo, redo } = editHistory;
+    const { commit, amend, reset: resetHistory, undo, redo, getDoc } = editHistory;
+    // Lyrics imports remember the tap cursor on both sides, so undo/redo of an import puts it back too.
+    const importCursorsRef = useRef<CursorMarks>(new WeakMap());
     const lines = editHistory.doc.lines;
     const pronunciationOverrides = editHistory.doc.overrides;
     const smartAlignStepRef = useRef(smartAlignStep);
@@ -659,16 +661,20 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         scrollToLine(next);
     }, [lines.length, focusIndex, tapMode, scrollToLine]);
 
-    // Undo/redo select the first changed line; undoing a tap puts the tap cursor back on that line.
+    // Undo/redo select the first changed line; undoing a tap puts the tap cursor back on that line, and undoing or
+    // redoing a lyrics import puts it back where it was on that side of the import.
     const stepHistory = useCallback((direction: 'undo' | 'redo') => {
+        const leaving = getDoc();
         const changed = direction === 'undo' ? undo() : redo();
         if (changed === null) return;
         setEditingTarget(null);
+        const importCursor = cursorAfterStep(importCursorsRef.current, direction, leaving, getDoc());
+        if (importCursor !== undefined) setTapIndex(importCursor);
         if (changed < 0) return;
-        if (tapMode && direction === 'undo') setTapIndex(changed);
+        if (importCursor === undefined && tapMode && direction === 'undo') setTapIndex(changed);
         setClickedIndex(changed);
         scrollToLine(changed);
-    }, [undo, redo, tapMode, scrollToLine]);
+    }, [undo, redo, getDoc, tapMode, scrollToLine]);
 
     const toggleMultiSelect = useCallback(() => {
         if (multiSelect) {
@@ -1131,6 +1137,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     const handleLyricsImport = useCallback((content: string, type: 'lrc' | 'txt') => {
         setShowSearchPane(false);
         if (searchFromRawPane) setRawPaneOpen(true);
+        const before = getDoc();
+        let cursorAfter = tapIndex;
         if (type === 'lrc') {
             const parsed = parseLrc(content);
             if (parsed.length === 0) {
@@ -1138,12 +1146,16 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                 return;
             }
             commit((d) => ({ lines: parsed, overrides: dropRemovedOverrides(d.overrides, d.lines, parsed) }));
-            setTapIndex(parsed.findIndex((l) => l.timeSeconds === null) === -1 ? parsed.length : parsed.findIndex((l) => l.timeSeconds === null));
+            const firstUntimed = parsed.findIndex((l) => l.timeSeconds === null);
+            cursorAfter = firstUntimed === -1 ? parsed.length : firstUntimed;
+            setTapIndex(cursorAfter);
             showTempMessage(t('lyrics.editor.messages.importedLrc'));
         } else {
             applyText(content, t('lyrics.editor.messages.importedPlain'));
         }
-    }, [searchFromRawPane, commit, applyText, showTempMessage, t]);
+        const after = getDoc();
+        if (after !== before) importCursorsRef.current.set(after, { before: tapIndex, after: cursorAfter });
+    }, [searchFromRawPane, commit, getDoc, tapIndex, applyText, showTempMessage, t]);
 
     // Smart Alignment Logic
     const startSmartAlign = useCallback(() => {

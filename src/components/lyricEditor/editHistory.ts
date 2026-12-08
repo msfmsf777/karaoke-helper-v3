@@ -60,6 +60,18 @@ export function firstChangedLine(a: EditorDoc, b: EditorDoc): number {
     return -1;
 }
 
+/** Tap cursor on each side of a step that moves it (a lyrics import), keyed by the doc that step produced. */
+export type CursorMarks = WeakMap<EditorDoc, { before: number; after: number }>;
+
+/**
+ * Where the tap cursor goes after an undo or redo, when that step was a marked one: undo leaves the marked doc
+ * (back to `before`), redo arrives at it (back to `after`). Undefined for any other step.
+ */
+export function cursorAfterStep(marks: CursorMarks, direction: 'undo' | 'redo', leaving: EditorDoc, arriving: EditorDoc): number | undefined {
+    const mark = direction === 'undo' ? marks.get(leaving) : marks.get(arriving);
+    return mark && (direction === 'undo' ? mark.before : mark.after);
+}
+
 type Update = EditorDoc | ((doc: EditorDoc) => EditorDoc);
 const resolve = (u: Update, doc: EditorDoc) => (typeof u === 'function' ? u(doc) : u);
 
@@ -85,9 +97,12 @@ export function useEditHistory(initial: EditorDoc) {
     }, [set]);
     const undo = useCallback(() => step(historyUndo), [step]);
     const redo = useCallback(() => step(historyRedo), [step]);
+    /** The present doc right now (also inside a handler, after a commit). */
+    const getDoc = useCallback(() => ref.current.present, []);
 
     return {
         doc: history.present,
+        getDoc,
         commit,
         amend,
         reset,

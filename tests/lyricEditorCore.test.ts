@@ -1,11 +1,13 @@
 import { describe, it, expect } from 'vitest';
 import {
+    cursorAfterStep,
     firstChangedLine,
     historyAmend,
     historyCommit,
     historyInit,
     historyRedo,
     historyUndo,
+    type CursorMarks,
     type EditorDoc,
 } from '../src/components/lyricEditor/editHistory';
 import { applyTextByContent, dropRemovedOverrides } from '../src/components/lyricEditor/applyTextByContent';
@@ -48,6 +50,34 @@ describe('edit history', () => {
         expect(h.future).toHaveLength(0);
         const amended = historyAmend(h, doc([L('1', 'c', 1)]));
         expect(amended.past).toHaveLength(h.past.length);
+    });
+
+    it('undoing or redoing a lyrics import gives back the tap cursor of that side; other steps give none', () => {
+        const marks: CursorMarks = new WeakMap();
+        const before = doc([L('1', 'a', 1), L('2', 'b', null)]);
+        const imported = doc([L('3', 'x', 1), L('4', 'y', 2)]);
+        let h = historyCommit(historyInit(before), imported);
+        marks.set(imported, { before: 1, after: 2 });
+        const edited = doc([L('3', 'x', 1.5), L('4', 'y', 2)]);
+        h = historyCommit(h, edited);
+
+        // Undoing a later edit back to the imported doc is not the import step.
+        let leaving = h.present;
+        h = historyUndo(h);
+        expect(cursorAfterStep(marks, 'undo', leaving, h.present)).toBeUndefined();
+        // Undoing the import: the cursor it had before.
+        leaving = h.present;
+        h = historyUndo(h);
+        expect(h.present).toBe(before);
+        expect(cursorAfterStep(marks, 'undo', leaving, h.present)).toBe(1);
+        // Redoing it: where the import left the cursor.
+        leaving = h.present;
+        h = historyRedo(h);
+        expect(cursorAfterStep(marks, 'redo', leaving, h.present)).toBe(2);
+        // Redoing the later edit is not the import step either.
+        leaving = h.present;
+        h = historyRedo(h);
+        expect(cursorAfterStep(marks, 'redo', leaving, h.present)).toBeUndefined();
     });
 
     it('caps history at 200 steps', () => {
