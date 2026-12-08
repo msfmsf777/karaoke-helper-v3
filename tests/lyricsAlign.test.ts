@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-    applyAuto, applyFix, fitTiming, hitsFromSidecar, lcsPairs, lyricsHash, marksFromSidecar, marksToSidecar, spreadUntimed,
+    applyAuto, applyFix, fitTiming, hitsFromSidecar, lcsPairs, linesFromFound, lyricsHash, marksFromSidecar, marksToSidecar,
+    recommendedTimingMode, spreadUntimed,
     type AlignHit, type AlignLine,
 } from '../shared/lyricsAlign';
 
@@ -75,5 +76,26 @@ describe('sidecar helpers', () => {
         const saved = marksToSidecar(state);
         expect(saved).toEqual([{ index: 1, text: 'b', kind: 'check', ai: 2 }]);
         expect(marksFromSidecar(lines(['x', 'a', 'b']), saved)).toEqual({ l2: { kind: 'check', ai: 2 } });
+    });
+});
+
+describe('recommendedTimingMode', () => {
+    it('times every line when the sung lines have no or few times', () => {
+        expect(recommendedTimingMode(lines(['a', 'b', 'c']))).toBe('auto');
+        expect(recommendedTimingMode(lines(['a', 'b', 'c', 'd', 'e'], [1, 2]))).toBe('auto');
+        expect(recommendedTimingMode(lines(['a', 'b'], [1]))).toBe('auto'); // refining needs two timed lines
+    });
+    it('refines the timing once half the sung lines (at least two) are timed', () => {
+        expect(recommendedTimingMode(lines(['a', 'b', 'c', 'd'], [1, 2]))).toBe('fix');
+        expect(recommendedTimingMode(lines(['a', '', 'b', ''], [1, 2, 3, 4]))).toBe('fix');
+    });
+});
+
+describe('linesFromFound', () => {
+    it('reads a synced result as timed lines and a plain one as text', () => {
+        const synced = linesFromFound({ content: '[00:01.00]one\n[00:02.50]two', synced: true });
+        expect(synced.map((l) => [l.text, l.timeSeconds])).toEqual([['one', 1], ['two', 2.5]]);
+        const plain = linesFromFound({ content: 'one\ntwo\n\n', synced: false });
+        expect(plain.map((l) => [l.text, l.timeSeconds])).toEqual([['one', null], ['two', null]]);
     });
 });

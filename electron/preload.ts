@@ -10,7 +10,7 @@ import type {
   SeparationMigrationProgress,
 } from '../shared/separationTypes'
 import type {
-  LyricsAlignDevice, LyricsAlignJob, LyricsAlignMode, LyricsAlignSetupFailure, LyricsAlignSetupProgress, LyricsAlignSetupStatus, LyricsAlignSidecar,
+  LyricsAlignDevice, LyricsAlignJob, LyricsAlignMode, LyricsAlignOptions, LyricsAlignSetupFailure, LyricsAlignSetupProgress, LyricsAlignSetupStatus, LyricsAlignSidecar,
 } from '../shared/lyricsAlignTypes'
 import type { HotkeyAction, HotkeyRegistrationStatus } from '../shared/hotkeys'
 import type {
@@ -212,7 +212,7 @@ contextBridge.exposeInMainWorld('khelper', {
     remove: (): Promise<void> => ipcRenderer.invoke('lyricsAlign:remove'),
     setDevice: (device: LyricsAlignDevice): Promise<LyricsAlignSetupStatus> => ipcRenderer.invoke('lyricsAlign:set-device', device),
     getJobs: (): Promise<LyricsAlignJob[]> => ipcRenderer.invoke('lyricsAlign:get-jobs'),
-    queue: (songId: string, mode: LyricsAlignMode): Promise<LyricsAlignJob> => ipcRenderer.invoke('lyricsAlign:queue', songId, mode),
+    queue: (songId: string, mode: LyricsAlignMode, options?: LyricsAlignOptions): Promise<LyricsAlignJob> => ipcRenderer.invoke('lyricsAlign:queue', songId, mode, options),
     cancel: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:cancel', jobId),
     retry: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:retry', jobId),
     dismiss: (jobId: string): Promise<void> => ipcRenderer.invoke('lyricsAlign:dismiss', jobId),

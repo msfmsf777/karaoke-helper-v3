@@ -445,7 +445,9 @@
       "modes": {
         "auto": "AI timing",
         "fix": "Fix my timing",
-        "retime": "Re-time everything"
+        "retime": "Re-time everything",
+        "findSync": "Find & sync lyrics",
+        "findOnly": "Find lyrics"
       },
       "errors": {
         "notSeparated": "Separate the vocals first.",
@@ -453,8 +455,15 @@
         "noLyrics": "The lyrics have no singable lines.",
         "tooShort": "The vocals are too short for these lyrics.",
         "setup": "The model download failed.",
-        "failed": "Alignment failed."
-      }
+        "failed": "Alignment failed.",
+        "separationFailed": "Vocal separation failed."
+      },
+      "finding": "Finding lyrics…",
+      "separating": "Separating vocals",
+      "waitingEngine": "Waiting for the separation engine",
+      "needsLyricsPick": "Needs lyrics · Pick a result",
+      "found": "Lyrics added",
+      "pickResult": "Pick a result"
     }
   },
   "playbackControl": {
@@ -1130,7 +1139,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI hears this line at another time. Click or press A to use it, Enter to keep yours.",
         "stepInstrumental": "Instrumental track",
-        "noteInstrumental": "There are no vocals to sync. Find lyrics online: synced results keep their timing."
+        "noteInstrumental": "There are no vocals to sync. Find lyrics online: synced results keep their timing.",
+        "replacementReady": "New lyrics with AI timing are ready for this song.",
+        "lyricsFound": "Lyrics were found for this song.",
+        "pickResult": "No confident match was found. Pick the right result."
       }
     },
     "ruby": {

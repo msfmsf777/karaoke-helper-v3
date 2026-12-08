@@ -5,20 +5,23 @@ import os from 'node:os';
 import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { app } from 'electron';
-import type { LyricsAlignJob, LyricsAlignMode, LyricsAlignSidecar, LyricsAlignSummary } from '../shared/lyricsAlignTypes';
-import { applyAuto, hitsFromSidecar, lyricsHash, marksToSidecar } from '../shared/lyricsAlign';
+import type { FoundLyrics, LyricsAlignJob, LyricsAlignMode, LyricsAlignOptions, LyricsAlignSidecar, LyricsAlignSummary } from '../shared/lyricsAlignTypes';
+import { applyAuto, hitsFromSidecar, linesFromFound, lyricsHash, marksToSidecar } from '../shared/lyricsAlign';
 import { formatLrc, linesFromRawText, parseLrc, type EditableLyricLine } from '../shared/lyrics';
 import { detectLyricLanguage } from '../shared/lyricsLanguage';
-import { readRawLyrics, readSyncedLyrics, writeSyncedLyrics } from './lyrics';
+import { findLyrics } from '../src/library/lyricsQuery';
+import { lrclibGet } from '../src/library/lyricsSearch';
+import { readRawLyrics, readSyncedLyrics, writeRawLyrics, writeSyncedLyrics } from './lyrics';
 import { getAlignCacheDir, getAlignDevice, getAlignScriptDir, getGpuRuntimeDir, lyricsAlignSetup } from './lyricsAlignSetup';
 import { getPythonPath } from './pythonRuntime';
-import { getAllJobs as getSeparationJobs, isSeparationRunning, subscribeJobUpdates } from './separationJobs';
+import { separationEnvManager } from './separationEnvManager';
+import { cancelSeparationJob, getAllJobs as getSeparationJobs, isSeparationRunning, queueSeparationJob, subscribeJobUpdates } from './separationJobs';
 import { getSeparatedSongPaths, getSongDirById, getSongMeta, updateSongMeta } from './songLibrary';
 import { writeAtomic } from './userData';
 
 export const SIDECAR_FILENAME = 'lyrics_align.json';
 const JOBS_FILE = 'lyricsAlignJobs.json';
-const ACTIVE: LyricsAlignJob['status'][] = ['queued', 'waiting-separation', 'setup', 'running'];
+const ACTIVE: LyricsAlignJob['status'][] = ['queued', 'finding', 'waiting-separation', 'setup', 'running'];
 // Overall progress: setup (if needed) is shown on its own; a run is loading 0–5 %, listening 5–45 %, aligning 45–98 %.
 const STAGE_SPAN = { loading: [0, 0.05], listening: [0.05, 0.45], aligning: [0.45, 0.98] } as const;
 
@@ -65,6 +68,9 @@ class LyricsAlignJobs {
     private jobs: LyricsAlignJob[] = [];
     private subscribers = new Set<Subscriber>();
     private processing = false;
+    private again = false;
+    /** Tasks that waited for a separation they did not start (its end without vocals ends them too). */
+    private watched = new Set<string>();
     private child: ChildProcess | null = null;
     private cancelled = new Set<string>();
     private editorSongId: string | null = null;
@@ -76,13 +82,15 @@ class LyricsAlignJobs {
         try {
             const parsed = JSON.parse(await fs.readFile(path.join(app.getPath('userData'), JOBS_FILE), 'utf8'));
             if (Array.isArray(parsed)) {
-                // Interrupted runs start again from the queue.
-                this.jobs = parsed.map((j: LyricsAlignJob) => (ACTIVE.includes(j.status) ? { ...j, status: 'queued' as const, stage: undefined, progress: 0 } : j));
+                // Interrupted runs start again from the queue (the separation step looks for the song's job again).
+                this.jobs = parsed.map((j: LyricsAlignJob) => (ACTIVE.includes(j.status)
+                    ? { ...j, status: 'queued' as const, stage: undefined, progress: 0, separationJobId: undefined } : j));
             }
         } catch {
             this.jobs = [];
         }
-        subscribeJobUpdates(() => { if (!isSeparationRunning()) void this.process(); });
+        subscribeJobUpdates(() => void this.process());
+        separationEnvManager.subscribeProgress((p) => { if (p.stage === 'completed') void this.process(); });
         this.notify();
         void this.process();
     }
@@ -101,7 +109,7 @@ class LyricsAlignJobs {
         this.editorSongId = songId;
     }
 
-    async queue(songId: string, mode: LyricsAlignMode): Promise<LyricsAlignJob> {
+    async queue(songId: string, mode: LyricsAlignMode, options: LyricsAlignOptions = {}): Promise<LyricsAlignJob> {
         await this.init();
         const existing = this.jobs.find((j) => j.songId === songId && ACTIVE.includes(j.status));
         if (existing) {
@@ -113,6 +121,7 @@ class LyricsAlignJobs {
         const job: LyricsAlignJob = {
             id: `${Date.now()}-${Math.random().toString(16).slice(2, 8)}`,
             songId, title: meta?.title ?? songId, mode, status: 'queued', progress: 0, createdAt: now, updatedAt: now,
+            ...(options.find ? { find: options.find } : {}), ...(options.quality ? { quality: options.quality } : {}),
         };
         this.jobs = [...this.jobs.filter((j) => j.songId !== songId), job];
         this.notify();
@@ -126,14 +135,23 @@ class LyricsAlignJobs {
         this.cancelled.add(jobId);
         if (job.status === 'setup') lyricsAlignSetup.cancel();
         if (job.status === 'running') this.child?.kill();
-        if (job.status === 'queued' || job.status === 'waiting-separation') this.update(jobId, { status: 'cancelled' });
+        if (job.status === 'queued' || job.status === 'finding' || job.status === 'waiting-separation') {
+            this.update(jobId, { status: 'cancelled', stage: undefined });
+        }
+        // The remaining steps go too: the separation this task started.
+        if (job.separationJobId) void cancelSeparationJob(job.separationJobId);
     }
 
+    /** Starts again from the step that stopped (found lyrics are kept). */
     retry(jobId: string): void {
         const job = this.jobs.find((j) => j.id === jobId);
         if (!job || ACTIVE.includes(job.status)) return;
         this.cancelled.delete(jobId);
-        this.update(jobId, { status: 'queued', progress: 0, stage: undefined, error: undefined, errorDetail: undefined, outcome: undefined, seen: false });
+        this.watched.delete(jobId);
+        this.update(jobId, {
+            status: 'queued', progress: 0, stage: undefined, error: undefined, errorDetail: undefined, outcome: undefined, seen: false,
+            separationJobId: undefined,
+        });
         void this.process();
     }
 
@@ -163,29 +181,121 @@ class LyricsAlignJobs {
             .catch((error) => console.error('[LyricsAlign] Failed to save jobs', error));
     }
 
-    /** Separation runs first (it needs the GPU and makes the vocals this job reads). */
-    private async waitsForSeparation(songId: string): Promise<boolean> {
-        if (isSeparationRunning()) return true;
-        const jobs = await getSeparationJobs();
-        return jobs.some((j) => j.songId === songId && (j.status === 'queued' || j.status === 'running' || j.status === 'waiting_for_engine'));
-    }
-
+    /** Runs the tasks one at a time; a task waiting for separation lets the ones after it go first. */
     private async process(): Promise<void> {
-        if (this.processing) return;
+        if (this.processing) {
+            this.again = true;
+            return;
+        }
         this.processing = true;
         try {
             for (;;) {
-                const job = this.jobs.find((j) => j.status === 'queued' || j.status === 'waiting-separation');
-                if (!job) return;
-                if (await this.waitsForSeparation(job.songId)) {
-                    if (job.status !== 'waiting-separation') this.update(job.id, { status: 'waiting-separation' });
-                    return; // resumed by the separation job updates
+                this.again = false;
+                let ran = false;
+                for (const { id } of this.jobs.filter((j) => j.status === 'queued' || j.status === 'waiting-separation')) {
+                    if (await this.prepare(id)) {
+                        await this.run(id);
+                        ran = true;
+                        break;
+                    }
                 }
-                await this.run(job.id);
+                if (!ran && !this.again) return;
             }
         } finally {
             this.processing = false;
         }
+    }
+
+    /** The steps before the timing. True when the task can time the lines now. */
+    private async prepare(jobId: string): Promise<boolean> {
+        const job = () => this.jobs.find((j) => j.id === jobId) as LyricsAlignJob;
+        try {
+            if (job().find && !job().findDone) {
+                this.update(jobId, { status: 'finding', stage: undefined });
+                const ended = await this.findStep(job());
+                if (this.cancelled.has(jobId)) return false;
+                if (ended) return false;
+            }
+            return await this.separationStep(job());
+        } catch (error) {
+            const message = error instanceof JobError ? error.message : 'failed';
+            const detail = error instanceof JobError ? error.detail : (error as Error)?.stack ?? String(error);
+            if (this.cancelled.has(jobId)) this.update(jobId, { status: 'cancelled', stage: undefined });
+            else this.update(jobId, { status: 'failed', stage: undefined, error: message, errorDetail: detail });
+            console.warn('[LyricsAlign] Task step failed', { jobId, message, detail });
+            return false;
+        }
+    }
+
+    /**
+     * Finds lyrics online (Best match only). Saves them when the song has none and is not open in the editor;
+     * otherwise keeps them on the task for the editor. True when the task ends here.
+     */
+    private async findStep(job: LyricsAlignJob): Promise<boolean> {
+        const meta = await getSongMeta(job.songId);
+        if (!meta) throw new JobError('song-missing');
+        const ranked = await findLyrics(lrclibGet, meta.title, meta.artist ?? '', meta.duration);
+        const { lines } = await readSongLines(job.songId);
+        if (this.cancelled.has(job.id)) return true;
+        const best = ranked[0]?.bestMatch ? ranked[0].track : null;
+        const content = best?.syncedLyrics || best?.plainLyrics;
+        if (!best || !content) {
+            this.update(job.id, { findDone: true });
+            await this.finish(job, 'needs-lyrics', 0);
+            return true;
+        }
+        const found: FoundLyrics = { content, synced: Boolean(best.syncedLyrics) };
+        const mode: LyricsAlignMode = found.synced ? 'fix' : 'auto';
+        const empty = !lines.some((l) => l.text.trim());
+        if (empty && this.editorSongId !== job.songId) {
+            if (found.synced) await writeSyncedLyrics(job.songId, content);
+            else await writeRawLyrics(job.songId, content);
+            this.update(job.id, { findDone: true, mode });
+        } else {
+            this.update(job.id, { findDone: true, mode, found });
+        }
+        if (job.find === 'only') {
+            this.update(job.id, { status: 'done', stage: undefined, progress: 1, outcome: this.jobs.find((j) => j.id === job.id)?.found ? 'review' : 'found', seen: false });
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Separates the song first when it needs it: waits for a separation already queued, starts one at the task's
+     * quality, or waits while the separation engine is not installed. True when the vocals are ready (or not needed).
+     */
+    private async separationStep(job: LyricsAlignJob): Promise<boolean> {
+        const meta = await getSongMeta(job.songId);
+        if (!meta) throw new JobError('song-missing');
+        const wait = (stage?: LyricsAlignJob['stage']) => {
+            if (job.status !== 'waiting-separation' || job.stage !== stage) this.update(job.id, { status: 'waiting-separation', stage });
+            return false;
+        };
+        const sepJobs = await getSeparationJobs();
+        const pending = sepJobs.find((j) => j.songId === job.songId && (j.status === 'queued' || j.status === 'running' || j.status === 'waiting_for_engine'));
+        if (pending) {
+            if (pending.id !== job.separationJobId) this.watched.add(job.id);
+            return wait();
+        }
+        const separable = meta.type === '原曲' && meta.audio_status !== 'streaming';
+        if (meta.audio_status !== 'separated' && separable) {
+            if (job.separationJobId || this.watched.has(job.id)) {
+                this.watched.delete(job.id);
+                // The separation this task started has ended without vocals.
+                if (meta.audio_status === 'separation_failed') throw new JobError('separation-failed', meta.last_separation_error ?? undefined);
+                this.cancelled.add(job.id);
+                throw new JobError('cancelled');
+            }
+            const env = await separationEnvManager.getStatus();
+            if (env.status !== 'ready') return wait('engine'); // resumed when the engine install completes
+            const sep = await queueSeparationJob(job.songId, job.quality);
+            this.update(job.id, { status: 'waiting-separation', stage: undefined, separationJobId: sep.id });
+            return false;
+        }
+        // Separation of another song runs first (it needs the GPU).
+        if (isSeparationRunning()) return wait();
+        return true;
     }
 
     private async run(jobId: string): Promise<void> {
@@ -218,6 +328,7 @@ class LyricsAlignJobs {
             console.warn('[LyricsAlign] Job failed', { jobId, message, detail });
         } finally {
             this.cancelled.delete(jobId);
+            this.watched.delete(jobId);
         }
     }
 
@@ -226,7 +337,9 @@ class LyricsAlignJobs {
         if (!meta) throw new JobError('song-missing');
         const { vocal } = await getSeparatedSongPaths(job.songId);
         if (meta.audio_status !== 'separated' || !vocal) throw new JobError('not-separated');
-        const { lines, timed } = await readSongLines(job.songId);
+        // Find & sync with lyrics it could not save: times the found lyrics for the editor to apply.
+        const found = job.found;
+        const { lines, timed } = found ? { lines: linesFromFound(found), timed: true } : await readSongLines(job.songId);
         const texts = lines.map((l) => l.text);
         if (!texts.some((t) => t.trim())) {
             await this.finish(job, 'needs-lyrics', 0);
@@ -254,6 +367,7 @@ class LyricsAlignJobs {
             lines: texts.map((text, i) => ({ text, start: rows[i]?.start ?? null, end: rows[i]?.end ?? null, label: rows[i]?.label ?? null })),
             lyricsMatch: result.lyricsMatch === true, language: String(result.language ?? ''),
             device: result.device === 'cuda' ? 'gpu' : 'cpu',
+            ...(found ? { replacement: found } : {}),
         };
         this.update(job.id, { device: sidecar.device });
 
@@ -274,7 +388,7 @@ class LyricsAlignJobs {
         }
     }
 
-    private async finish(job: LyricsAlignJob, outcome: NonNullable<LyricsAlignJob['outcome']>, toCheck: number): Promise<void> {
+    private async finish(job: LyricsAlignJob, outcome: Exclude<NonNullable<LyricsAlignJob['outcome']>, 'found'>, toCheck: number): Promise<void> {
         const state: LyricsAlignSummary['state'] = outcome === 'written' ? (toCheck ? 'review' : 'aligned') : outcome;
         await updateSongMeta(job.songId, { lyrics_align: { state, toCheck, updatedAt: new Date().toISOString() } });
         this.update(job.id, { status: 'done', stage: undefined, progress: 1, outcome, toCheck, seen: false });

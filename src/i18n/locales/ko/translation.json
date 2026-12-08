@@ -445,7 +445,9 @@
       "modes": {
         "auto": "AI 싱크",
         "fix": "내 싱크 수정",
-        "retime": "전부 다시 맞추기"
+        "retime": "전부 다시 맞추기",
+        "findSync": "가사 찾기 및 싱크",
+        "findOnly": "가사 찾기"
       },
       "errors": {
         "notSeparated": "먼저 보컬을 분리하세요.",
@@ -453,8 +455,15 @@
         "noLyrics": "가사에 부를 줄이 없습니다.",
         "tooShort": "이 가사에 비해 보컬이 너무 짧습니다.",
         "setup": "모델 다운로드에 실패했습니다.",
-        "failed": "싱크에 실패했습니다."
-      }
+        "failed": "싱크에 실패했습니다.",
+        "separationFailed": "보컬 분리에 실패했습니다."
+      },
+      "finding": "가사 찾는 중…",
+      "separating": "보컬 분리 중",
+      "waitingEngine": "분리 엔진 대기 중",
+      "needsLyricsPick": "가사 필요 · 결과 선택",
+      "found": "가사 추가됨",
+      "pickResult": "결과 선택"
     }
   },
   "playbackControl": {
@@ -1113,7 +1122,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다. 클릭하거나 A를 눌러 사용하고, Enter로 내 시간을 유지하세요.",
         "stepInstrumental": "반주 트랙",
-        "noteInstrumental": "동기화할 보컬이 없습니다. 온라인에서 가사를 찾을 수 있으며, 싱크된 가사는 타이밍이 그대로 유지됩니다."
+        "noteInstrumental": "동기화할 보컬이 없습니다. 온라인에서 가사를 찾을 수 있으며, 싱크된 가사는 타이밍이 그대로 유지됩니다.",
+        "replacementReady": "이 곡의 새 가사와 AI 타이밍이 준비되었습니다.",
+        "lyricsFound": "이 곡의 가사를 찾았습니다.",
+        "pickResult": "확실히 일치하는 결과를 찾지 못했습니다. 올바른 결과를 선택하세요."
       }
     },
     "ruby": {

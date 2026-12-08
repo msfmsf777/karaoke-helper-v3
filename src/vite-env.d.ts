@@ -95,7 +95,7 @@ interface Window {
       remove: () => Promise<void>;
       setDevice: (device: import('../shared/lyricsAlignTypes').LyricsAlignDevice) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignSetupStatus>;
       getJobs: () => Promise<import('../shared/lyricsAlignTypes').LyricsAlignJob[]>;
-      queue: (songId: string, mode: import('../shared/lyricsAlignTypes').LyricsAlignMode) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignJob>;
+      queue: (songId: string, mode: import('../shared/lyricsAlignTypes').LyricsAlignMode, options?: import('../shared/lyricsAlignTypes').LyricsAlignOptions) => Promise<import('../shared/lyricsAlignTypes').LyricsAlignJob>;
       cancel: (jobId: string) => Promise<void>;
       retry: (jobId: string) => Promise<void>;
       dismiss: (jobId: string) => Promise<void>;

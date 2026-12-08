@@ -20,7 +20,7 @@ import { getAllJobs, queueSeparationJob, subscribeJobUpdates, cancelSeparationJo
 import { separationEnvManager } from './separationEnvManager'
 import { lyricsAlignSetup } from './lyricsAlignSetup'
 import { lyricsAlignJobs, readSidecar as readLyricsAlignSidecar, saveSidecarMarks as saveLyricsAlignMarks } from './lyricsAlignJobs'
-import type { LyricsAlignDevice, LyricsAlignMode, LyricsAlignSidecar } from '../shared/lyricsAlignTypes'
+import type { LyricsAlignDevice, LyricsAlignMode, LyricsAlignOptions, LyricsAlignSidecar } from '../shared/lyricsAlignTypes'
 import { detectGpuHardware } from './gpuDetector'
 import { downloadManager, searchYouTube, searchYouTubeMore, getYouTubeStreamUrl, getYouTubeSuggestions } from './downloadJobs'
 import {
@@ -1103,7 +1103,7 @@ ipcMain.handle('lyricsAlign:get-jobs', async () => {
   await lyricsAlignJobs.init()
   return lyricsAlignJobs.getAll()
 })
-ipcMain.handle('lyricsAlign:queue', async (_event, songId: string, mode: LyricsAlignMode) => lyricsAlignJobs.queue(songId, mode))
+ipcMain.handle('lyricsAlign:queue', async (_event, songId: string, mode: LyricsAlignMode, options?: LyricsAlignOptions) => lyricsAlignJobs.queue(songId, mode, options))
 ipcMain.handle('lyricsAlign:cancel', async (_event, jobId: string) => lyricsAlignJobs.cancel(jobId))
 ipcMain.handle('lyricsAlign:retry', async (_event, jobId: string) => lyricsAlignJobs.retry(jobId))
 ipcMain.handle('lyricsAlign:dismiss', async (_event, jobId: string) => lyricsAlignJobs.dismiss(jobId))
@@ -1127,12 +1127,19 @@ const broadcastSongMeta = async (songId: string) => {
 lyricsAlignSetup.subscribe((progress) => broadcastAll('lyricsAlign:setup-progress', progress))
 const writtenLyricsAlignJobs = new Set<string>()
 const finishedLyricsAlignJobs = new Set<string>()
+const foundLyricsAlignJobs = new Set<string>()
 const lyricsAlignWatchFrom = new Date().toISOString()
 lyricsAlignJobs.subscribe((jobs) => {
   broadcastAll('lyricsAlign:jobs', jobs)
   for (const job of jobs) {
     if (job.status === 'done' && job.updatedAt >= lyricsAlignWatchFrom && !finishedLyricsAlignJobs.has(job.id)) {
       finishedLyricsAlignJobs.add(job.id)
+      void broadcastSongMeta(job.songId)
+    }
+    // Lyrics the find step saved refresh the song wherever it is shown.
+    if (job.findDone && !job.found && job.updatedAt >= lyricsAlignWatchFrom && !foundLyricsAlignJobs.has(job.id)) {
+      foundLyricsAlignJobs.add(job.id)
+      broadcastLyricsUpdated(job.songId)
       void broadcastSongMeta(job.songId)
     }
     // A run that wrote the LRC refreshes the lyrics wherever they are shown.

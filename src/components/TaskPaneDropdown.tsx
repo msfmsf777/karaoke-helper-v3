@@ -6,7 +6,7 @@ import { loadAllSongs, SongMeta } from '../library/songLibrary';
 import { DownloadJob, MigrationProgress } from '../../shared/songTypes';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import type { LyricsAlignJob } from '../../shared/lyricsAlignTypes';
-import { useLyricsAlignJobs } from '../hooks/useLyricsAlignJobs';
+import { isLyricsAlignActive, useLyricsAlignJobs } from '../hooks/useLyricsAlignJobs';
 
 interface TaskPaneDropdownProps {
   onClose: () => void;
@@ -241,6 +241,7 @@ const alignErrorKey = (error?: string) => {
   if (error === 'song-missing') return 'tasks.lyricsAlign.errors.songMissing';
   if (error === 'no_lyrics') return 'tasks.lyricsAlign.errors.noLyrics';
   if (error === 'too_short') return 'tasks.lyricsAlign.errors.tooShort';
+  if (error === 'separation-failed') return 'tasks.lyricsAlign.errors.separationFailed';
   if (error?.startsWith('setup-')) return 'tasks.lyricsAlign.errors.setup';
   return 'tasks.lyricsAlign.errors.failed';
 };
@@ -251,8 +252,15 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
   const percent = Math.round(job.progress * 100);
   let label: string;
   let color = '#b3b3b3';
+  // Steps: find lyrics → separate → time the lines.
+  const paused = job.status === 'done' && job.outcome === 'needs-lyrics' && Boolean(job.find);
   if (job.status === 'queued') label = t('tasks.lyricsAlign.queued');
-  else if (job.status === 'waiting-separation') { label = t('tasks.lyricsAlign.waitingSeparation'); color = '#a5b4fc'; }
+  else if (job.status === 'finding') { label = t('tasks.lyricsAlign.finding'); color = '#a5b4fc'; }
+  else if (job.status === 'waiting-separation') {
+    label = job.stage === 'engine' ? t('tasks.lyricsAlign.waitingEngine')
+      : job.separationJobId ? t('tasks.lyricsAlign.separating') : t('tasks.lyricsAlign.waitingSeparation');
+    color = '#a5b4fc';
+  }
   else if (job.status === 'setup') {
     label = job.stage === 'downloading' || !job.stage ? t('tasks.lyricsAlign.setup', { percent }) : t('tasks.lyricsAlign.setupInstalling');
     color = AMBER;
@@ -264,15 +272,19 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
   else if (job.status === 'cancelled') { label = t('tasks.lyricsAlign.cancelled'); color = '#888'; }
   else if (job.outcome === 'mismatch') { label = t('tasks.lyricsAlign.mismatch'); color = AMBER; }
   else if (job.outcome === 'review') { label = t('tasks.lyricsAlign.review'); color = AMBER; }
+  else if (paused) { label = t('tasks.lyricsAlign.needsLyricsPick'); color = AMBER; }
   else if (job.outcome === 'needs-lyrics') { label = t('tasks.lyricsAlign.needsLyrics'); color = AMBER; }
+  else if (job.outcome === 'found') { label = t('tasks.lyricsAlign.found'); color = '#8be28b'; }
   else if (job.toCheck) { label = t('tasks.lyricsAlign.alignedToCheck', { n: job.toCheck }); color = AMBER; }
   else { label = t('tasks.lyricsAlign.aligned'); color = '#8be28b'; }
 
-  const active = job.status === 'queued' || job.status === 'waiting-separation' || job.status === 'setup' || job.status === 'running';
+  const active = isLyricsAlignActive(job);
   const open = () => {
-    void api?.dismiss(job.id);
+    if (!paused) void api?.dismiss(job.id); // a paused task stays until a result is picked in the editor
     onOpen?.(job.songId);
   };
+  const modeLabel = job.find === 'sync' ? t('tasks.lyricsAlign.modes.findSync')
+    : job.find === 'only' ? t('tasks.lyricsAlign.modes.findOnly') : t(`tasks.lyricsAlign.modes.${job.mode}`);
   const error = job.status === 'failed' ? [t(alignErrorKey(job.error)), job.errorDetail].filter(Boolean).join('\n') : '';
 
   return (
@@ -295,7 +307,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
         </>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-        <div style={{ fontSize: '11px', color: '#666' }}>{t(`tasks.lyricsAlign.modes.${job.mode}`)}</div>
+        <div style={{ fontSize: '11px', color: '#666' }}>{modeLabel}</div>
         <div style={{ display: 'flex', gap: '4px' }}>
           {active && <button type="button" style={smallButton('#ff8888')} onClick={() => void api?.cancel(job.id)}>{t('common.cancel')}</button>}
           {(job.status === 'failed' || job.status === 'cancelled') && (
@@ -305,7 +317,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
             <button type="button" style={smallButton(AMBER)} onClick={open}>{t('tasks.lyricsAlign.reviewAnyway')}</button>
           )}
           {job.status === 'done' && job.outcome !== 'mismatch' && onOpen && (
-            <button type="button" style={smallButton('var(--accent-color)')} onClick={open}>{t('tasks.lyricsAlign.open')}</button>
+            <button type="button" style={smallButton('var(--accent-color)')} onClick={open}>{t(paused ? 'tasks.lyricsAlign.pickResult' : 'tasks.lyricsAlign.open')}</button>
           )}
           {!active && (
             <button type="button" style={smallButton('#888')} onClick={() => void api?.dismiss(job.id)}>{t('tasks.lyricsAlign.dismiss')}</button>

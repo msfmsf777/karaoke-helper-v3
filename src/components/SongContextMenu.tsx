@@ -23,7 +23,8 @@ import FolderOpenIcon from '../assets/icons/folder_open.svg';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
 import { BetaBadge } from './LyricsAlignSettingsSection';
-import { startSmartLyricsForSong } from '../library/smartLyricsForSong';
+import { recommendedTimingMode } from '../../shared/lyricsAlign';
+import { parseLrc } from '../../shared/lyrics';
 
 interface SongContextMenuProps {
     song: SongMeta;
@@ -40,7 +41,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
     const playlistItemRef = useRef<HTMLDivElement>(null);
     const { playImmediate, previewBgm, addToQueue, removeDeletedSong } = useQueue();
     const { isFavorite, toggleFavorite, cleanupSong } = useUserData();
-    const { requestSeparation } = useSeparationEnv();
+    const { requestSeparation, isReady: separationReady, isInstalling: separationInstalling, openSetupModal } = useSeparationEnv();
     const { deleteSong } = useLibrary();
     const isBgm = song.type === 'BGM';
 
@@ -178,12 +179,30 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
         }
     };
 
+    const hasLyrics = song.lyrics_status === 'synced' || song.lyrics_status === 'text_only';
+
+    // One background task: find lyrics when the song has none (never replaces lyrics), separate when needed, then time
+    // the lines with the recommended action. Instrumentals only look the lyrics up.
+    const queueSmartLyrics = async () => {
+        const api = window.khelper?.lyricsAlign;
+        if (song.type === '伴奏') {
+            await api?.queue(song.id, 'auto', { find: 'only' });
+            return;
+        }
+        if (song.audio_status !== 'separated' && song.audio_status !== 'streaming' && !separationReady && !separationInstalling) openSetupModal();
+        if (!hasLyrics) {
+            await api?.queue(song.id, 'auto', { find: 'sync' });
+            return;
+        }
+        const synced = song.lyrics_status === 'synced' ? await window.khelper?.lyrics.readSyncedLyrics(song.id) : null;
+        await api?.queue(song.id, synced ? recommendedTimingMode(parseLrc(synced.content)) : 'auto');
+    };
     const runSmartLyrics = () => {
-        void startSmartLyricsForSong(song, (id) => requestSeparation(id)).catch((err) => console.error('Failed to start Smart Lyrics', err));
+        void queueSmartLyrics().catch((err) => console.error('Failed to start Smart Lyrics', err));
     };
 
     const handleSmartLyrics = async () => {
-        const status = await window.khelper?.lyricsAlign.getSetupStatus();
+        const status = song.type === '伴奏' ? null : await window.khelper?.lyricsAlign.getSetupStatus();
         if (status?.state === 'not-installed') {
             setAlignPromptBytes(status.bytes);
             return;
@@ -395,6 +414,19 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{t('songManagement.smartLyrics')} <BetaBadge /></span>
+                </div>
+            )}
+            {song.type === '伴奏' && !hasLyrics && (
+                <div
+                    data-testid="song-menu-find-lyrics"
+                    style={itemStyle}
+                    onClick={() => void handleSmartLyrics()}
+                    onMouseEnter={clearSubmenu}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
+                >
+                    <img src={LyricsIcon} alt="" style={iconStyle} />
+                    <span>{t('lyrics.editor.smartLyrics.findLyrics')}</span>
                 </div>
             )}
             <div

@@ -43,6 +43,8 @@ import EditorHeader from './lyricEditor/EditorHeader';
 import EditorSongList from './lyricEditor/EditorSongList';
 import SmartAlignPane from './lyricEditor/SmartAlignPane';
 import { useSmartLyrics } from './lyricEditor/useSmartLyrics';
+import { recommendedTimingMode } from '../../shared/lyricsAlign';
+import type { LyricsAlignMode, LyricsAlignOptions } from '../../shared/lyricsAlignTypes';
 import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import { lrclibGet } from '../library/lyricsSearch';
@@ -344,20 +346,34 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
     const selectedSong = useMemo(() => songs.find((s) => s.id === selectedSongId) ?? null, [songs, selectedSongId]);
 
-    // Smart Lyrics (AI timing, Beta). Saving goes through a ref: the save handler is defined further down.
+    // Smart Lyrics (Beta). Saving and importing go through refs: those handlers are defined further down.
     const smartSaveRef = useRef<() => Promise<boolean>>(async () => false);
-    const applySmartLines = useCallback((next: EditableLyricLine[]) => commit((d) => ({ ...d, lines: next })), [commit]);
+    const smartImportRef = useRef<(content: string, type: 'lrc' | 'txt') => void>(() => undefined);
+    const applySmartLines = useCallback((next: EditableLyricLine[]) => commit((d) => ({ lines: next, overrides: dropRemovedOverrides(d.overrides, d.lines, next) })), [commit]);
+    const importSmartLyrics = useCallback((content: string, type: 'lrc' | 'txt') => smartImportRef.current(content, type), []);
+    const openSmartSearch = useCallback(() => {
+        setSmartAlignPaneOpen(false);
+        setSearchFromRawPane(false);
+        setShowSearchPane(true);
+    }, []);
     const smart = useSmartLyrics({
         song: selectedSong,
         lines,
         dirty: isDirtyInternal,
         save: () => smartSaveRef.current(),
         applyLines: applySmartLines,
+        importLyrics: importSmartLyrics,
+        openSearch: openSmartSearch,
         t,
     });
     const { loadForSong: loadSmartLyrics, saveMarks: saveSmartMarks } = smart;
     const [findingLyrics, setFindingLyrics] = useState(false);
-    const { requestSeparation } = useSeparationEnv();
+    const { isReady: separationReady, isInstalling: separationInstalling, openSetupModal } = useSeparationEnv();
+    // A task that separates first offers the engine setup when it is missing (the task waits for it).
+    const runSmartLyrics = (mode: LyricsAlignMode, options?: LyricsAlignOptions) => {
+        if (selectedSong?.type === '原曲' && selectedSong.audio_status !== 'separated' && selectedSong.audio_status !== 'streaming' && !separationReady && !separationInstalling) openSetupModal();
+        void smart.run(mode, options);
+    };
 
     const showTempMessage = useCallback((msg: string) => {
         // The banner hides info notices by itself after a few seconds.
@@ -1218,6 +1234,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const after = getDoc();
         if (after !== before) importCursorsRef.current.set(after, { before: tapIndex, after: cursorAfter });
     }, [searchFromRawPane, commit, getDoc, tapIndex, applyText, showTempMessage, t]);
+    smartImportRef.current = handleLyricsImport;
 
     // Smart Lyrics, song without lyrics: a best match is imported (one undo step); otherwise the results open.
     const handleFindLyrics = useCallback(async () => {
@@ -2174,11 +2191,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 job={smart.job}
                                 defaultQuality={separationQuality}
                                 finding={findingLyrics}
-                                onRun={(mode) => void smart.run(mode)}
-                                onSeparate={(quality) => {
-                                    const mode = lines.some((l) => l.timeSeconds !== null) ? 'fix' : 'auto';
-                                    void requestSeparation(selectedSong.id, quality).then(() => smart.run(mode));
-                                }}
+                                onRun={(mode) => runSmartLyrics(mode)}
+                                onSeparate={(quality) => runSmartLyrics(recommendedTimingMode(lines), { quality })}
                                 onFindLyrics={() => void handleFindLyrics()}
                                 onCancelJob={(jobId) => void window.khelper?.lyricsAlign.cancel(jobId)}
                                 onClose={() => setSmartAlignPaneOpen(false)}
@@ -2341,7 +2355,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     onClose={() => setShowSearchPane(false)}
                     onBack={searchFromRawPane ? () => { setShowSearchPane(false); setRawPaneOpen(true); } : undefined}
                     song={{ title: selectedSong.title, artist: selectedSong.artist, duration: selectedSong.duration }}
-                    onSelect={handleLyricsImport}
+                    onSelect={(content, type) => {
+                        handleLyricsImport(content, type);
+                        smart.picked();
+                    }}
                     mode="overlay"
                 />
             )}

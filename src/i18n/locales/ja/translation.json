@@ -445,7 +445,9 @@
       "modes": {
         "auto": "AI タイミング",
         "fix": "タイミングを修正",
-        "retime": "すべて付け直す"
+        "retime": "すべて付け直す",
+        "findSync": "歌詞を探して同期",
+        "findOnly": "歌詞を探す"
       },
       "errors": {
         "notSeparated": "先にボーカルを分離してください。",
@@ -453,8 +455,15 @@
         "noLyrics": "歌詞に歌われる行がありません。",
         "tooShort": "この歌詞に対してボーカルが短すぎます。",
         "setup": "モデルのダウンロードに失敗しました。",
-        "failed": "タイミング調整に失敗しました。"
-      }
+        "failed": "タイミング調整に失敗しました。",
+        "separationFailed": "ボーカル分離に失敗しました。"
+      },
+      "finding": "歌詞を検索中…",
+      "separating": "ボーカルを分離中",
+      "waitingEngine": "分離エンジンを待機中",
+      "needsLyricsPick": "歌詞が必要 · 結果を選択",
+      "found": "歌詞を追加しました",
+      "pickResult": "結果を選択"
     }
   },
   "playbackControl": {
@@ -1130,7 +1139,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI はこの行を別の時間に聞き取っています。クリックか A で使い、Enter でそのままにします。",
         "stepInstrumental": "インストゥルメンタル",
-        "noteInstrumental": "同期するボーカルがありません。オンラインで歌詞を検索できます。同期済みの歌詞はタイミングがそのまま使われます。"
+        "noteInstrumental": "同期するボーカルがありません。オンラインで歌詞を検索できます。同期済みの歌詞はタイミングがそのまま使われます。",
+        "replacementReady": "この曲の新しい歌詞と AI タイミングの準備ができました。",
+        "lyricsFound": "この曲の歌詞が見つかりました。",
+        "pickResult": "確実に一致する結果が見つかりませんでした。正しい結果を選んでください。"
       }
     },
     "ruby": {

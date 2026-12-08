@@ -445,7 +445,9 @@
       "modes": {
         "auto": "Waktu AI",
         "fix": "Perbaiki waktu saya",
-        "retime": "Atur ulang semua waktu"
+        "retime": "Atur ulang semua waktu",
+        "findSync": "Cari & sinkronkan lirik",
+        "findOnly": "Cari lirik"
       },
       "errors": {
         "notSeparated": "Pisahkan vokal terlebih dahulu.",
@@ -453,8 +455,15 @@
         "noLyrics": "Lirik tidak memiliki baris yang dinyanyikan.",
         "tooShort": "Vokal terlalu pendek untuk lirik ini.",
         "setup": "Unduhan model gagal.",
-        "failed": "Sinkronisasi gagal."
-      }
+        "failed": "Sinkronisasi gagal.",
+        "separationFailed": "Pemisahan vokal gagal."
+      },
+      "finding": "Mencari lirik…",
+      "separating": "Memisahkan vokal",
+      "waitingEngine": "Menunggu mesin pemisah",
+      "needsLyricsPick": "Perlu lirik · Pilih hasil",
+      "found": "Lirik ditambahkan",
+      "pickResult": "Pilih hasil"
     }
   },
   "playbackControl": {
@@ -1113,7 +1122,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya, Enter untuk mempertahankan waktu Anda.",
         "stepInstrumental": "Trek instrumental",
-        "noteInstrumental": "Tidak ada vokal untuk disinkronkan. Cari lirik online: hasil yang sudah tersinkron tetap memakai waktunya."
+        "noteInstrumental": "Tidak ada vokal untuk disinkronkan. Cari lirik online: hasil yang sudah tersinkron tetap memakai waktunya.",
+        "replacementReady": "Lirik baru dengan waktu AI siap untuk lagu ini.",
+        "lyricsFound": "Lirik ditemukan untuk lagu ini.",
+        "pickResult": "Tidak ada hasil yang cocok dengan pasti. Pilih hasil yang benar."
       }
     },
     "ruby": {

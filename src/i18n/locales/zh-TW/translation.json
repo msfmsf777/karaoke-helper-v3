@@ -445,7 +445,9 @@
       "modes": {
         "auto": "AI 對時",
         "fix": "修正我的對時",
-        "retime": "全部重新對時"
+        "retime": "全部重新對時",
+        "findSync": "尋找並同步歌詞",
+        "findOnly": "尋找歌詞"
       },
       "errors": {
         "notSeparated": "請先分離人聲。",
@@ -453,8 +455,15 @@
         "noLyrics": "歌詞中沒有可演唱的行。",
         "tooShort": "人聲太短，無法對齊這些歌詞。",
         "setup": "模型下載失敗。",
-        "failed": "對齊失敗。"
-      }
+        "failed": "對齊失敗。",
+        "separationFailed": "人聲分離失敗。"
+      },
+      "finding": "正在尋找歌詞…",
+      "separating": "正在分離人聲",
+      "waitingEngine": "等待分離引擎",
+      "needsLyricsPick": "需要歌詞 · 請選擇結果",
+      "found": "已加入歌詞",
+      "pickResult": "選擇結果"
     }
   },
   "playbackControl": {
@@ -1130,7 +1139,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI 聽到這一行在另一個時間。點一下或按 A 採用，按 Enter 保留你的。",
         "stepInstrumental": "伴奏音軌",
-        "noteInstrumental": "沒有人聲可供同步。可在線上尋找歌詞，已同步的結果會保留時間軸。"
+        "noteInstrumental": "沒有人聲可供同步。可在線上尋找歌詞，已同步的結果會保留時間軸。",
+        "replacementReady": "這首歌的新歌詞與 AI 對時已準備好。",
+        "lyricsFound": "已為這首歌找到歌詞。",
+        "pickResult": "找不到可信的相符結果，請選擇正確的結果。"
       }
     },
     "ruby": {

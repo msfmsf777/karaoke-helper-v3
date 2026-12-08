@@ -44,6 +44,14 @@ export interface LyricsAlignSidecar {
     device: 'gpu' | 'cpu';
     /** Lines still to check in the editor ("≈" or "needs timing"), saved when the editor saves. */
     marks?: Array<{ index: number; text: string; kind: 'check' | 'needs' | 'suggest'; ai: number | null }>;
+    /** Find & sync: lyrics found online that the run timed but did not save (the song had lyrics or was open). */
+    replacement?: FoundLyrics;
+}
+
+/** A lyrics search result kept for the editor to apply. */
+export interface FoundLyrics {
+    content: string;
+    synced: boolean;
 }
 
 /** One-line summary kept in meta.json for the song list pill. Older builds ignore it. */
@@ -55,17 +63,34 @@ export interface LyricsAlignSummary {
 
 export type LyricsAlignMode = 'auto' | 'fix' | 'retime';
 
-export interface LyricsAlignJob {
+export type SeparationQuality = 'high' | 'normal' | 'fast';
+
+/** Steps before the timing: find lyrics online ('sync' then times them, 'only' stops there). */
+export interface LyricsAlignOptions {
+    find?: 'sync' | 'only';
+    /** Separation quality when the song is not separated yet (default: the Separation setting). */
+    quality?: SeparationQuality;
+}
+
+/** One Smart Lyrics task: find lyrics (optional) → separate (when needed) → time the lines. */
+export interface LyricsAlignJob extends LyricsAlignOptions {
     id: string;
     songId: string;
     title: string;
     mode: LyricsAlignMode;
-    status: 'queued' | 'waiting-separation' | 'setup' | 'running' | 'done' | 'failed' | 'cancelled';
-    stage?: 'downloading' | 'installing' | 'verifying' | 'loading' | 'listening' | 'aligning';
+    status: 'queued' | 'finding' | 'waiting-separation' | 'setup' | 'running' | 'done' | 'failed' | 'cancelled';
+    /** waiting-separation: 'engine' while the separation engine is not installed yet. */
+    stage?: 'engine' | 'downloading' | 'installing' | 'verifying' | 'loading' | 'listening' | 'aligning';
     progress: number;
     device?: 'gpu' | 'cpu';
-    /** When done: what the user should do next. */
-    outcome?: 'written' | 'review' | 'mismatch' | 'needs-lyrics';
+    /** The find step finished (a retry does not search again). */
+    findDone?: boolean;
+    /** Lyrics found but not saved to the song (it had lyrics or was open in the editor). */
+    found?: FoundLyrics;
+    /** The separation job this task started (cancelled with it). */
+    separationJobId?: string;
+    /** When done: what the user should do next ('found': Find lyrics saved the lyrics). */
+    outcome?: 'written' | 'review' | 'mismatch' | 'needs-lyrics' | 'found';
     toCheck?: number;
     error?: string;
     errorDetail?: string;

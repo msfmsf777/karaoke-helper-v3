@@ -445,7 +445,9 @@
       "modes": {
         "auto": "AI 对时",
         "fix": "修正我的对时",
-        "retime": "全部重新对时"
+        "retime": "全部重新对时",
+        "findSync": "查找并同步歌词",
+        "findOnly": "查找歌词"
       },
       "errors": {
         "notSeparated": "请先分离人声。",
@@ -453,8 +455,15 @@
         "noLyrics": "歌词中没有可演唱的行。",
         "tooShort": "人声太短，无法对齐这些歌词。",
         "setup": "模型下载失败。",
-        "failed": "对齐失败。"
-      }
+        "failed": "对齐失败。",
+        "separationFailed": "人声分离失败。"
+      },
+      "finding": "正在查找歌词…",
+      "separating": "正在分离人声",
+      "waitingEngine": "等待分离引擎",
+      "needsLyricsPick": "需要歌词 · 请选择结果",
+      "found": "已添加歌词",
+      "pickResult": "选择结果"
     }
   },
   "playbackControl": {
@@ -1130,7 +1139,10 @@
         "markSuggest": "AI {{time}}",
         "markSuggestHint": "AI 听到这一行在另一个时间。点击或按 A 采用，按 Enter 保留你的。",
         "stepInstrumental": "伴奏音轨",
-        "noteInstrumental": "没有人声可供同步。可在线上查找歌词，已同步的结果会保留时间轴。"
+        "noteInstrumental": "没有人声可供同步。可在线上查找歌词，已同步的结果会保留时间轴。",
+        "replacementReady": "这首歌的新歌词与 AI 对时已准备好。",
+        "lyricsFound": "已为这首歌找到歌词。",
+        "pickResult": "没有找到可信的匹配结果，请选择正确的结果。"
       }
     },
     "ruby": {

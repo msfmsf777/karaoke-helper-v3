@@ -1,6 +1,6 @@
 // Lyrics auto-align (Smart Lyrics, Beta): pure helpers shared by the background job and the Lyric Editor.
-import type { EditableLyricLine } from './lyrics';
-import type { LyricsAlignLabel, LyricsAlignSidecar } from './lyricsAlignTypes';
+import { linesFromRawText, parseLrc, type EditableLyricLine } from './lyrics';
+import type { FoundLyrics, LyricsAlignLabel, LyricsAlignMode, LyricsAlignSidecar } from './lyricsAlignTypes';
 
 /** The Lyric Editor line shape (timeSeconds on the trim clock, null when untimed). */
 export type AlignLine = EditableLyricLine;
@@ -21,6 +21,18 @@ export interface AlignState {
 export interface AlignHit {
     start: number | null;
     label: LyricsAlignLabel | null;
+}
+
+/** Editor lines from a lyrics search result. */
+export const linesFromFound = (found: FoundLyrics): EditableLyricLine[] =>
+    (found.synced ? parseLrc(found.content) : linesFromRawText(found.content.replace(/\n+$/, '')));
+
+/** The timing action Smart Lyrics suggests: refine the user's timing once half the sung lines (at least two) have
+ *  times, otherwise time every line. */
+export function recommendedTimingMode(lines: Array<Pick<EditableLyricLine, 'text' | 'timeSeconds'>>): LyricsAlignMode {
+    const sung = lines.filter((l) => l.text.trim());
+    const timed = sung.filter((l) => l.timeSeconds !== null).length;
+    return timed >= 2 && timed * 2 >= sung.length ? 'fix' : 'auto';
 }
 
 export const normLyric = (s: string) => s.normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]+/gu, '');
