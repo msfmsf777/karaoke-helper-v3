@@ -25,6 +25,8 @@ export interface LyricsQuery {
     titleCandidates: string[];
     /** Every part that might be the artist, for ranking. */
     artistCandidates: string[];
+    /** Words left out of the search that may name the version (e.g. "first", "take", "live"), compared form. */
+    hints: string[];
 }
 
 export interface RankedTrack {
@@ -68,6 +70,20 @@ const sameName = (a: string, b: string) => {
 
 const stripTags = (s: string) => tidy(s.replace(BRACKETS_RE, ' ').replace(TAG_RE, ' ').replace(DATE_RE, ' '));
 
+// Words in titles that say nothing about which version a recording is.
+const NOISE_WORDS = new Set([
+    'official', 'music', 'video', 'mv', 'pv', 'audio', 'lyric', 'lyrics', 'visualizer', '4k', 'hd', 'hq', 'ver', 'version',
+    'the', 'from', 'feat', 'ft', 'with', 'and', 'by', 'full', 'short', 'size', 'tv', 'covered', 'karaoke', 'instrumental', 'off',
+    'vocal', '歌詞付き', '中字', '動態歌詞', '动态歌词', 'フル',
+].map((w) => w.toLowerCase()));
+
+/** Words of a title or typed search that the cleaned search left out, kept to rank versions (THE FIRST TAKE, live…). */
+function versionHints(raw: string, kept: string[]): string[] {
+    const keptText = kept.map(normalizeForMatch).join(' ');
+    const words = raw.normalize('NFKC').split(/[\s/|｜()[\]【】〔〕〈〉《》『』「」\-~～・:,、]+/u).map(normalizeForMatch);
+    return [...new Set(words.filter((w) => w && !NOISE_WORDS.has(w) && !/^\d+$/.test(w) && !keptText.includes(w)))];
+}
+
 /** Splits a stored title (often a video title) and artist (often a channel name) into search terms. */
 export function buildLyricsQuery(rawTitle: string, rawArtist = ''): LyricsQuery {
     const title = rawTitle.normalize('NFKC').replace(/[‐-―−]/g, '-');
@@ -110,11 +126,12 @@ export function buildLyricsQuery(rawTitle: string, rawArtist = ''): LyricsQuery 
         text: tidy([...new Set(textParts)].join(' ')),
         titleCandidates: [...new Set([songTitle, ...named, ...scriptTitles, ...(quoted ? [quoted] : [])])],
         artistCandidates: [...new Set([artist, ...artistParts, ...artistPieces, ...named.filter((p) => p !== songTitle)].filter(Boolean))],
+        hints: versionHints(title, [...parts, ...artistPieces]),
     };
 }
 
 /**
- * Songs with lyrics first, then same title, same artist, length band and synced lyrics. Remaining ties go to the
+ * Songs with lyrics first, then same title, same artist, length band, version words and synced lyrics. Remaining ties go to the
  * result written in the same Chinese script as the search (traditional or simplified), then to the closest length.
  */
 export function rankLyricsResults(results: LrcLibTrack[], query: LyricsQuery, audioDuration?: number | null): RankedTrack[] {
@@ -138,15 +155,28 @@ export function rankLyricsResults(results: LrcLibTrack[], query: LyricsQuery, au
     // The script typed or stored for the song; a Latin search for a known song falls back to the song's names.
     const lean = hanziScript(query.text) || hanziScript([...query.titleCandidates, ...query.artistCandidates].join(' '));
     const sameScript = (t: LrcLibTrack) => lean * hanziScript(`${t.name ?? ''} ${t.artistName ?? ''}`);
+    // Version words from the title or search ("THE FIRST TAKE", "live"…) found in the result's name or album.
+    const hintScore = new Map(ranked.map((r) => [r, hintMatches(r.track, query)]));
     return ranked.sort((a, b) =>
         Number(noLyrics(a.track)) - Number(noLyrics(b.track))
         || Number(b.titleMatch) - Number(a.titleMatch)
         || Number(b.artistMatch) - Number(a.artistMatch)
         || bucket(a.durationDiff) - bucket(b.durationDiff)
+        || hintScore.get(b)! - hintScore.get(a)!
         || Number(!!b.track.syncedLyrics) - Number(!!a.track.syncedLyrics)
         || sameScript(b.track) - sameScript(a.track)
         || (a.durationDiff ?? 0) - (b.durationDiff ?? 0));
 }
+
+/** How many of the query's version words the result's name or album contains. */
+const hintMatches = (track: LrcLibTrack, query: LyricsQuery) => {
+    const text = normalizeForMatch(`${track.name ?? ''} ${track.albumName ?? ''}`);
+    return query.hints.filter((h) => text.includes(h)).length;
+};
+
+/** The search can stop: a best match on top that also carries the version words, when there are any. */
+const settled = (ranked: RankedTrack[], query: LyricsQuery) =>
+    Boolean(ranked[0]?.bestMatch) && (query.hints.length === 0 || hintMatches(ranked[0].track, query) > 0);
 
 /** Fetches JSON from an LRCLIB API path (e.g. "/api/search?q=…"); resolves null for "not found". */
 export type LrcLibGet = (pathAndQuery: string) => Promise<unknown>;
@@ -154,7 +184,8 @@ export type LrcLibGet = (pathAndQuery: string) => Promise<unknown>;
 const params = (o: Record<string, string>) => new URLSearchParams(o).toString();
 
 /**
- * Finds lyrics for a song in at most four requests, stopping once a best match turns up:
+ * Finds lyrics for a song in at most four requests, stopping once a best match turns up (one carrying the title's
+ * version words, such as "THE FIRST TAKE", when there are any):
  * exact lookup by title + artist + length, field search by title + artist, free-text search by the cleaned
  * title and artist, then by the title alone (the other name when the title had two, e.g. "Title - Artist").
  */
@@ -176,27 +207,43 @@ export async function findLyrics(getJson: LrcLibGet, rawTitle: string, rawArtist
         if (Array.isArray(data)) found.push(...(data as LrcLibTrack[]));
         else if (data && typeof data === 'object' && 'id' in data) found.push(data as LrcLibTrack);
         ranked = rankLyricsResults(found, query, audioDuration);
-        if (ranked[0]?.bestMatch) break;
+        if (settled(ranked, query)) break;
     }
     return ranked;
 }
 
 /**
- * A search typed by the user: run as typed, plus as a title field search. Ranked against what was typed and, when the
- * search is for a known song, against that song too.
+ * A search typed by the user. LRCLIB only returns results containing every word, so extra words (e.g. "first take")
+ * can empty a search: the text runs as typed and without tag words, then (until a best match turns up) by title and
+ * artist fields and by the title alone. Words left out still rank versions. Ranked against what was typed and, when
+ * the search is for a known song, against that song too.
  */
 export async function searchTypedLyrics(getJson: LrcLibGet, typed: string, audioDuration?: number | null, song?: LyricsQuery): Promise<RankedTrack[]> {
-    const query = buildLyricsQuery(typed);
+    const text = typed.trim();
+    const query = buildLyricsQuery(text);
+    const merged: LyricsQuery = {
+        ...query,
+        titleCandidates: [...new Set([...query.titleCandidates, text, ...(song?.titleCandidates ?? [])])],
+        artistCandidates: [...new Set([...query.artistCandidates, ...(song?.artistCandidates ?? [])])],
+        hints: [...new Set([...query.hints, ...(song?.hints ?? [])])],
+    };
+    // When the text names the known song, its title and artist make the field search.
+    const has = (s: string) => Boolean(s) && normalizeForMatch(text).includes(normalizeForMatch(s));
+    const fieldTitle = song && has(song.title) ? song.title : query.title;
+    const fieldArtist = song && has(song.title) && has(song.artist) ? song.artist : query.artist;
+    const steps = [`/api/search?${params({ q: text })}`];
+    if (query.text && query.text !== text) steps.push(`/api/search?${params({ q: query.text })}`);
+    const more: string[] = [];
+    if (fieldTitle) more.push(`/api/search?${params(fieldArtist ? { track_name: fieldTitle, artist_name: fieldArtist } : { track_name: fieldTitle })}`);
+    if (fieldTitle && fieldTitle !== query.text) more.push(`/api/search?${params({ q: fieldTitle })}`);
+
     const found: LrcLibTrack[] = [];
-    const steps = [`/api/search?${params({ q: typed.trim() })}`];
-    if (query.title && query.title !== typed.trim()) steps.push(`/api/search?${params({ track_name: query.title })}`);
-    for (const step of steps) {
+    let ranked: RankedTrack[] = [];
+    for (const step of [...new Set([...steps, ...more])]) {
+        if (more.includes(step) && !steps.includes(step) && settled(ranked, merged)) break;
         const data = await getJson(step);
         if (Array.isArray(data)) found.push(...(data as LrcLibTrack[]));
+        ranked = rankLyricsResults(found, merged, audioDuration);
     }
-    return rankLyricsResults(found, {
-        ...query,
-        titleCandidates: [...new Set([...query.titleCandidates, typed.trim(), ...(song?.titleCandidates ?? [])])],
-        artistCandidates: [...new Set([...query.artistCandidates, ...(song?.artistCandidates ?? [])])],
-    }, audioDuration);
+    return ranked;
 }

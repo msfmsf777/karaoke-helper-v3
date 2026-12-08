@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lrclibGet } from '../library/lyricsSearch';
-import { buildLyricsQuery, findLyrics, searchTypedLyrics, type RankedTrack } from '../library/lyricsQuery';
+import { buildLyricsQuery, findLyrics, normalizeForMatch, searchTypedLyrics, type RankedTrack } from '../library/lyricsQuery';
 
 /** The song lyrics are searched for. Duration is the full audio length, when known, to rank by length. */
 export interface LyricsSearchSong {
@@ -25,8 +25,9 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
     const songArtist = song?.artist ?? '';
     const songDuration = song?.duration ?? null;
     const songQuery = songTitle ? buildLyricsQuery(songTitle, songArtist) : null;
-    // The cleaned title and artist, shown in the box and searched on open.
-    const autoQuery = songQuery ? songQuery.text || songTitle : '';
+    // The song's title and artist as saved, shown in the box (the search cleans them behind the scenes).
+    const autoQuery = songTitle && songArtist && !normalizeForMatch(songTitle).includes(normalizeForMatch(songArtist))
+        ? `${songTitle} ${songArtist}` : songTitle;
     const [query, setQuery] = useState(autoQuery);
     const [results, setResults] = useState<RankedTrack[]>([]);
     const [searching, setSearching] = useState(false);

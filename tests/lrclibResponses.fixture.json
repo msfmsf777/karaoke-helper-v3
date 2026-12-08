@@ -1541,5 +1541,1567 @@
    "plainLyrics": "plain 35702049",
    "syncedLyrics": "[00:01.00] synced 35702049"
   }
+ ],
+ "/api/search?q=%E3%83%AC%E3%82%AA+%E5%84%AA%E9%87%8C+first+take": [],
+ "/api/search?q=%E3%83%AC%E3%82%AA+%E5%84%AA%E9%87%8C": [
+  {
+   "id": 16440384,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "youtube",
+   "duration": 238.1322496,
+   "instrumental": false,
+   "plainLyrics": "plain 16440384",
+   "syncedLyrics": "[00:01.00] synced 16440384"
+  },
+  {
+   "id": 14016111,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 235.349333,
+   "instrumental": false,
+   "plainLyrics": "plain 14016111",
+   "syncedLyrics": "[00:01.00] synced 14016111"
+  },
+  {
+   "id": 11389059,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 11389059",
+   "syncedLyrics": "[00:01.00] synced 11389059"
+  },
+  {
+   "id": 34366859,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "2141万回視聴",
+   "duration": 271,
+   "instrumental": false,
+   "plainLyrics": "plain 34366859",
+   "syncedLyrics": "[00:01.00] synced 34366859"
+  },
+  {
+   "id": 39541230,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱 (初回生産限定盤A)",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 39541230",
+   "syncedLyrics": "[00:01.00] synced 39541230"
+  },
+  {
+   "id": 14672850,
+   "name": "レオ (Leo)",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 239,
+   "instrumental": false,
+   "plainLyrics": "plain 14672850",
+   "syncedLyrics": "[00:01.00] synced 14672850"
+  }
+ ],
+ "/api/search?q=%E3%83%AC%E3%82%AA+%2F+THE+FIRST+TAKE+%E5%84%AA%E9%87%8C": [],
+ "/api/get?track_name=Neko&artist_name=DISH%2F%2F&duration=273": {
+  "id": 8759147,
+  "name": "Neko",
+  "artistName": "DISH//",
+  "albumName": "Bokutachi Ga Yarimashita",
+  "duration": 274,
+  "instrumental": false,
+  "plainLyrics": "plain 8759147",
+  "syncedLyrics": "[00:01.00] synced 8759147"
+ },
+ "/api/search?q=%E7%8C%AB+DISH%2F%2F+first+take": [
+  {
+   "id": 36596949,
+   "name": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "artistName": "THE FIRST TAKE",
+   "albumName": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "duration": 334,
+   "instrumental": false,
+   "plainLyrics": "plain 36596949",
+   "syncedLyrics": "[00:01.00] synced 36596949"
+  },
+  {
+   "id": 35612998,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 / THE FIRST TAKE",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 35612998",
+   "syncedLyrics": "[00:01.00] synced 35612998"
+  },
+  {
+   "id": 9124859,
+   "name": "猫 ～THE FIRST TAKE ver.～",
+   "artistName": "DISH//",
+   "albumName": "猫 ～THE FIRST TAKE ver.～",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 9124859",
+   "syncedLyrics": "[00:01.00] synced 9124859"
+  },
+  {
+   "id": 14125479,
+   "name": "猫 ~THE FIRST TAKE ver.~",
+   "artistName": "DISH//",
+   "albumName": "猫 ~THE FIRST TAKE ver.~",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 14125479",
+   "syncedLyrics": "[00:01.00] synced 14125479"
+  },
+  {
+   "id": 23969143,
+   "name": "猫 (THE FIRST TAKE ver.)",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 23969143",
+   "syncedLyrics": "[00:01.00] synced 23969143"
+  },
+  {
+   "id": 11013112,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 11013112",
+   "syncedLyrics": "[00:01.00] synced 11013112"
+  },
+  {
+   "id": 26217994,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜 - Single",
+   "duration": 273.345306,
+   "instrumental": false,
+   "plainLyrics": "plain 26217994",
+   "syncedLyrics": "[00:01.00] synced 26217994"
+  },
+  {
+   "id": 25386394,
+   "name": "猫 ~THE FIRST TAKE ver.~",
+   "artistName": "DISH//",
+   "albumName": "猫 ~THE FIRST TAKE ver.~ - Single",
+   "duration": 273.240816,
+   "instrumental": false,
+   "plainLyrics": "plain 25386394",
+   "syncedLyrics": "[00:01.00] synced 25386394"
+  },
+  {
+   "id": 14613065,
+   "name": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "artistName": "THE FIRST TAKE",
+   "albumName": "THE FIRST TAKE",
+   "duration": 333,
+   "instrumental": false,
+   "plainLyrics": "plain 14613065",
+   "syncedLyrics": "[00:01.00] synced 14613065"
+  },
+  {
+   "id": 8601346,
+   "name": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "artistName": "THE FIRST TAKE",
+   "albumName": "THE FIRST TAKE Songs",
+   "duration": 333,
+   "instrumental": false,
+   "plainLyrics": "plain 8601346",
+   "syncedLyrics": "[00:01.00] synced 8601346"
+  },
+  {
+   "id": 38440400,
+   "name": "Neko - The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "猫 / THE FIRST TAKE",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 38440400",
+   "syncedLyrics": "[00:01.00] synced 38440400"
+  },
+  {
+   "id": 38974589,
+   "name": "Neko -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 38974589",
+   "syncedLyrics": "[00:01.00] synced 38974589"
+  },
+  {
+   "id": 38978835,
+   "name": "猫 〜THE FIRST TAKE ver.〜 - Neko -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "Neko -The First Take Version",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 38978835",
+   "syncedLyrics": "[00:01.00] synced 38978835"
+  },
+  {
+   "id": 5395658,
+   "name": "猫 -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "Japan hits",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 5395658",
+   "syncedLyrics": "[00:01.00] synced 5395658"
+  },
+  {
+   "id": 5395659,
+   "name": "猫 -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "Jpop hits",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 5395659",
+   "syncedLyrics": "[00:01.00] synced 5395659"
+  },
+  {
+   "id": 4543700,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "X",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 4543700",
+   "syncedLyrics": "[00:01.00] synced 4543700"
+  },
+  {
+   "id": 18093769,
+   "name": "猫 ～THE FIRST TAKE ver.～",
+   "artistName": "DISH//",
+   "albumName": "X",
+   "duration": 273.936,
+   "instrumental": false,
+   "plainLyrics": "plain 18093769",
+   "syncedLyrics": "[00:01.00] synced 18093769"
+  },
+  {
+   "id": 36809333,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "X",
+   "duration": 281,
+   "instrumental": false,
+   "plainLyrics": "plain 36809333",
+   "syncedLyrics": "[00:01.00] synced 36809333"
+  },
+  {
+   "id": 10192513,
+   "name": "猫 〜THE FIRST TAKE ver.〜 - Neko -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "X",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 10192513",
+   "syncedLyrics": "[00:01.00] synced 10192513"
+  }
+ ],
+ "/api/search?q=%E7%8C%AB+DISH": [
+  {
+   "id": 35436357,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "猫",
+   "duration": 265,
+   "instrumental": false,
+   "plainLyrics": "plain 35436357",
+   "syncedLyrics": "[00:01.00] synced 35436357"
+  },
+  {
+   "id": 34322814,
+   "name": "猫 - Neko",
+   "artistName": "DISH//",
+   "albumName": "猫 - Neko",
+   "duration": 277,
+   "instrumental": false,
+   "plainLyrics": "plain 34322814",
+   "syncedLyrics": "[00:01.00] synced 34322814"
+  },
+  {
+   "id": 23631282,
+   "name": "猫 (in 2022)",
+   "artistName": "DISH//",
+   "albumName": "猫 (in 2022)",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 23631282",
+   "syncedLyrics": "[00:01.00] synced 23631282"
+  },
+  {
+   "id": 39607365,
+   "name": "猫 (in 2022)",
+   "artistName": "DISH//",
+   "albumName": "猫 (in 2022)",
+   "duration": 1740,
+   "instrumental": false,
+   "plainLyrics": "plain 39607365",
+   "syncedLyrics": "[00:01.00] synced 39607365"
+  },
+  {
+   "id": 36596949,
+   "name": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "artistName": "THE FIRST TAKE",
+   "albumName": "DISH// (北村匠海) - 猫 / THE FIRST TAKE",
+   "duration": 334,
+   "instrumental": false,
+   "plainLyrics": "plain 36596949",
+   "syncedLyrics": "[00:01.00] synced 36596949"
+  },
+  {
+   "id": 35612998,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 / THE FIRST TAKE",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 35612998",
+   "syncedLyrics": "[00:01.00] synced 35612998"
+  },
+  {
+   "id": 9124859,
+   "name": "猫 ～THE FIRST TAKE ver.～",
+   "artistName": "DISH//",
+   "albumName": "猫 ～THE FIRST TAKE ver.～",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 9124859",
+   "syncedLyrics": "[00:01.00] synced 9124859"
+  },
+  {
+   "id": 14125479,
+   "name": "猫 ~THE FIRST TAKE ver.~",
+   "artistName": "DISH//",
+   "albumName": "猫 ~THE FIRST TAKE ver.~",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 14125479",
+   "syncedLyrics": "[00:01.00] synced 14125479"
+  },
+  {
+   "id": 23969143,
+   "name": "猫 (THE FIRST TAKE ver.)",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 23969143",
+   "syncedLyrics": "[00:01.00] synced 23969143"
+  },
+  {
+   "id": 11013112,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 11013112",
+   "syncedLyrics": "[00:01.00] synced 11013112"
+  },
+  {
+   "id": 26217994,
+   "name": "猫 〜THE FIRST TAKE ver.〜",
+   "artistName": "DISH//",
+   "albumName": "猫 〜THE FIRST TAKE ver.〜 - Single",
+   "duration": 273.345306,
+   "instrumental": false,
+   "plainLyrics": "plain 26217994",
+   "syncedLyrics": "[00:01.00] synced 26217994"
+  },
+  {
+   "id": 25386394,
+   "name": "猫 ~THE FIRST TAKE ver.~",
+   "artistName": "DISH//",
+   "albumName": "猫 ~THE FIRST TAKE ver.~ - Single",
+   "duration": 273.240816,
+   "instrumental": false,
+   "plainLyrics": "plain 25386394",
+   "syncedLyrics": "[00:01.00] synced 25386394"
+  },
+  {
+   "id": 5395656,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "Japan hits",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 5395656",
+   "syncedLyrics": "[00:01.00] synced 5395656"
+  },
+  {
+   "id": 5395657,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "Jpop hits",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 5395657",
+   "syncedLyrics": "[00:01.00] synced 5395657"
+  },
+  {
+   "id": 2695868,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "僕たちがやりました",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 2695868",
+   "syncedLyrics": "[00:01.00] synced 2695868"
+  },
+  {
+   "id": 8810700,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 8810700",
+   "syncedLyrics": "[00:01.00] synced 8810700"
+  },
+  {
+   "id": 24601396,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "再",
+   "duration": 276.16,
+   "instrumental": false,
+   "plainLyrics": "plain 24601396",
+   "syncedLyrics": "[00:01.00] synced 24601396"
+  },
+  {
+   "id": 36543270,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "undefined",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 36543270",
+   "syncedLyrics": "[00:01.00] synced 36543270"
+  },
+  {
+   "id": 25784675,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "僕たちがやりました - EP",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 25784675",
+   "syncedLyrics": "[00:01.00] synced 25784675"
+  },
+  {
+   "id": 38915574,
+   "name": "猫",
+   "artistName": "DISH//",
+   "albumName": "再 (通常盤)",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 38915574",
+   "syncedLyrics": "[00:01.00] synced 38915574"
+  }
+ ],
+ "/api/search?track_name=%E7%8C%AB+DISH": [
+  {
+   "id": 13435621,
+   "name": "猫 Dish//",
+   "artistName": "k k",
+   "albumName": "k k Songs",
+   "duration": 272,
+   "instrumental": false,
+   "plainLyrics": "plain 13435621",
+   "syncedLyrics": "[00:01.00] synced 13435621"
+  }
+ ],
+ "/api/get?track_name=Bling-Bang-Bang-Born&artist_name=Creepy+Nuts&duration=172": {
+  "id": 8248862,
+  "name": "Bling-Bang-Bang-Born",
+  "artistName": "Creepy Nuts",
+  "albumName": "null",
+  "duration": 172,
+  "instrumental": false,
+  "plainLyrics": "plain 8248862",
+  "syncedLyrics": "[00:01.00] synced 8248862"
+ },
+ "/api/search?track_name=%E3%83%AC%E3%82%AA&artist_name=%E5%84%AA%E9%87%8C": [
+  {
+   "id": 16440384,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "youtube",
+   "duration": 238.1322496,
+   "instrumental": false,
+   "plainLyrics": "plain 16440384",
+   "syncedLyrics": "[00:01.00] synced 16440384"
+  },
+  {
+   "id": 14016111,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 235.349333,
+   "instrumental": false,
+   "plainLyrics": "plain 14016111",
+   "syncedLyrics": "[00:01.00] synced 14016111"
+  },
+  {
+   "id": 11389059,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 11389059",
+   "syncedLyrics": "[00:01.00] synced 11389059"
+  },
+  {
+   "id": 34366859,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "2141万回視聴",
+   "duration": 271,
+   "instrumental": false,
+   "plainLyrics": "plain 34366859",
+   "syncedLyrics": "[00:01.00] synced 34366859"
+  },
+  {
+   "id": 39541230,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱 (初回生産限定盤A)",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 39541230",
+   "syncedLyrics": "[00:01.00] synced 39541230"
+  },
+  {
+   "id": 14672850,
+   "name": "レオ (Leo)",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 239,
+   "instrumental": false,
+   "plainLyrics": "plain 14672850",
+   "syncedLyrics": "[00:01.00] synced 14672850"
+  }
+ ],
+ "/api/search?q=%E3%83%AC%E3%82%AA": [
+  {
+   "id": 16440384,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "youtube",
+   "duration": 238.1322496,
+   "instrumental": false,
+   "plainLyrics": "plain 16440384",
+   "syncedLyrics": "[00:01.00] synced 16440384"
+  },
+  {
+   "id": 14016111,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 235.349333,
+   "instrumental": false,
+   "plainLyrics": "plain 14016111",
+   "syncedLyrics": "[00:01.00] synced 14016111"
+  },
+  {
+   "id": 11005365,
+   "name": "レオ",
+   "artistName": "NICO Touches the Walls",
+   "albumName": "オーロラ",
+   "duration": 305,
+   "instrumental": false,
+   "plainLyrics": "plain 11005365",
+   "syncedLyrics": null
+  },
+  {
+   "id": 11389059,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 11389059",
+   "syncedLyrics": "[00:01.00] synced 11389059"
+  },
+  {
+   "id": 34366859,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "2141万回視聴",
+   "duration": 271,
+   "instrumental": false,
+   "plainLyrics": "plain 34366859",
+   "syncedLyrics": "[00:01.00] synced 34366859"
+  },
+  {
+   "id": 39541230,
+   "name": "レオ",
+   "artistName": "優里",
+   "albumName": "壱 (初回生産限定盤A)",
+   "duration": 238,
+   "instrumental": false,
+   "plainLyrics": "plain 39541230",
+   "syncedLyrics": "[00:01.00] synced 39541230"
+  },
+  {
+   "id": 31936015,
+   "name": "Leo (レオ)",
+   "artistName": "NICO Touches the Walls",
+   "albumName": "オーロラ",
+   "duration": 307,
+   "instrumental": false,
+   "plainLyrics": "plain 31936015",
+   "syncedLyrics": null
+  },
+  {
+   "id": 14672850,
+   "name": "レオ (Leo)",
+   "artistName": "優里",
+   "albumName": "壱",
+   "duration": 239,
+   "instrumental": false,
+   "plainLyrics": "plain 14672850",
+   "syncedLyrics": "[00:01.00] synced 14672850"
+  },
+  {
+   "id": 37214414,
+   "name": "ゲキテキ！ムテキ！恋したい！",
+   "artistName": "レオ",
+   "albumName": "THE IDOLM@STER LIVE THE@TER FORWARD 01 Sunshine Rhythm",
+   "duration": 283,
+   "instrumental": false,
+   "plainLyrics": "plain 37214414",
+   "syncedLyrics": null
+  },
+  {
+   "id": 39732732,
+   "name": "ゲキテキ！ムテキ！恋したい！",
+   "artistName": "レオ",
+   "albumName": "THE IDOLM@STER LIVE THE@TER BEST",
+   "duration": 285,
+   "instrumental": false,
+   "plainLyrics": "plain 39732732",
+   "syncedLyrics": null
+  },
+  {
+   "id": 1924936,
+   "name": "Hellfire (レオ=ホワイトファング テーマ)",
+   "artistName": "NAOKI",
+   "albumName": "GUILTY GEAR -STRIVE- ORIGINAL SOUNDTRACK Necessary Discrepancy",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 1924936",
+   "syncedLyrics": "[00:01.00] synced 1924936"
+  },
+  {
+   "id": 36948180,
+   "name": "You Make Me Feel Like Dancing",
+   "artistName": "レオ・セイヤー",
+   "albumName": "Endless Flight",
+   "duration": 221,
+   "instrumental": false,
+   "plainLyrics": "plain 36948180",
+   "syncedLyrics": null
+  },
+  {
+   "id": 36511267,
+   "name": "ずっと、ふたりで",
+   "artistName": "家入　レオ",
+   "albumName": "10th Anniversary Best",
+   "duration": 279,
+   "instrumental": false,
+   "plainLyrics": "plain 36511267",
+   "syncedLyrics": "[00:01.00] synced 36511267"
+  },
+  {
+   "id": 34993901,
+   "name": "little blue",
+   "artistName": "家入　レオ",
+   "albumName": "20",
+   "duration": 254,
+   "instrumental": false,
+   "plainLyrics": "plain 34993901",
+   "syncedLyrics": "[00:01.00] synced 34993901"
+  },
+  {
+   "id": 35270886,
+   "name": "サブリナ",
+   "artistName": "家入　レオ",
+   "albumName": "LEO",
+   "duration": 217,
+   "instrumental": false,
+   "plainLyrics": "plain 35270886",
+   "syncedLyrics": null
+  },
+  {
+   "id": 35320706,
+   "name": "Message",
+   "artistName": "家入　レオ",
+   "albumName": "5th Anniversary Best",
+   "duration": 211,
+   "instrumental": false,
+   "plainLyrics": "plain 35320706",
+   "syncedLyrics": "[00:01.00] synced 35320706"
+  },
+  {
+   "id": 35318322,
+   "name": "Still",
+   "artistName": "家入　レオ",
+   "albumName": "20",
+   "duration": 278,
+   "instrumental": false,
+   "plainLyrics": "plain 35318322",
+   "syncedLyrics": "[00:01.00] synced 35318322"
+  },
+  {
+   "id": 34048429,
+   "name": "空と青",
+   "artistName": "家入　レオ",
+   "albumName": "10th Anniversary Best",
+   "duration": 260,
+   "instrumental": false,
+   "plainLyrics": "plain 34048429",
+   "syncedLyrics": "[00:01.00] synced 34048429"
+  },
+  {
+   "id": 34076192,
+   "name": "Overflow",
+   "artistName": "家入　レオ",
+   "albumName": "DUO",
+   "duration": 204,
+   "instrumental": false,
+   "plainLyrics": "plain 34076192",
+   "syncedLyrics": "[00:01.00] synced 34076192"
+  },
+  {
+   "id": 34078545,
+   "name": "Bouquet",
+   "artistName": "家入　レオ",
+   "albumName": "DUO",
+   "duration": 295,
+   "instrumental": false,
+   "plainLyrics": "plain 34078545",
+   "syncedLyrics": "[00:01.00] synced 34078545"
+  }
+ ],
+ "/api/search?track_name=Neko&artist_name=DISH%2F%2F": [
+  {
+   "id": 8810142,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 277,
+   "instrumental": false,
+   "plainLyrics": "plain 8810142",
+   "syncedLyrics": "[00:01.00] synced 8810142"
+  },
+  {
+   "id": 8759147,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachi Ga Yarimashita",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 8759147",
+   "syncedLyrics": "[00:01.00] synced 8759147"
+  },
+  {
+   "id": 17822481,
+   "name": "Neko",
+   "artistName": "DISH",
+   "albumName": "Bokutachiga Yarimashita - EP",
+   "duration": 276.108481,
+   "instrumental": false,
+   "plainLyrics": "plain 17822481",
+   "syncedLyrics": "[00:01.00] synced 17822481"
+  },
+  {
+   "id": 16283061,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachi Ga Yarimashita",
+   "duration": 276.108481,
+   "instrumental": false,
+   "plainLyrics": "plain 16283061",
+   "syncedLyrics": "[00:01.00] synced 16283061"
+  },
+  {
+   "id": 23256276,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita (Special Edition)",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 23256276",
+   "syncedLyrics": "[00:01.00] synced 23256276"
+  },
+  {
+   "id": 35926395,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 200,
+   "instrumental": false,
+   "plainLyrics": "plain 35926395",
+   "syncedLyrics": "[00:01.00] synced 35926395"
+  },
+  {
+   "id": 36369019,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 250,
+   "instrumental": false,
+   "plainLyrics": "plain 36369019",
+   "syncedLyrics": "[00:01.00] synced 36369019"
+  },
+  {
+   "id": 36369001,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 170,
+   "instrumental": false,
+   "plainLyrics": "plain 36369001",
+   "syncedLyrics": "[00:01.00] synced 36369001"
+  },
+  {
+   "id": 36597138,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 272,
+   "instrumental": false,
+   "plainLyrics": "plain 36597138",
+   "syncedLyrics": "[00:01.00] synced 36597138"
+  },
+  {
+   "id": 36368990,
+   "name": "Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 80,
+   "instrumental": false,
+   "plainLyrics": "plain 36368990",
+   "syncedLyrics": "[00:01.00] synced 36368990"
+  },
+  {
+   "id": 11835207,
+   "name": "猫 - Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 277,
+   "instrumental": false,
+   "plainLyrics": "plain 11835207",
+   "syncedLyrics": "[00:01.00] synced 11835207"
+  },
+  {
+   "id": 36344603,
+   "name": "猫 - Neko",
+   "artistName": "DISH//",
+   "albumName": "Bokutachiga Yarimashita (Special Edition)",
+   "duration": 277,
+   "instrumental": false,
+   "plainLyrics": "plain 36344603",
+   "syncedLyrics": "[00:01.00] synced 36344603"
+  },
+  {
+   "id": 34322814,
+   "name": "猫 - Neko",
+   "artistName": "DISH//",
+   "albumName": "猫 - Neko",
+   "duration": 277,
+   "instrumental": false,
+   "plainLyrics": "plain 34322814",
+   "syncedLyrics": "[00:01.00] synced 34322814"
+  },
+  {
+   "id": 40708991,
+   "name": "貓 - Neko",
+   "artistName": "DISH",
+   "albumName": "Bokutachiga Yarimashita",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 40708991",
+   "syncedLyrics": "[00:01.00] synced 40708991"
+  },
+  {
+   "id": 8759146,
+   "name": "Neko (in 2022)",
+   "artistName": "DISH//",
+   "albumName": "猫 (in 2022)",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 8759146",
+   "syncedLyrics": "[00:01.00] synced 8759146"
+  },
+  {
+   "id": 31161583,
+   "name": "Neko - in 2022",
+   "artistName": "DISH//",
+   "albumName": "sai",
+   "duration": 276,
+   "instrumental": false,
+   "plainLyrics": "plain 31161583",
+   "syncedLyrics": "[00:01.00] synced 31161583"
+  },
+  {
+   "id": 11724119,
+   "name": "Neko - in 2022",
+   "artistName": "DISH//",
+   "albumName": "Neko - in 2022",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 11724119",
+   "syncedLyrics": "[00:01.00] synced 11724119"
+  },
+  {
+   "id": 36620647,
+   "name": "Neko - in 2022",
+   "artistName": "DISH//",
+   "albumName": "sai",
+   "duration": 273,
+   "instrumental": false,
+   "plainLyrics": "plain 36620647",
+   "syncedLyrics": "[00:01.00] synced 36620647"
+  },
+  {
+   "id": 7935766,
+   "name": "Neko -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "X",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 7935766",
+   "syncedLyrics": "[00:01.00] synced 7935766"
+  },
+  {
+   "id": 5189585,
+   "name": "Neko -The First Take Version",
+   "artistName": "DISH//",
+   "albumName": "Neko",
+   "duration": 274,
+   "instrumental": false,
+   "plainLyrics": "plain 5189585",
+   "syncedLyrics": "[00:01.00] synced 5189585"
+  }
+ ],
+ "/api/search?track_name=Bling-Bang-Bang-Born&artist_name=Creepy+Nuts": [
+  {
+   "id": 7800238,
+   "name": "Bling Bang Bang Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Openings",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 7800238",
+   "syncedLyrics": "[00:01.00] synced 7800238"
+  },
+  {
+   "id": 8248862,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "null",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 8248862",
+   "syncedLyrics": "[00:01.00] synced 8248862"
+  },
+  {
+   "id": 7231508,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Creepy Nuts Songs",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 7231508",
+   "syncedLyrics": "[00:01.00] synced 7231508"
+  },
+  {
+   "id": 7874780,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "二度寝 / Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 7874780",
+   "syncedLyrics": "[00:01.00] synced 7874780"
+  },
+  {
+   "id": 5280695,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born - Single",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5280695",
+   "syncedLyrics": "[00:01.00] synced 5280695"
+  },
+  {
+   "id": 5391747,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5391747",
+   "syncedLyrics": "[00:01.00] synced 5391747"
+  },
+  {
+   "id": 5632690,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5632690",
+   "syncedLyrics": "[00:01.00] synced 5632690"
+  },
+  {
+   "id": 5640899,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "null",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5640899",
+   "syncedLyrics": "[00:01.00] synced 5640899"
+  },
+  {
+   "id": 6808044,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born (single)",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 6808044",
+   "syncedLyrics": "[00:01.00] synced 6808044"
+  },
+  {
+   "id": 6055600,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Creepy Nuts",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 6055600",
+   "syncedLyrics": "[00:01.00] synced 6055600"
+  },
+  {
+   "id": 6641163,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "GOD LYRICS",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 6641163",
+   "syncedLyrics": "[00:01.00] synced 6641163"
+  },
+  {
+   "id": 8986255,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 8986255",
+   "syncedLyrics": "[00:01.00] synced 8986255"
+  },
+  {
+   "id": 9058979,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Creepy Nuts Videos",
+   "duration": 172.213,
+   "instrumental": false,
+   "plainLyrics": "plain 9058979",
+   "syncedLyrics": "[00:01.00] synced 9058979"
+  },
+  {
+   "id": 8795213,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "二度寝 / Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 8795213",
+   "syncedLyrics": "[00:01.00] synced 8795213"
+  },
+  {
+   "id": 9135117,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "二度寝 / Bling-Bang-Bang-Born",
+   "duration": 170.2065,
+   "instrumental": false,
+   "plainLyrics": "plain 9135117",
+   "syncedLyrics": "[00:01.00] synced 9135117"
+  },
+  {
+   "id": 9026476,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Creepy Nuts",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 9026476",
+   "syncedLyrics": "[00:01.00] synced 9026476"
+  },
+  {
+   "id": 8996539,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 8996539",
+   "syncedLyrics": "[00:01.00] synced 8996539"
+  },
+  {
+   "id": 9332528,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Nidone - Bling‐Bang‐Bang‐Born",
+   "duration": 170,
+   "instrumental": false,
+   "plainLyrics": "plain 9332528",
+   "syncedLyrics": "[00:01.00] synced 9332528"
+  },
+  {
+   "id": 30774557,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "二度寝/Bling-Bang-Bang-Born [期間生産限定盤/アニメ盤]",
+   "duration": 170,
+   "instrumental": false,
+   "plainLyrics": "plain 30774557",
+   "syncedLyrics": "[00:01.00] synced 30774557"
+  },
+  {
+   "id": 29412768,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "LEGION",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 29412768",
+   "syncedLyrics": "[00:01.00] synced 29412768"
+  }
+ ],
+ "/api/search?q=Bling-Bang-Bang-Born+Creepy+Nuts": [
+  {
+   "id": 34334218,
+   "name": "【English 】Creepy Nuts - Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "【English 】Creepy Nuts - Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 34334218",
+   "syncedLyrics": "[00:01.00] synced 34334218"
+  },
+  {
+   "id": 5391747,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5391747",
+   "syncedLyrics": "[00:01.00] synced 5391747"
+  },
+  {
+   "id": 5632690,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5632690",
+   "syncedLyrics": "[00:01.00] synced 5632690"
+  },
+  {
+   "id": 17342609,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 17342609",
+   "syncedLyrics": "[00:01.00] synced 17342609"
+  },
+  {
+   "id": 15994196,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 170.256,
+   "instrumental": false,
+   "plainLyrics": "plain 15994196",
+   "syncedLyrics": "[00:01.00] synced 15994196"
+  },
+  {
+   "id": 23833577,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 23833577",
+   "syncedLyrics": "[00:01.00] synced 23833577"
+  },
+  {
+   "id": 24545426,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 172.303673,
+   "instrumental": false,
+   "plainLyrics": "plain 24545426",
+   "syncedLyrics": "[00:01.00] synced 24545426"
+  },
+  {
+   "id": 12345354,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 12345354",
+   "syncedLyrics": "[00:01.00] synced 12345354"
+  },
+  {
+   "id": 33352151,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 90,
+   "instrumental": false,
+   "plainLyrics": "plain 33352151",
+   "syncedLyrics": "[00:01.00] synced 33352151"
+  },
+  {
+   "id": 36570044,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 36570044",
+   "syncedLyrics": "[00:01.00] synced 36570044"
+  },
+  {
+   "id": 36755228,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 282,
+   "instrumental": false,
+   "plainLyrics": "plain 36755228",
+   "syncedLyrics": "[00:01.00] synced 36755228"
+  },
+  {
+   "id": 36392369,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 175,
+   "instrumental": false,
+   "plainLyrics": "plain 36392369",
+   "syncedLyrics": "[00:01.00] synced 36392369"
+  },
+  {
+   "id": 35089491,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 196,
+   "instrumental": false,
+   "plainLyrics": "plain 35089491",
+   "syncedLyrics": "[00:01.00] synced 35089491"
+  },
+  {
+   "id": 34905780,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 209,
+   "instrumental": false,
+   "plainLyrics": "plain 34905780",
+   "syncedLyrics": "[00:01.00] synced 34905780"
+  },
+  {
+   "id": 34774666,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 148,
+   "instrumental": false,
+   "plainLyrics": "plain 34774666",
+   "syncedLyrics": "[00:01.00] synced 34774666"
+  },
+  {
+   "id": 34285320,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 213,
+   "instrumental": false,
+   "plainLyrics": "plain 34285320",
+   "syncedLyrics": "[00:01.00] synced 34285320"
+  },
+  {
+   "id": 33908335,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 240,
+   "instrumental": false,
+   "plainLyrics": "plain 33908335",
+   "syncedLyrics": "[00:01.00] synced 33908335"
+  },
+  {
+   "id": 34119810,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 221,
+   "instrumental": false,
+   "plainLyrics": "plain 34119810",
+   "syncedLyrics": "[00:01.00] synced 34119810"
+  },
+  {
+   "id": 35386899,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 156,
+   "instrumental": false,
+   "plainLyrics": "plain 35386899",
+   "syncedLyrics": "[00:01.00] synced 35386899"
+  },
+  {
+   "id": 35750359,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 29,
+   "instrumental": false,
+   "plainLyrics": "plain 35750359",
+   "syncedLyrics": "[00:01.00] synced 35750359"
+  }
+ ],
+ "/api/search?q=Bling-Bang-Bang-Born": [
+  {
+   "id": 8057298,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Trickle",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 167,
+   "instrumental": false,
+   "plainLyrics": "plain 8057298",
+   "syncedLyrics": "[00:01.00] synced 8057298"
+  },
+  {
+   "id": 5391747,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5391747",
+   "syncedLyrics": "[00:01.00] synced 5391747"
+  },
+  {
+   "id": 5632690,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 5632690",
+   "syncedLyrics": "[00:01.00] synced 5632690"
+  },
+  {
+   "id": 6034264,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Will Stetson",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 6034264",
+   "syncedLyrics": "[00:01.00] synced 6034264"
+  },
+  {
+   "id": 32744679,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "kyOresu",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 32744679",
+   "syncedLyrics": "[00:01.00] synced 32744679"
+  },
+  {
+   "id": 17342609,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 172,
+   "instrumental": false,
+   "plainLyrics": "plain 17342609",
+   "syncedLyrics": "[00:01.00] synced 17342609"
+  },
+  {
+   "id": 20652806,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "ROYALE5",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 167,
+   "instrumental": false,
+   "plainLyrics": "plain 20652806",
+   "syncedLyrics": null
+  },
+  {
+   "id": 15994196,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 170.256,
+   "instrumental": false,
+   "plainLyrics": "plain 15994196",
+   "syncedLyrics": "[00:01.00] synced 15994196"
+  },
+  {
+   "id": 23833577,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling‐Bang‐Bang‐Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 23833577",
+   "syncedLyrics": "[00:01.00] synced 23833577"
+  },
+  {
+   "id": 24545426,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 172.303673,
+   "instrumental": false,
+   "plainLyrics": "plain 24545426",
+   "syncedLyrics": "[00:01.00] synced 24545426"
+  },
+  {
+   "id": 12345354,
+   "name": "Bling‐Bang‐Bang‐Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 168,
+   "instrumental": false,
+   "plainLyrics": "plain 12345354",
+   "syncedLyrics": "[00:01.00] synced 12345354"
+  },
+  {
+   "id": 33352151,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 90,
+   "instrumental": false,
+   "plainLyrics": "plain 33352151",
+   "syncedLyrics": "[00:01.00] synced 33352151"
+  },
+  {
+   "id": 36570044,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 270,
+   "instrumental": false,
+   "plainLyrics": "plain 36570044",
+   "syncedLyrics": "[00:01.00] synced 36570044"
+  },
+  {
+   "id": 36755228,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 282,
+   "instrumental": false,
+   "plainLyrics": "plain 36755228",
+   "syncedLyrics": "[00:01.00] synced 36755228"
+  },
+  {
+   "id": 36392369,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 175,
+   "instrumental": false,
+   "plainLyrics": "plain 36392369",
+   "syncedLyrics": "[00:01.00] synced 36392369"
+  },
+  {
+   "id": 35089491,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 196,
+   "instrumental": false,
+   "plainLyrics": "plain 35089491",
+   "syncedLyrics": "[00:01.00] synced 35089491"
+  },
+  {
+   "id": 34905780,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 209,
+   "instrumental": false,
+   "plainLyrics": "plain 34905780",
+   "syncedLyrics": "[00:01.00] synced 34905780"
+  },
+  {
+   "id": 34542797,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts - Topic",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 170,
+   "instrumental": false,
+   "plainLyrics": "plain 34542797",
+   "syncedLyrics": "[00:01.00] synced 34542797"
+  },
+  {
+   "id": 34774666,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 148,
+   "instrumental": false,
+   "plainLyrics": "plain 34774666",
+   "syncedLyrics": "[00:01.00] synced 34774666"
+  },
+  {
+   "id": 34285320,
+   "name": "Bling-Bang-Bang-Born",
+   "artistName": "Creepy Nuts",
+   "albumName": "Bling-Bang-Bang-Born",
+   "duration": 213,
+   "instrumental": false,
+   "plainLyrics": "plain 34285320",
+   "syncedLyrics": "[00:01.00] synced 34285320"
+  }
  ]
 }

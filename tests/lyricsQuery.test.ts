@@ -87,11 +87,11 @@ describe('rankLyricsResults', () => {
 });
 
 describe('findLyrics (recorded LRCLIB responses)', () => {
-    it('finds レオ with one exact lookup', async () => {
+    it('finds レオ, looking past the exact lookup for a FIRST TAKE version (LRCLIB has none)', async () => {
         const log: string[] = [];
         const ranked = await findLyrics(replay(log), 'レオ / THE FIRST TAKE', '優里', 270.792);
-        expect(log).toHaveLength(1);
         expect(log[0]).toMatch(/^\/api\/get\?/);
+        expect(log.length).toBeLessThanOrEqual(4);
         expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: 'レオ', artistName: '優里' } });
         expect(Math.abs(ranked[0].track.duration - 270.792)).toBeLessThanOrEqual(2);
     });
@@ -128,7 +128,47 @@ describe('findLyrics (recorded LRCLIB responses)', () => {
     });
 });
 
+describe('version words', () => {
+    it('keeps the words a cleaned search leaves out as hints', () => {
+        expect(buildLyricsQuery('レオ / THE FIRST TAKE', '優里').hints).toEqual(['first', 'take']);
+        expect(buildLyricsQuery('Lemon (Official Music Video)', '米津玄師').hints).toEqual([]);
+        expect(buildLyricsQuery('夜明けと蛍 acoustic ver.', 'n-buna').hints).toEqual(['acoustic']);
+    });
+
+    it('ranks the labelled version first within the same length band', () => {
+        const query = buildLyricsQuery('Neko THE FIRST TAKE', 'DISH//');
+        const results = [track(1, 'Neko', 'DISH//', 274), track(2, 'Neko -The First Take Version', 'DISH//', 274), track(3, 'Neko', 'DISH//', 273, true, { albumName: '猫 / THE FIRST TAKE' })];
+        expect(rankLyricsResults(results, query, 273).map((r) => r.track.id).slice(0, 2).sort()).toEqual([2, 3]);
+        // Length still decides first: a labelled version of another length ranks below the right length.
+        const far = rankLyricsResults([track(1, 'Neko', 'DISH//', 273), track(2, 'Neko -The First Take Version', 'DISH//', 330)], query, 273);
+        expect(far[0].track.id).toBe(1);
+    });
+
+    it('finds the FIRST TAKE version of Neko on LRCLIB', async () => {
+        const ranked = await findLyrics(replay(), 'Neko THE FIRST TAKE', 'DISH//', 273);
+        expect(ranked[0].bestMatch).toBe(true);
+        expect(ranked[0].track.name).toMatch(/first take/i);
+    });
+
+    it('does not require a version LRCLIB lacks (Bling-Bang-Bang-Born / THE FIRST TAKE)', async () => {
+        const ranked = await findLyrics(replay(), 'Bling-Bang-Bang-Born / THE FIRST TAKE', 'Creepy Nuts', 172);
+        expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: 'Bling-Bang-Bang-Born', artistName: 'Creepy Nuts' } });
+    });
+});
+
 describe('searchTypedLyrics', () => {
+    it('finds レオ when extra words make LRCLIB return nothing ("レオ 優里 first take")', async () => {
+        const log: string[] = [];
+        const ranked = await searchTypedLyrics(replay(log), 'レオ 優里 first take', 270.792, buildLyricsQuery('レオ / THE FIRST TAKE', '優里'));
+        expect(log[0]).toBe('/api/search?q=%E3%83%AC%E3%82%AA+%E5%84%AA%E9%87%8C+first+take');
+        expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: 'レオ', artistName: '優里', duration: 271 } });
+    });
+
+    it('searches the full stored title as shown in the box', async () => {
+        const ranked = await searchTypedLyrics(replay(), 'レオ / THE FIRST TAKE 優里', 270.792, buildLyricsQuery('レオ / THE FIRST TAKE', '優里'));
+        expect(ranked[0]).toMatchObject({ bestMatch: true, track: { name: 'レオ', duration: 271 } });
+    });
+
     it('runs the typed text and ranks against the song being searched for', async () => {
         const log: string[] = [];
         const results: Record<string, LrcLibTrack[]> = {
