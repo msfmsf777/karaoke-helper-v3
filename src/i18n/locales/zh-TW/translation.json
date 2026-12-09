@@ -267,7 +267,7 @@
       "volumeRatioLabel": "BGM 相對音量比例",
       "volumeRatioHint": "依據目前伴奏主音量與響度正規化（若開啟）等比例縮放。",
       "manageLibraryLink": "管理串場 BGM 清單與曲庫 →",
-      "transitionsTitle": "過場淡出入與靜音緩衝",
+      "transitionsTitle": "過場淡入淡出與靜音緩衝",
       "songBgmBufferLabel": "演唱 ↔ BGM 靜音緩衝時間",
       "songBgmBufferHint": "歌曲結束後等待此時長再播放 BGM，以及切入下一首歌曲時在 BGM 淡出後先靜音等待此時長。",
       "songBgmAutoOnlyHint": "僅於自動串場模式下啟用與生效。",
@@ -310,7 +310,7 @@
         "packages": "元件安裝失敗，請重試。",
         "disk-space": "磁碟空間不足。",
         "permissions": "KHelper 無法寫入分離引擎資料夾。",
-        "unknown": "設定失敗，請重試。"
+        "unknown": "安裝設定失敗，請重試。"
       },
       "prompt": {
         "title": "要下載對齊模型嗎？",
@@ -956,8 +956,8 @@
       "removeFromSetlist": "從清單移除",
       "returnToCurrentLine": "回到目前歌詞",
       "contextMenu": {
-        "editClickedLine": "編輯此行歌詞與注音",
-        "editLyrics": "編輯歌詞與注音",
+        "editClickedLine": "編輯此行歌詞與讀音",
+        "editLyrics": "編輯歌詞與讀音",
         "showVocalRange": "顯示歌曲音域與推薦調性",
         "copyLyricsObsLink": "複製歌詞 OBS 連結",
         "copySetlistObsLink": "複製歌單 OBS 連結",
@@ -985,7 +985,7 @@
       "tapMode": "敲擊模式",
       "tap": "敲擊",
       "saveLrc": "儲存 LRC",
-      "saveLyrics": "儲存歌詞與注音",
+      "saveLyrics": "儲存歌詞與讀音",
       "editLineText": "編輯此行歌詞",
       "emptyLinePlaceholder": "（空白行 — 雙擊輸入歌詞）",
       "messages": {
@@ -996,13 +996,13 @@
         "timesReset": "已重置時間",
         "emptyLinesCleared": "已清除空白行",
         "savedLrc": "已儲存 LRC (同步 TXT)",
-        "savedLyricsAndPronunciation": "已儲存歌詞與注音設定",
+        "savedLyricsAndPronunciation": "已儲存歌詞與讀音設定",
         "importedLrc": "已匯入 LRC",
         "importedPlain": "已匯入純文字",
         "smartAlignDone": "智慧對齊完成"
       },
       "pronunciation": {
-        "hint": "雙擊歌詞或點 ✏️ 改字｜點上方注音或下方羅馬字即可編輯（Tab 切換下一個）",
+        "hint": "雙擊歌詞或點 ✏️ 改字｜點上方讀音或下方羅馬字即可編輯（Tab 切換下一個）",
         "addRomaji": "+ 羅馬字",
         "resetLine": "重設此行讀音為自動產生",
         "toggle": "顯示或隱藏讀音"
@@ -1355,8 +1355,10 @@
     "gpuTitle": "NVIDIA GPU 硬體加速",
     "recommended": "強烈推薦",
     "notSupportedBadge": "硬體不支援",
+    "gpuSpeedEstimate": "~15–30s / 首",
     "gpuDesc": "利用 NVIDIA 顯示卡張量核心極速分離，處理時間縮減至幾十秒。需要下載約 2.7 GB PyTorch CUDA 依賴。",
     "cpuTitle": "標準 CPU 處理模式",
+    "cpuSpeedEstimate": "~5–10m / 首",
     "cpuDesc": "相容於所有電腦。由處理器運算，下載體積較小（約 600 MB），但高品質模式處理時間顯著較長。",
     "installingTitle": "正在安裝分離引擎...",
     "errorOccurred": "安裝發生錯誤",
@@ -1435,7 +1437,7 @@
     "sidebar": {
       "searchPlaceholder": "搜尋 BGM 清單或曲目...",
       "openSettings": "前往串場 BGM 設定",
-      "customLists": "手動清單",
+      "customLists": "自訂清單",
       "noCustomLists": "尚無自訂 BGM 清單，點選 + 或於空白處右鍵即可建立。",
       "noSearchMatches": "找不到符合的 BGM 清單",
       "matchedSongsHint": "包含 {{count}} 首符合曲目"

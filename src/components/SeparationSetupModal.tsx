@@ -374,8 +374,8 @@ export const SeparationSetupModal: React.FC = () => {
                         )
                       )}
                     </div>
-                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#4ade80' }}>
-                      ⚡ ~15–30s / 首
+                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#4ade80', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                      ⚡ {t('separationSetup.gpuSpeedEstimate', '~15–30s / 首')}
                     </span>
                   </div>
                   <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#a1a1aa', lineHeight: 1.4 }}>
@@ -429,8 +429,8 @@ export const SeparationSetupModal: React.FC = () => {
                         </span>
                       )}
                     </div>
-                    <span style={{ fontSize: '12px', color: '#94a3b8' }}>
-                      🐢 ~5–10m / 首
+                    <span style={{ fontSize: '12px', color: '#94a3b8', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                      🐢 {t('separationSetup.cpuSpeedEstimate', '~5–10m / 首')}
                     </span>
                   </div>
                   <p style={{ margin: '6px 0 0', fontSize: '12px', color: '#a1a1aa', lineHeight: 1.4 }}>

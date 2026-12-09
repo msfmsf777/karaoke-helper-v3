@@ -259,7 +259,7 @@
       "resumeNextTrack": "Putar trek berikutnya",
       "resumeRestartTrack": "Ulang dari awal trek",
       "outputRouteLabel": "Rute Output Audio",
-      "routeBoth": "Ikuti Output Vokal",
+      "routeBoth": "Ikuti Output Nyanyi",
       "routeStream": "Output Stream Saja",
       "routeHeadphone": "Headphone Saja",
       "routeCustom": "Perangkat Lain",
@@ -721,7 +721,7 @@
       "aligning": "Lirik Pintar: penyelarasan waktu AI sedang berjalan",
       "mismatch": "Lirik Pintar: lirik mungkin tidak cocok dengan vokal",
       "toCheck": "Lirik Pintar: {{n}} baris perlu diperiksa di Editor Lirik",
-      "aligningShort": "Waktu AI…",
+      "aligningShort": "Sinkron AI…",
       "mismatchShort": "! Mungkin tak cocok",
       "toCheckShort": "≈ {{n}} perlu dicek"
     }
@@ -941,7 +941,7 @@
       "confirmReset": "Konfirmasi Reset?",
       "notPlaying": "Tidak ada yang dimainkan",
       "copyLyricsObs": "Salin Tautan OBS Lirik",
-      "copySetlistObs": "Salin Tautan Daftar Set OBS",
+      "copySetlistObs": "Salin Tautan OBS Setlist",
       "copiedLyricsObs": "Tautan OBS lirik disalin: {{name}}",
       "copiedSetlistObs": "Tautan OBS setlist disalin: {{name}}",
       "obsTemplateSettings": "Pengaturan Templat OBS",
@@ -953,7 +953,17 @@
       "requeueTitle": "Tambahkan lagu ini kembali ke bagian bawah Berikutnya",
       "queueEmpty": "Tambahkan lagu ke antrian terlebih dahulu",
       "nextSongBadge": "Berikutnya •",
-      "removeFromSetlist": "Hapus dari daftar"
+      "removeFromSetlist": "Hapus dari daftar",
+      "returnToCurrentLine": "Kembali ke Baris Saat Ini",
+      "contextMenu": {
+        "editClickedLine": "Edit Baris & Pelafalan Ini",
+        "editLyrics": "Edit Lirik & Pelafalan",
+        "showVocalRange": "Tampilkan Rentang Vokal & Saran Nada",
+        "copyLyricsObsLink": "Salin Tautan OBS Lirik",
+        "copySetlistObsLink": "Salin Tautan OBS Setlist",
+        "appAppearance": "Tampilan Lirik di Aplikasi...",
+        "obsTemplateSettings": "Pengaturan Templat OBS..."
+      }
     },
     "editor": {
       "title": "Editor Lirik",
@@ -975,6 +985,9 @@
       "tapMode": "Mode ketuk",
       "tap": "Ketuk",
       "saveLrc": "Simpan LRC",
+      "saveLyrics": "Simpan Lirik & Pelafalan",
+      "editLineText": "Edit teks baris lirik",
+      "emptyLinePlaceholder": "(Baris kosong — klik ganda untuk mengetik lirik)",
       "messages": {
         "loadedLrc": "Dimuat LRC",
         "loadedPlain": "Memuat teks biasa",
@@ -983,6 +996,7 @@
         "timesReset": "Waktu disetel ulang",
         "emptyLinesCleared": "Garis kosong dihapus",
         "savedLrc": "LRC tersimpan (TXT tersinkron)",
+        "savedLyricsAndPronunciation": "Lirik dan pengaturan pelafalan tersimpan",
         "importedLrc": "LRC diimpor",
         "importedPlain": "Teks polos diimpor",
         "smartAlignDone": "Penyelarasan pintar selesai"
@@ -1027,16 +1041,19 @@
         "savedOutOfOrder": "Tersimpan. Beberapa waktu baris masih tidak berurutan."
       },
       "pronunciation": {
+        "hint": "Klik ganda teks atau klik ✏️ untuk edit lirik | Klik pelafalan atau romaji untuk ubah (Tab: berikutnya)",
+        "addRomaji": "+ Romaji",
+        "resetLine": "Atur ulang pelafalan baris ke otomatis",
         "toggle": "Tampilkan atau sembunyikan pelafalan"
       },
       "actions": {
         "undo": "Urungkan (Ctrl+Z)",
-        "redo": "Lakukan lagi (Ctrl+Y)"
+        "redo": "Ulangi (Ctrl+Y)"
       },
       "toolbar": {
         "focusedLine": "Baris terpilih",
-        "earlierKey": "50 md lebih awal ([)",
-        "laterKey": "50 md lebih lambat (])",
+        "earlierKey": "50 ms lebih awal ([)",
+        "laterKey": "50 ms lebih lambat (])",
         "loopLine": "Putar berulang baris ini",
         "clickAgainReset": "Klik lagi untuk mengatur ulang semua waktu",
         "resetAll": "Atur ulang semua"
@@ -1337,8 +1354,11 @@
     "detecting": "Menganalisis kemampuan akselerasi perangkat keras...",
     "gpuTitle": "Akselerasi Perangkat Keras NVIDIA GPU",
     "recommended": "Sangat Direkomendasikan",
+    "notSupportedBadge": "Tidak Didukung",
+    "gpuSpeedEstimate": "~15–30 dtk / lagu",
     "gpuDesc": "Manfaatkan Tensor Cores NVIDIA untuk pemisahan ultra-cepat dalam hitungan detik. Memerlukan unduhan dependensi PyTorch CUDA sekitar 1.8 GB.",
     "cpuTitle": "Mode Pemrosesan CPU Standar",
+    "cpuSpeedEstimate": "~5–10 mnt / lagu",
     "cpuDesc": "Kompatibel dengan semua PC. Berjalan pada prosesor dengan ukuran unduhan lebih kecil (~600 MB), tetapi waktu pemrosesan jauh lebih lama.",
     "installingTitle": "Memasang Mesin Pemisahan...",
     "errorOccurred": "Terjadi kesalahan saat instalasi",
