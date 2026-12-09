@@ -110,7 +110,7 @@ const QualityLine: React.FC<{ quality: SeparationQuality; onChange: (q: Separati
     const [before, after = ''] = t('lyrics.editor.smartLyrics.separatesFirst', { quality: '\u0000' }).split('\u0000');
     return (
         <div data-testid="smart-lyrics-separation" style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '12px', color: '#b3b3b3', padding: '0 2px 2px', flexWrap: 'wrap' }}>
-            <img src={SeparateIcon} alt="" style={{ width: '14px', height: '14px', filter: 'invert(1)', opacity: 0.6, flexShrink: 0, marginRight: '2px' }} />
+            <img src={SeparateIcon} alt="" style={{ width: '14px', height: '14px', flexShrink: 0, marginRight: '2px' }} />
             {before.trim() && <span>{before.trim()}</span>}
             <div style={{ position: 'relative' }}>
                 <button

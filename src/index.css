@@ -146,6 +146,10 @@ input.lyric-editor-time-box:focus {
   color: #fff;
   outline: none;
 }
+/* A line Smart Lyrics marked for review (same yellow as its badge); out of order wins. */
+input.lyric-editor-time-box.review {
+  color: #e0a040;
+}
 input.lyric-editor-time-box.out-of-order {
   color: #ff6b6b;
 }

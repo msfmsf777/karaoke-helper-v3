@@ -14,11 +14,13 @@ import ResetIcon from '../../assets/icons/reset_times.svg';
 import SelectAboveIcon from '../../assets/icons/select_above.svg';
 import SelectBelowIcon from '../../assets/icons/select_below.svg';
 import CheckIcon from '../../assets/icons/check.svg';
-import RejectIcon from '../../assets/icons/x.svg';
+import RejectIcon from '../../assets/icons/cancel.svg';
 
 interface LineTimeBoxProps {
     time: number | null;
     orderFlag: OrderFlag;
+    /** The line has a Smart Lyrics mark to review: the time shows in the mark's yellow. */
+    review?: boolean;
     duration: number;
     onCommit: (time: number) => void;
 }
@@ -27,7 +29,7 @@ interface LineTimeBoxProps {
  * A row's time: plain text until hovered, then a box you can click and type into. Digits fill from the right
  * ("1234" → 00:12.34); m:ss.xx and plain seconds also work. Enter or leaving commits, Esc cancels.
  */
-export const LineTimeBox: React.FC<LineTimeBoxProps> = ({ time, orderFlag, duration, onCommit }) => {
+export const LineTimeBox: React.FC<LineTimeBoxProps> = ({ time, orderFlag, review, duration, onCommit }) => {
     const { t } = useTranslation();
     const shown = formatLineTime(time);
     return (
@@ -36,7 +38,7 @@ export const LineTimeBox: React.FC<LineTimeBoxProps> = ({ time, orderFlag, durat
             key={time ?? 'untimed'}
             defaultValue={shown}
             data-no-seek="true"
-            className={`lyric-editor-time-box${orderFlag ? ' out-of-order' : ''}`}
+            className={`lyric-editor-time-box${review ? ' review' : ''}${orderFlag ? ' out-of-order' : ''}`}
             title={orderFlag ? t(`lyrics.editor.timing.${orderFlag}`) : t('lyrics.editor.timing.inputHint')}
             onFocus={(e) => e.currentTarget.select()}
             onBlur={(e) => {
@@ -149,9 +151,9 @@ export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onAccept, 
             }}
         >
             <span title={title} style={{ marginRight: '2px' }}>{label}</span>
-            <IconButton icon={CheckIcon} size={14} boxSize={19} color="#e0a040" data-testid="align-mark-accept"
+            <IconButton icon={CheckIcon} size={14} boxSize={19} color="#4ade80" data-testid="align-mark-accept"
                 title={suggest ? t('lyrics.editor.review.useAi') : t('lyrics.editor.review.accept')} onClick={onAccept} />
-            <IconButton icon={RejectIcon} size={11} boxSize={19} color="#e0a040" data-testid="align-mark-reject"
+            <IconButton icon={RejectIcon} size={13} boxSize={19} color="#ff6b6b" data-testid="align-mark-reject"
                 title={suggest ? t('lyrics.editor.review.keepMine') : t('lyrics.editor.review.retime')} onClick={onReject} />
         </div>
     );

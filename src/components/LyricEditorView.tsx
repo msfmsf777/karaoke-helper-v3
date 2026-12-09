@@ -123,6 +123,8 @@ let waveformShownThisSession = true;
 
 /** The line the next tap (J) will time: its border, text and badge use this yellow. */
 const TAP_TARGET_COLOR = '#f0c36b';
+/** A line Smart Lyrics marked for review: its text and time, like its badge. */
+const REVIEW_COLOR = '#e0a040';
 const NO_IDS: string[] = [];
 
 const LyricEditorView: React.FC<LyricEditorViewProps> = ({
@@ -1617,7 +1619,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                     const isCurrent = idx === currentLineIndex;
                                     const isNextTap = idx === tapIndex && tapMode && !multiSelect;
                                     const isSelected = multiSelect && selectedIds.has(line.id);
-                                    const lyricColor = isNextTap ? TAP_TARGET_COLOR : isCurrent ? '#ffffff' : '#e4e4e7';
+                                    const toReview = Boolean(smartMarks[line.id]);
+                                    const lyricColor = isNextTap ? TAP_TARGET_COLOR : toReview ? REVIEW_COLOR : isCurrent ? '#ffffff' : '#e4e4e7';
 
                                     // Smart Align Visibility Logic
                                     let isDimmed = false;
@@ -1848,6 +1851,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 <LineTimeBox
                                                     time={line.timeSeconds}
                                                     orderFlag={orderFlags[idx]}
+                                                    review={toReview}
                                                     duration={duration}
                                                     onCommit={(time) => updateLineTime(idx, time)}
                                                 />
