@@ -585,7 +585,7 @@ class DownloadJobManager {
             void trackAnalytics({
                 type: 'Feature.DownloadFinished',
                 result: 'success',
-                target: job.analyticsTarget ?? ((job.type === '伴奏' || job.type === 'BGM') ? 'instrumental' : 'original'),
+                target: job.analyticsTarget ?? (job.type === 'BGM' ? 'bgm' : job.type === '伴奏' ? 'instrumental' : 'original'),
                 durationBucket: durationBucketFromMilliseconds(Date.now() - new Date(job.createdAt).getTime()),
             });
 
@@ -602,7 +602,7 @@ class DownloadJobManager {
             void trackAnalytics({
                 type: 'Feature.DownloadFinished',
                 result: 'failure',
-                target: job.analyticsTarget ?? ((job.type === '伴奏' || job.type === 'BGM') ? 'instrumental' : 'original'),
+                target: job.analyticsTarget ?? (job.type === 'BGM' ? 'bgm' : job.type === '伴奏' ? 'instrumental' : 'original'),
                 durationBucket: durationBucketFromMilliseconds(Date.now() - new Date(job.createdAt).getTime()),
                 failureCategory: categorizeAnalyticsFailure(err),
             });

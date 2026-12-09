@@ -346,7 +346,9 @@ class SeparationJobManager {
         audio_status: 'separating',
         last_separation_error: null,
       }));
-      const initialEngineMode = envStatus.mode || 'cpu';
+      const initialEngineMode: 'gpu' | 'cpu' = envStatus.mode || 'cpu';
+      let activeDevice: 'gpu' | 'cpu' = initialEngineMode;
+      let didFallback = false;
       this.updateJob(job.id, {
         status: 'running',
         progress: 0,
@@ -381,6 +383,10 @@ class SeparationJobManager {
           console.log('[Separation] Process spawned, PID:', proc.pid);
         },
         (hardwareStatus) => {
+          activeDevice = hardwareStatus.engineMode;
+          if (hardwareStatus.fallbackNotice) {
+            didFallback = true;
+          }
           this.updateJob(job.id, {
             engineMode: hardwareStatus.engineMode,
             fallbackNotice: hardwareStatus.fallbackNotice,
@@ -413,11 +419,15 @@ class SeparationJobManager {
         type: 'Feature.SeparationFinished',
         result: 'success',
         quality,
+        device: activeDevice,
+        fallback: didFallback,
         durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
       });
     } catch (err) {
       this.activeProcess = null;
       const wasCancelled = this.cancelledJobIds.delete(job.id);
+      const reportedDevice = this.jobs.find((j) => j.id === job.id)?.engineMode ?? 'cpu';
+      const reportedFallback = Boolean(this.jobs.find((j) => j.id === job.id)?.fallbackNotice);
 
       if (wasCancelled) {
         // Cancelled by user — clean up partial files and reset song
@@ -433,6 +443,8 @@ class SeparationJobManager {
           type: 'Feature.SeparationFinished',
           result: 'failure',
           quality,
+          device: reportedDevice,
+          fallback: reportedFallback,
           durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
           failureCategory: 'interrupted',
         });
@@ -450,6 +462,8 @@ class SeparationJobManager {
           type: 'Feature.SeparationFinished',
           result: 'failure',
           quality,
+          device: reportedDevice,
+          fallback: reportedFallback,
           durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
           failureCategory: categorizeAnalyticsFailure(err),
         });

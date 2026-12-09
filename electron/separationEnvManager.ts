@@ -7,6 +7,8 @@ import { app } from 'electron';
 import { getPythonPath } from './pythonRuntime';
 import { classifyNvidiaGpuArchitecture, detectGpuHardware, GpuDetectionResult } from './gpuDetector';
 import { loadSettings, saveSettings } from './userData';
+import { categorizeAnalyticsFailure, durationBucketFromMilliseconds } from '../shared/analytics';
+import { trackAnalytics } from './analytics';
 import type {
   CudaIndexVariant,
   SeparationEngineMode,
@@ -775,6 +777,7 @@ sys.exit(0)
     this.isInstalling = true;
     this.lastError = null;
     this.verifiedReady = false;
+    const startedAt = Date.now();
 
     const envDir = this.getSeparationEnvDir();
     const requiredDiskBytes = mode === 'gpu' ? 3.5 * 1024 * 1024 * 1024 : 1.5 * 1024 * 1024 * 1024;
@@ -797,6 +800,13 @@ sys.exit(0)
         message: errMsg,
         error: errMsg,
       });
+      void trackAnalytics({
+        type: 'Feature.SeparationSetupFinished',
+        result: 'failure',
+        mode,
+        durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+        failureCategory: 'disk_space',
+      });
       throw new Error(errMsg);
     }
 
@@ -811,6 +821,13 @@ sys.exit(0)
         percent: 5,
         message: errMsg,
         error: errMsg,
+      });
+      void trackAnalytics({
+        type: 'Feature.SeparationSetupFinished',
+        result: 'failure',
+        mode,
+        durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+        failureCategory: categorizeAnalyticsFailure(err),
       });
       throw err;
     }
@@ -946,6 +963,12 @@ sys.exit(0)
         percent: 100,
         message: mode === 'gpu' ? 'GPU 加速分離引擎已安裝就緒！' : 'CPU 分離引擎已安裝就緒！',
       });
+      void trackAnalytics({
+        type: 'Feature.SeparationSetupFinished',
+        result: 'success',
+        mode,
+        durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+      });
     } catch (err: unknown) {
       this.isInstalling = false;
       this.lastError = (err as Error).message || '安裝依賴套件失敗';
@@ -954,6 +977,13 @@ sys.exit(0)
         percent: this.currentProgress?.percent || 0,
         message: '安裝依賴套件失敗',
         error: this.lastError,
+      });
+      void trackAnalytics({
+        type: 'Feature.SeparationSetupFinished',
+        result: 'failure',
+        mode,
+        durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+        failureCategory: categorizeAnalyticsFailure(err),
       });
       throw err;
     } finally {

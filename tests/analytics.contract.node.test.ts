@@ -60,13 +60,64 @@ describe('analytics consent settings', () => {
 
 describe('analytics event allowlist', () => {
   it('accepts only defined categorical product events', () => {
+    assert.equal(isAnalyticsEvent({ type: 'App.Launched' }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'App.Launched',
+      separationEngine: 'gpu',
+      smartLyricsEngine: 'cpu',
+      bgmMode: 'auto',
+      loudnessEnabled: true,
+      vocalRangeConfigured: true,
+      vocalRangeAutoShow: false,
+      customStorageUsed: true,
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.SeparationSetupFinished',
+      result: 'success',
+      mode: 'gpu',
+      durationBucket: '1m_to_5m',
+    }), true);
     assert.equal(isAnalyticsEvent({
       type: 'Feature.SeparationFinished',
       result: 'failure',
       quality: 'normal',
+      device: 'cpu',
+      fallback: true,
       durationBucket: '10s_to_1m',
       failureCategory: 'model_download',
     }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.DownloadFinished',
+      result: 'success',
+      target: 'bgm',
+      durationBucket: '10s_to_1m',
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.SmartLyricsSetupFinished',
+      result: 'failure',
+      variant: 'gpu',
+      durationBucket: '10s_to_1m',
+      failureCategory: 'disk_space',
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.SmartLyricsFinished',
+      result: 'success',
+      mode: 'retime',
+      device: 'gpu',
+      outcome: 'review',
+      durationBucket: '10s_to_1m',
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.BgmPlaybackStarted',
+      mode: 'auto',
+    }), true);
+    assert.equal(isAnalyticsEvent({ type: 'Feature.SongTrimSaved' }), true);
+    for (const action of ['hud_opened', 'recommendation_applied', 'profile_saved', 'auto_show_on', 'auto_show_off'] as const) {
+      assert.equal(isAnalyticsEvent({ type: 'Feature.VocalRangeActionUsed', action }), true);
+    }
+    for (const action of ['pronunciation_edit', 'waveform_used', 'multi_select'] as const) {
+      assert.equal(isAnalyticsEvent({ type: 'Feature.LyricsActionUsed', action }), true);
+    }
     assert.equal(isAnalyticsEvent({
       type: 'Feature.ObsLinkCopied',
       kind: 'setlist',
@@ -76,6 +127,32 @@ describe('analytics event allowlist', () => {
   });
 
   it('rejects content-bearing or arbitrary event properties', () => {
+    assert.equal(isAnalyticsEvent({
+      type: 'App.Launched',
+      customSongsPath: 'D:\\Karaoke\\Songs',
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'App.Launched',
+      lowestMidi: 48,
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.VocalRangeActionUsed',
+      action: 'profile_saved',
+      lowestMidi: 48,
+      highestMidi: 72,
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.SongTrimSaved',
+      trimStart: 12.5,
+      trimEnd: 180.0,
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.SmartLyricsFinished',
+      result: 'success',
+      mode: 'auto',
+      durationBucket: '10s_to_1m',
+      songTitle: 'private title',
+    }), false);
     assert.equal(isAnalyticsEvent({
       type: 'Feature.OnlineSearchUsed',
       query: 'secret unreleased cover',
@@ -109,6 +186,10 @@ describe('analytics property sanitizers', () => {
   it('reduces failures to fixed categories without returning raw details', () => {
     assert.equal(categorizeAnalyticsFailure(new Error('fetch timed out')), 'network');
     assert.equal(categorizeAnalyticsFailure(new Error('permission denied writing file')), 'permission');
+    assert.equal(categorizeAnalyticsFailure(new Error('ENOSPC: disk-space full')), 'disk_space');
+    assert.equal(categorizeAnalyticsFailure(new Error('使用者已取消')), 'interrupted');
+    assert.equal(categorizeAnalyticsFailure(new Error('verification failed')), 'model_download');
+    assert.equal(categorizeAnalyticsFailure(new Error('packages install failed')), 'runtime_start');
     assert.equal(categorizeAnalyticsFailure(new Error('private song title')), 'unknown');
   });
 });

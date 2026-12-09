@@ -6,11 +6,18 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { app } from 'electron';
 import type { FoundLyrics, LyricsAlignJob, LyricsAlignMode, LyricsAlignOptions, LyricsAlignSidecar, LyricsAlignSummary } from '../shared/lyricsAlignTypes';
+import {
+    categorizeAnalyticsFailure,
+    durationBucketFromMilliseconds,
+    type AnalyticsSmartLyricsOutcome,
+    type FailureCategory,
+} from '../shared/analytics';
 import { applyAuto, hitsFromSidecar, linesFromFound, lyricsHash, marksToSidecar } from '../shared/lyricsAlign';
 import { formatLrc, linesFromRawText, parseLrc, type EditableLyricLine } from '../shared/lyrics';
 import { detectLyricLanguage } from '../shared/lyricsLanguage';
 import { findLyrics } from '../src/library/lyricsQuery';
 import { lrclibGet } from '../src/library/lyricsSearch';
+import { trackAnalytics } from './analytics';
 import { readRawLyrics, readSyncedLyrics, writeRawLyrics, writeSyncedLyrics } from './lyrics';
 import { getAlignCacheDir, getAlignDevice, getAlignScriptDir, getGpuRuntimeDir, lyricsAlignSetup } from './lyricsAlignSetup';
 import { getPythonPath } from './pythonRuntime';
@@ -73,8 +80,34 @@ class LyricsAlignJobs {
     private watched = new Set<string>();
     private child: ChildProcess | null = null;
     private cancelled = new Set<string>();
+    private startedAt = new Map<string, number>();
+    private trackedJobs = new Set<string>();
     private editorSongId: string | null = null;
     private initialized = false;
+
+    private trackTerminal(
+        job: LyricsAlignJob,
+        result: 'success' | 'failure',
+        outcome?: AnalyticsSmartLyricsOutcome,
+        device?: 'gpu' | 'cpu',
+        failureCategory?: FailureCategory,
+    ): void {
+        if (this.trackedJobs.has(job.id)) return;
+        this.trackedJobs.add(job.id);
+        const start = this.startedAt.get(job.id) ?? Date.parse(job.createdAt);
+        this.startedAt.delete(job.id);
+        const elapsed = Number.isFinite(start) ? Date.now() - start : 0;
+        const mode: 'auto' | 'fix' | 'retime' | 'find' = job.find === 'only' ? 'find' : job.mode;
+        void trackAnalytics({
+            type: 'Feature.SmartLyricsFinished',
+            result,
+            mode,
+            durationBucket: durationBucketFromMilliseconds(elapsed),
+            ...(device ? { device } : {}),
+            ...(outcome ? { outcome } : {}),
+            ...(failureCategory ? { failureCategory } : {}),
+        });
+    }
 
     async init(): Promise<void> {
         if (this.initialized) return;
@@ -137,6 +170,7 @@ class LyricsAlignJobs {
         if (job.status === 'running') this.child?.kill();
         if (job.status === 'queued' || job.status === 'finding' || job.status === 'waiting-separation') {
             this.update(jobId, { status: 'cancelled', stage: undefined });
+            this.trackTerminal(job, 'failure', undefined, job.device, 'interrupted');
         }
         // The remaining steps go too: the separation this task started.
         if (job.separationJobId) void cancelSeparationJob(job.separationJobId);
@@ -147,6 +181,8 @@ class LyricsAlignJobs {
         const job = this.jobs.find((j) => j.id === jobId);
         if (!job || ACTIVE.includes(job.status)) return;
         this.cancelled.delete(jobId);
+        this.trackedJobs.delete(jobId);
+        this.startedAt.delete(jobId);
         this.watched.delete(jobId);
         this.update(jobId, {
             status: 'queued', progress: 0, stage: undefined, error: undefined, errorDetail: undefined, outcome: undefined, seen: false,
@@ -209,6 +245,9 @@ class LyricsAlignJobs {
     /** The steps before the timing. True when the task can time the lines now. */
     private async prepare(jobId: string): Promise<boolean> {
         const job = () => this.jobs.find((j) => j.id === jobId) as LyricsAlignJob;
+        if (!this.startedAt.has(jobId)) {
+            this.startedAt.set(jobId, Date.now());
+        }
         try {
             if (job().find && !job().findDone) {
                 this.update(jobId, { status: 'finding', stage: undefined });
@@ -220,8 +259,13 @@ class LyricsAlignJobs {
         } catch (error) {
             const message = error instanceof JobError ? error.message : 'failed';
             const detail = error instanceof JobError ? error.detail : (error as Error)?.stack ?? String(error);
-            if (this.cancelled.has(jobId)) this.update(jobId, { status: 'cancelled', stage: undefined });
-            else this.update(jobId, { status: 'failed', stage: undefined, error: message, errorDetail: detail });
+            if (this.cancelled.has(jobId)) {
+                this.update(jobId, { status: 'cancelled', stage: undefined });
+                this.trackTerminal(job(), 'failure', undefined, job().device, 'interrupted');
+            } else {
+                this.update(jobId, { status: 'failed', stage: undefined, error: message, errorDetail: detail });
+                this.trackTerminal(job(), 'failure', undefined, job().device, categorizeAnalyticsFailure(message));
+            }
             console.warn('[LyricsAlign] Task step failed', { jobId, message, detail });
             return false;
         }
@@ -255,7 +299,9 @@ class LyricsAlignJobs {
             this.update(job.id, { findDone: true, mode, found });
         }
         if (job.find === 'only') {
-            this.update(job.id, { status: 'done', stage: undefined, progress: 1, outcome: this.jobs.find((j) => j.id === job.id)?.found ? 'review' : 'found', seen: false });
+            const outcome = this.jobs.find((j) => j.id === job.id)?.found ? 'review' : 'found';
+            this.update(job.id, { status: 'done', stage: undefined, progress: 1, outcome, seen: false });
+            this.trackTerminal(job, 'success', outcome);
             return true;
         }
         return false;
@@ -323,8 +369,13 @@ class LyricsAlignJobs {
         } catch (error) {
             const message = error instanceof JobError ? error.message : 'failed';
             const detail = error instanceof JobError ? error.detail : (error as Error)?.stack ?? String(error);
-            if (message === 'cancelled' || this.cancelled.has(jobId)) this.update(jobId, { status: 'cancelled', stage: undefined });
-            else this.update(jobId, { status: 'failed', stage: undefined, error: message, errorDetail: detail });
+            if (message === 'cancelled' || this.cancelled.has(jobId)) {
+                this.update(jobId, { status: 'cancelled', stage: undefined });
+                this.trackTerminal(job(), 'failure', undefined, job().device, 'interrupted');
+            } else {
+                this.update(jobId, { status: 'failed', stage: undefined, error: message, errorDetail: detail });
+                this.trackTerminal(job(), 'failure', undefined, job().device, categorizeAnalyticsFailure(message));
+            }
             console.warn('[LyricsAlign] Job failed', { jobId, message, detail });
         } finally {
             this.cancelled.delete(jobId);
@@ -391,7 +442,9 @@ class LyricsAlignJobs {
     private async finish(job: LyricsAlignJob, outcome: Exclude<NonNullable<LyricsAlignJob['outcome']>, 'found'>, toCheck: number): Promise<void> {
         const state: LyricsAlignSummary['state'] = outcome === 'written' ? (toCheck ? 'review' : 'aligned') : outcome;
         await updateSongMeta(job.songId, { lyrics_align: { state, toCheck, updatedAt: new Date().toISOString() } });
+        const currentDevice = this.jobs.find((j) => j.id === job.id)?.device;
         this.update(job.id, { status: 'done', stage: undefined, progress: 1, outcome, toCheck, seen: false });
+        this.trackTerminal(job, 'success', outcome, currentDevice);
     }
 
     private async runWorker(jobId: string, requestPath: string): Promise<Record<string, unknown>> {

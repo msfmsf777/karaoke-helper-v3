@@ -46,6 +46,7 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
   const dismissTimerRef = useRef<NodeJS.Timeout | null>(null);
   const lastAnalyzedSongIdRef = useRef<string | null>(null);
   const lastPitchPopupOpenRef = useRef(isPitchPopupOpen);
+  const lastTrackedForceTriggerRef = useRef<number>(0);
 
   // Active transpose: read from song playback or audioEngine
   const currentTranspose = song?.playback?.transpose ?? audioEngine.getPlaybackTransform().transpose ?? 0;
@@ -124,6 +125,10 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
       if (isSeparated) {
         setIsVisible(true);
         scheduleDismiss(5000);
+        if (forceShowTrigger > lastTrackedForceTriggerRef.current) {
+          lastTrackedForceTriggerRef.current = forceShowTrigger;
+          void window.khelper?.analytics.track({ type: 'Feature.VocalRangeActionUsed', action: 'hud_opened' });
+        }
       }
     }
   }, [forceShowTrigger, isSeparated]);
@@ -200,6 +205,7 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
         transpose: targetOffset,
       },
     });
+    void window.khelper?.analytics.track({ type: 'Feature.VocalRangeActionUsed', action: 'recommendation_applied' });
   };
 
   // Determine keyboard window bounds

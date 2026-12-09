@@ -18,6 +18,16 @@ export interface TelemetryClientRecord {
 
 export type AnalyticsReleaseChannel = 'beta' | 'stable';
 export type AnalyticsWindowsVersion = '10' | '11' | 'other';
+export type AnalyticsEngineStatus = 'gpu' | 'cpu' | 'not_installed';
+export type AnalyticsComputeDevice = 'gpu' | 'cpu';
+export type AnalyticsBgmMode = 'auto' | 'manual' | 'disabled';
+export type AnalyticsSmartLyricsOutcome = 'written' | 'review' | 'mismatch' | 'needs-lyrics' | 'found';
+export type AnalyticsVocalRangeAction =
+  | 'hud_opened'
+  | 'recommendation_applied'
+  | 'profile_saved'
+  | 'auto_show_on'
+  | 'auto_show_off';
 export type DurationBucket = 'under_10s' | '10s_to_1m' | '1m_to_5m' | 'over_5m';
 export type FailureCategory =
   | 'network'
@@ -25,6 +35,7 @@ export type FailureCategory =
   | 'runtime_start'
   | 'process_exit'
   | 'invalid_input'
+  | 'disk_space'
   | 'interrupted'
   | 'permission'
   | 'unknown';
@@ -38,7 +49,16 @@ export interface AnalyticsCommonProperties {
 }
 
 export type AnalyticsEvent =
-  | { type: 'App.Launched' }
+  | {
+      type: 'App.Launched';
+      separationEngine?: AnalyticsEngineStatus;
+      smartLyricsEngine?: AnalyticsEngineStatus;
+      bgmMode?: AnalyticsBgmMode;
+      loudnessEnabled?: boolean;
+      vocalRangeConfigured?: boolean;
+      vocalRangeAutoShow?: boolean;
+      customStorageUsed?: boolean;
+    }
   | { type: 'Privacy.AnalyticsEnabled'; noticeVersion: number }
   | { type: 'Feature.StreamModeEntered' }
   | { type: 'Feature.OnlineSearchUsed' }
@@ -46,7 +66,14 @@ export type AnalyticsEvent =
   | {
       type: 'Feature.DownloadFinished';
       result: AnalyticsResult;
-      target: 'original' | 'instrumental' | 'custom';
+      target: 'original' | 'instrumental' | 'custom' | 'bgm';
+      durationBucket: DurationBucket;
+      failureCategory?: FailureCategory;
+    }
+  | {
+      type: 'Feature.SeparationSetupFinished';
+      result: AnalyticsResult;
+      mode: AnalyticsComputeDevice;
       durationBucket: DurationBucket;
       failureCategory?: FailureCategory;
     }
@@ -55,11 +82,41 @@ export type AnalyticsEvent =
       result: AnalyticsResult;
       quality: 'high' | 'normal' | 'fast';
       durationBucket: DurationBucket;
+      device?: AnalyticsComputeDevice;
+      fallback?: boolean;
       failureCategory?: FailureCategory;
     }
   | {
+      type: 'Feature.SmartLyricsSetupFinished';
+      result: AnalyticsResult;
+      variant: AnalyticsComputeDevice;
+      durationBucket: DurationBucket;
+      failureCategory?: FailureCategory;
+    }
+  | {
+      type: 'Feature.SmartLyricsFinished';
+      result: AnalyticsResult;
+      mode: 'auto' | 'fix' | 'retime' | 'find';
+      device?: AnalyticsComputeDevice;
+      outcome?: AnalyticsSmartLyricsOutcome;
+      durationBucket: DurationBucket;
+      failureCategory?: FailureCategory;
+    }
+  | { type: 'Feature.BgmPlaybackStarted'; mode: 'auto' | 'manual' }
+  | { type: 'Feature.SongTrimSaved' }
+  | { type: 'Feature.VocalRangeActionUsed'; action: AnalyticsVocalRangeAction }
+  | {
       type: 'Feature.LyricsActionUsed';
-      action: 'online_search' | 'raw_save' | 'lrc_save' | 'tap_sync' | 'smart_align' | 'japanese_assist';
+      action:
+        | 'online_search'
+        | 'raw_save'
+        | 'lrc_save'
+        | 'tap_sync'
+        | 'smart_align'
+        | 'japanese_assist'
+        | 'pronunciation_edit'
+        | 'waveform_used'
+        | 'multi_select';
     }
   | {
       type: 'Feature.ObsLinkCopied';
@@ -80,12 +137,41 @@ export type AnalyticsEvent =
 const CONSENTS = new Set<AnalyticsConsent>(['unset', 'enabled', 'disabled']);
 const RESULTS = new Set<AnalyticsResult>(['success', 'failure']);
 const DURATIONS = new Set<DurationBucket>(['under_10s', '10s_to_1m', '1m_to_5m', 'over_5m']);
+const ENGINE_STATUSES = new Set<AnalyticsEngineStatus>(['gpu', 'cpu', 'not_installed']);
+const COMPUTE_DEVICES = new Set<AnalyticsComputeDevice>(['gpu', 'cpu']);
+const BGM_MODES = new Set<AnalyticsBgmMode>(['auto', 'manual', 'disabled']);
+const SMART_LYRICS_OUTCOMES = new Set<AnalyticsSmartLyricsOutcome>([
+  'written',
+  'review',
+  'mismatch',
+  'needs-lyrics',
+  'found',
+]);
+const VOCAL_RANGE_ACTIONS = new Set<AnalyticsVocalRangeAction>([
+  'hud_opened',
+  'recommendation_applied',
+  'profile_saved',
+  'auto_show_on',
+  'auto_show_off',
+]);
+const LYRICS_ACTIONS = new Set([
+  'online_search',
+  'raw_save',
+  'lrc_save',
+  'tap_sync',
+  'smart_align',
+  'japanese_assist',
+  'pronunciation_edit',
+  'waveform_used',
+  'multi_select',
+]);
 const FAILURES = new Set<FailureCategory>([
   'network',
   'model_download',
   'runtime_start',
   'process_exit',
   'invalid_input',
+  'disk_space',
   'interrupted',
   'permission',
   'unknown',
@@ -145,11 +231,14 @@ export function durationBucketFromMilliseconds(milliseconds: number): DurationBu
 export function categorizeAnalyticsFailure(error: unknown): FailureCategory {
   const message = String(error instanceof Error ? error.message : error).toLowerCase();
 
-  if (message.includes('model') || message.includes('onnx')) return 'model_download';
+  if (['disk-space', 'disk space', 'enospc', '磁碟空間不足', '磁碟可用空間不足'].some((term) => message.includes(term))) {
+    return 'disk_space';
+  }
+  if (['model', 'onnx', 'verification', 'checksum'].some((term) => message.includes(term))) return 'model_download';
   if (['network', 'fetch', 'socket', 'timeout', 'timed out', 'http'].some((term) => message.includes(term))) return 'network';
-  if (['cancel', 'abort', 'interrupt'].some((term) => message.includes(term))) return 'interrupted';
+  if (['cancel', 'abort', 'interrupt', '已取消'].some((term) => message.includes(term))) return 'interrupted';
   if (['permission', 'denied', 'eacces', 'eperm'].some((term) => message.includes(term))) return 'permission';
-  if (['spawn', 'python', 'enoent', 'runtime'].some((term) => message.includes(term))) return 'runtime_start';
+  if (['spawn', 'python', 'enoent', 'runtime', 'packages', 'pip'].some((term) => message.includes(term))) return 'runtime_start';
   if (['exit code', 'process failed', 'sigterm'].some((term) => message.includes(term))) return 'process_exit';
   if (['invalid', 'not found', 'unsupported'].some((term) => message.includes(term))) return 'invalid_input';
   return 'unknown';
@@ -160,9 +249,27 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
 
   switch (value.type) {
     case 'App.Launched':
+      return hasOnlyKeys(value, [
+        'type',
+        'separationEngine',
+        'smartLyricsEngine',
+        'bgmMode',
+        'loudnessEnabled',
+        'vocalRangeConfigured',
+        'vocalRangeAutoShow',
+        'customStorageUsed',
+      ])
+        && (value.separationEngine === undefined || ENGINE_STATUSES.has(value.separationEngine as AnalyticsEngineStatus))
+        && (value.smartLyricsEngine === undefined || ENGINE_STATUSES.has(value.smartLyricsEngine as AnalyticsEngineStatus))
+        && (value.bgmMode === undefined || BGM_MODES.has(value.bgmMode as AnalyticsBgmMode))
+        && isOptionalBoolean(value.loudnessEnabled)
+        && isOptionalBoolean(value.vocalRangeConfigured)
+        && isOptionalBoolean(value.vocalRangeAutoShow)
+        && isOptionalBoolean(value.customStorageUsed);
     case 'Feature.StreamModeEntered':
     case 'Feature.OnlineSearchUsed':
     case 'Feature.OnlinePlaybackStarted':
+    case 'Feature.SongTrimSaved':
       return hasExactKeys(value, ['type']);
     case 'Privacy.AnalyticsEnabled':
       return hasExactKeys(value, ['type', 'noticeVersion'])
@@ -170,16 +277,43 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
     case 'Feature.DownloadFinished':
       return hasOptionalFailureKeys(value, ['type', 'result', 'target', 'durationBucket'])
         && RESULTS.has(value.result as AnalyticsResult)
-        && ['original', 'instrumental', 'custom'].includes(String(value.target))
+        && ['original', 'instrumental', 'custom', 'bgm'].includes(String(value.target))
+        && DURATIONS.has(value.durationBucket as DurationBucket);
+    case 'Feature.SeparationSetupFinished':
+      return hasOptionalFailureKeys(value, ['type', 'result', 'mode', 'durationBucket'])
+        && RESULTS.has(value.result as AnalyticsResult)
+        && COMPUTE_DEVICES.has(value.mode as AnalyticsComputeDevice)
         && DURATIONS.has(value.durationBucket as DurationBucket);
     case 'Feature.SeparationFinished':
-      return hasOptionalFailureKeys(value, ['type', 'result', 'quality', 'durationBucket'])
+      return hasRequiredKeysAndAllowed(value, ['type', 'result', 'quality', 'durationBucket'], ['device', 'fallback', 'failureCategory'])
         && RESULTS.has(value.result as AnalyticsResult)
         && ['high', 'normal', 'fast'].includes(String(value.quality))
+        && DURATIONS.has(value.durationBucket as DurationBucket)
+        && (value.device === undefined || COMPUTE_DEVICES.has(value.device as AnalyticsComputeDevice))
+        && isOptionalBoolean(value.fallback)
+        && isOptionalFailureCategory(value.failureCategory);
+    case 'Feature.SmartLyricsSetupFinished':
+      return hasOptionalFailureKeys(value, ['type', 'result', 'variant', 'durationBucket'])
+        && RESULTS.has(value.result as AnalyticsResult)
+        && COMPUTE_DEVICES.has(value.variant as AnalyticsComputeDevice)
         && DURATIONS.has(value.durationBucket as DurationBucket);
+    case 'Feature.SmartLyricsFinished':
+      return hasRequiredKeysAndAllowed(value, ['type', 'result', 'mode', 'durationBucket'], ['device', 'outcome', 'failureCategory'])
+        && RESULTS.has(value.result as AnalyticsResult)
+        && ['auto', 'fix', 'retime', 'find'].includes(String(value.mode))
+        && DURATIONS.has(value.durationBucket as DurationBucket)
+        && (value.device === undefined || COMPUTE_DEVICES.has(value.device as AnalyticsComputeDevice))
+        && (value.outcome === undefined || SMART_LYRICS_OUTCOMES.has(value.outcome as AnalyticsSmartLyricsOutcome))
+        && isOptionalFailureCategory(value.failureCategory);
+    case 'Feature.BgmPlaybackStarted':
+      return hasExactKeys(value, ['type', 'mode'])
+        && ['auto', 'manual'].includes(String(value.mode));
+    case 'Feature.VocalRangeActionUsed':
+      return hasExactKeys(value, ['type', 'action'])
+        && VOCAL_RANGE_ACTIONS.has(value.action as AnalyticsVocalRangeAction);
     case 'Feature.LyricsActionUsed':
       return hasExactKeys(value, ['type', 'action'])
-        && ['online_search', 'raw_save', 'lrc_save', 'tap_sync', 'smart_align', 'japanese_assist'].includes(String(value.action));
+        && LYRICS_ACTIONS.has(String(value.action));
     case 'Feature.ObsLinkCopied': {
       const exactKeys = value.designClass === 'built_in' && value.kind === 'setlist'
         ? ['type', 'kind', 'designClass', 'builtInTemplateId']
@@ -206,10 +340,26 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
   }
 }
 
+function isOptionalBoolean(value: unknown): boolean {
+  return value === undefined || typeof value === 'boolean';
+}
+
+function isOptionalFailureCategory(value: unknown): boolean {
+  return value === undefined || FAILURES.has(value as FailureCategory);
+}
+
+function hasRequiredKeysAndAllowed(
+  value: Record<string, unknown>,
+  requiredKeys: string[],
+  optionalKeys: string[],
+): boolean {
+  const allowedKeys = [...requiredKeys, ...optionalKeys];
+  return hasOnlyKeys(value, allowedKeys) && requiredKeys.every((key) => key in value);
+}
+
 function hasOptionalFailureKeys(value: Record<string, unknown>, requiredKeys: string[]): boolean {
-  const allowedKeys = [...requiredKeys, 'failureCategory'];
-  if (!hasOnlyKeys(value, allowedKeys) || !requiredKeys.every((key) => key in value)) return false;
-  return value.failureCategory === undefined || FAILURES.has(value.failureCategory as FailureCategory);
+  return hasRequiredKeysAndAllowed(value, requiredKeys, ['failureCategory'])
+    && isOptionalFailureCategory(value.failureCategory);
 }
 
 function hasExactKeys(value: Record<string, unknown>, keys: string[]): boolean {

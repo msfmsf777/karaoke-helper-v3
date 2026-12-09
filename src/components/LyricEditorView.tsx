@@ -142,9 +142,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     onCancelLeave,
 }) => {
     const { t } = useTranslation();
-    const trackLyricsAction = useCallback((action: 'raw_save' | 'lrc_save' | 'tap_sync' | 'smart_align') => {
+    const trackLyricsAction = useCallback((
+        action: 'raw_save' | 'lrc_save' | 'tap_sync' | 'smart_align' | 'pronunciation_edit' | 'waveform_used' | 'multi_select',
+    ) => {
         void window.khelper?.analytics.track({ type: 'Feature.LyricsActionUsed', action });
     }, []);
+    const tapTrackedForSongRef = useRef<string | null>(null);
     const [songs, setSongs] = useState<SongMeta[]>([]);
     const [loadingSongs, setLoadingSongs] = useState(false);
     const [loadingLyrics, setLoadingLyrics] = useState(false);
@@ -645,7 +648,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             console.log('[Lyrics] Tap ignored: past the last line');
             return;
         }
-        if (tapIndex === 0) {
+        if (tapTrackedForSongRef.current !== selectedSongId) {
+            tapTrackedForSongRef.current = selectedSongId;
             trackLyricsAction('tap_sync');
         }
         const timestamp = currentTime;
@@ -732,7 +736,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         setSelectedIds(new Set(focused ? [focused.id] : []));
         selectAnchorRef.current = focused?.id ?? null;
         setMultiSelect(true);
-    }, [multiSelect, isPlaying, onPlayPause, lines, focusIndex]);
+        trackLyricsAction('multi_select');
+    }, [multiSelect, isPlaying, onPlayPause, lines, focusIndex, trackLyricsAction]);
 
     const selectRow = useCallback((idx: number, shift: boolean) => {
         const line = lines[idx];
@@ -1228,6 +1233,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             }
 
             const savedOverrides = await writePronunciationOverrides(selectedSongId, pronunciationOverrides);
+            const didEditPronunciation = serializeOverridesSnapshot(savedOverrides) !== originalPronunciationSnapshot;
             amend((d) => ({ ...d, overrides: savedOverrides }));
 
             // Out-of-order times are saved as they are; say so once per song.
@@ -1251,6 +1257,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             if (hasTimed) {
                 trackLyricsAction('lrc_save');
             }
+            if (didEditPronunciation) {
+                trackLyricsAction('pronunciation_edit');
+            }
             return true;
         } catch (err) {
             console.error('[Lyrics] Failed to save synced lyrics', err);
@@ -1259,7 +1268,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         } finally {
             setSavingLrc(false);
         }
-    }, [lines, pronunciationOverrides, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
+    }, [lines, pronunciationOverrides, originalPronunciationSnapshot, selectedSong, selectedSongId, updateSongMetaInList, showTempMessage,
         t, trackLyricsAction, savingLrc, amend, saveSmartMarks]);
     smartSaveRef.current = handleSaveLrc;
 
@@ -2299,8 +2308,12 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         onCancelSmartAlign={cancelSmartAlign}
                         showWaveform={showWaveform}
                         onToggleWaveform={() => {
-                            waveformShownThisSession = !showWaveform;
-                            setShowWaveform(!showWaveform);
+                            const next = !showWaveform;
+                            waveformShownThisSession = next;
+                            setShowWaveform(next);
+                            if (next) {
+                                trackLyricsAction('waveform_used');
+                            }
                         }}
                         locked={multiSelect}
                     />

@@ -1428,10 +1428,32 @@ if (!gotTheLock) {
     const settings = await loadSettings()
     setElectronLanguage(settings.language)
     setCustomSongsDir(settings.customSongsPath)
+    await separationEnvManager.initFromSettings().catch(() => {})
     updateTrayMenu()
     applyHotkeysFromSettings(settings.hotkeys)
     await initializeAnalytics()
-    await trackAnalytics({ type: 'App.Launched' })
+    const smartLyricsEngine = await lyricsAlignSetup.getInstalledVariant().catch(() => 'not_installed' as const)
+    const separationEngine = settings.separationEngine?.installedAt
+      ? settings.separationEngine.mode
+      : 'not_installed' as const
+    await trackAnalytics({
+      type: 'App.Launched',
+      separationEngine,
+      smartLyricsEngine,
+      bgmMode: settings.bgm?.mode ?? 'auto',
+      loudnessEnabled: settings.volumeNormalization !== false,
+      vocalRangeConfigured: Boolean(
+        settings.vocalRange
+        && typeof settings.vocalRange.lowestMidi === 'number'
+        && typeof settings.vocalRange.highestMidi === 'number'
+      ),
+      vocalRangeAutoShow: settings.vocalRangeAutoShow !== false,
+      customStorageUsed: Boolean(
+        settings.customSongsPath
+        || settings.separationEngine?.customRuntimePath
+        || settings.customRuntimePath
+      ),
+    })
 
     startOverlayServer()
     createWindow()

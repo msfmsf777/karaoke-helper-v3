@@ -933,7 +933,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     <input
                                         type="checkbox"
                                         checked={vocalRangeAutoShow}
-                                        onChange={(e) => setVocalRangeAutoShow(e.target.checked)}
+                                        onChange={(e) => {
+                                            const enabled = e.target.checked;
+                                            setVocalRangeAutoShow(enabled);
+                                            void window.khelper?.analytics.track({
+                                                type: 'Feature.VocalRangeActionUsed',
+                                                action: enabled ? 'auto_show_on' : 'auto_show_off',
+                                            });
+                                        }}
                                         style={{
                                             accentColor: '#22c55e',
                                             width: '18px',

@@ -86,6 +86,7 @@ export const VocalRangeSetupModal: React.FC<VocalRangeSetupModalProps> = ({ onCl
       presetName: selectedPreset as any,
     };
     setVocalRange(payload);
+    void window.khelper?.analytics.track({ type: 'Feature.VocalRangeActionUsed', action: 'profile_saved' });
     onClose();
   };
 

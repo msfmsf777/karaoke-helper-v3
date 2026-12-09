@@ -91,6 +91,7 @@ class BgmController {
   private fadeRafId: number | null = null;
   private monitorRafId: number | null = null;
   private handlingEnd = false;
+  private trackedIntermissionPlayback = false;
   private lastPoolKey = '';
   private lastOrderMode: BgmSettings['order'] = 'random';
 
@@ -448,6 +449,7 @@ class BgmController {
   }
 
   beginExitHandoff(): Promise<void> {
+    this.trackedIntermissionPlayback = false;
     if (this.handoffPromise) {
       return this.handoffPromise;
     }
@@ -500,6 +502,7 @@ class BgmController {
   }
 
   async pauseImmediately(): Promise<void> {
+    this.trackedIntermissionPlayback = false;
     this.cancelPendingTransition();
     this.handoffToken += 1;
     this.handoffPromise = null;
@@ -549,6 +552,7 @@ class BgmController {
       this.applyEffectiveVolumes();
       this.resumeLoadedPlayers();
       this.setState({ isPlaying: true, upcomingSongId: this.activeSong.id });
+      this.trackBgmPlaybackOnce(resolved);
       this.startMonitorLoop();
       if (fadeInMs > 0) {
         await this.animateFade(1, fadeInMs);
@@ -800,6 +804,7 @@ class BgmController {
         currentTime: Math.max(0, seekPos - bounds.start),
         duration: Math.max(0, bounds.end - bounds.start),
       });
+      this.trackBgmPlaybackOnce(ctx);
       this.startMonitorLoop();
 
       if (fadeInMs > 0) {
@@ -831,6 +836,13 @@ class BgmController {
       this.customPlayer.seek(pos);
       this.customPlayer.play();
     }
+  }
+
+  private trackBgmPlaybackOnce(ctx: BgmPlaybackContext): void {
+    if (this.trackedIntermissionPlayback || typeof window === 'undefined') return;
+    this.trackedIntermissionPlayback = true;
+    const mode = ctx.settings.mode === 'auto' ? 'auto' : 'manual';
+    void window.khelper?.analytics.track({ type: 'Feature.BgmPlaybackStarted', mode });
   }
 
   private haltPlayers(resetPos: boolean): void {

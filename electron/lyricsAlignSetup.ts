@@ -7,9 +7,30 @@ import { app } from 'electron';
 import type {
     LyricsAlignDevice, LyricsAlignSetupFailure, LyricsAlignSetupProgress, LyricsAlignSetupStatus, LyricsAlignVariant,
 } from '../shared/lyricsAlignTypes';
+import { durationBucketFromMilliseconds, type FailureCategory } from '../shared/analytics';
+import { trackAnalytics } from './analytics';
 import { getPythonPath } from './pythonRuntime';
 import { separationEnvManager } from './separationEnvManager';
 import { loadSettings } from './userData';
+
+function mapSetupFailureCategory(reason?: LyricsAlignSetupFailure): FailureCategory {
+    switch (reason) {
+        case 'disk-space':
+            return 'disk_space';
+        case 'network':
+            return 'network';
+        case 'verification':
+            return 'model_download';
+        case 'packages':
+            return 'runtime_start';
+        case 'permissions':
+            return 'permission';
+        case 'cancelled':
+            return 'interrupted';
+        default:
+            return 'unknown';
+    }
+}
 
 // Approximate download sizes (model + Whisper Base + Python packages), shown before the first download.
 const DOWNLOAD_BYTES: Record<LyricsAlignVariant, number> = { cpu: 650_000_000, gpu: 1_560_000_000 };
@@ -77,6 +98,12 @@ class LyricsAlignSetup {
         return getGpuRuntimeDir() ? 'gpu' : 'cpu';
     }
 
+    /** Fast startup read of ready.json without recursive directory size traversal. */
+    async getInstalledVariant(): Promise<'gpu' | 'cpu' | 'not_installed'> {
+        const marker = await readMarker();
+        return marker?.variant === 'cpu' || marker?.variant === 'gpu' ? marker.variant : 'not_installed';
+    }
+
     /** Ready when the installer's marker is there; a CPU install also serves a GPU runtime (on the CPU). */
     async isReady(): Promise<boolean> {
         if (this.running) return false;
@@ -100,12 +127,14 @@ class LyricsAlignSetup {
     /** Downloads and verifies everything (or reuses a running install). Rejects with the failure reason. */
     install(): Promise<void> {
         if (this.running) return this.running.promise;
+        const startedAt = Date.now();
+        const variant = this.wantedVariant();
         let child: ReturnType<typeof spawn> | null = null;
         let cancelled = false;
         const promise = (async () => {
             const python = await getPythonPath();
             const args = ['-I', path.join(getAlignScriptDir(), 'setup.py'), '--cache-dir', getAlignCacheDir(),
-                '--variant', this.wantedVariant(), '--reuse', path.join(separationEnvManager.getSeparationEnvDir(), 'lyrics-align', 'v1'),
+                '--variant', variant, '--reuse', path.join(separationEnvManager.getSeparationEnvDir(), 'lyrics-align', 'v1'),
                 '--watch-stdin'];
             if (cancelled) throw new Error('cancelled');
             await new Promise<void>((resolve, reject) => {
@@ -138,8 +167,26 @@ class LyricsAlignSetup {
             },
         };
         promise.then(
-            () => this.emit({ stage: 'done' }),
-            (error) => this.emit({ stage: 'error', error: (error as { reason?: LyricsAlignSetupFailure }).reason ?? 'unknown' }),
+            () => {
+                this.emit({ stage: 'done' });
+                void trackAnalytics({
+                    type: 'Feature.SmartLyricsSetupFinished',
+                    result: 'success',
+                    variant,
+                    durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+                });
+            },
+            (error) => {
+                const failureReason = (error as { reason?: LyricsAlignSetupFailure }).reason;
+                this.emit({ stage: 'error', error: failureReason ?? 'unknown' });
+                void trackAnalytics({
+                    type: 'Feature.SmartLyricsSetupFinished',
+                    result: 'failure',
+                    variant,
+                    durationBucket: durationBucketFromMilliseconds(Date.now() - startedAt),
+                    failureCategory: mapSetupFailureCategory(failureReason),
+                });
+            },
         ).finally(() => { this.running = null; });
         return promise;
     }

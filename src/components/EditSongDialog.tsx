@@ -278,6 +278,13 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                 trimEnd: finalTrimEnd,
             });
 
+            if (
+                (finalTrimStart !== song.trimStart || finalTrimEnd !== song.trimEnd)
+                && (finalTrimStart !== undefined || finalTrimEnd !== undefined)
+            ) {
+                void window.khelper?.analytics.track({ type: 'Feature.SongTrimSaved' });
+            }
+
             // If the song being edited is the active song in audioEngine, update its bounds live
             const currentBounds = audioEngine.getTrimBounds();
             if (currentBounds || finalTrimStart !== undefined) {

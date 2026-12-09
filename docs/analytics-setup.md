@@ -30,9 +30,9 @@ If unexpected payload fields appear, update the notice before production or repl
 
 ## Intended Dashboard Views
 
-- Active installations by app version and interface language.
-- Stream Mode and OBS-link feature adoption.
-- Search, download, and separation result categories.
-- Lyrics-action categories.
-- Update and settings-recovery reliability.
+- Active installations by app version, interface language, and launch configuration flags (`separationEngine`, `smartLyricsEngine`, `bgmMode`, `loudnessEnabled`, `vocalRangeConfigured`, `vocalRangeAutoShow`, `customStorageUsed`).
+- Stream Mode, Intermission BGM, Vocal Range, Song Trim, and OBS-link feature adoption.
+- Search, download (including BGM), separation (`gpu` vs `cpu` and fallback rate), and Smart Lyrics setup/alignment outcomes.
+- Lyrics-action categories (including `pronunciation_edit`, `waveform_used`, and `multi_select`).
+- Update, setup, and settings-recovery reliability.
 - Beta release comparisons.
