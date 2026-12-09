@@ -1124,7 +1124,8 @@
         "shiftTitle": "이동 및 늘이기",
         "replacesLyrics": "현재 가사가 대체됩니다.",
         "separatesFirst": "아직 분리되지 않음 · 먼저 {{quality}} 품질로 분리합니다",
-        "qualityHint": "이번 작업의 분리 품질"
+        "qualityHint": "이번 작업의 분리 품질",
+        "aiBadge": "AI"
       }
     },
     "ruby": {

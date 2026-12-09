@@ -1141,7 +1141,8 @@
         "shiftTitle": "平移與縮放",
         "replacesLyrics": "會取代目前的歌詞。",
         "separatesFirst": "尚未分離 · 將先以 {{quality}} 分離",
-        "qualityHint": "本次使用的分離品質"
+        "qualityHint": "本次使用的分離品質",
+        "aiBadge": "AI"
       }
     },
     "ruby": {

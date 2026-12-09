@@ -1520,6 +1520,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             onToggleLoop={toggleLoop}
                             onEditText={() => startTextEdit(focusIndex)}
                             onAddBelow={() => {
+                                if (isEmptySong) {
+                                    // An empty song's blank placeholder line becomes its first line.
+                                    if (lines.length === 0) handleInsertLineBelow(-1);
+                                    setClickedIndex(0);
+                                    if (tapMode) setTapIndex(0);
+                                    return;
+                                }
                                 handleInsertLineBelow(focusIndex);
                                 setClickedIndex(focusIndex + 1);
                                 if (tapMode) setTapIndex(focusIndex + 1);
@@ -1536,6 +1543,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             multiSelect={multiSelect}
                             selectedCount={lines.filter((l) => selectedIds.has(l.id)).length}
                             onToggleMultiSelect={toggleMultiSelect}
+                            hasLines={!isEmptySong}
                         />
                     )}
 

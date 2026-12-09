@@ -1124,7 +1124,8 @@
         "shiftTitle": "Geser & regangkan",
         "replacesLyrics": "Lirik saat ini akan diganti.",
         "separatesFirst": "Belum dipisah · Dipisah dulu dengan {{quality}}",
-        "qualityHint": "Kualitas pemisahan untuk proses ini"
+        "qualityHint": "Kualitas pemisahan untuk proses ini",
+        "aiBadge": "AI"
       }
     },
     "ruby": {

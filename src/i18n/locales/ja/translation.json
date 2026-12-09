@@ -1141,7 +1141,8 @@
         "shiftTitle": "移動と伸縮",
         "replacesLyrics": "現在の歌詞は置き換えられます。",
         "separatesFirst": "未分離 · 先に {{quality}} で分離します",
-        "qualityHint": "今回の分離品質"
+        "qualityHint": "今回の分離品質",
+        "aiBadge": "AI"
       }
     },
     "ruby": {

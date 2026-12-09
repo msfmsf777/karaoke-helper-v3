@@ -5,6 +5,7 @@ import type { LyricsAlignJob, LyricsAlignMode, LyricsAlignOptions, SeparationQua
 
 import CloseIcon from '../../assets/icons/cancel.svg';
 import SeparateIcon from '../../assets/icons/separate.svg';
+import SmartAlignIcon from '../../assets/icons/SmartAlign.svg';
 
 interface SmartAlignPaneProps {
     song: SongMeta;
@@ -37,9 +38,27 @@ const BetaBadge: React.FC = () => {
     );
 };
 
+/** A small pill after a card title: green for Recommended, neutral for AI. */
+const Pill: React.FC<{ green?: boolean; testid: string; children: React.ReactNode }> = ({ green, testid, children }) => (
+    <span
+        data-testid={testid}
+        style={{
+            fontSize: '10px', fontWeight: 600, lineHeight: 1.5, padding: '0 6px', borderRadius: '999px', whiteSpace: 'nowrap', flexShrink: 0,
+            background: green ? 'rgba(74, 222, 128, 0.18)' : 'rgba(255, 255, 255, 0.08)', color: green ? '#4ade80' : '#b3b3b3',
+        }}
+    >
+        {children}
+    </span>
+);
+
+const AiBadge: React.FC = () => {
+    const { t } = useTranslation();
+    return <Pill testid="smart-lyrics-ai-badge">{t('lyrics.editor.smartLyrics.aiBadge')}</Pill>;
+};
+
 /** One action: the whole card is the button (no separate start), with a hover highlight. */
-const Card: React.FC<{ title: string; desc: string; note?: string; recommended?: boolean; disabled?: boolean; onClick: () => void; testid: string }> = ({
-    title, desc, note, recommended, disabled, onClick, testid,
+const Card: React.FC<{ title: string; desc: string; note?: string; recommended?: boolean; ai?: boolean; disabled?: boolean; onClick: () => void; testid: string }> = ({
+    title, desc, note, recommended, ai, disabled, onClick, testid,
 }) => {
     const { t } = useTranslation();
     const [hover, setHover] = useState(false);
@@ -62,7 +81,8 @@ const Card: React.FC<{ title: string; desc: string; note?: string; recommended?:
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 600 }}>
                 {title}
-                {recommended && <span style={{ marginLeft: 'auto', fontSize: '11px', fontWeight: 500, color: '#9a9a9a' }}>{t('lyrics.editor.smartLyrics.recommended')}</span>}
+                {ai && <AiBadge />}
+                {recommended && <Pill green testid="smart-lyrics-recommended">{t('lyrics.editor.smartLyrics.recommended')}</Pill>}
             </div>
             <div style={{ fontSize: '12px', color: disabled ? '#777' : '#b3b3b3', marginTop: '3px', lineHeight: 1.4 }}>{desc}</div>
             {note && <div style={{ fontSize: '12px', color: '#f0c36b', marginTop: '3px', lineHeight: 1.4 }}>{note}</div>}
@@ -199,9 +219,10 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
         const name = job.find === 'sync' ? k('findSyncTitle') : job.find === 'only' ? k('findOnlyTitle') : job.mode === 'fix' ? k('refineTitle') : k('autoSyncTitle');
         body = (
             <div data-testid="smart-lyrics-running" style={{ background: '#232323', border: '1px solid #2f2f2f', borderRadius: '8px', padding: '10px 12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '8px', fontSize: '13px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
                     <span style={{ fontWeight: 600 }}>{name}</span>
-                    <span style={{ color: '#e0a040', fontSize: '12px', textAlign: 'right' }}>{status}</span>
+                    {job.find !== 'only' && <AiBadge />}
+                    <span style={{ marginLeft: 'auto', color: '#e0a040', fontSize: '12px', textAlign: 'right' }}>{status}</span>
                 </div>
                 <div style={{ height: '3px', background: '#333', borderRadius: '2px', overflow: 'hidden', marginTop: '8px' }}>
                     <div style={{ width: `${job.status === 'running' || job.status === 'setup' ? percent : 0}%`, height: '100%', background: 'var(--accent-color)', transition: 'width 0.3s ease' }} />
@@ -234,17 +255,17 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
         const run = (mode: LyricsAlignMode, find?: 'sync') => onRun(mode, { quality, ...(find ? { find } : {}) });
         const hasLyrics = sungCount > 0;
         const findSync = (recommended: boolean) => (
-            <Card key="findSync" testid="smart-lyrics-find-sync" recommended={recommended} title={k('findSyncTitle')} desc={k('findSyncDescription')}
+            <Card key="findSync" testid="smart-lyrics-find-sync" recommended={recommended} ai title={k('findSyncTitle')} desc={k('findSyncDescription')}
                 note={hasLyrics ? k('replacesLyrics') : undefined} onClick={() => run('auto', 'sync')} />
         );
         const findOnly = (
             <Card key="findOnly" testid="smart-lyrics-find" disabled={finding} title={finding ? k('finding') : k('findOnlyTitle')} desc={k('findOnlyDescription')} onClick={onFindLyrics} />
         );
         const autoSync = (recommended: boolean) => (
-            <Card key="auto" testid="smart-lyrics-auto" recommended={recommended} title={k('autoSyncTitle')} desc={k('autoSyncDescription')} onClick={() => run('auto')} />
+            <Card key="auto" testid="smart-lyrics-auto" recommended={recommended} ai title={k('autoSyncTitle')} desc={k('autoSyncDescription')} onClick={() => run('auto')} />
         );
         const refine = (recommended: boolean) => (
-            <Card key="refine" testid="smart-lyrics-refine" recommended={recommended} disabled={timedSungCount < 2} title={k('refineTitle')}
+            <Card key="refine" testid="smart-lyrics-refine" recommended={recommended} ai disabled={timedSungCount < 2} title={k('refineTitle')}
                 desc={timedSungCount < 2 ? t('lyrics.editor.smartAlign.needsTwoTimed') : k('refineDescription')} onClick={() => run('fix')} />
         );
         // Suggested first: no lyrics → find & sync; text only or under half timed → sync every line; else refine.
@@ -284,6 +305,7 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
+                <img src={SmartAlignIcon} alt="" data-testid="smart-lyrics-title-icon" style={{ width: '18px', height: '18px', flexShrink: 0 }} />
                 <span style={{ fontWeight: 700, fontSize: '14px' }}>{k('label')}</span>
                 <BetaBadge />
                 <button

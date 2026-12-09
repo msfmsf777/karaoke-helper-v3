@@ -1141,7 +1141,8 @@
         "shiftTitle": "Shift & stretch",
         "replacesLyrics": "Replaces the current lyrics.",
         "separatesFirst": "Not separated yet · Separates first at {{quality}}",
-        "qualityHint": "Separation quality for this run"
+        "qualityHint": "Separation quality for this run",
+        "aiBadge": "AI"
       }
     },
     "ruby": {

@@ -36,6 +36,8 @@ interface LineToolbarProps {
     multiSelect: boolean;
     selectedCount: number;
     onToggleMultiSelect: () => void;
+    /** False when the song has no lyric lines: Add below then starts the first line, and Multi-select and Reset all are off. */
+    hasLines: boolean;
 }
 
 const textButton: React.CSSProperties = {
@@ -54,7 +56,7 @@ const textButton: React.CSSProperties = {
 /** Sticky toolbar acting on the focused line, plus song-wide pronunciation and Reset all. */
 const LineToolbar: React.FC<LineToolbarProps> = ({
     focusIndex, focusTimed, lineText, onCommitText, disabled, onNudge, onSetToNow, looping, onToggleLoop, onEditText, onAddBelow, deleteArmed, onDelete,
-    pronunciationGlyph, showPronunciation, onTogglePronunciation, resetArmed, onResetAll, multiSelect, selectedCount, onToggleMultiSelect,
+    pronunciationGlyph, showPronunciation, onTogglePronunciation, resetArmed, onResetAll, multiSelect, selectedCount, onToggleMultiSelect, hasLines,
 }) => {
     const { t } = useTranslation();
     const noLine = disabled || (multiSelect ? selectedCount === 0 : focusIndex < 0);
@@ -141,7 +143,11 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     <IconButton icon={SetToNowIcon} title={t('lyrics.editor.setToCurrentTime')} onClick={onSetToNow} disabled={noLine} />
                     <IconButton icon={LoopIcon} title={t('lyrics.editor.toolbar.loopLine')} onClick={onToggleLoop} disabled={multiSelect || noLine || !focusTimed} active={looping} />
                     <IconButton icon={EditIcon} size={15} title={t('lyrics.editor.editLineText')} onClick={onEditText} disabled={multiSelect || noLine} />
-                    <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={onAddBelow} disabled={multiSelect || noLine} />
+                    <IconButton icon={AddIcon} title={t('lyrics.editor.addLineBelow')} onClick={() => {
+                        onAddBelow();
+                        // The first line of an empty song opens for typing, since the empty list has no row to click yet.
+                        if (!hasLines) setEditing(true);
+                    }} disabled={multiSelect || (hasLines ? noLine : disabled)} data-testid="toolbar-add-below" />
                     <IconButton icon={DeleteIcon} color="#ff6b6b" title={multiSelect
                         ? (deleteArmed ? t('lyrics.editor.multi.clickAgainDelete') : t('lyrics.editor.multi.deleteSelected'))
                         : (deleteArmed ? t('lyrics.editor.clickAgainDelete') : t('common.delete'))} onClick={onDelete} disabled={noLine} danger={deleteArmed}>
@@ -152,7 +158,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
 
             <div style={{ width: '1px', height: '20px', background: '#2a2a2a', margin: '0 6px' }} />
 
-            <IconButton icon={MultiSelectIcon} size={17} title={t('lyrics.editor.multi.toggle')} onClick={onToggleMultiSelect} disabled={disabled} active={multiSelect} data-testid="toolbar-multi-select" />
+            <IconButton icon={MultiSelectIcon} size={17} title={t('lyrics.editor.multi.toggle')} onClick={onToggleMultiSelect} disabled={disabled || !hasLines} active={multiSelect} data-testid="toolbar-multi-select" />
 
             {pronunciationGlyph && (
                 <button
@@ -184,7 +190,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     ? (resetArmed ? t('lyrics.editor.multi.clickAgainReset') : t('lyrics.editor.multi.resetSelectedTitle'))
                     : (resetArmed ? t('lyrics.editor.toolbar.clickAgainReset') : t('lyrics.editor.resetAllTimes'))}
                 onClick={onResetAll}
-                disabled={multiSelect ? noLine : disabled}
+                disabled={multiSelect ? noLine : disabled || !hasLines}
                 style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -196,8 +202,8 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                     border: '1px solid #6a3030',
                     background: resetArmed ? '#3a1a1a' : 'transparent',
                     color: '#ff6b6b',
-                    cursor: (multiSelect ? noLine : disabled) ? 'not-allowed' : 'pointer',
-                    opacity: (multiSelect ? noLine : disabled) ? 0.35 : 1,
+                    cursor: (multiSelect ? noLine : disabled || !hasLines) ? 'not-allowed' : 'pointer',
+                    opacity: (multiSelect ? noLine : disabled || !hasLines) ? 0.35 : 1,
                     fontSize: '12px',
                     fontWeight: 700,
                     whiteSpace: 'nowrap',
