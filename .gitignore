@@ -54,3 +54,6 @@ scripts/generated/
 # Python cache
 __pycache__/
 *.py[cod]
+
+# Local agent notes
+CLAUDE.md

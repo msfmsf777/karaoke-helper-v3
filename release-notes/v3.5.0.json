@@ -1,0 +1,187 @@
+{
+  "version": "3.5.0",
+  "locales": {
+    "zh-TW": {
+      "title": "🔥K歌小幫手 v3.5.0 更新內容🔥",
+      "summary": "KHelper v3.5.0 正式版推出 AI 智慧歌詞自動對齊（Beta）、全新改版歌詞編輯器、實況串場 BGM 系統與自訂歌詞讀音功能，並帶來多項歌單操作與穩定性強化。",
+      "sections": [
+        {
+          "title": "🩵新功能🩵",
+          "items": [
+            "✨智慧歌詞（Beta）：AI 可依分離人聲自動幫整首歌對齊歌詞時間，支援一鍵在背景完成「找歌詞、分離人聲、自動對齊」。",
+            "✨全新改版歌詞編輯器與更準確的歌詞搜尋：介面更簡潔俐落，新增視覺化波形時間軸、完整復原／重做與自動儲存，並大幅提升線上歌詞搜尋準確度。",
+            "✨實況模式串場 BGM：在實況模式下，可於歌回曲目之間自動無縫銜接背景音樂，擁有獨立的 BGM 歌單、音量與輸出設定，並可直接從播放器底部快速控播。",
+            "✨自訂歌詞讀音：現在可直接手動修改日文假名、中文拼音與韓文羅馬拼音讀音，唱錯或自動標註不夠準確時都能手動微調。"
+          ]
+        },
+        {
+          "title": "🩵其他使用體驗優化 / Bug 修復🩵",
+          "items": [
+            "🌟歌單拖曳排序與清單操作優化：歌單與我的最愛支援拖曳自訂歌曲順序，並精簡列表工具列與側邊欄右鍵選單。",
+            "🛡️設定與歌單自動備份保護：大幅降低電腦異常關機或閃退時，設定、歌單與播放佇列遺失的風險。",
+            "🛠️修復系統預設音效裝置與所選輸出裝置重疊時，可能產生重複發聲的問題。",
+            "🛠️修復調整或重排播放佇列時，正在播放的歌曲可能意外從頭重播的問題。",
+            "🛠️修復實況模式重置等待狀態與歌詞捲動的邊界顯示異常。",
+            "🛠️其他多項介面細節優化與輕微問題修復。"
+          ]
+        }
+      ]
+    },
+    "en": {
+      "title": "🔥KHelper v3.5.0 Update🔥",
+      "summary": "KHelper v3.5.0 introduces Smart Lyrics (Beta) AI auto-timing, a redesigned Lyric Editor with better lyrics search, a Stream Mode Intermission BGM system, custom lyric pronunciation editing, and workflow and stability improvements.",
+      "sections": [
+        {
+          "title": "🩵New Features🩵",
+          "items": [
+            "✨Smart Lyrics (Beta): AI listens to separated vocals to automatically time every line, running find lyrics, vocal separation, and syncing in one background step.",
+            "✨Redesigned Lyric Editor & Smarter Search: A cleaner editing workflow featuring visual waveform timing, full undo/redo with auto-save, and much more accurate online lyrics search.",
+            "✨Stream Mode Intermission BGM: Under Stream Mode, smoothly plays background music between songs, complete with dedicated BGM playlists, independent volume and output routing, and quick controls right in the player bar.",
+            "✨Custom Lyric Readings: You can now manually edit Japanese furigana, Chinese pinyin, and Korean romanization whenever automatic readings aren't quite right."
+          ]
+        },
+        {
+          "title": "🩵UX Improvements / Bug Fixes🩵",
+          "items": [
+            "🌟Playlist Drag-Reordering & Streamlined Controls: Reorder songs in playlists and Favorites by dragging, with cleaner list toolbars and Sidebar right-click menus.",
+            "🛡️Safer Settings & Playlist Backups: Greatly reduces the risk of losing your settings, playlists, or queue after a crash or unexpected shutdown.",
+            "🛠️Fixed duplicate audio playback when the system default output overlaps a selected output device.",
+            "🛠️Fixed active songs unexpectedly restarting when reordering or updating the playback queue.",
+            "🛠️Fixed Stream Mode wait-state reset and lyric scrolling edge cases.",
+            "🛠️Additional polish, usability improvements, and minor bug fixes."
+          ]
+        }
+      ]
+    },
+    "zh-CN": {
+      "title": "🔥KHelper v3.5.0 更新内容🔥",
+      "summary": "KHelper v3.5.0 正式版推出 AI 智能歌词自动对齐（Beta）、全新改版歌词编辑器、直播串场 BGM 系统与自定义歌词读音功能，并带来多项歌单操作与稳定性强化。",
+      "sections": [
+        {
+          "title": "🩵新功能🩵",
+          "items": [
+            "✨智能歌词（Beta）：AI 可依分离人声自动帮整首歌对齐歌词时间，支持一键在后台完成“查找歌词、分离人声、自动对齐”。",
+            "✨全新改版歌词编辑器与更准确的歌词搜索：界面更简洁利落，新增可视化波形时间轴、完整撤销／重做与自动保存，并大幅提升在线歌词搜索准确度。",
+            "✨直播模式串场 BGM：在直播模式下，可在歌回曲目之间自动无缝衔接背景音乐，拥有独立的 BGM 歌单、音量与输出设置，并可直接从播放器底部快速控播。",
+            "✨自定义歌词读音：现在可直接手动修改日文振假名、中文拼音与韩文罗马拼音读音，唱错或自动标注不够准确时都能手动微调。"
+          ]
+        },
+        {
+          "title": "🩵其他使用体验优化 / Bug 修复🩵",
+          "items": [
+            "🌟歌单拖拽排序与列表操作优化：歌单与收藏夹支持拖拽自定义歌曲顺序，并精简列表工具栏与侧边栏右键菜单。",
+            "🛡️设置与歌单自动备份保护：大幅降低电脑异常关机或闪退时，设置、歌单与播放队列丢失的风险。",
+            "🛠️修复系统默认音频设备与所选输出设备重叠时，可能产生重复发声的问题。",
+            "🛠️修复调整或重排播放队列时，正在播放的歌曲可能意外从头重播的问题。",
+            "🛠️修复直播模式重置等待状态与歌词滚动的边界显示异常。",
+            "🛠️其他多项界面细节优化与轻微问题修复。"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "title": "🔥KHelper v3.5.0 アップデート内容🔥",
+      "summary": "KHelper v3.5.0 正式版では、AI スマート歌詞自動同期（Beta）、刷新された歌詞エディター、配信待機 BGM システム、歌詞の読み手動編集に加え、プレイリスト操作と安定性を強化しました。",
+      "sections": [
+        {
+          "title": "🩵新機能🩵",
+          "items": [
+            "✨スマート歌詞（Beta）：AI が分離したボーカルを聴き取り、曲全体の歌詞タイミングを自動で同期します。歌詞検索・ボーカル分離・同期をバックグラウンドで一括実行できます。",
+            "✨刷新された歌詞エディターと高精度な歌詞検索：すっきりした操作画面に、視覚的な波形タイミング編集、完全なアンドゥ／リドゥと自動保存を追加し、オンライン歌詞検索の精度も大幅に向上しました。",
+            "✨配信モード待機 BGM：配信モードでは、歌枠の曲間に背景音楽を自動でシームレス再生できます。専用の BGM プレイリスト、独立した音量・出力設定を備え、プレーヤー下部から素早く操作できます。",
+            "✨歌詞の読み手動編集：自動ルビが合わないときや歌い方に合わせたいときに、日本語ふりがな・中国語ピンイン・韓国語ローマ字を手動で編集できるようになりました。"
+          ]
+        },
+        {
+          "title": "🩵使いやすさの改善 / 不具合修正🩵",
+          "items": [
+            "🌟プレイリストのドラッグ並び替えと操作整理：プレイリストやお気に入りで曲順をドラッグして並び替えられ、一覧ツールバーやサイドバーの右クリックメニューをより使いやすく整理しました。",
+            "🛡️設定・プレイリストの自動バックアップ保護：予期しない終了やクラッシュ時に、設定・プレイリスト・再生キューが失われるリスクを大幅に軽減しました。",
+            "🛠️システムの既定出力と選択した出力デバイスが重なった際に、音声が二重再生される問題を修正しました。",
+            "🛠️再生キューの並び替えや更新を行った際、再生中の曲が最初からやり直されてしまう問題を修正しました。",
+            "🛠️配信モードの待機状態リセットや歌詞スクロールの細かな不具合を修正しました。",
+            "🛠️その他の UI 改善と細かな不具合を修正しました。"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "title": "🔥KHelper v3.5.0 업데이트 내용🔥",
+      "summary": "KHelper v3.5.0 정식 버전은 AI 스마트 가사 자동 싱크(Beta), 새롭게 개편된 가사 편집기, 방송 대기 BGM 시스템, 가사 발음 수동 편집과 함께 재생목록 편의성 및 안정성 개선을 제공합니다.",
+      "sections": [
+        {
+          "title": "🩵새 기능🩵",
+          "items": [
+            "✨스마트 가사 (Beta): AI가 분리된 보컬을 듣고 곡 전체의 가사 타이밍을 자동으로 맞춰주며, 가사 검색·보컬 분리·동기화를 백그라운드 한 번의 과정으로 실행합니다.",
+            "✨개편된 가사 편집기와 더 정확한 가사 검색: 더 깔끔해진 편집 화면에 시각적 파형 타임라인, 전체 실행 취소/다시 실행 및 자동 저장을 추가했고 온라인 가사 검색 정확도를 크게 높였습니다.",
+            "✨방송 모드 대기 BGM: 방송 모드에서 곡과 곡 사이 배경음악을 자연스럽게 자동 재생합니다. 전용 BGM 재생목록, 독립 음량 및 출력 라우팅을 지원하며 플레이어 하단에서 빠르게 제어할 수 있습니다.",
+            "✨가사 발음 수동 편집: 자동 표기가 아쉽거나 발음에 맞추고 싶을 때 일본어 후리가나, 중국어 병음, 한국어 로마자 표기를 직접 수정할 수 있습니다."
+          ]
+        },
+        {
+          "title": "🩵사용성 개선 / 버그 수정🩵",
+          "items": [
+            "🌟재생목록 드래그 정렬 및 메뉴 정리: 재생목록과 즐겨찾기에서 드래그로 곡 순서를 바꿀 수 있으며 목록 툴바와 사이드바 우클릭 메뉴를 더 깔끔하게 정리했습니다.",
+            "🛡️설정 및 재생목록 자동 백업 보호: 비정상 종료나 오류 발생 시 설정, 재생목록, 재생 대기열이 손실될 위험을 크게 줄였습니다.",
+            "🛠️시스템 기본 출력과 선택한 출력 장치가 겹칠 때 소리가 중복 재생되던 문제를 수정했습니다.",
+            "🛠️재생 대기열을 정렬하거나 변경할 때 재생 중인 곡이 처음부터 다시 시작되던 문제를 수정했습니다.",
+            "🛠️방송 모드 대기 상태 초기화 및 가사 스크롤의 세부 표시 오류를 수정했습니다.",
+            "🛠️그 밖의 UI 다듬기, 사용성 개선 및 사소한 버그를 수정했습니다."
+          ]
+        }
+      ]
+    },
+    "id": {
+      "title": "🔥Pembaruan KHelper v3.5.0🔥",
+      "summary": "KHelper v3.5.0 resmi menghadirkan sinkronisasi otomatis Smart Lyrics (Beta) berbasis AI, Editor Lirik baru dengan pencarian lirik lebih akurat, sistem BGM Jeda Mode Stream, edit pelafalan lirik manual, serta peningkatan alur kerja dan stabilitas.",
+      "sections": [
+        {
+          "title": "🩵Fitur baru🩵",
+          "items": [
+            "✨Smart Lyrics (Beta): AI mendengarkan vokal terpisah untuk mengatur waktu setiap baris secara otomatis, menjalankan cari lirik, pemisahan vokal, dan sinkronisasi dalam satu proses latar belakang.",
+            "✨Editor Lirik Desain Ulang & Pencarian Lebih Akurat: Tampilan editing lebih rapi dengan pengatur waktu waveform visual, urungkan/ulangi penuh disertai simpan otomatis, serta pencarian lirik online yang jauh lebih akurat.",
+            "✨BGM Jeda Mode Stream: Saat berada di Mode Stream, musik latar diputar mulus di sela lagu secara otomatis, lengkap dengan playlist BGM khusus, volume & perutean output terpisah, dan kontrol cepat langsung dari bilah pemutar.",
+            "✨Edit Pelafalan Lirik Manual: Kini Anda dapat menyunting furigana Jepang, pinyin Mandarin, dan romanisasi Korea secara manual kapan pun bacaan otomatis dirasa kurang pas."
+          ]
+        },
+        {
+          "title": "🩵Peningkatan UX / Perbaikan bug🩵",
+          "items": [
+            "🌟Urutan Drag-and-Drop Playlist & Kontrol Rapi: Atur urutan lagu di playlist dan Favorit dengan menyeretnya, disertai bilah alat daftar dan menu klik kanan Sidebar yang lebih bersih.",
+            "🛡️Backup Pengaturan & Playlist Lebih Aman: Mengurangi jauh risiko hilangnya pengaturan, playlist, atau antrean akibat crash atau aplikasi tertutup mendadak.",
+            "🛠️Memperbaiki pemutaran audio ganda saat perangkat output default sistem tumpang tindih dengan perangkat yang dipilih.",
+            "🛠️Memperbaiki lagu yang sedang diputar agar tidak tiba-tiba mengulang dari awal saat antrean diurutkan ulang atau diperbarui.",
+            "🛠️Memperbaiki reset status tunggu Mode Stream dan masalah gulir lirik pada kondisi tertentu.",
+            "🛠️Penyempurnaan antarmuka tambahan, peningkatan kenyamanan, dan perbaikan bug minor."
+          ]
+        }
+      ]
+    },
+    "th": {
+      "title": "🔥อัปเดต KHelper v3.5.0🔥",
+      "summary": "KHelper v3.5.0 เวอร์ชันทางการมาพร้อม Smart Lyrics (Beta) ซิงค์เนื้อเพลงอัตโนมัติด้วย AI ตัวแก้ไขเนื้อเพลงโฉมใหม่พร้อมการค้นหาที่แม่นยำขึ้น ระบบ BGM พักเบรกโหมดสตรีม การแก้ไขคำอ่านเนื้อเพลงด้วยตนเอง และการปรับปรุงความเสถียร",
+      "sections": [
+        {
+          "title": "🩵ฟีเจอร์ใหม่🩵",
+          "items": [
+            "✨Smart Lyrics (Beta): AI ฟังเสียงร้องที่แยกไว้เพื่อจับเวลาเนื้อเพลงทุกบรรทัดให้อัตโนมัติ พร้อมรันการค้นหาเนื้อเพลง แยกเสียงร้อง และซิงค์เวลาในพื้นหลังจบครบในขั้นตอนเดียว",
+            "✨ตัวแก้ไขเนื้อเพลงโฉมใหม่และค้นหาแม่นยำขึ้น: ใช้งานลื่นไหลกว่าเดิมด้วยแถบคลื่นเสียงสำหรับปรับเวลา ย้อนกลับ/ทำซ้ำได้ครบถ้วนพร้อมบันทึกอัตโนมัติ และการค้นหาเนื้อเพลงออนไลน์ที่แม่นยำขึ้นมาก",
+            "✨BGM พักเบรกในโหมดสตรีม: ในโหมดสตรีม สามารถเล่นเพลงพื้นหลังคั่นระหว่างแต่ละเพลงได้อย่างต่อเนื่อง พร้อมเพลย์ลิสต์ BGM เฉพาะ ปรับระดับเสียงและเอาต์พุตแยกอิสระ และควบคุมได้ทันทีจากแถบเครื่องเล่น",
+            "✨ปรับคำอ่านเนื้อเพลงด้วยตนเอง: สามารถแก้ไขฟุริงะนะภาษาญี่ปุ่น พินอินภาษาจีน และอักษรโรมันภาษาเกาหลีด้วยตนเองได้เมื่อคำอ่านอัตโนมัติยังไม่ตรงใจ"
+          ]
+        },
+        {
+          "title": "🩵ปรับปรุง UX / แก้ไขบั๊ก🩵",
+          "items": [
+            "🌟ลากสลับลำดับเพลย์ลิสต์และจัดระเบียบแถบควบคุม: ลากเรียงลำดับเพลงในเพลย์ลิสต์และรายการโปรดได้สะดวก พร้อมแถบเครื่องมือและเมนูคลิกขวาในแถบด้านข้างที่กระชับขึ้น",
+            "🛡️ระบบสำรองการตั้งค่าและเพลย์ลิสต์ที่ปลอดภัยขึ้น: ลดความเสี่ยงที่การตั้งค่า เพลย์ลิสต์ หรือคิวเล่นจะสูญหายเมื่อแอปค้างหรือปิดลงกะทันหัน",
+            "🛠️แก้ไขปัญหาเสียงออกซ้ำซ้อนเมื่ออุปกรณ์เสียงเริ่มต้นของระบบตรงกับอุปกรณ์เอาต์พุตที่เลือกไว้",
+            "🛠️แก้ไขปัญหาเพลงที่กำลังเล่นอยู่เริ่มเล่นใหม่ตั้งแต่ต้นโดยไม่ตั้งใจเมื่อจัดลำดับหรือปรับคิวเล่น",
+            "🛠️แก้ไขปัญหาการรีเซ็ตสถานะรอคิวในโหมดสตรีมและการเลื่อนเนื้อเพลงในบางกรณี",
+            "🛠️การปรับปรุงรายละเอียดอินเทอร์เฟซ การใช้งาน และแก้ไขบั๊กย่อยเพิ่มเติม"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -51,6 +51,7 @@ TelemetryDeck 伺服器端對於所接收之匿名統計事件設有最長 3 個
 - YouTube 相關功能與 `yt-dlp`：搜尋、串流或下載您選擇的線上歌曲。
 - LRCLIB：搜尋及匯入歌詞。
 - UVR 模型下載來源：首次使用所選人聲分離模型時下載模型檔。
+- Hugging Face 與 PyPI：當您主動於設定中安裝智慧歌詞（Beta）功能時，下載所需的 AI 模型與 Python 套件。
 
 ## English
 
@@ -100,3 +101,4 @@ The following existing feature traffic is separate from optional product analyti
 - YouTube-related features and `yt-dlp` for searching, streaming, or downloading selected online songs.
 - LRCLIB for lyrics search and import.
 - UVR model download sources when a selected vocal-separation model is first needed.
+- Hugging Face and PyPI when you opt to install the Smart Lyrics (Beta) models and Python packages in Settings.

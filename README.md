@@ -11,7 +11,7 @@
 🌐 **Official Website & Live Demo**: [https://khelper.live/](https://khelper.live/) &nbsp;|&nbsp; 📚 **OBS & Karaoke Setup Guides**: [https://khelper.live/guides/](https://khelper.live/guides/) &nbsp;|&nbsp; 🐦 **Author X/Twitter**: [https://x.com/msfmsf777](https://x.com/msfmsf777)
 
 **KHelper V3** 是一款專為 **VTuber** 與 **實況主** 打造的 K 歌直播輔助工具。  
-整合歌曲管理、YouTube 線上播放、AI 人聲分離、日文歌詞輔助與直播場景整合，讓你的歌回直播更穩、更順、更專業。
+整合歌曲管理、YouTube 線上播放、AI 人聲分離、多語系歌詞輔助、AI 智慧對軸與直播場景整合，讓你的歌回直播更穩、更順、更專業。
 
 > 🚀 **Official Release 最新正式版本** 
 > 歡迎自由下載使用與回報問題，協助我們把 KHelper V3 變得更好！
@@ -39,7 +39,7 @@
 
 -  **歌曲分類**：支援「原曲」與「伴奏」分類，原曲可以進行人聲分離，請注意添加歌曲後分類不能修改。
 
--  **播放清單**：支援「我的最愛」、「歷史記錄」與自訂播放清單，輕鬆管理歌單。
+-  **播放清單**：支援「我的最愛」、「歷史記錄」與自訂播放清單，支援拖曳自訂歌曲順序，輕鬆管理歌單。
 
 -  **列表搜尋 / 篩選 / 排序**：歌曲庫、我的最愛、最近播放與自訂歌單皆支援快速搜尋、篩選與排序。
 
@@ -61,17 +61,19 @@
 
 ### 📝 強大的歌詞系統
 
--  **歌詞編輯器**：內建視覺化歌詞編輯與對齊工具。
+-  **智慧歌詞 (Smart Lyrics, Beta)**：一鍵在背景完成線上搜尋並確認歌詞、必要時分離人聲，再由 AI 針對分離後的人聲軌進行強制對齊（Forced Alignment）並透過獨立語音模型交叉驗證與防錯歌檢查；較不確定的行會以黃色標示，方便快速跳轉複核與點擊解除。
 
--  **歌詞搜尋**：內建歌詞搜尋功能，可快速從網路搜尋歌詞。
+-  **歌詞編輯器**：全新視覺化編輯介面，支援波形時間軸標記、點擊打點 (Tap Sync)、復原／重做與自動儲存，輕鬆製作精準的 LRC 動態滾動歌詞。
 
--  **敲擊對齊 (Tap Sync)**：直覺的敲擊模式，輕鬆製作精準的 LRC 動態滾動歌詞。
+-  **歌詞搜尋**：內建更精準的線上歌詞搜尋功能，可快速找到對應版本歌詞並相容繁簡中文。
 
--  **多語言讀音標示輔助 (Ruby Text)**：除日文振假名 (Furigana) 與羅馬拼音 (Romaji) 外，全面支援中文漢語拼音與韓文羅馬拼音輔助。
+-  **多語言讀音標示輔助 (Ruby Text)**：支援日文振假名 (Furigana) 與羅馬拼音 (Romaji)、中文漢語拼音及韓文羅馬拼音輔助，並支援手動微調個別字詞讀音。
 
--  **OBS 同步顯示**：實況模式中的日文輔助顯示狀態可同步至 OBS / Browser Source 歌詞畫面。
+-  **OBS 同步顯示**：實況模式中的多語言讀音輔助（日文振假名／羅馬音、中文拼音、韓文羅馬拼音與手動微調）皆可同步至 OBS / Browser Source 歌詞畫面。
 
 ### 📺 專為直播設計
+
+-  **實況串場 BGM (Intermission BGM)**：專屬 BGM 媒體庫與歌單，可在實況模式下的歌回曲目之間自動平滑播放背景音樂，支援獨立音量與輸出路由，並可從底部播放器快速控播。
 
 -  **直播界面 (Stream View)**：簡潔的直播專屬界面，隱藏不必要的控制項，專注於演唱。
 
@@ -256,21 +258,27 @@
     -   **Vite** (Build tool)
     -   **Electron Builder** (Windows NSIS packaging)
     -   **React Virtuoso** (Virtualized song lists)
+    -   **i18next** (7-language localization)
         
 -   **Backend / Runtime**
     -   **Node.js** (Electron Main Process)
     -   **Python 3.10** (AI & Audio Processing Runtime)
         
 -   **Audio / AI Core**
-    -   **PyTorch** & **CUDA** (GPU Vocal Separation Acceleration)
-    -   **UVR (Ultimate Vocal Remover)** / **MDX-Net** / **Demucs** (Vocal Separation)
+    -   **PyTorch** & **CUDA** (GPU Vocal Separation Acceleration; also supplies CUDA DLLs for GPU lyrics alignment)
+    -   **UVR (Ultimate Vocal Remover)** / **audio-separator** (MDX-Net / Demucs Vocal Separation)
+    -   **wav2vec2 Forced Aligner** (`facebook/wav2vec2-xlsr-53-espeak-cv-ft`, ONNX + **ONNX Runtime** `fp32` GPU / `int8` CPU, pure **NumPy** CTC Viterbi — no PyTorch required)
+    -   **faster-whisper** (Whisper Base via **CTranslate2**) — independent timing verification & wrong-song check
+    -   **PyAV** (Audio decoding for lyrics alignment)
     -   **SoundTouchJS** (Audio Pitch & Tempo Scaling)
     -   **youtubei.js** (YouTube online search / streaming metadata)
     -   **yt-dlp** (Media Downloader)
     -   **FFmpeg** (Audio Conversion & Processing)
         
 -   **Natural Language Processing**
-    -   **Mecab** / **Cutlet** / **Kakasi** (Japanese Tokenization & Romaji Conversion)
+    -   **Fugashi (unidic-lite / MeCab)** & **Cutlet** (Japanese Tokenization, Furigana & Romaji)
+    -   **pypinyin** & **korean-romanizer** (Chinese Pinyin & Korean Romanization)
+    -   **uroman** & **CMUdict** (Multilingual Romanization & Phoneme Mapping for Smart Lyrics)
 
 ----------
 
@@ -282,6 +290,12 @@ KHelper V3 的誕生離不開這些強大開源專案與社群的貢獻：
     提供強大且高效的深度學習與 CUDA 張量運算框架。
 *   **[Ultimate Vocal Remover](https://github.com/Anjok07/ultimatevocalremovergui)** & **[audio-separator](https://github.com/karaokenerds/python-audio-separator)**:  
     提供世界頂尖的 AI 人聲分離核心與模型參考。
+*   **[wav2vec2-xlsr-53-espeak-cv-ft](https://huggingface.co/facebook/wav2vec2-xlsr-53-espeak-cv-ft)** & **[ONNX Runtime](https://onnxruntime.ai/)**:  
+    提供智慧歌詞 (Smart Lyrics) AI 強制對齊音素模型與跨平台（GPU `fp32` / CPU `int8`）推論引擎。
+*   **[faster-whisper](https://github.com/SYSTRAN/faster-whisper)** & **[CTranslate2](https://github.com/OpenNMT/CTranslate2)**:  
+    提供 Whisper Base 獨立對軸驗證與防錯歌檢查支援。
+*   **[uroman](https://github.com/isi-nlp/uroman)** & **[CMUdict](https://github.com/cmusphinx/cmudict)**:  
+    提供多語系音素與羅馬化轉換支援（完整第三方授權聲明請見 `resources/lyrics/align/THIRD-PARTY-NOTICES.md`）。
 *   **[SoundTouch](https://soundtouch.surina.net/)** / **[SoundTouchJS](https://github.com/cutterbl/SoundTouchJS)**:  
     精準的即時音訊變速與變調處理庫。
 *   **[yt-dlp](https://github.com/yt-dlp/yt-dlp)**:  
@@ -294,8 +308,8 @@ KHelper V3 的誕生離不開這些強大開源專案與社群的貢獻：
     音訊處理的瑞士軍刀。
 *   **[Electron](https://www.electronjs.org/)** & **[React](https://reactjs.org/)** & **[Vite](https://vitejs.dev/)**:  
     現代且高效的應用程式開發框架。
-*   **[Cutlet](https://github.com/polm/cutlet)** & **[Mecab](https://taku910.github.io/mecab/)**:  
-    精準的日文分詞與拼音轉換支援。
+*   **[Fugashi](https://github.com/polm/fugashi)** (**[MeCab](https://taku910.github.io/mecab/)**), **[Cutlet](https://github.com/polm/cutlet)**, **[pypinyin](https://github.com/mozillazg/python-pinyin)** & **[korean-romanizer](https://github.com/osori/korean-romanizer)**:  
+    提供精準的日文分詞／振假名、中文拼音與韓文羅馬拼音轉換支援。
 *   以及所有參與測試、提供建議與使用的 VTuber 與實況主們！
 
 ----------
@@ -336,4 +350,4 @@ npm run build
  
 ```
 
-> 私有 Python runtime 的具體建置流程請參考 repo 內的說明文件`docs/python-runtime-setup.md` 。
+> 私有 Python runtime 的具體建置流程請參考 repo 內的說明文件 `docs/python_runtime_setup.md`。

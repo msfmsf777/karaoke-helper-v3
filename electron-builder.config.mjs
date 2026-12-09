@@ -56,7 +56,7 @@ export default {
     {
       from: 'resources/separation',
       to: 'separation',
-      filter: ['**/*'],
+      filter: ['**/*', '!**/__pycache__/**', '!**/*.pyc'],
     },
     {
       from: 'resources/lyrics',

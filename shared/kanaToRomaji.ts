@@ -140,7 +140,7 @@ export function kanaToHepburnRomaji(input: string): string {
   return result;
 }
 
-const SKIP_STANDALONE_PUNCTUATION = /^[\s、。・「」『』（）()［］\[\]【】…—―~～,.;:!?！？'"’“”]+$/;
+const SKIP_STANDALONE_PUNCTUATION = /^[\s、。・「」『』（）()［］[\]【】…—―~～,.;:!?！？'"’“”]+$/;
 const ATTACH_WITHOUT_SPACE = /^[、。,.!?;:!?！？)\]）」』】]+$/;
 
 /**
@@ -252,8 +252,6 @@ export function mergePronunciationOverride(
     resolvedRomaji = override.romaji;
   } else if (rubyWasOverridden && lang === 'ja') {
     resolvedRomaji = deriveRomajiFromRuby(resolvedRuby);
-  } else if (typeof override.romaji === 'string' && !rubyWasOverridden && override.romajiCustom) {
-    resolvedRomaji = override.romaji;
   }
 
   return {
