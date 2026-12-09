@@ -744,9 +744,24 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
     // Editor keys. Inactive while typing, during Smart Align or a prompt, and for keys bound as app hotkeys.
     const { hotkeys, separationQuality } = useUserData();
     const { marks: smartMarks } = smart;
-    // Lines still to review, in order: Accept, the ↑ / ↓ pills, the header count and N step through them.
+    // Lines still to review, in order: the ↑ / ↓ pills, the header count and N step through them.
     const markedLines = useMemo(() => lines.flatMap((l, i) => (smartMarks[l.id] ? [i] : [])), [lines, smartMarks]);
-    const resolveMark = useCallback((id: string) => commit((d) => ({ ...d, resolved: [...(d.resolved ?? []), id] })), [commit]);
+    /** Dismisses marks (the user has seen those lines) as one undo step. */
+    const resolveMarks = useCallback((ids: string[]) => {
+        if (ids.length) commit((d) => ({ ...d, resolved: [...(d.resolved ?? []), ...ids] }));
+    }, [commit]);
+    const dismissMark = useCallback((idx: number) => {
+        const line = lines[idx];
+        if (line && smartMarks[line.id]) resolveMarks([line.id]);
+    }, [lines, smartMarks, resolveMarks]);
+    /** Uses an AI suggestion's time (a new time clears the mark by itself; one undo step). */
+    const applyAiTime = useCallback((idx: number) => {
+        const line = lines[idx];
+        const ai = line ? smartMarks[line.id]?.ai : undefined;
+        if (ai === undefined || ai === null) return;
+        if (ai !== line.timeSeconds) updateLineTime(idx, ai);
+        else dismissMark(idx);
+    }, [lines, smartMarks, updateLineTime, dismissMark]);
     const goToLine = useCallback((idx: number) => {
         if (idx < 0) return;
         if (tapMode) setTapIndex(idx);
@@ -755,31 +770,33 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         const time = lines[idx]?.timeSeconds;
         if (time !== null && time !== undefined) onSeek(time);
     }, [tapMode, scrollToLine, lines, onSeek]);
-    /** ✓, Enter or A (A always uses the AI time): one undo step, then on to the next line to review. */
-    const acceptMark = useCallback((idx: number, useAi = false) => {
-        const line = lines[idx];
-        const mark = line ? smartMarks[line.id] : undefined;
-        if (!line || !mark) return;
-        const ai = useAi || mark.kind === 'suggest' ? mark.ai : null;
-        // A new time clears the mark by itself.
-        if (ai !== null && ai !== line.timeSeconds) updateLineTime(idx, ai);
-        else resolveMark(line.id);
-        goToLine(nextMarked(markedLines.filter((i) => i !== idx), idx));
-    }, [lines, smartMarks, updateLineTime, resolveMark, goToLine, markedLines]);
-    /** ✕: an AI suggestion keeps your time; otherwise the line stays marked as the tap target until it gets a new time. */
-    const rejectMark = useCallback((idx: number) => {
-        const line = lines[idx];
-        const mark = line ? smartMarks[line.id] : undefined;
-        if (!line || !mark) return;
-        if (mark.kind === 'suggest') {
-            resolveMark(line.id);
-            return;
-        }
-        setTapMode(true);
-        setTapIndex(idx);
-        setClickedIndex(idx);
-    }, [lines, smartMarks, resolveMark]);
-    const reviewLeft = reviewCounts(markedLines, focusIndex);
+    // The ↑ / ↓ pills count the marked lines above and below what the lyric list shows (measured once per frame).
+    const lyricListRef = useRef<HTMLDivElement | null>(null);
+    const [shownRows, setShownRows] = useState<[number, number]>([0, -1]);
+    const measureFrameRef = useRef(0);
+    const measureShownRows = useCallback(() => {
+        cancelAnimationFrame(measureFrameRef.current);
+        measureFrameRef.current = requestAnimationFrame(() => {
+            const list = lyricListRef.current;
+            if (!list) return;
+            const box = list.getBoundingClientRect();
+            let first = -1;
+            let last = -1;
+            list.querySelectorAll<HTMLElement>('[data-editor-line-index]').forEach((row) => {
+                const r = row.getBoundingClientRect();
+                if (r.bottom <= box.top || r.top >= box.bottom) return;
+                const i = Number(row.dataset.editorLineIndex);
+                if (first < 0) first = i;
+                last = i;
+            });
+            setShownRows((prev) => (prev[0] === first && prev[1] === last ? prev : [first, last]));
+        });
+    }, []);
+    useEffect(() => {
+        measureShownRows();
+        return () => cancelAnimationFrame(measureFrameRef.current);
+    }, [markedLines, measureShownRows]);
+    const reviewLeft = reviewCounts(markedLines, shownRows[0], shownRows[1]);
     const editorKeysBlocked = smartAlignStep > 0 || Boolean(pendingView || pendingSongId || pendingContinue) || showEditSongDialog;
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent) => {
@@ -819,11 +836,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                 }
                 case 'Enter':
                 case 'NumpadEnter': {
-                    // Enter: same as the mark's ✓.
+                    // Enter: the marked line has been seen.
                     const line = lines[focusIndex];
                     if (multiSelect || !line || !smartMarks[line.id]) return;
                     event.preventDefault();
-                    acceptMark(focusIndex);
+                    dismissMark(focusIndex);
                     return;
                 }
                 case 'KeyA': {
@@ -832,7 +849,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     const mark = line ? smartMarks[line.id] : undefined;
                     if (multiSelect || !mark || mark.ai === null) return;
                     event.preventDefault();
-                    acceptMark(focusIndex, true);
+                    applyAiTime(focusIndex);
                     return;
                 }
                 case 'BracketLeft':
@@ -849,7 +866,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [editorKeysBlocked, hotkeys, stepHistory, tapMode, handleTap, moveFocus, focusIndex, adjustLineTime, multiSelect, toggleMultiSelect, editLines, selectedIds,
-        lines, smartMarks, markedLines, goToLine, acceptMark]);
+        lines, smartMarks, markedLines, goToLine, dismissMark, applyAiTime]);
 
     const orderFlags = useMemo(() => findOutOfOrder(lines), [lines]);
     const hasOutOfOrder = orderFlags.some(Boolean);
@@ -1525,6 +1542,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         onSave={() => void handleSaveLrc()}
                         toReview={markedLines.length}
                         onReview={() => goToLine(nextMarked(markedLines, focusIndex))}
+                        onDismissAll={() => resolveMarks(markedLines.map((i) => lines[i].id))}
                     />
 
                     {smartAlignStep > 0 ? (
@@ -1588,6 +1606,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                     {/* Lyric Lines List */}
                     <div
+                        ref={lyricListRef}
+                        onScroll={measureShownRows}
                         style={{
                             flex: 1,
                             background: '#0f0f0f',
@@ -1612,7 +1632,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                 {reviewLeft.above > 0 && (
-                                    <ReviewPill direction="up" count={reviewLeft.above} onClick={() => goToLine(nearestMarked(markedLines, focusIndex, -1))} />
+                                    <ReviewPill direction="up" count={reviewLeft.above} onClick={() => goToLine(nearestMarked(markedLines, shownRows[0], -1))} />
                                 )}
 
                                 {lines.map((line, idx) => {
@@ -1778,7 +1798,9 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     selectRow(idx, e.shiftKey);
                                                     return;
                                                 }
-                                                // A click focuses the line and, in tap mode, moves the tap cursor here.
+                                                // A click focuses the line and, in tap mode, moves the tap cursor here; it also
+                                                // dismisses the line's Smart Lyrics mark (the user has seen it).
+                                                dismissMark(idx);
                                                 setClickedIndex(idx);
                                                 if (tapMode) setTapIndex(idx);
                                                 if (line.timeSeconds !== null) {
@@ -1840,8 +1862,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             {smartMarks[line.id] && (
                                                 <SmartMarkBadge
                                                     mark={smartMarks[line.id]}
-                                                    onAccept={() => acceptMark(idx)}
-                                                    onReject={() => rejectMark(idx)}
+                                                    onClick={() => (smartMarks[line.id].kind === 'suggest' ? applyAiTime(idx) : dismissMark(idx))}
                                                 />
                                             )}
                                             <div
@@ -2208,7 +2229,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                     );
                                 })}
                                 {reviewLeft.below > 0 && (
-                                    <ReviewPill direction="down" count={reviewLeft.below} onClick={() => goToLine(nearestMarked(markedLines, focusIndex, 1))} />
+                                    <ReviewPill direction="down" count={reviewLeft.below} onClick={() => goToLine(nearestMarked(markedLines, shownRows[1], 1))} />
                                 )}
                             </div>
                         )}

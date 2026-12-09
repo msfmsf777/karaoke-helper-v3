@@ -1,8 +1,8 @@
-/** Lines still to review (indexes of marked lines, in order), counted and stepped through from the focused line. */
+/** Lines still to review (indexes of marked lines, in order), counted and stepped through. */
 
-/** Marked lines above and below `from` (the focused line itself counts in neither). */
-export function reviewCounts(marked: number[], from: number): { above: number; below: number } {
-    return { above: marked.filter((i) => i < from).length, below: marked.filter((i) => i > from).length };
+/** Marked lines above `first` and below `last` (the lines in between, such as the ones on screen, count in neither). */
+export function reviewCounts(marked: number[], first: number, last = first): { above: number; below: number } {
+    return { above: marked.filter((i) => i < first).length, below: marked.filter((i) => i > last).length };
 }
 
 /** The nearest marked line above (-1) or below (1) `from`, or -1 when there is none that way. */

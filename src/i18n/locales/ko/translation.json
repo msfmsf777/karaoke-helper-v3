@@ -1106,7 +1106,7 @@
         "markNeeds": "추정",
         "markNeedsHint": "AI가 이 줄을 배치하지 못했습니다. 앞뒤 줄로 추정한 시간입니다.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다.",
+        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다. 클릭하거나 A를 눌러 사용하세요.",
         "stepInstrumental": "반주 트랙",
         "noteInstrumental": "동기화할 보컬이 없습니다. 온라인에서 가사를 찾을 수 있으며, 싱크된 가사는 타이밍이 그대로 유지됩니다.",
         "replacementReady": "이 곡의 새 가사와 AI 타이밍이 준비되었습니다.",
@@ -1130,10 +1130,8 @@
         "count": "확인할 줄: {{count}}",
         "next": "다음 확인할 줄 (N)",
         "previous": "이전 확인할 줄 (Shift+N)",
-        "accept": "맞음 (Enter)",
-        "useAi": "AI 시간 사용 (Enter)",
-        "retime": "이 줄 다시 맞추기: 알맞은 순간에 J를 누르세요",
-        "keepMine": "내 시간 유지"
+        "dismissAll": "모두 해제",
+        "dismissHint": "줄이나 이 배지를 클릭하면 해제됩니다."
       }
     },
     "ruby": {

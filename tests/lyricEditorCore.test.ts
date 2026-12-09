@@ -225,8 +225,9 @@ describe('reviewed Smart Lyrics marks in the edit history', () => {
 
 describe('review queue', () => {
     const marked = [2, 5, 9];
-    it('counts the marked lines above and below the focused line', () => {
+    it('counts the marked lines above and below a line or a range of lines', () => {
         expect(reviewCounts(marked, 5)).toEqual({ above: 1, below: 1 });
+        expect(reviewCounts(marked, 3, 9)).toEqual({ above: 1, below: 0 });
         expect(reviewCounts(marked, -1)).toEqual({ above: 0, below: 3 });
         expect(reviewCounts(marked, 12)).toEqual({ above: 3, below: 0 });
         expect(reviewCounts([], 3)).toEqual({ above: 0, below: 0 });

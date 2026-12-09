@@ -1123,7 +1123,7 @@
         "markNeeds": "Estimated",
         "markNeedsHint": "AI could not place this line; the time is an estimate between its neighbours.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI hears this line at another time.",
+        "markSuggestHint": "AI hears this line at another time. Click it or press A to use it.",
         "stepInstrumental": "Instrumental track",
         "noteInstrumental": "There are no vocals to sync. Find lyrics online: synced results keep their timing.",
         "replacementReady": "New lyrics with AI timing are ready for this song.",
@@ -1147,10 +1147,8 @@
         "count": "Lines to review: {{count}}",
         "next": "Next line to review (N)",
         "previous": "Previous line to review (Shift+N)",
-        "accept": "Looks right (Enter)",
-        "useAi": "Use the AI time (Enter)",
-        "retime": "Retime this line: tap J at the right moment",
-        "keepMine": "Keep my time"
+        "dismissAll": "Dismiss all",
+        "dismissHint": "Click the line or this badge to dismiss it."
       }
     },
     "ruby": {

@@ -32,6 +32,8 @@ interface EditorHeaderProps {
     /** Lines Smart Lyrics marked for review; while any are left they replace the title (a click goes to the next one). */
     toReview: number;
     onReview: () => void;
+    /** Dismisses every mark (one undo step). */
+    onDismissAll: () => void;
 }
 
 const saveButton: React.CSSProperties = {
@@ -50,7 +52,7 @@ const saveButton: React.CSSProperties = {
 
 /** Title, song name with Edit Song, a compact details line, and the editor actions (Undo, Redo, Search, Raw text, Save). */
 const EditorHeader: React.FC<EditorHeaderProps> = ({
-    song, locked, canUndo, canRedo, onUndo, onRedo, onEditSong, onSearch, onToggleRawText, rawTextOpen, saveState, saveTitle, onSave, toReview, onReview,
+    song, locked, canUndo, canRedo, onUndo, onRedo, onEditSong, onSearch, onToggleRawText, rawTextOpen, saveState, saveTitle, onSave, toReview, onReview, onDismissAll,
 }) => {
     const { t } = useTranslation();
     const details = [
@@ -64,15 +66,26 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
                 {toReview > 0 ? (
-                    <button
-                        type="button"
-                        data-testid="review-count"
-                        title={t('lyrics.editor.review.next')}
-                        onClick={onReview}
-                        style={{ display: 'block', padding: 0, background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: '#e0a040', cursor: 'pointer' }}
-                    >
-                        {t('lyrics.editor.review.count', { count: toReview })}
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', fontSize: '12px' }}>
+                        <button
+                            type="button"
+                            data-testid="review-count"
+                            title={t('lyrics.editor.review.next')}
+                            onClick={onReview}
+                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: '#e0a040', cursor: 'pointer' }}
+                        >
+                            {t('lyrics.editor.review.count', { count: toReview })}
+                        </button>
+                        <button
+                            type="button"
+                            data-testid="review-dismiss-all"
+                            onClick={onDismissAll}
+                            className="lyric-editor-text-button"
+                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', color: '#bbb', cursor: 'pointer' }}
+                        >
+                            {t('lyrics.editor.review.dismissAll')}
+                        </button>
+                    </div>
                 ) : (
                     <div style={{ fontSize: '12px', color: '#999' }}>{t('lyrics.editor.title')}</div>
                 )}

@@ -1106,7 +1106,7 @@
         "markNeeds": "Perkiraan",
         "markNeedsHint": "AI tidak dapat menempatkan baris ini; waktunya diperkirakan dari baris sekitarnya.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI mendengar baris ini di waktu lain.",
+        "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya.",
         "stepInstrumental": "Trek instrumental",
         "noteInstrumental": "Tidak ada vokal untuk disinkronkan. Cari lirik online: hasil yang sudah tersinkron tetap memakai waktunya.",
         "replacementReady": "Lirik baru dengan waktu AI siap untuk lagu ini.",
@@ -1130,10 +1130,8 @@
         "count": "Baris untuk ditinjau: {{count}}",
         "next": "Baris berikutnya untuk ditinjau (N)",
         "previous": "Baris sebelumnya untuk ditinjau (Shift+N)",
-        "accept": "Sudah benar (Enter)",
-        "useAi": "Pakai waktu AI (Enter)",
-        "retime": "Atur ulang waktu baris ini: tekan J pada saat yang tepat",
-        "keepMine": "Pertahankan waktu saya"
+        "dismissAll": "Abaikan semua",
+        "dismissHint": "Klik baris atau lencana ini untuk menutupnya."
       }
     },
     "ruby": {

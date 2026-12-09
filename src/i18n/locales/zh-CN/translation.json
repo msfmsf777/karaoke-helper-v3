@@ -1123,7 +1123,7 @@
         "markNeeds": "估计",
         "markNeedsHint": "AI 无法对上这一行，时间是根据前后行估计的。",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI 听到这一行在另一个时间。",
+        "markSuggestHint": "AI 听到这一行在另一个时间。点击或按 A 采用。",
         "stepInstrumental": "伴奏音轨",
         "noteInstrumental": "没有人声可供同步。可在线上查找歌词，已同步的结果会保留时间轴。",
         "replacementReady": "这首歌的新歌词与 AI 对时已准备好。",
@@ -1147,10 +1147,8 @@
         "count": "待检查的行：{{count}}",
         "next": "下一个待检查的行 (N)",
         "previous": "上一个待检查的行 (Shift+N)",
-        "accept": "没问题 (Enter)",
-        "useAi": "采用 AI 时间 (Enter)",
-        "retime": "重新打点这一行：在正确时机按 J",
-        "keepMine": "保留我的时间"
+        "dismissAll": "全部清除",
+        "dismissHint": "点击这一行或此标记即可清除。"
       }
     },
     "ruby": {
