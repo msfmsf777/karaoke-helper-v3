@@ -24,6 +24,7 @@ import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
 import { BetaBadge } from './LyricsAlignSettingsSection';
 import { recommendedTimingMode } from '../../shared/lyricsAlign';
+import type { LyricsAlignMode } from '../../shared/lyricsAlignTypes';
 import { parseLrc } from '../../shared/lyrics';
 
 interface SongContextMenuProps {
@@ -181,6 +182,22 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
 
     const hasLyrics = song.lyrics_status === 'synced' || song.lyrics_status === 'text_only';
 
+    // The recommended timing action for a song with lyrics (the Smart Lyrics pane's Recommended card); null: no lyrics.
+    const timingMode = async (): Promise<LyricsAlignMode | null> => {
+        if (!hasLyrics) return null;
+        const synced = song.lyrics_status === 'synced' ? await window.khelper?.lyrics.readSyncedLyrics(song.id) : null;
+        return synced ? recommendedTimingMode(parseLrc(synced.content)) : 'auto';
+    };
+    // Shown beside Smart Lyrics: the action a click runs.
+    const [smartMode, setSmartMode] = useState<LyricsAlignMode | null | undefined>(undefined);
+    useEffect(() => {
+        if (song.type !== '原曲') return;
+        let live = true;
+        void timingMode().then((m) => { if (live) setSmartMode(m); }).catch(() => {});
+        return () => { live = false; };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [song.id, song.type, song.lyrics_status]);
+
     // One background task: find lyrics when the song has none (never replaces lyrics), separate when needed, then time
     // the lines with the recommended action. Instrumentals only look the lyrics up.
     const queueSmartLyrics = async () => {
@@ -190,12 +207,12 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
             return;
         }
         if (song.audio_status !== 'separated' && song.audio_status !== 'streaming' && !separationReady && !separationInstalling) openSetupModal();
-        if (!hasLyrics) {
+        const mode = await timingMode();
+        if (mode === null) {
             await api?.queue(song.id, 'auto', { find: 'sync' });
             return;
         }
-        const synced = song.lyrics_status === 'synced' ? await window.khelper?.lyrics.readSyncedLyrics(song.id) : null;
-        await api?.queue(song.id, synced ? recommendedTimingMode(parseLrc(synced.content)) : 'auto');
+        await api?.queue(song.id, mode);
     };
     const runSmartLyrics = () => {
         void queueSmartLyrics().catch((err) => console.error('Failed to start Smart Lyrics', err));
@@ -414,6 +431,12 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{t('songManagement.smartLyrics')} <BetaBadge /></span>
+                    {smartMode !== undefined && (
+                        <span data-testid="song-menu-smart-lyrics-mode" style={{ marginLeft: 'auto', paddingLeft: '16px', fontSize: '12px', color: '#888', whiteSpace: 'nowrap' }}>
+                            {t(smartMode === null ? 'lyrics.editor.smartLyrics.findSyncTitle'
+                                : smartMode === 'fix' ? 'lyrics.editor.smartLyrics.refineTitle' : 'lyrics.editor.smartLyrics.autoSyncTitle')}
+                        </span>
+                    )}
                 </div>
             )}
             {song.type === '伴奏' && !hasLyrics && (
