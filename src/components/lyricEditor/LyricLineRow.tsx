@@ -13,6 +13,8 @@ import DeleteIcon from '../../assets/icons/delete.svg';
 import ResetIcon from '../../assets/icons/reset_times.svg';
 import SelectAboveIcon from '../../assets/icons/select_above.svg';
 import SelectBelowIcon from '../../assets/icons/select_below.svg';
+import CheckIcon from '../../assets/icons/check.svg';
+import RejectIcon from '../../assets/icons/x.svg';
 
 interface LineTimeBoxProps {
     time: number | null;
@@ -115,15 +117,17 @@ export const SelectActions: React.FC<SelectActionsProps> = ({ visible, onSelectA
 
 interface SmartMarkBadgeProps {
     mark: AlignMark;
-    /** Uses the AI time (or, for a line already at it, accepts it). */
+    /** ✓: keeps the time (an AI suggestion: uses the AI time). */
     onAccept: () => void;
+    /** ✕: an AI suggestion keeps your time; otherwise the line becomes the tap target to retime it. */
+    onReject: () => void;
 }
 
 /**
  * AI timing mark on a row's top-right border: ≈ to check, an estimate the aligner could not place, or the time the
- * aligner hears for your line (click or A to use it). Enter keeps the line's time as it is.
+ * aligner hears for your line; ✓ accepts it (Enter) and ✕ rejects it.
  */
-export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onAccept }) => {
+export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onAccept, onReject }) => {
     const { t } = useTranslation();
     const label = mark.kind === 'check' ? `≈ ${t('lyrics.editor.smartLyrics.markCheck')}`
         : mark.kind === 'needs' ? t('lyrics.editor.smartLyrics.markNeeds')
@@ -131,21 +135,24 @@ export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onAccept }
     const title = mark.kind === 'check' ? t('lyrics.editor.smartLyrics.markCheckHint')
         : mark.kind === 'needs' ? t('lyrics.editor.smartLyrics.markNeedsHint')
         : t('lyrics.editor.smartLyrics.markSuggestHint');
+    const suggest = mark.kind === 'suggest';
     return (
-        <button
-            type="button"
+        <div
             data-testid="align-mark"
             data-kind={mark.kind}
             data-no-seek="true"
-            title={title}
-            onClick={mark.kind === 'suggest' ? onAccept : undefined}
             style={{
-                position: 'absolute', top: '-9px', right: '12px', height: '17px', padding: '0 7px', borderRadius: '9px',
+                position: 'absolute', top: '-11px', right: '12px', height: '21px', padding: '0 2px 0 8px', borderRadius: '11px',
+                display: 'flex', alignItems: 'center', gap: '2px',
                 background: '#2a2312', border: `1px ${mark.kind === 'needs' ? 'dashed' : 'solid'} #e0a040`, color: '#e0a040',
-                fontSize: '10px', fontWeight: 700, whiteSpace: 'nowrap', zIndex: 1, cursor: mark.kind === 'suggest' ? 'pointer' : 'default',
+                fontSize: '10px', fontWeight: 700, whiteSpace: 'nowrap', zIndex: 1,
             }}
         >
-            {label}
-        </button>
+            <span title={title} style={{ marginRight: '2px' }}>{label}</span>
+            <IconButton icon={CheckIcon} size={14} boxSize={19} color="#e0a040" data-testid="align-mark-accept"
+                title={suggest ? t('lyrics.editor.review.useAi') : t('lyrics.editor.review.accept')} onClick={onAccept} />
+            <IconButton icon={RejectIcon} size={11} boxSize={19} color="#e0a040" data-testid="align-mark-reject"
+                title={suggest ? t('lyrics.editor.review.keepMine') : t('lyrics.editor.review.retime')} onClick={onReject} />
+        </div>
     );
 };

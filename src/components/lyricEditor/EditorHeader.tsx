@@ -29,6 +29,9 @@ interface EditorHeaderProps {
     /** Tooltip for Save: what the save writes (LRC, lyrics, pronunciation). */
     saveTitle: string;
     onSave: () => void;
+    /** Lines Smart Lyrics marked for review; while any are left they replace the title (a click goes to the next one). */
+    toReview: number;
+    onReview: () => void;
 }
 
 const saveButton: React.CSSProperties = {
@@ -47,7 +50,7 @@ const saveButton: React.CSSProperties = {
 
 /** Title, song name with Edit Song, a compact details line, and the editor actions (Undo, Redo, Search, Raw text, Save). */
 const EditorHeader: React.FC<EditorHeaderProps> = ({
-    song, locked, canUndo, canRedo, onUndo, onRedo, onEditSong, onSearch, onToggleRawText, rawTextOpen, saveState, saveTitle, onSave,
+    song, locked, canUndo, canRedo, onUndo, onRedo, onEditSong, onSearch, onToggleRawText, rawTextOpen, saveState, saveTitle, onSave, toReview, onReview,
 }) => {
     const { t } = useTranslation();
     const details = [
@@ -60,7 +63,19 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
     return (
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
             <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: '12px', color: '#999' }}>{t('lyrics.editor.title')}</div>
+                {toReview > 0 ? (
+                    <button
+                        type="button"
+                        data-testid="review-count"
+                        title={t('lyrics.editor.review.next')}
+                        onClick={onReview}
+                        style={{ display: 'block', padding: 0, background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: '#e0a040', cursor: 'pointer' }}
+                    >
+                        {t('lyrics.editor.review.count', { count: toReview })}
+                    </button>
+                ) : (
+                    <div style={{ fontSize: '12px', color: '#999' }}>{t('lyrics.editor.title')}</div>
+                )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
                     <div
                         data-testid="editor-song-title"

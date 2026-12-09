@@ -1084,7 +1084,6 @@
       "smartLyrics": {
         "label": "Lirik Pintar",
         "tooltip": "Lirik Pintar: sinkron AI dan alat sinkron",
-        "toCheckHint": "Lirik Pintar: {{n}} baris perlu dicek (N: baris berikutnya)",
         "recommended": "Disarankan",
         "runningNote": "Berjalan di latar belakang. Anda boleh meninggalkan halaman ini.",
         "stepStreaming": "Unduh lagu ini dulu",
@@ -1107,7 +1106,7 @@
         "markNeeds": "Perkiraan",
         "markNeedsHint": "AI tidak dapat menempatkan baris ini; waktunya diperkirakan dari baris sekitarnya.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI mendengar baris ini di waktu lain. Klik atau tekan A untuk memakainya, Enter untuk mempertahankan waktu Anda.",
+        "markSuggestHint": "AI mendengar baris ini di waktu lain.",
         "stepInstrumental": "Trek instrumental",
         "noteInstrumental": "Tidak ada vokal untuk disinkronkan. Cari lirik online: hasil yang sudah tersinkron tetap memakai waktunya.",
         "replacementReady": "Lirik baru dengan waktu AI siap untuk lagu ini.",
@@ -1126,6 +1125,15 @@
         "separatesFirst": "Belum dipisah · Dipisah dulu dengan {{quality}}",
         "qualityHint": "Kualitas pemisahan untuk proses ini",
         "aiBadge": "AI"
+      },
+      "review": {
+        "count": "Baris untuk ditinjau: {{count}}",
+        "next": "Baris berikutnya untuk ditinjau (N)",
+        "previous": "Baris sebelumnya untuk ditinjau (Shift+N)",
+        "accept": "Sudah benar (Enter)",
+        "useAi": "Pakai waktu AI (Enter)",
+        "retime": "Atur ulang waktu baris ini: tekan J pada saat yang tepat",
+        "keepMine": "Pertahankan waktu saya"
       }
     },
     "ruby": {

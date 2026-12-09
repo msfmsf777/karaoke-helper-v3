@@ -6,6 +6,8 @@ import type { SongPronunciationOverrides } from '../../../shared/songTypes';
 export interface EditorDoc {
     lines: EditableLyricLine[];
     overrides: SongPronunciationOverrides;
+    /** Line ids whose Smart Lyrics mark was reviewed since the last save. A step that leaves it out keeps the previous list. */
+    resolved?: string[];
 }
 
 export interface History<T> {
@@ -57,7 +59,10 @@ export function firstChangedLine(a: EditorDoc, b: EditorDoc): number {
         const key = x.text.trim();
         if (key && JSON.stringify(a.overrides.lines[key] ?? null) !== JSON.stringify(b.overrides.lines[key] ?? null)) return i;
     }
-    return -1;
+    const ra = a.resolved ?? [];
+    const rb = b.resolved ?? [];
+    const reviewed = new Set([...ra.filter((id) => !rb.includes(id)), ...rb.filter((id) => !ra.includes(id))]);
+    return reviewed.size ? b.lines.findIndex((l) => reviewed.has(l.id)) : -1;
 }
 
 /** Tap cursor on each side of a step that moves it (a lyrics import), keyed by the doc that step produced. */
@@ -73,7 +78,11 @@ export function cursorAfterStep(marks: CursorMarks, direction: 'undo' | 'redo', 
 }
 
 type Update = EditorDoc | ((doc: EditorDoc) => EditorDoc);
-const resolve = (u: Update, doc: EditorDoc) => (typeof u === 'function' ? u(doc) : u);
+/** The doc an update produces; a doc without `resolved` keeps the reviewed marks of the one before. */
+export const nextDoc = (u: Update, doc: EditorDoc) => {
+    const next = typeof u === 'function' ? u(doc) : u;
+    return next === doc || next.resolved !== undefined || doc.resolved === undefined ? next : { ...next, resolved: doc.resolved };
+};
 
 /** Undo history for the Lyric Editor. Mutators apply in call order, so several in one handler compose. */
 export function useEditHistory(initial: EditorDoc) {
@@ -84,8 +93,8 @@ export function useEditHistory(initial: EditorDoc) {
         setHistory(next);
     }, []);
 
-    const commit = useCallback((u: Update, mergeKey?: string) => set(historyCommit(ref.current, resolve(u, ref.current.present), mergeKey)), [set]);
-    const amend = useCallback((u: Update) => set(historyAmend(ref.current, resolve(u, ref.current.present))), [set]);
+    const commit = useCallback((u: Update, mergeKey?: string) => set(historyCommit(ref.current, nextDoc(u, ref.current.present), mergeKey)), [set]);
+    const amend = useCallback((u: Update) => set(historyAmend(ref.current, nextDoc(u, ref.current.present))), [set]);
     const reset = useCallback((doc: EditorDoc) => set(historyInit(doc)), [set]);
     /** Returns the first changed line index, or null when there was nothing to undo/redo. */
     const step = useCallback((fn: (h: History<EditorDoc>) => History<EditorDoc>) => {

@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
     cursorAfterStep,
     firstChangedLine,
+    nextDoc,
     historyAmend,
     historyCommit,
     historyInit,
@@ -15,6 +16,7 @@ import { formatLineTime, formatPlayTime, parseTimeInput } from '../src/component
 import { findOutOfOrder, sortLinesByTime } from '../src/components/lyricEditor/lineTiming';
 import { clearSelectedTimes, clickSelection, deleteSelected, moveSelectedTo, selectThrough, shiftSelected } from '../src/components/lyricEditor/lineSelection';
 import { computePeaks } from '../src/audio/waveformPeaks';
+import { nearestMarked, nextMarked, reviewCounts } from '../src/components/lyricEditor/reviewQueue';
 
 const L = (id: string, text: string, timeSeconds: number | null = null) => ({ id, text, timeSeconds });
 const doc = (lines: EditorDoc['lines']): EditorDoc => ({ lines, overrides: { version: 1, lines: {} } });
@@ -201,5 +203,47 @@ describe('waveform peaks', () => {
         const samples = new Float32Array([0, 0.2, 0, -0.4, 0, 0.1, 0, 0]);
         expect(computePeaks(samples, 4, 1)).toEqual([0.5, 1, 0.25, 0]);
         expect(computePeaks(new Float32Array(0), 4)).toEqual([]);
+    });
+});
+
+describe('reviewed Smart Lyrics marks in the edit history', () => {
+    it('keeps the reviewed marks through steps that leave them out', () => {
+        const a: EditorDoc = { ...doc([L('1', 'a', 1), L('2', 'b', 2)]), resolved: ['2'] };
+        const b = nextDoc((d) => ({ lines: [L('1', 'x', 1), ...d.lines.slice(1)], overrides: d.overrides }), a);
+        expect(b.resolved).toEqual(['2']);
+        expect(nextDoc((d) => ({ ...d, resolved: [] }), a).resolved).toEqual([]);
+        expect(nextDoc((d) => d, a)).toBe(a);
+    });
+
+    it('reports a reviewed mark as the changed line', () => {
+        const a = doc([L('1', 'a', 1), L('2', 'b', 2)]);
+        expect(firstChangedLine(a, { ...a, resolved: ['2'] })).toBe(1);
+        expect(firstChangedLine({ ...a, resolved: ['2'] }, a)).toBe(1);
+        expect(firstChangedLine({ ...a, resolved: ['2'] }, { ...a, resolved: ['2'] })).toBe(-1);
+    });
+});
+
+describe('review queue', () => {
+    const marked = [2, 5, 9];
+    it('counts the marked lines above and below the focused line', () => {
+        expect(reviewCounts(marked, 5)).toEqual({ above: 1, below: 1 });
+        expect(reviewCounts(marked, -1)).toEqual({ above: 0, below: 3 });
+        expect(reviewCounts(marked, 12)).toEqual({ above: 3, below: 0 });
+        expect(reviewCounts([], 3)).toEqual({ above: 0, below: 0 });
+    });
+
+    it('finds the nearest marked line each way, without wrapping', () => {
+        expect(nearestMarked(marked, 5, 1)).toBe(9);
+        expect(nearestMarked(marked, 5, -1)).toBe(2);
+        expect(nearestMarked(marked, 9, 1)).toBe(-1);
+        expect(nearestMarked(marked, 2, -1)).toBe(-1);
+    });
+
+    it('steps to the next marked line, wrapping around', () => {
+        expect(nextMarked(marked, 5)).toBe(9);
+        expect(nextMarked(marked, 9)).toBe(2);
+        expect(nextMarked(marked, 2, -1)).toBe(9);
+        expect(nextMarked([4], 4)).toBe(4);
+        expect(nextMarked([], 0)).toBe(-1);
     });
 });

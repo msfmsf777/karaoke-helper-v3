@@ -1084,7 +1084,6 @@
       "smartLyrics": {
         "label": "스마트 가사",
         "tooltip": "스마트 가사: AI 싱크와 싱크 도구",
-        "toCheckHint": "스마트 가사: 확인할 줄 {{n}}개 (N: 다음 줄)",
         "recommended": "추천",
         "runningNote": "백그라운드에서 실행됩니다. 이 페이지를 떠나도 됩니다.",
         "stepStreaming": "먼저 이 곡을 다운로드하세요",
@@ -1107,7 +1106,7 @@
         "markNeeds": "추정",
         "markNeedsHint": "AI가 이 줄을 배치하지 못했습니다. 앞뒤 줄로 추정한 시간입니다.",
         "markSuggest": "AI {{time}}",
-        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다. 클릭하거나 A를 눌러 사용하고, Enter로 내 시간을 유지하세요.",
+        "markSuggestHint": "AI는 이 줄을 다른 시간에 듣습니다.",
         "stepInstrumental": "반주 트랙",
         "noteInstrumental": "동기화할 보컬이 없습니다. 온라인에서 가사를 찾을 수 있으며, 싱크된 가사는 타이밍이 그대로 유지됩니다.",
         "replacementReady": "이 곡의 새 가사와 AI 타이밍이 준비되었습니다.",
@@ -1126,6 +1125,15 @@
         "separatesFirst": "아직 분리되지 않음 · 먼저 {{quality}} 품질로 분리합니다",
         "qualityHint": "이번 작업의 분리 품질",
         "aiBadge": "AI"
+      },
+      "review": {
+        "count": "확인할 줄: {{count}}",
+        "next": "다음 확인할 줄 (N)",
+        "previous": "이전 확인할 줄 (Shift+N)",
+        "accept": "맞음 (Enter)",
+        "useAi": "AI 시간 사용 (Enter)",
+        "retime": "이 줄 다시 맞추기: 알맞은 순간에 J를 누르세요",
+        "keepMine": "내 시간 유지"
       }
     },
     "ruby": {

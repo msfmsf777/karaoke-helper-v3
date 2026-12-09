@@ -15,6 +15,8 @@ export type SmartMark = AlignMark & { at: number | null };
 interface Options {
     song: SongMeta | null;
     lines: EditableLyricLine[];
+    /** Line ids whose mark was reviewed since the last save (kept in the undo history). */
+    resolved: string[];
     dirty: boolean;
     /** Saves the editor (AI timing reads the saved lyrics). */
     save: () => Promise<boolean>;
@@ -44,7 +46,7 @@ const withAt = (lines: EditableLyricLine[], marks: Record<string, AlignMark>): R
 };
 
 /** Smart Lyrics in the Lyric Editor: runs the background aligner for the open song and applies its result. */
-export function useSmartLyrics({ song, lines, dirty, save, applyLines, importLyrics, openSearch, t }: Options) {
+export function useSmartLyrics({ song, lines, resolved, dirty, save, applyLines, importLyrics, openSearch, t }: Options) {
     const api = window.khelper?.lyricsAlign;
     const songId = song?.id ?? null;
     const jobs = useLyricsAlignJobs();
@@ -79,10 +81,10 @@ export function useSmartLyrics({ song, lines, dirty, save, applyLines, importLyr
         const out: Record<string, SmartMark> = {};
         for (const l of lines) {
             const m = marks[l.id];
-            if (m && m.at === l.timeSeconds) out[l.id] = m;
+            if (m && m.at === l.timeSeconds && !resolved.includes(l.id)) out[l.id] = m;
         }
         return out;
-    }, [lines, marks]);
+    }, [lines, marks, resolved]);
 
     const apply = useCallback((sidecar: LyricsAlignSidecar, requestedMode: LyricsAlignMode, gatePass: boolean) => {
         // Find & sync: the found lyrics replace the lines, timed, in the same undo step.
@@ -225,30 +227,21 @@ export function useSmartLyrics({ song, lines, dirty, save, applyLines, importLyr
         if (options) void run(defaultMode(), options);
     }, [continueAfterPick, dirty, run, defaultMode]);
 
-    const resolveMark = useCallback((id: string) => {
-        setMarks((prev) => {
-            if (!prev[id]) return prev;
-            const next = { ...prev };
-            delete next[id];
-            return next;
-        });
-    }, []);
-
-    /** After a save: keeps the remaining marks with the song. */
+    /** After a save: keeps the remaining marks with the song (and drops the reviewed ones here too). */
     const saveMarks = useCallback((saved: EditableLyricLine[]) => {
         if (!songIdRef.current) return;
         const remaining: Record<string, AlignMark> = {};
         for (const l of saved) {
             const m = marks[l.id];
-            if (m && m.at === l.timeSeconds) remaining[l.id] = { kind: m.kind, ai: m.ai };
+            if (m && m.at === l.timeSeconds && !resolved.includes(l.id)) remaining[l.id] = { kind: m.kind, ai: m.ai };
         }
+        setMarks((prev) => Object.fromEntries(Object.entries(prev).filter(([id]) => !resolved.includes(id))));
         void api?.saveMarks(songIdRef.current, marksToSidecar({ lines: saved, marks: remaining }));
-    }, [api, marks]);
+    }, [api, marks, resolved]);
 
     return {
         job,
         marks: visibleMarks,
-        toCheck: Object.keys(visibleMarks).length,
         notice,
         closeNotice: () => setNotice(null),
         show,
@@ -258,7 +251,6 @@ export function useSmartLyrics({ song, lines, dirty, save, applyLines, importLyr
         run,
         picked,
         loadForSong,
-        resolveMark,
         saveMarks,
     };
 }

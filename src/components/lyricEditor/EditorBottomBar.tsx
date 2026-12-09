@@ -22,8 +22,6 @@ interface EditorBottomBarProps {
     /** Opens or closes the Smart Align pane. */
     onStartSmartAlign: () => void;
     smartAlignOpen: boolean;
-    /** Lines marked by AI timing that still need a look (shown on the Smart Lyrics button). */
-    toCheck?: number;
     onConfirmSmartAlign: () => void;
     onCancelSmartAlign: () => void;
     showWaveform: boolean;
@@ -47,7 +45,7 @@ const bigButton: React.CSSProperties = {
 
 /** Clock with milliseconds · centred Tap mode and Tap (J) · Smart Align at the right. */
 const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
-    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, smartAlignOpen, toCheck = 0, onConfirmSmartAlign, onCancelSmartAlign, showWaveform, onToggleWaveform, locked,
+    currentTime, tapMode, onToggleTapMode, canTap, onTap, smartAlignStep, canSmartAlign, onStartSmartAlign, smartAlignOpen, onConfirmSmartAlign, onCancelSmartAlign, showWaveform, onToggleWaveform, locked,
 }) => {
     const { t } = useTranslation();
     return (
@@ -152,7 +150,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                         onClick={onStartSmartAlign}
                         disabled={locked || !canSmartAlign}
                         data-testid="smart-lyrics-button"
-                        title={toCheck ? t('lyrics.editor.smartLyrics.toCheckHint', { n: toCheck }) : t('lyrics.editor.smartLyrics.tooltip')}
+                        title={t('lyrics.editor.smartLyrics.tooltip')}
                         style={{
                             background: 'transparent',
                             border: smartAlignOpen ? '1px solid var(--accent-color)' : '1px solid #333',
@@ -168,11 +166,6 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                             position: 'relative',
                         }}
                     >
-                        {toCheck > 0 && (
-                            <span data-testid="smart-lyrics-to-check" style={{ position: 'absolute', top: '-7px', right: '-7px', minWidth: '16px', height: '16px', padding: '0 4px', borderRadius: '8px', background: '#e0a040', color: '#1a1a1a', fontSize: '10px', fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                {toCheck}
-                            </span>
-                        )}
                         <img src={SmartAlignIcon} alt="" style={{ width: '20px', height: '20px' }} />
                         <FitText
                             text={t('lyrics.editor.smartLyrics.label')}
