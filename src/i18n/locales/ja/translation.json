@@ -1345,6 +1345,38 @@
       "savedObs": "保存された OBS テンプレート",
       "obsLinkDescription": "OBS リンクでは、選択したデザインとアプリ言語が使用されます。",
       "emptyStateDescription": "未再生またはライブモード待機中に、OBS セットリストオーバーレイで待機テキストを表示するか内容を隠すかを設定します。"
+    },
+    "layouts": {
+      "classic_scroll": "クラシックスクロール"
+    },
+    "themes": {
+      "lyricsDefault": "デフォルト"
+    },
+    "picker": {
+      "newTitle": "新しいデザイン",
+      "changeTitle": "レイアウトまたはテーマを変更",
+      "layouts": "レイアウト",
+      "themes": "テーマ",
+      "use": "このテーマを使う",
+      "name": "デザイン名",
+      "current": "使用中",
+      "layoutSwitchConfirm": "{{layout}} に切り替えますか？\n\nラベル、表示／非表示の設定、その他の変更はそのまま残ります。",
+      "layoutSwitchReset": "変更したレイアウト専用の設定 {{count}} 件は、新しいレイアウトにはないためリセットされます。",
+      "themeReplaces": "変更していた設定のうち {{count}} 件は、新しいテーマの見た目に置き換わります。"
+    },
+    "cards": {
+      "edited": "編集済み",
+      "more": "その他",
+      "duplicate": "複製",
+      "select": "選択",
+      "selectAll": "すべて選択",
+      "selectedCount": "{{count}} 件選択中",
+      "done": "完了",
+      "deleted": "「{{name}}」を削除しました",
+      "deletedMany": "{{count}} 件のデザインを削除しました",
+      "undo": "元に戻す",
+      "defaultSkipped": "デフォルトのデザインは削除できないため、スキップしました。",
+      "change": "変更"
     }
   },
   "separationSetup": {

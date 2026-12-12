@@ -1345,6 +1345,38 @@
       "savedObs": "已保存的 OBS 模板",
       "obsLinkDescription": "OBS 链接会使用当前选择的设计与 App 语言。",
       "emptyStateDescription": "当目前没有播放歌曲或直播模式正在等待时，控制 OBS 歌单覆盖显示等待文字或隐藏内容。"
+    },
+    "layouts": {
+      "classic_scroll": "经典滚动"
+    },
+    "themes": {
+      "lyricsDefault": "默认"
+    },
+    "picker": {
+      "newTitle": "新设计",
+      "changeTitle": "更换布局或主题",
+      "layouts": "布局",
+      "themes": "主题",
+      "use": "使用此主题",
+      "name": "设计名称",
+      "current": "当前",
+      "layoutSwitchConfirm": "切换到 {{layout}}？\n\n你的标签、显示/隐藏选项和其他修改都会保留。",
+      "layoutSwitchReset": "你修改过的 {{count}} 个布局专属选项只存在于旧布局，将被重置。",
+      "themeReplaces": "你修改过的 {{count}} 项设置会改用新主题的外观。"
+    },
+    "cards": {
+      "edited": "已修改",
+      "more": "更多",
+      "duplicate": "复制",
+      "select": "选择",
+      "selectAll": "全选",
+      "selectedCount": "已选 {{count}} 项",
+      "done": "完成",
+      "deleted": "已删除「{{name}}」",
+      "deletedMany": "已删除 {{count}} 个设计",
+      "undo": "撤销",
+      "defaultSkipped": "默认设计无法删除，已跳过。",
+      "change": "更换"
     }
   },
   "separationSetup": {

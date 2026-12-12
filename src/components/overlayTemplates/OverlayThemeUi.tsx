@@ -1,0 +1,451 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type {
+  LyricsOverlayDesign,
+  OverlayKind,
+  SetlistOverlayDesign,
+} from '../../../shared/overlayTemplates';
+import { listOverlayLayouts, listOverlayThemes } from '../../../shared/overlayThemes';
+import {
+  getSampleLyrics,
+  SAMPLE_SETLIST_STATE,
+  TemplatedLyricsOverlay,
+  TemplatedSetlistOverlay,
+} from './OverlayTemplateRenderers';
+import { layoutLabel, overlayUiText, themeLabel } from './overlayUiText';
+
+/** The overlay's own coordinate space; the editor preview has always used this size. */
+export const OVERLAY_CANVAS_WIDTH = 1280;
+export const OVERLAY_CANVAS_HEIGHT = 720;
+
+const BORDER = '1px solid #3a3a3a';
+const PANEL_BG = '#252525';
+const CONTROL_BG = '#2a2a2a';
+
+const CHECKER_BACKGROUND: React.CSSProperties = {
+  backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
+  backgroundSize: '20px 20px',
+  backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+  backgroundColor: '#1b1b1b',
+};
+
+const STILL_CSS = '.kh-still, .kh-still *, .kh-still *::before, .kh-still *::after { animation: none !important; transition: none !important; }';
+
+/** Injects the rule that freezes snapshot animations, once per page. */
+const StillStyle: React.FC = () => {
+  useEffect(() => {
+    if (document.getElementById('kh-still-style')) return;
+    const style = document.createElement('style');
+    style.id = 'kh-still-style';
+    style.textContent = STILL_CSS;
+    document.head.appendChild(style);
+  }, []);
+  return null;
+};
+
+export type AnyOverlayDesign = LyricsOverlayDesign | SetlistOverlayDesign;
+
+const SNAPSHOT_SETLIST_STATE = { ...SAMPLE_SETLIST_STATE, isStreamWaiting: false, playbackMode: 'normal' as const };
+const SNAPSHOT_LYRICS_TIME = 2.5;
+
+/** Finds the area of the canvas that the overlay actually draws on (text, images, painted boxes). */
+const measureContentBounds = (root: HTMLElement) => {
+  const rootRect = root.getBoundingClientRect();
+  const scale = rootRect.width / OVERLAY_CANVAS_WIDTH || 1;
+  let left = Infinity; let top = Infinity; let right = -Infinity; let bottom = -Infinity;
+  const include = (rect: DOMRect) => {
+    // Only the part inside the canvas counts; off-canvas text (tickers, marquees) is never on stream.
+    const l = Math.max(rect.left, rootRect.left);
+    const t = Math.max(rect.top, rootRect.top);
+    const r = Math.min(rect.right, rootRect.right);
+    const b = Math.min(rect.bottom, rootRect.bottom);
+    if (r - l <= 0 || b - t <= 0) return;
+    left = Math.min(left, l); top = Math.min(top, t);
+    right = Math.max(right, r); bottom = Math.max(bottom, b);
+  };
+  const canvasArea = rootRect.width * rootRect.height;
+  root.querySelectorAll<HTMLElement>('*').forEach((element) => {
+    const rect = element.getBoundingClientRect();
+    if (rect.width * rect.height >= canvasArea * 0.9) return;
+    const style = window.getComputedStyle(element);
+    if (style.visibility === 'hidden' || style.display === 'none' || Number(style.opacity) === 0) return;
+    const tag = element.tagName.toLowerCase();
+    const painted = tag === 'img' || tag === 'svg' || tag === 'canvas' || tag === 'video'
+      || (style.backgroundColor && !/rgba\(.*,\s*0\)|transparent/.test(style.backgroundColor))
+      || style.backgroundImage !== 'none'
+      || parseFloat(style.borderTopWidth) > 0;
+    const hasText = Array.from(element.childNodes).some((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.trim());
+    if (painted || hasText) include(rect);
+  });
+  if (!Number.isFinite(left)) return null;
+  return {
+    x: (left - rootRect.left) / scale,
+    y: (top - rootRect.top) / scale,
+    width: (right - left) / scale,
+    height: (bottom - top) / scale,
+  };
+};
+
+/**
+ * Renders an overlay at full canvas size and scales it to the given width.
+ * With `fit`, it zooms in on the part of the canvas the overlay draws on, so small overlays stay readable on cards.
+ */
+export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boolean; children: React.ReactNode }> = ({ width, still, fit, children }) => {
+  const baseScale = width / OVERLAY_CANVAS_WIDTH;
+  const height = OVERLAY_CANVAS_HEIGHT * baseScale;
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const [view, setView] = useState<{ scale: number; x: number; y: number } | null>(null);
+
+  useEffect(() => {
+    if (!fit) return;
+    const element = innerRef.current;
+    if (!element) return;
+    let frame = 0;
+    let tries = 0;
+    const measure = () => {
+      frame = 0;
+      const bounds = measureContentBounds(element);
+      if (!bounds) {
+        if (tries++ < 120) frame = requestAnimationFrame(measure);
+        return;
+      }
+      const pad = 24;
+      const boxWidth = Math.min(OVERLAY_CANVAS_WIDTH, bounds.width + pad * 2);
+      const boxHeight = Math.min(OVERLAY_CANVAS_HEIGHT, bounds.height + pad * 2);
+      const scale = Math.min(width / boxWidth, height / boxHeight, baseScale * 4);
+      const centerX = bounds.x + bounds.width / 2;
+      const centerY = bounds.y + bounds.height / 2;
+      const next = { scale, x: width / 2 - centerX * scale, y: height / 2 - centerY * scale };
+      setView((prev) => (prev
+        && Math.abs(prev.scale - next.scale) < 0.001
+        && Math.abs(prev.x - next.x) < 0.5
+        && Math.abs(prev.y - next.y) < 0.5 ? prev : next));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(measure);
+    };
+    schedule();
+    // Re-measure when the overlay's content changes (fonts, images, design edits).
+    const observer = new MutationObserver(schedule);
+    observer.observe(element, { subtree: true, childList: true, attributes: true, characterData: true });
+    return () => {
+      observer.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [fit, width, height, baseScale]);
+
+  const transform = fit && view
+    ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})`
+    : `scale(${baseScale})`;
+
+  return (
+    <div style={{ width, height, position: 'relative', overflow: 'hidden', borderRadius: 8, ...CHECKER_BACKGROUND }}>
+      {still && <StillStyle />}
+      <div
+        ref={innerRef}
+        className={still ? 'kh-still' : undefined}
+        aria-hidden="true"
+        style={{
+          width: OVERLAY_CANVAS_WIDTH,
+          height: OVERLAY_CANVAS_HEIGHT,
+          transform,
+          transformOrigin: 'top left',
+          position: 'absolute',
+          inset: 0,
+          overflow: 'hidden',
+          pointerEvents: 'none',
+        }}
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
+/** Fills its parent while keeping the 16:9 canvas. */
+export const FillScaledOverlay: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const update = () => setSize({ width: element.clientWidth, height: element.clientHeight });
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const width = size.width > 0 && size.height > 0
+    ? Math.min(size.width, size.height * (OVERLAY_CANVAS_WIDTH / OVERLAY_CANVAS_HEIGHT))
+    : 0;
+  return (
+    <div ref={ref} style={{ width: '100%', height: '100%', minHeight: 0, display: 'grid', placeItems: 'center' }}>
+      {width > 0 && <ScaledOverlay width={width}>{children}</ScaledOverlay>}
+    </div>
+  );
+};
+
+/** The overlay itself, drawn with sample songs or sample lyrics. */
+export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; still?: boolean }> = ({ kind, design, still }) => {
+  const sampleLyrics = useMemo(() => getSampleLyrics(), []);
+  if (kind === 'lyrics') {
+    return (
+      <TemplatedLyricsOverlay
+        design={design as LyricsOverlayDesign}
+        status={sampleLyrics.status}
+        lines={sampleLyrics.lines}
+        currentTime={still ? SNAPSHOT_LYRICS_TIME : SNAPSHOT_LYRICS_TIME}
+        enrichedLines={sampleLyrics.enrichedLines}
+        furiganaEnabled={true}
+        romajiEnabled={true}
+      />
+    );
+  }
+  const setlistDesign = design as SetlistOverlayDesign;
+  const shown = still
+    ? { ...setlistDesign, config: { ...setlistDesign.config, autoScroll: false } }
+    : setlistDesign;
+  return <TemplatedSetlistOverlay design={shown} state={SNAPSHOT_SETLIST_STATE} preview />;
+};
+
+/** A small still picture of a design, used on cards. */
+export const DesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; width: number }> = ({ kind, design, width }) => (
+  <ScaledOverlay width={width} still fit>
+    <SampleOverlay kind={kind} design={design} still />
+  </ScaledOverlay>
+);
+
+/** A snapshot as wide as its container. */
+export const FluidDesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign }> = ({ kind, design }) => {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const update = () => setWidth(element.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} style={{ width: '100%', aspectRatio: '16 / 9' }}>
+      {width > 0 && <DesignSnapshot kind={kind} design={design} width={width} />}
+    </div>
+  );
+};
+
+/** Pinned at the top of the editor's controls: what this design is built on. */
+export const ThemeCard: React.FC<{
+  kind: OverlayKind;
+  design: AnyOverlayDesign;
+  layoutId: string;
+  themeId: string;
+  edited: boolean;
+  onChange: () => void;
+}> = ({ kind, design, layoutId, themeId, edited, onChange }) => {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      onClick={onChange}
+      data-testid="theme-card"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'auto minmax(0, 1fr) auto',
+        alignItems: 'center',
+        gap: 10,
+        width: '100%',
+        padding: 8,
+        borderRadius: 10,
+        border: BORDER,
+        background: PANEL_BG,
+        color: '#ddd',
+        cursor: 'pointer',
+        textAlign: 'left',
+      }}
+    >
+      <DesignSnapshot kind={kind} design={design} width={96} />
+      <span style={{ minWidth: 0 }}>
+        <span style={{ display: 'block', color: '#fff', fontWeight: 800, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {layoutLabel(t, kind, layoutId)}
+        </span>
+        <span style={{ display: 'block', color: '#aaa', fontSize: 12, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {themeLabel(t, kind, layoutId, themeId)}
+          {edited ? ` · ${t('overlays.cards.edited')}` : ''}
+        </span>
+      </span>
+      <span style={{ color: 'var(--accent-color)', fontSize: 12, fontWeight: 700 }}>{t('overlays.cards.change')}</span>
+    </button>
+  );
+};
+
+export interface ThemeChoice {
+  layoutId: string;
+  themeId: string;
+}
+
+/**
+ * Choose a layout, then a theme for it. Used for a new design and for changing an existing one.
+ * The preview sits where the editor's preview sits, so the eye doesn't have to move.
+ */
+export const ThemePicker: React.FC<{
+  kind: OverlayKind;
+  mode: 'new' | 'switch';
+  initial: ThemeChoice;
+  initialName?: string;
+  namePlaceholder?: string;
+  /** The design as it would look with this choice (for a switch: the user's design with the theme applied). */
+  previewDesign: (choice: ThemeChoice) => AnyOverlayDesign;
+  onUse: (choice: ThemeChoice, name: string) => void;
+  onCancel: () => void;
+}> = ({ kind, mode, initial, initialName = '', namePlaceholder, previewDesign, onUse, onCancel }) => {
+  const { t } = useTranslation();
+  const layouts = listOverlayLayouts(kind);
+  const [choice, setChoice] = useState<ThemeChoice>(initial);
+  const [name, setName] = useState(initialName);
+  const themes = listOverlayThemes(kind, choice.layoutId);
+  const preview = useMemo(() => previewDesign(choice), [previewDesign, choice]);
+  const isCurrent = mode === 'switch' && choice.layoutId === initial.layoutId && choice.themeId === initial.themeId;
+
+  const pickLayout = (layoutId: string) => {
+    if (layoutId === choice.layoutId) return;
+    const first = listOverlayThemes(kind, layoutId)[0];
+    const keepTheme = layoutId === initial.layoutId ? initial.themeId : first?.id;
+    setChoice({ layoutId, themeId: keepTheme ?? '' });
+  };
+
+  return (
+    <div
+      data-testid="theme-picker"
+      style={{
+        flex: 1,
+        minHeight: 0,
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr) minmax(300px, 340px)',
+        gap: 16,
+      }}
+    >
+      <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>
+        <div style={{ flex: 1, minHeight: 0, borderRadius: 12, border: '1px solid #444', overflow: 'hidden', padding: 8, ...CHECKER_BACKGROUND }}>
+          <FillScaledOverlay>
+            <SampleOverlay kind={kind} design={preview} />
+          </FillScaledOverlay>
+        </div>
+        <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
+          <div style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>
+            {layoutLabel(t, kind, choice.layoutId)} · {themeLabel(t, kind, choice.layoutId, choice.themeId)}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <span style={{ color: '#999', fontSize: 12, marginRight: 4 }}>{t('overlays.picker.themes')}</span>
+            {themes.map((theme) => {
+              const selected = theme.id === choice.themeId;
+              return (
+                <button
+                  key={theme.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setChoice({ layoutId: choice.layoutId, themeId: theme.id })}
+                  style={{
+                    borderRadius: 999,
+                    padding: '6px 12px',
+                    border: selected ? '1px solid var(--accent-color)' : BORDER,
+                    background: selected ? 'rgba(var(--accent-color-rgb), 0.18)' : PANEL_BG,
+                    color: selected ? '#fff' : '#ccc',
+                    fontSize: 12,
+                    fontWeight: selected ? 800 : 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  {theme.label.startsWith('overlays.') ? t(theme.label) : theme.label}
+                </button>
+              );
+            })}
+            <span style={{ flex: 1 }} />
+            <button type="button" onClick={onCancel} style={secondaryButtonStyle}>{t('common.cancel')}</button>
+            <button
+              type="button"
+              data-testid="picker-use"
+              disabled={isCurrent || !choice.themeId}
+              onClick={() => onUse(choice, name.trim())}
+              style={{ ...primaryButtonStyle, opacity: isCurrent || !choice.themeId ? 0.45 : 1, cursor: isCurrent ? 'not-allowed' : 'pointer' }}
+            >
+              {isCurrent ? t('overlays.picker.current') : t('overlays.picker.use')}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0, overflowY: 'auto' }}>
+        {mode === 'new' && (
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#aaa', fontSize: 12 }}>
+            {t('overlays.picker.name')}
+            <input
+              value={name}
+              placeholder={namePlaceholder}
+              onChange={(event) => setName(event.target.value)}
+              style={{ background: '#1f1f1f', border: BORDER, borderRadius: 8, color: '#fff', padding: '8px 10px', fontSize: 13 }}
+            />
+          </label>
+        )}
+        <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.picker.layouts')}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          {layouts.map((layout) => {
+            const selected = layout.id === choice.layoutId;
+            const sampleTheme = layout.id === initial.layoutId ? initial.themeId : listOverlayThemes(kind, layout.id)[0]?.id ?? '';
+            return (
+              <button
+                key={layout.id}
+                type="button"
+                aria-pressed={selected}
+                data-layout={layout.id}
+                onClick={() => pickLayout(layout.id)}
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 6,
+                  padding: 6,
+                  borderRadius: 10,
+                  border: selected ? '2px solid var(--accent-color)' : BORDER,
+                  background: selected ? 'rgba(var(--accent-color-rgb), 0.12)' : PANEL_BG,
+                  color: selected ? '#fff' : '#ccc',
+                  cursor: 'pointer',
+                  textAlign: 'left',
+                  fontSize: 12,
+                  fontWeight: selected ? 800 : 600,
+                  minWidth: 0,
+                }}
+              >
+                <FluidDesignSnapshot kind={kind} design={previewDesign({ layoutId: layout.id, themeId: sampleTheme })} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{overlayUiText(t, layout.label)}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const primaryButtonStyle: React.CSSProperties = {
+  border: 'none',
+  background: 'var(--accent-color)',
+  color: '#041014',
+  borderRadius: 8,
+  padding: '8px 14px',
+  fontWeight: 800,
+  fontSize: 13,
+  whiteSpace: 'nowrap',
+};
+
+const secondaryButtonStyle: React.CSSProperties = {
+  border: BORDER,
+  background: PANEL_BG,
+  color: '#ddd',
+  borderRadius: 8,
+  padding: '8px 12px',
+  fontWeight: 600,
+  fontSize: 13,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+};

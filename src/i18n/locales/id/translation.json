@@ -1345,6 +1345,38 @@
       "savedObs": "Templat OBS yang disimpan",
       "obsLinkDescription": "Tautan OBS menggunakan desain dan bahasa aplikasi yang dipilih.",
       "emptyStateDescription": "Mengatur apakah overlay setlist OBS menampilkan teks tunggu atau menyembunyikan konten saat tidak ada yang diputar atau Mode Live sedang menunggu."
+    },
+    "layouts": {
+      "classic_scroll": "Gulir klasik"
+    },
+    "themes": {
+      "lyricsDefault": "Bawaan"
+    },
+    "picker": {
+      "newTitle": "Desain baru",
+      "changeTitle": "Ganti tata letak atau tema",
+      "layouts": "Tata letak",
+      "themes": "Tema",
+      "use": "Pakai tema ini",
+      "name": "Nama desain",
+      "current": "Saat ini",
+      "layoutSwitchConfirm": "Beralih ke {{layout}}?\n\nLabel, pilihan tampil/sembunyi, dan perubahan lain Anda tetap disimpan.",
+      "layoutSwitchReset": "{{count}} opsi tata letak yang Anda ubah hanya ada di tata letak lama dan akan diatur ulang.",
+      "themeReplaces": "Tema baru mengatur tampilannya sendiri untuk {{count}} pengaturan yang Anda ubah."
+    },
+    "cards": {
+      "edited": "diubah",
+      "more": "Lainnya",
+      "duplicate": "Duplikat",
+      "select": "Pilih",
+      "selectAll": "Pilih semua",
+      "selectedCount": "{{count}} dipilih",
+      "done": "Selesai",
+      "deleted": "\"{{name}}\" dihapus",
+      "deletedMany": "{{count}} desain dihapus",
+      "undo": "Urungkan",
+      "defaultSkipped": "Desain bawaan tidak bisa dihapus, jadi dilewati.",
+      "change": "Ganti"
     }
   },
   "separationSetup": {

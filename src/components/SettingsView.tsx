@@ -116,7 +116,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         bgmSettings,
         updateBgmSettings,
     } = useUserData();
-    const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string } | null>(null);
+    const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string; mode?: 'edit' | 'new' } | null>(null);
     const [overlayEditorDirty, setOverlayEditorDirty] = useState(false);
     const [analyticsSaving, setAnalyticsSaving] = useState(false);
     const [analyticsError, setAnalyticsError] = useState(false);
@@ -481,6 +481,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     <OverlayTemplateEditor
                         initialKind={overlayEditor.kind}
                         initialDesignId={overlayEditor.designId}
+                        initialMode={overlayEditor.mode}
                         onClose={closeOverlayEditor}
                         onDirtyChange={setOverlayEditorDirty}
                     />
@@ -964,9 +965,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     </section>
 
                     <OverlayTemplateSettingsSection
-                        onOpenEditor={(kind, designId) => setOverlayEditor({
+                        onOpenEditor={(kind, designId, mode) => setOverlayEditor({
                             kind,
-                            designId: designId ?? (kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId)
+                            designId: designId ?? (kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId),
+                            mode,
                         })}
                     />
 

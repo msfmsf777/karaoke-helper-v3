@@ -1,6 +1,6 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
+import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
 import { useUserData } from '../contexts/UserDataContext';
@@ -9,17 +9,14 @@ import {
   createDefaultSetlistConfig,
   createLyricsDesign,
   createSetlistDesign,
+  DEFAULT_OVERLAY_DESIGN_ID,
   DEFAULT_OVERLAY_FONT,
   findLyricsOverlayDesign,
   findSetlistOverlayDesign,
-  getSetlistPresetLabel,
-  getSetlistTemplatePreset,
   LyricsOverlayDesign,
   mergeOverlayTemplatesConfig,
   OverlayKind,
   OverlayTemplatesConfig,
-  SETLIST_TEMPLATE_PRESETS,
-  SETLIST_TEMPLATE_LABELS,
   SetlistOverlayDesign,
   SetlistTemplateId,
 } from '../../shared/overlayTemplates';
@@ -31,6 +28,23 @@ import {
   TemplatedSetlistOverlay,
 } from './overlayTemplates/OverlayTemplateRenderers';
 import { localPathToFileUrl } from '../utils/localFileUrl';
+import { displayOverlayDesignName, layoutLabel, overlayUiText, themeLabel } from './overlayTemplates/overlayUiText';
+import {
+  FluidDesignSnapshot,
+  OVERLAY_CANVAS_HEIGHT,
+  OVERLAY_CANVAS_WIDTH,
+  ThemeCard,
+  ThemePicker,
+  type AnyOverlayDesign,
+  type ThemeChoice,
+} from './overlayTemplates/OverlayThemeUi';
+import {
+  LYRICS_DEFAULT_THEME_ID,
+  LYRICS_LAYOUT_ID,
+  createSetlistThemeConfig,
+  isSetlistThemeEdited,
+  switchSetlistTheme,
+} from '../../shared/overlayThemes';
 import PrevIcon from '../assets/icons/prev.svg';
 import NextIcon from '../assets/icons/next.svg';
 import ReplayIcon from '../assets/icons/replay.svg';
@@ -40,205 +54,23 @@ const CONTROL_BG = '#2a2a2a';
 const PANEL_BG = '#252525';
 const BORDER = '1px solid #3a3a3a';
 
-const OVERLAY_UI_TEXT_KEYS: Record<string, string> = {
-  新增: 'overlays.ui.add',
-  編輯: 'common.edit',
-  複製: 'common.copy',
-  刪除: 'common.delete',
-  儲存: 'common.save',
-  還原: 'overlays.ui.revert',
-  返回: 'common.back',
-  '刪除目前設計': 'overlays.ui.deleteCurrentDesign',
-  '重設此設計': 'overlays.ui.resetDesign',
-  設計: 'overlays.ui.design',
-  歌詞: 'overlays.ui.lyrics',
-  歌單: 'overlays.ui.setlist',
-  'OBS 連結': 'overlays.ui.obsLink',
-  '複製 OBS 連結': 'overlays.ui.copyObsLink',
-  '複製歌詞 OBS 連結': 'lyrics.stream.copyLyricsObs',
-  '複製歌單 OBS 連結': 'lyrics.stream.copySetlistObs',
-  '直播覆蓋模板': 'overlays.ui.title',
-  '歌詞覆蓋設計': 'overlays.ui.lyricsDesigns',
-  '歌單覆蓋設計': 'overlays.ui.setlistDesigns',
-  '歌詞覆蓋': 'overlays.ui.lyricsOverlay',
-  '歌單覆蓋': 'overlays.ui.setlistOverlay',
-  '歌詞覆蓋編輯器': 'overlays.ui.lyricsEditor',
-  '歌單覆蓋編輯器': 'overlays.ui.setlistEditor',
-  '範例歌詞預覽': 'overlays.ui.sampleLyricsPreview',
-  '範例日文歌詞預覽': 'overlays.ui.sampleLyricsPreview',
-  範例資料: 'overlays.ui.sampleData',
-  目前佇列: 'overlays.ui.currentQueue',
-  歌詞文字: 'lyrics.editor.lyricsText',
-  字體: 'overlays.ui.font',
-  填滿高度: 'overlays.ui.fillHeight',
-  顯示行數: 'overlays.ui.lineCount',
-  動畫: 'overlays.ui.animation',
-  滑動: 'overlays.ui.scroll',
-  無: 'common.none',
-  淡入: 'overlays.ui.fade',
-  滑入: 'overlays.ui.slide',
-  縮放: 'overlays.ui.scale',
-  高亮大小: 'overlays.ui.activeSize',
-  一般大小: 'overlays.ui.inactiveSize',
-  行距: 'overlays.ui.lineGap',
-  字距: 'overlays.ui.letterSpacing',
-  顏色與可讀性: 'overlays.ui.colorsReadability',
-  高亮色: 'overlays.ui.activeColor',
-  一般色: 'overlays.ui.inactiveColor',
-  已唱色: 'overlays.ui.passedColor',
-  描邊色: 'overlays.ui.strokeColor',
-  描邊粗細: 'overlays.ui.strokeWidth',
-  發光色: 'overlays.ui.glowColor',
-  發光強度: 'overlays.ui.glowStrength',
-  標音輔助: 'overlays.ui.japaneseAssist',
-  日文輔助: 'overlays.ui.japaneseAssist',
-  字上標音: 'overlays.ui.furigana',
-  注音: 'overlays.ui.furigana',
-  羅馬拼音: 'overlays.ui.romaji',
-  羅馬字: 'overlays.ui.romaji',
-  '跟隨 App': 'overlays.ui.followApp',
-  顯示: 'overlays.ui.show',
-  隱藏: 'overlays.ui.hide',
-  羅馬拼音字距: 'overlays.ui.romajiLetterSpacing',
-  羅馬字間距: 'overlays.ui.romajiLetterSpacing',
-  羅馬拼音上方間距: 'overlays.ui.romajiMarginTop',
-  羅馬字上方距離: 'overlays.ui.romajiMarginTop',
-  樣式: 'overlays.ui.style',
-  外觀預設: 'overlays.ui.preset',
-  主色: 'overlays.ui.accentColor',
-  文字色: 'overlays.ui.textColor',
-  次要文字: 'overlays.ui.secondaryText',
-  顯示內容: 'overlays.ui.visibleContent',
-  目前歌曲: 'overlays.ui.currentSong',
-  底部跑馬: 'overlays.ui.footerTicker',
-  待播: 'overlays.defaults.upcomingLabel',
-  數量: 'overlays.ui.counts',
-  歌手: 'overlays.ui.artist',
-  編號: 'overlays.ui.numbering',
-  縮圖: 'overlays.ui.thumbnail',
-  時長: 'songList.columns.duration',
-  標籤與動態: 'overlays.ui.labelsMotion',
-  目前: 'overlays.ui.current',
-  待播跑馬標籤: 'overlays.ui.upcomingTickerLabel',
-  密度: 'overlays.ui.density',
-  緊湊: 'overlays.ui.compact',
-  舒適: 'overlays.ui.comfortable',
-  外框: 'overlays.ui.frame',
-  實色: 'overlays.ui.solid',
-  玻璃: 'overlays.ui.glass',
-  霓虹: 'overlays.ui.neon',
-  外框圓角: 'overlays.ui.outerRadius',
-  內部項目圓角: 'overlays.ui.innerRadius',
-  欄數: 'overlays.ui.columns',
-  裝飾強度: 'overlays.ui.decorationIntensity',
-  材質紋理: 'overlays.ui.textureOpacity',
-  裝飾動態: 'overlays.ui.motionDetail',
-  關閉: 'overlays.ui.off',
-  細緻: 'overlays.ui.subtle',
-  完整: 'overlays.ui.full',
-  文字效果: 'overlays.ui.textEffect',
-  一般: 'overlays.ui.normal',
-  像素感: 'overlays.ui.pixel',
-  跑馬內容: 'overlays.ui.tickerSource',
-  待播清單: 'lyrics.stream.upNextNoCount',
-  已唱清單: 'lyrics.stream.playedNoCount',
-  已唱跑馬標籤: 'overlays.ui.historyTickerLabel',
-  左下文字: 'overlays.ui.footerLabel',
-  跑馬速度: 'overlays.ui.tickerSpeed',
-  卡帶深度: 'overlays.ui.cassetteDepth',
-  轉盤動畫: 'overlays.ui.diskSpinMode',
-  旋轉: 'overlays.ui.spin',
-  轉盤速度: 'overlays.ui.diskSpinSpeed',
-  燈光動畫: 'overlays.ui.lightAnimation',
-  呼吸: 'overlays.ui.breathe',
-  閃爍: 'overlays.ui.flash',
-  追光: 'overlays.ui.chase',
-  彩虹: 'overlays.ui.rainbow',
-  燈光色: 'overlays.ui.lightPalette',
-  暖色: 'overlays.ui.warm',
-  冷色: 'overlays.ui.cool',
-  燈光速度: 'overlays.ui.lightSpeed',
-  相框質感: 'overlays.ui.photoTexture',
-  卡片角度: 'overlays.ui.cardAngle',
-  滑卡動畫: 'overlays.ui.cardTransition',
-  開啟: 'overlays.ui.on',
-  目前發光: 'overlays.ui.currentGlow',
-  音符色: 'overlays.ui.noteColor',
-  左右留白: 'overlays.ui.contentInset',
-  頂部位置: 'overlays.ui.topOffset',
-  項目間距: 'overlays.ui.itemGap',
-  標題底色: 'overlays.ui.titleBarOpacity',
-  分隔線: 'overlays.ui.dividerOpacity',
-  目前字級: 'overlays.ui.currentFontSize',
-  待播字級: 'overlays.ui.reserveFontSize',
-  列間距: 'overlays.ui.rowGap',
-  已唱透明度: 'overlays.ui.historyOpacity',
-  圓盤大小: 'overlays.ui.diskSize',
-  圓盤樣式: 'overlays.ui.diskStyle',
-  唱片: 'overlays.ui.vinyl',
-  圓環: 'overlays.ui.ring',
-  圓點: 'overlays.ui.dot',
-  縮圖邊框: 'overlays.ui.thumbnailBorder',
-  全部: 'overlays.ui.all',
-  清單滾動: 'overlays.ui.listScroll',
-  滾動速度: 'overlays.ui.scrollSpeed',
-  停留時間: 'overlays.ui.pauseTime',
-  換歌動畫: 'overlays.ui.changeAnimation',
-  空狀態: 'overlays.ui.emptyState',
-  顯示等待文字: 'overlays.ui.showWaitingText',
-  等待文字: 'overlays.ui.waitingText',
-  顯示待播歌名: 'overlays.ui.showWaitingSongTitle',
-  暫停預覽: 'overlays.ui.pausePreview',
-  播放預覽: 'overlays.ui.playPreview',
-  一般模式: 'overlays.ui.normalMode',
-  直播模式: 'shell.player.stream',
-  預覽上一首: 'overlays.ui.previewPrevious',
-  預覽下一首: 'overlays.ui.previewNext',
-  重設預覽狀態: 'overlays.ui.resetPreview',
-  經典清單: 'overlays.templates.classic_list',
-  唱片卡片: 'overlays.templates.record_card',
-  精簡橫條: 'overlays.templates.compact_strip',
-  霓虹看板: 'overlays.templates.neon_signboard',
-  倒數看板: 'overlays.templates.countdown_counter',
-  完整清單: 'overlays.templates.index_grid',
-  復古呼叫器: 'overlays.templates.pager_console',
-  卡帶播放器: 'overlays.templates.cassette_deck',
-  舞台燈牌: 'overlays.templates.stage_marquee',
-  拍立得歌單: 'overlays.templates.photo_stack',
-  直式留白清單: 'overlays.templates.vertical_column',
-  圓盤歌列: 'overlays.templates.spinning_disk_list',
-};
-
-const overlayUiText = (t: TFunction, text: string) => {
-  if (text.startsWith('overlays.')) return t(text);
-  const key = OVERLAY_UI_TEXT_KEYS[text];
-  return key ? t(key) : text;
-};
-
-const displayOverlayDesignName = (
-  t: TFunction,
-  design: Pick<LyricsOverlayDesign | SetlistOverlayDesign, 'name'>,
-) => {
-  if (design.name === '預設歌詞') return t('overlays.defaults.defaultLyricsDesign');
-  if (design.name === '預設歌單') return t('overlays.defaults.defaultSetlistDesign');
-
-  const lyricsMatch = design.name.match(/^歌詞設計 (\d+)$/);
-  if (lyricsMatch) return t('overlays.defaults.lyricsDesignNumber', { index: lyricsMatch[1] });
-
-  const setlistMatch = design.name.match(/^歌單設計 (\d+)$/);
-  if (setlistMatch) return t('overlays.defaults.setlistDesignNumber', { index: setlistMatch[1] });
-
-  return design.name;
-};
-
 interface OverlayTemplateSettingsSectionProps {
-  onOpenEditor: (kind: OverlayKind, designId?: string) => void;
+  onOpenEditor: (kind: OverlayKind, designId?: string, mode?: 'edit' | 'new') => void;
 }
 
 const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionProps> = ({ onOpenEditor }) => {
   const { t } = useTranslation();
   const { overlayTemplates, setOverlayTemplates } = useUserData();
   const [copied, setCopied] = useState<string | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [undo, setUndo] = useState<{ message: string; note?: string; previous: OverlayTemplatesConfig } | null>(null);
+
+  useEffect(() => {
+    if (!undo) return;
+    const id = window.setTimeout(() => setUndo(null), 8000);
+    return () => window.clearTimeout(id);
+  }, [undo]);
 
   const updateConfig = (config: OverlayTemplatesConfig) => {
     setOverlayTemplates(mergeOverlayTemplatesConfig(config));
@@ -250,81 +82,102 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
     window.setTimeout(() => setCopied(null), 1600);
   };
 
-  const addLyricsDesign = () => {
-    const id = `lyrics-${Date.now().toString(36)}`;
-    const base = findLyricsOverlayDesign(overlayTemplates, overlayTemplates.activeLyricsDesignId);
-    updateConfig({
-      ...overlayTemplates,
-      activeLyricsDesignId: id,
-      lyricsDesigns: [...overlayTemplates.lyricsDesigns, createLyricsDesign(id, t('overlays.defaults.newLyricsDesign'), base)],
+  const duplicateDesigns = (items: SelectionKey[]) => {
+    let next = overlayTemplates;
+    items.forEach(({ kind, id: designId }, index) => {
+      const newId = `${kind}-${(Date.now() + index).toString(36)}`;
+      if (kind === 'lyrics') {
+        const source = findLyricsOverlayDesign(next, designId);
+        next = { ...next, lyricsDesigns: [...next.lyricsDesigns, createLyricsDesign(newId, t('overlays.ui.copyName', { name: displayOverlayDesignName(t, source) }), source)] };
+      } else {
+        const source = findSetlistOverlayDesign(next, designId);
+        next = { ...next, setlistDesigns: [...next.setlistDesigns, createSetlistDesign(newId, t('overlays.ui.copyName', { name: displayOverlayDesignName(t, source) }), source)] };
+      }
     });
-    onOpenEditor('lyrics', id);
+    updateConfig(next);
   };
 
-  const addSetlistDesign = () => {
-    const id = `setlist-${Date.now().toString(36)}`;
-    const base = findSetlistOverlayDesign(overlayTemplates, overlayTemplates.activeSetlistDesignId);
+  const deleteDesigns = (items: SelectionKey[]) => {
+    const deletable = items.filter(item => item.id !== DEFAULT_OVERLAY_DESIGN_ID);
+    const skippedDefault = deletable.length < items.length;
+    if (!deletable.length) {
+      setUndo(null);
+      setCopied(t('overlays.cards.defaultSkipped'));
+      window.setTimeout(() => setCopied(null), 2400);
+      return;
+    }
+    const removeLyrics = new Set(deletable.filter(item => item.kind === 'lyrics').map(item => item.id));
+    const removeSetlist = new Set(deletable.filter(item => item.kind === 'setlist').map(item => item.id));
+    const lyricsDesigns = overlayTemplates.lyricsDesigns.filter(design => !removeLyrics.has(design.id));
+    const setlistDesigns = overlayTemplates.setlistDesigns.filter(design => !removeSetlist.has(design.id));
+    const previous = overlayTemplates;
     updateConfig({
       ...overlayTemplates,
-      activeSetlistDesignId: id,
-      setlistDesigns: [...overlayTemplates.setlistDesigns, createSetlistDesign(id, t('overlays.defaults.newSetlistDesign'), base)],
-    });
-    onOpenEditor('setlist', id);
-  };
-
-  const duplicateLyricsDesign = (designId: string) => {
-    const source = findLyricsOverlayDesign(overlayTemplates, designId);
-    const id = `lyrics-${Date.now().toString(36)}`;
-    updateConfig({
-      ...overlayTemplates,
-      activeLyricsDesignId: id,
-      lyricsDesigns: [...overlayTemplates.lyricsDesigns, createLyricsDesign(id, t('overlays.ui.copyName', { name: displayOverlayDesignName(t, source) }), source)],
-    });
-    onOpenEditor('lyrics', id);
-  };
-
-  const duplicateSetlistDesign = (designId: string) => {
-    const source = findSetlistOverlayDesign(overlayTemplates, designId);
-    const id = `setlist-${Date.now().toString(36)}`;
-    updateConfig({
-      ...overlayTemplates,
-      activeSetlistDesignId: id,
-      setlistDesigns: [...overlayTemplates.setlistDesigns, createSetlistDesign(id, t('overlays.ui.copyName', { name: displayOverlayDesignName(t, source) }), source)],
-    });
-    onOpenEditor('setlist', id);
-  };
-
-  const deleteLyricsDesign = (designId: string) => {
-    if (overlayTemplates.lyricsDesigns.length <= 1 || designId === 'default') return;
-    const design = findLyricsOverlayDesign(overlayTemplates, designId);
-    if (!window.confirm(t('overlays.confirm.deleteLyricsDesign', { name: displayOverlayDesignName(t, design) }))) return;
-    const lyricsDesigns = overlayTemplates.lyricsDesigns.filter(candidate => candidate.id !== designId);
-    updateConfig({
-      ...overlayTemplates,
-      activeLyricsDesignId: lyricsDesigns.some(candidate => candidate.id === overlayTemplates.activeLyricsDesignId)
+      activeLyricsDesignId: lyricsDesigns.some(design => design.id === overlayTemplates.activeLyricsDesignId)
         ? overlayTemplates.activeLyricsDesignId
-        : lyricsDesigns[0]?.id ?? 'default',
-      lyricsDesigns,
-    });
-  };
-
-  const deleteSetlistDesign = (designId: string) => {
-    if (overlayTemplates.setlistDesigns.length <= 1 || designId === 'default') return;
-    const design = findSetlistOverlayDesign(overlayTemplates, designId);
-    if (!window.confirm(t('overlays.confirm.deleteSetlistDesign', { name: displayOverlayDesignName(t, design) }))) return;
-    const setlistDesigns = overlayTemplates.setlistDesigns.filter(candidate => candidate.id !== designId);
-    updateConfig({
-      ...overlayTemplates,
-      activeSetlistDesignId: setlistDesigns.some(candidate => candidate.id === overlayTemplates.activeSetlistDesignId)
+        : lyricsDesigns[0]?.id ?? DEFAULT_OVERLAY_DESIGN_ID,
+      activeSetlistDesignId: setlistDesigns.some(design => design.id === overlayTemplates.activeSetlistDesignId)
         ? overlayTemplates.activeSetlistDesignId
-        : setlistDesigns[0]?.id ?? 'default',
+        : setlistDesigns[0]?.id ?? DEFAULT_OVERLAY_DESIGN_ID,
+      lyricsDesigns,
       setlistDesigns,
     });
+    const first = deletable[0];
+    const firstDesign = first.kind === 'lyrics'
+      ? findLyricsOverlayDesign(previous, first.id)
+      : findSetlistOverlayDesign(previous, first.id);
+    setUndo({
+      message: deletable.length === 1
+        ? t('overlays.cards.deleted', { name: displayOverlayDesignName(t, firstDesign) })
+        : t('overlays.cards.deletedMany', { count: deletable.length }),
+      note: skippedDefault ? t('overlays.cards.defaultSkipped') : undefined,
+      previous,
+    });
+    setSelected([]);
   };
+
+  const restore = () => {
+    if (!undo) return;
+    updateConfig(undo.previous);
+    setUndo(null);
+  };
+
+  const allKeys = [
+    ...overlayTemplates.lyricsDesigns.map(design => selectionKey('lyrics', design.id)),
+    ...overlayTemplates.setlistDesigns.map(design => selectionKey('setlist', design.id)),
+  ];
+  const selectedItems = selected.map(parseSelectionKey);
+  const toggleSelected = (kind: OverlayKind, id: string) => {
+    const key = selectionKey(kind, id);
+    setSelected(prev => prev.includes(key) ? prev.filter(item => item !== key) : [...prev, key]);
+  };
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected([]);
+  };
+
+  const groupProps = (kind: OverlayKind) => ({
+    kind,
+    selecting,
+    selectedIds: selected.filter(key => key.startsWith(`${kind}:`)).map(key => parseSelectionKey(key).id),
+    onToggle: (id: string) => toggleSelected(kind, id),
+    onAdd: () => onOpenEditor(kind, undefined, 'new'),
+    onEdit: (id: string) => onOpenEditor(kind, id, 'edit'),
+    onDuplicate: (id: string) => duplicateDesigns([{ kind, id }]),
+    onCopy: (id: string) => copyLink(kind, id),
+    onDelete: (id: string) => deleteDesigns([{ kind, id }]),
+  });
 
   return (
     <section id="overlay-template-settings-section" style={{ marginBottom: 40, scrollMarginTop: 24 }}>
-      <SectionTitle title="直播覆蓋模板" />
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <SectionTitle title="直播覆蓋模板" />
+        <div style={{ marginBottom: 12 }}>
+          {selecting
+            ? <SmallButton onClick={stopSelecting}>{t('overlays.cards.done')}</SmallButton>
+            : <SmallButton onClick={() => setSelecting(true)}>{t('overlays.cards.select')}</SmallButton>}
+        </div>
+      </div>
       <div style={{ color: '#aaa', fontSize: 13, lineHeight: 1.6, margin: '0 0 16px 16px' }}>
         {t('overlays.ui.description')}
       </div>
@@ -334,116 +187,233 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
           title={t('overlays.ui.lyricsDesigns')}
           description={t('overlays.ui.lyricsDesignDescription')}
           designs={overlayTemplates.lyricsDesigns}
-          onAdd={addLyricsDesign}
-          onEdit={(id) => onOpenEditor('lyrics', id)}
-          onDuplicate={duplicateLyricsDesign}
-          onCopy={(id) => copyLink('lyrics', id)}
-          onDelete={deleteLyricsDesign}
-          canDelete={(id) => overlayTemplates.lyricsDesigns.length > 1 && id !== 'default'}
-          summary={(design) => {
-            const lyricsDesign = design as LyricsOverlayDesign;
-            return lyricsDesign.config.lineMode === 'fill' ? t('overlays.ui.fillHeight') : t('overlays.ui.showLineCount', { count: lyricsDesign.config.lineCount });
-          }}
+          {...groupProps('lyrics')}
         />
-
         <OverviewGroup
           title={t('overlays.ui.setlistDesigns')}
           description={t('overlays.ui.setlistDesignDescription')}
           designs={overlayTemplates.setlistDesigns}
-          onAdd={addSetlistDesign}
-          onEdit={(id) => onOpenEditor('setlist', id)}
-          onDuplicate={duplicateSetlistDesign}
-          onCopy={(id) => copyLink('setlist', id)}
-          onDelete={deleteSetlistDesign}
-          canDelete={(id) => overlayTemplates.setlistDesigns.length > 1 && id !== 'default'}
-          summary={(design) => {
-            const config = (design as SetlistOverlayDesign).config;
-            return `${overlayUiText(t, SETLIST_TEMPLATE_LABELS[config.templateId])} · ${getSetlistPresetLabel(config.templateId, config.presetId)}`;
-          }}
+          {...groupProps('setlist')}
         />
       </div>
+
+      {selecting && (
+        <div data-testid="select-bar" style={{ position: 'sticky', bottom: 12, marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 10, borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+          <span style={{ color: '#ddd', fontSize: 13, fontWeight: 700, marginRight: 'auto' }}>{t('overlays.cards.selectedCount', { count: selected.length })}</span>
+          <SmallButton onClick={() => setSelected(selected.length === allKeys.length ? [] : allKeys)}>{t('overlays.cards.selectAll')}</SmallButton>
+          <SmallButton onClick={() => { duplicateDesigns(selectedItems); setSelected([]); }} disabled={!selected.length}>{t('overlays.cards.duplicate')}</SmallButton>
+          <SmallButton onClick={() => deleteDesigns(selectedItems)} disabled={!selected.length} danger>{t('common.delete')}</SmallButton>
+          <SmallButton onClick={stopSelecting} primary>{t('overlays.cards.done')}</SmallButton>
+        </div>
+      )}
+
+      {undo && (
+        <div data-testid="undo-bar" style={{ position: 'sticky', bottom: 12, marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+          <span style={{ color: '#ddd', fontSize: 13, marginRight: 'auto' }}>
+            {undo.message}
+            {undo.note && <span style={{ color: '#999' }}> · {undo.note}</span>}
+          </span>
+          <SmallButton onClick={restore} primary>{t('overlays.cards.undo')}</SmallButton>
+        </div>
+      )}
 
       {copied && <div style={{ color: 'var(--accent-color)', fontSize: 12, marginTop: 12 }}>{copied}</div>}
     </section>
   );
 };
 
+type SelectionKey = { kind: OverlayKind; id: string };
+const selectionKey = (kind: OverlayKind, id: string) => `${kind}:${id}`;
+const parseSelectionKey = (key: string): SelectionKey => {
+  const index = key.indexOf(':');
+  return { kind: key.slice(0, index) as OverlayKind, id: key.slice(index + 1) };
+};
+
 type OverviewDesign = LyricsOverlayDesign | SetlistOverlayDesign;
 
-const PREVIEW_CANVAS_WIDTH = 1280;
-const PREVIEW_CANVAS_HEIGHT = 720;
+const PREVIEW_CANVAS_WIDTH = OVERLAY_CANVAS_WIDTH;
+const PREVIEW_CANVAS_HEIGHT = OVERLAY_CANVAS_HEIGHT;
+const CARD_SNAPSHOT_WIDTH = 236;
+
+const describeDesignTheme = (t: TFunction, kind: OverlayKind, design: OverviewDesign) => {
+  if (kind === 'lyrics') {
+    const config = (design as LyricsOverlayDesign).config;
+    const lines = config.lineMode === 'fill' ? t('overlays.ui.fillHeight') : t('overlays.ui.showLineCount', { count: config.lineCount });
+    return `${layoutLabel(t, 'lyrics', LYRICS_LAYOUT_ID)} · ${themeLabel(t, 'lyrics', LYRICS_LAYOUT_ID, LYRICS_DEFAULT_THEME_ID)} · ${lines}`;
+  }
+  const config = (design as SetlistOverlayDesign).config;
+  const edited = isSetlistThemeEdited(config);
+  return `${layoutLabel(t, 'setlist', config.templateId)} · ${themeLabel(t, 'setlist', config.templateId, config.presetId)}${edited ? ` · ${t('overlays.cards.edited')}` : ''}`;
+};
 
 const OverviewGroup: React.FC<{
+  kind: OverlayKind;
   title: string;
   description: string;
   designs: OverviewDesign[];
-  summary: (design: any) => string;
+  selecting: boolean;
+  selectedIds: string[];
+  onToggle: (id: string) => void;
   onAdd: () => void;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
   onCopy: (id: string) => void;
   onDelete: (id: string) => void;
-  canDelete: (id: string) => boolean;
-}> = ({ title, description, designs, summary, onAdd, onEdit, onDuplicate, onCopy, onDelete, canDelete }) => {
+}> = ({ kind, title, description, designs, selecting, selectedIds, onToggle, onAdd, onEdit, onDuplicate, onCopy, onDelete }) => {
   const { t } = useTranslation();
   return (
-  <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 16 }}>
+  <div data-testid={`overview-${kind}`} style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 16 }}>
     <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 14 }}>
       <div>
         <div style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>{title}</div>
         <div style={{ color: '#888', fontSize: 12, marginTop: 4 }}>{description}</div>
       </div>
-      <SmallButton onClick={onAdd} primary>新增</SmallButton>
+      <SmallButton onClick={onAdd} primary>{`+ ${t('overlays.picker.newTitle')}`}</SmallButton>
     </div>
 
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(auto-fill, minmax(${CARD_SNAPSHOT_WIDTH + 18}px, 1fr))`, gap: 12 }}>
       {designs.map(design => (
-        <div
+        <DesignCard
           key={design.id}
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) auto',
-            gap: 14,
-            alignItems: 'center',
-            padding: 12,
-            borderRadius: 10,
-            border: BORDER,
-            background: '#222',
-          }}
-        >
-          <div style={{ minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <div style={{ color: '#fff', fontSize: 15, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {displayOverlayDesignName(t, design)}
-              </div>
-            </div>
-            <div style={{ color: '#aaa', fontSize: 12, marginTop: 7, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <span>{summary(design)}</span>
-              <span>{t('overlays.ui.id', { id: design.id })}</span>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-            <SmallButton onClick={() => onEdit(design.id)}>編輯</SmallButton>
-            <SmallButton onClick={() => onDuplicate(design.id)}>複製</SmallButton>
-            <SmallButton onClick={() => onCopy(design.id)}>複製 OBS 連結</SmallButton>
-            <SmallButton onClick={() => onDelete(design.id)} disabled={!canDelete(design.id)} danger>刪除</SmallButton>
-          </div>
-        </div>
+          kind={kind}
+          design={design}
+          selecting={selecting}
+          selected={selectedIds.includes(design.id)}
+          onToggle={() => onToggle(design.id)}
+          onEdit={() => onEdit(design.id)}
+          onDuplicate={() => onDuplicate(design.id)}
+          onCopy={() => onCopy(design.id)}
+          onDelete={() => onDelete(design.id)}
+          canDelete={design.id !== DEFAULT_OVERLAY_DESIGN_ID}
+        />
       ))}
     </div>
   </div>
   );
 };
 
+const DesignCard: React.FC<{
+  kind: OverlayKind;
+  design: OverviewDesign;
+  selecting: boolean;
+  selected: boolean;
+  canDelete: boolean;
+  onToggle: () => void;
+  onEdit: () => void;
+  onDuplicate: () => void;
+  onCopy: () => void;
+  onDelete: () => void;
+}> = ({ kind, design, selecting, selected, canDelete, onToggle, onEdit, onDuplicate, onCopy, onDelete }) => {
+  const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    };
+    window.addEventListener('mousedown', close);
+    return () => window.removeEventListener('mousedown', close);
+  }, [menuOpen]);
+
+  return (
+    <div
+      data-testid="design-card"
+      data-design-id={design.id}
+      onClick={selecting ? onToggle : undefined}
+      style={{
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        padding: 8,
+        borderRadius: 12,
+        border: selected ? '2px solid var(--accent-color)' : BORDER,
+        background: selected ? 'rgba(var(--accent-color-rgb), 0.10)' : '#222',
+        cursor: selecting ? 'pointer' : 'default',
+        minWidth: 0,
+      }}
+    >
+      <div style={{ position: 'relative', cursor: selecting ? 'pointer' : 'pointer' }} onClick={selecting ? undefined : onEdit}>
+        <FluidDesignSnapshot kind={kind} design={design} />
+        {selecting && (
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={onToggle}
+            onClick={(event) => event.stopPropagation()}
+            aria-label={displayOverlayDesignName(t, design)}
+            style={{ position: 'absolute', top: 8, left: 8, width: 18, height: 18, accentColor: 'var(--accent-color)' }}
+          />
+        )}
+      </div>
+      <div style={{ minWidth: 0, padding: '0 2px' }}>
+        <div style={{ color: '#fff', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {displayOverlayDesignName(t, design)}
+        </div>
+        <div style={{ color: '#aaa', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {describeDesignTheme(t, kind, design)}
+        </div>
+      </div>
+      {!selecting && (
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          <SmallButton onClick={onEdit}>編輯</SmallButton>
+          <SmallButton onClick={onCopy}>複製 OBS 連結</SmallButton>
+          <div ref={menuRef} style={{ position: 'relative', marginLeft: 'auto' }}>
+            <button
+              type="button"
+              aria-label={t('overlays.cards.more')}
+              title={t('overlays.cards.more')}
+              onClick={() => setMenuOpen(open => !open)}
+              style={{ border: BORDER, background: PANEL_BG, color: '#ddd', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontSize: 14, lineHeight: 1 }}
+            >
+              ⋯
+            </button>
+            {menuOpen && (
+              <div role="menu" style={{ position: 'absolute', right: 0, bottom: 'calc(100% + 6px)', minWidth: 150, background: '#242424', border: BORDER, borderRadius: 10, padding: 6, boxShadow: '0 16px 38px rgba(0,0,0,0.42)', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <MenuItem onClick={() => { setMenuOpen(false); onDuplicate(); }}>{t('overlays.cards.duplicate')}</MenuItem>
+                <MenuItem onClick={() => { setMenuOpen(false); onDelete(); }} disabled={!canDelete} danger>{t('common.delete')}</MenuItem>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const MenuItem: React.FC<{ children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }> = ({ children, onClick, disabled, danger }) => (
+  <button
+    type="button"
+    role="menuitem"
+    onClick={onClick}
+    disabled={disabled}
+    style={{
+      textAlign: 'left',
+      background: 'transparent',
+      border: 'none',
+      borderRadius: 6,
+      padding: '7px 9px',
+      color: danger ? '#ff8b8b' : '#ddd',
+      fontSize: 13,
+      cursor: disabled ? 'not-allowed' : 'pointer',
+      opacity: disabled ? 0.45 : 1,
+    }}
+  >
+    {children}
+  </button>
+);
+
 interface OverlayTemplateEditorProps {
   initialKind: OverlayKind;
   initialDesignId?: string;
+  initialMode?: 'edit' | 'new';
   onClose: () => void;
   onDirtyChange?: (dirty: boolean) => void;
 }
 
-export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, onClose, onDirtyChange }) => {
+export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, initialMode = 'edit', onClose, onDirtyChange }) => {
   const { t } = useTranslation();
   const { overlayTemplates, setOverlayTemplates } = useUserData();
   const { queue, currentIndex, isStreamWaiting, playbackMode } = useQueue();
@@ -463,6 +433,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   const [setlistPreviewIndex, setSetlistPreviewIndex] = useState(0);
   const [setlistPreviewWaiting, setSetlistPreviewWaiting] = useState(true);
   const [designMenuOpen, setDesignMenuOpen] = useState(false);
+  const [picker, setPicker] = useState<null | 'new' | 'switch'>(initialMode === 'new' ? 'new' : null);
   const [copied, setCopied] = useState<string | null>(null);
   const [fonts, setFonts] = useState<string[]>([
     DEFAULT_OVERLAY_FONT,
@@ -576,7 +547,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     const observer = new ResizeObserver(updateSize);
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
+  }, [picker]);
 
   useEffect(() => {
     if (!designMenuOpen) return;
@@ -612,21 +583,63 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   };
 
   const addDesign = () => {
-    const id = `${kind}-${Date.now().toString(36)}`;
+    setPicker('new');
+  };
+
+  const currentChoice: ThemeChoice = kind === 'lyrics'
+    ? { layoutId: LYRICS_LAYOUT_ID, themeId: LYRICS_DEFAULT_THEME_ID }
+    : { layoutId: selectedSetlistDesign.config.templateId, themeId: selectedSetlistDesign.config.presetId };
+
+  const pickerPreviewDesign = useCallback((choice: ThemeChoice): AnyOverlayDesign => {
     if (kind === 'lyrics') {
-      setDraft(prev => ({
-        ...prev,
-        activeLyricsDesignId: id,
-        lyricsDesigns: [...prev.lyricsDesigns, createLyricsDesign(id, t('overlays.defaults.newLyricsDesign'), selectedLyricsDesign)],
-      }));
-    } else {
-      setDraft(prev => ({
-        ...prev,
-        activeSetlistDesignId: id,
-        setlistDesigns: [...prev.setlistDesigns, createSetlistDesign(id, t('overlays.defaults.newSetlistDesign'), selectedSetlistDesign)],
-      }));
+      return picker === 'switch' ? selectedLyricsDesign : createLyricsDesign('preview', '');
     }
-    setSelectedDesignId(id);
+    const layoutId = choice.layoutId as SetlistTemplateId;
+    if (picker === 'switch') {
+      return { ...selectedSetlistDesign, config: switchSetlistTheme(selectedSetlistDesign.config, layoutId, choice.themeId).config };
+    }
+    return { id: 'preview', name: '', config: createSetlistThemeConfig(layoutId, choice.themeId) };
+  }, [kind, picker, selectedLyricsDesign, selectedSetlistDesign]);
+
+  const usePickedTheme = (choice: ThemeChoice, name: string) => {
+    if (picker === 'new') {
+      const id = `${kind}-${Date.now().toString(36)}`;
+      if (kind === 'lyrics') {
+        const design = createLyricsDesign(id, name || t('overlays.defaults.newLyricsDesign'));
+        setDraft(prev => ({ ...prev, lyricsDesigns: [...prev.lyricsDesigns, design] }));
+      } else {
+        const design: SetlistOverlayDesign = {
+          id,
+          name: name || t('overlays.defaults.newSetlistDesign'),
+          config: createSetlistThemeConfig(choice.layoutId as SetlistTemplateId, choice.themeId),
+        };
+        setDraft(prev => ({ ...prev, setlistDesigns: [...prev.setlistDesigns, design] }));
+      }
+      setSelectedDesignId(id);
+      setPicker(null);
+      return;
+    }
+
+    if (kind === 'setlist') {
+      const result = switchSetlistTheme(selectedSetlistDesign.config, choice.layoutId as SetlistTemplateId, choice.themeId);
+      const hasTweaks = result.keptFields.length || result.replacedFields.length || result.resetLayoutOptions.length;
+      if (result.layoutChanged && hasTweaks) {
+        const lines = [t('overlays.picker.layoutSwitchConfirm', { layout: layoutLabel(t, 'setlist', choice.layoutId) })];
+        if (result.replacedFields.length) lines.push(t('overlays.picker.themeReplaces', { count: result.replacedFields.length }));
+        if (result.resetLayoutOptions.length) lines.push(t('overlays.picker.layoutSwitchReset', { count: result.resetLayoutOptions.length }));
+        if (!window.confirm(lines.join('\n\n'))) return;
+      }
+      updateSetlistDesign(design => ({ ...design, config: result.config }));
+    }
+    setPicker(null);
+  };
+
+  const cancelPicker = () => {
+    if (picker === 'new' && initialMode === 'new' && !isDirty) {
+      onClose();
+      return;
+    }
+    setPicker(null);
   };
 
   const duplicateDesign = () => {
@@ -773,13 +786,13 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       }}>
         <div style={{ minWidth: 0, flex: '1 1 260px' }}>
           <div style={{ color: '#888', fontSize: 13, marginBottom: 5 }}>
-            {t('common.settings')} &gt; {t('overlays.ui.title')} &gt; {kind === 'lyrics' ? t('overlays.ui.lyricsOverlay') : t('overlays.ui.setlistOverlay')} &gt; {displayOverlayDesignName(t, selectedDesign)}
+            {t('common.settings')} &gt; {t('overlays.ui.title')} &gt; {kind === 'lyrics' ? t('overlays.ui.lyricsOverlay') : t('overlays.ui.setlistOverlay')} &gt; {picker === 'new' ? t('overlays.picker.newTitle') : displayOverlayDesignName(t, selectedDesign)}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
             <h2 style={{ color: '#fff', margin: 0, fontSize: 22, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {kind === 'lyrics' ? t('overlays.ui.lyricsEditor') : t('overlays.ui.setlistEditor')}
+              {picker === 'new' ? t('overlays.picker.newTitle') : picker === 'switch' ? t('overlays.picker.changeTitle') : kind === 'lyrics' ? t('overlays.ui.lyricsEditor') : t('overlays.ui.setlistEditor')}
             </h2>
-            <div ref={designMenuRef} style={{ position: 'relative', minWidth: 0 }}>
+            {!picker && <div ref={designMenuRef} style={{ position: 'relative', minWidth: 0 }}>
               <button
                 type="button"
                 onClick={() => setDesignMenuOpen(open => !open)}
@@ -853,18 +866,32 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                   </div>
                 </div>
               )}
-            </div>
+            </div>}
           </div>
         </div>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
           {copied && <span style={{ color: 'var(--accent-color)', fontSize: 12 }}>{copied}</span>}
-          <SmallButton onClick={saveDraft} primary disabled={!isDirty}>儲存</SmallButton>
-          <SmallButton onClick={revertDraft} disabled={!isDirty}>還原</SmallButton>
-          <SmallButton onClick={resetDesign}>重設此設計</SmallButton>
+          {!picker && <SmallButton onClick={copyLink}>複製 OBS 連結</SmallButton>}
+          {!picker && <SmallButton onClick={saveDraft} primary disabled={!isDirty}>儲存</SmallButton>}
+          {!picker && <SmallButton onClick={revertDraft} disabled={!isDirty}>還原</SmallButton>}
+          {!picker && <SmallButton onClick={resetDesign}>重設此設計</SmallButton>}
           <SmallButton onClick={onClose}>返回</SmallButton>
         </div>
       </div>
 
+      {picker ? (
+        <ThemePicker
+          key={`${picker}-${selectedDesign.id}`}
+          kind={kind}
+          mode={picker}
+          initial={currentChoice}
+          initialName=""
+          namePlaceholder={kind === 'lyrics' ? t('overlays.defaults.newLyricsDesign') : t('overlays.defaults.newSetlistDesign')}
+          previewDesign={pickerPreviewDesign}
+          onUse={usePickedTheme}
+          onCancel={cancelPicker}
+        />
+      ) : (
       <div ref={editorViewportRef} style={{
         flex: 1,
         minHeight: 0,
@@ -957,20 +984,23 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               style={{ ...fieldStyle, width: '100%', maxWidth: 'none', marginBottom: 12 }}
             />
 
+            <ThemeCard
+              kind={kind}
+              design={selectedDesign}
+              layoutId={currentChoice.layoutId}
+              themeId={currentChoice.themeId}
+              edited={kind === 'setlist' && isSetlistThemeEdited(selectedSetlistDesign.config)}
+              onChange={() => setPicker('switch')}
+            />
+
             {kind === 'lyrics' ? (
               <LyricsInspector design={selectedLyricsDesign} fonts={fonts} onChange={updateLyricsDesign} />
             ) : (
               <SetlistInspector design={selectedSetlistDesign} fonts={fonts} onChange={updateSetlistDesign} />
             )}
-
-            <ControlGroup title="OBS 連結">
-              <SmallButton onClick={copyLink}>{kind === 'lyrics' ? t('lyrics.stream.copyLyricsObs') : t('lyrics.stream.copySetlistObs')}</SmallButton>
-              <div style={{ color: '#888', fontSize: 12, lineHeight: 1.5 }}>
-                {t('overlays.ui.obsLinkDescription')}
-              </div>
-            </ControlGroup>
           </div>
         </div>
+      )}
       </div>
   );
 };
@@ -1213,55 +1243,9 @@ const SetlistInspector: React.FC<{
       },
     }));
   };
-  const applyTemplate = (templateId: SetlistTemplateId) => {
-    onChange(current => ({
-      ...current,
-      config: {
-        ...createDefaultSetlistConfig(templateId),
-        fontFamily: current.config.fontFamily,
-        overallOpacity: current.config.overallOpacity,
-      },
-    }));
-  };
-  const applyPreset = (presetId: string) => {
-    onChange(current => {
-      const preset = getSetlistTemplatePreset(current.config.templateId, presetId);
-      const { templateOptions: presetTemplateOptions, ...presetDefaults } = preset.defaults;
-      const {
-        currentLabel,
-        upcomingLabel,
-        historyLabel,
-        showCurrent,
-        showUpcoming,
-        showHistory,
-      } = current.config;
-      return {
-        ...current,
-        config: {
-          ...current.config,
-          ...presetDefaults,
-          templateId: current.config.templateId,
-          presetId: preset.id,
-          templateOptions: {
-            ...current.config.templateOptions,
-            ...presetTemplateOptions,
-          },
-          currentLabel,
-          upcomingLabel,
-          historyLabel,
-          showCurrent,
-          showUpcoming,
-          showHistory,
-        },
-      };
-    });
-  };
-
   return (
     <>
       <ControlGroup title="歌單">
-        <SelectControl label="樣式" value={config.templateId} onChange={(value) => applyTemplate(value as SetlistTemplateId)} options={Object.entries(SETLIST_TEMPLATE_LABELS)} />
-        <SelectControl label="外觀預設" value={config.presetId} onChange={applyPreset} options={SETLIST_TEMPLATE_PRESETS[config.templateId].map(preset => [preset.id, preset.label])} />
         <SelectControl label="字體" value={config.fontFamily} onChange={(fontFamily) => updateConfig({ fontFamily })} options={fonts.map(font => [font, font.replace(/["]/g, '').split(',')[0]])} />
         <ColorControl label="主色" value={config.accentColor} onChange={(accentColor) => updateConfig({ accentColor })} />
         <ColorControl label="文字色" value={config.textColor} onChange={(textColor) => updateConfig({ textColor })} />
