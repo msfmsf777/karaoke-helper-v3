@@ -22,6 +22,7 @@ import {
   type TextOnlyLyricScrollAnchor,
 } from '../../../shared/lyricsScrollSync';
 import i18nInstance from '../../i18n';
+import { useOverlayExtras } from './OverlayExtrasLayer';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -370,6 +371,7 @@ export const TemplatedLyricsOverlay: React.FC<{
   externalScrollAnchor?: TextOnlyLyricScrollAnchor | null;
 }> = ({ design, status, lines, currentTime, enrichedLines, furiganaEnabled, romajiEnabled, externalScrollTop, externalScrollAnchor }) => {
   const config = design.config;
+  const extras = useOverlayExtras(design.config, config.fontFamily);
   const activeLineRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -484,6 +486,7 @@ export const TemplatedLyricsOverlay: React.FC<{
       className="kh-overlay kh-lyrics"
       data-layout="classic_scroll"
       data-lyrics={status}
+      {...extras?.rootProps}
       style={{
         width: '100%',
         height: '100%',
@@ -492,8 +495,11 @@ export const TemplatedLyricsOverlay: React.FC<{
         fontFamily: config.fontFamily,
         color: config.inactiveColor,
         background: 'transparent',
+        ...extras?.rootStyle,
       }}
     >
+      {extras?.before}
+      {extras?.after}
       <style>{`
         @keyframes khelperObsLyricFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes khelperObsLyricSlide { from { opacity: 0; transform: translateX(${Math.round(24 * config.animationIntensity)}px); } to { opacity: 1; transform: translateX(0); } }
@@ -957,6 +963,7 @@ export const TemplatedSetlistOverlay: React.FC<{
 }> = ({ design, state, preview = false }) => {
   const { t } = useTranslation();
   const config = useMemo(() => localizeSetlistConfig(t, design.config), [design.config, t]);
+  const extras = useOverlayExtras(design.config, config.fontFamily);
   const currentSong = !state.isStreamWaiting && state.queue[state.currentIndex]
     ? state.songs[state.queue[state.currentIndex]]
     : null;
@@ -982,14 +989,18 @@ export const TemplatedSetlistOverlay: React.FC<{
       className="kh-overlay kh-setlist"
       data-layout={config.templateId}
       data-waiting={state.isStreamWaiting ? 'true' : undefined}
+      {...extras?.rootProps}
       style={{
         width: '100%',
         height: '100%',
         background: 'transparent',
         overflow: 'hidden',
+        ...extras?.rootStyle,
       }}
     >
+      {extras?.before}
       {content}
+      {extras?.after}
     </div>
   );
 

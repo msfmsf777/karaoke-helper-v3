@@ -29,6 +29,13 @@ interface Window {
     dialogs: {
       pickAudioFile: () => Promise<string[] | null>;
     };
+    overlayAssets: {
+      pick: (kinds: ('image' | 'video' | 'font')[]) => Promise<
+        | { ok: true; id: string; name: string; kind: 'image' | 'video' | 'font' }
+        | { ok: false; code: 'unsupported' | 'too_large' | 'unreadable' }
+        | null
+      >;
+    };
     overlayThemes: {
       list: () => Promise<import('../shared/overlayThemeApi').StoredThemeInfo[]>;
       getVersion: (id: string, version: string) => Promise<import('../shared/ktheme').KthemeManifest | null>;

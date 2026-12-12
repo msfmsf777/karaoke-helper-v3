@@ -215,6 +215,9 @@ export const themeLabel = (t: TFunction, kind: OverlayKind, layoutId: string, th
 
 /** Inspector labels for theme fields, used when listing what a theme change keeps or replaces. */
 const FIELD_LABELS: Record<string, string> = {
+  customCss: 'overlays.look.advancedCss',
+  media: 'overlays.look.title',
+  themeOptions: 'overlays.look.themeOptions',
   accentColor: '主色',
   activeColor: '高亮色',
   activeFontSize: '高亮大小',

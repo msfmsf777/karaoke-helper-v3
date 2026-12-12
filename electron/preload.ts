@@ -104,6 +104,9 @@ contextBridge.exposeInMainWorld('khelper', {
   dialogs: {
     pickAudioFile: () => ipcRenderer.invoke('dialog:open-audio-file'),
   },
+  overlayAssets: {
+    pick: (kinds: ('image' | 'video' | 'font')[]) => ipcRenderer.invoke('overlay-assets:pick', kinds),
+  },
   overlayThemes: {
     list: () => ipcRenderer.invoke('overlay-themes:list'),
     getVersion: (id: string, version: string) => ipcRenderer.invoke('overlay-themes:get-version', id, version),

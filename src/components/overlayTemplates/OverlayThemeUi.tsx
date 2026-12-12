@@ -15,8 +15,9 @@ import {
 import { layoutLabel, overlayUiText, themeLabel } from './overlayUiText';
 
 /** The overlay's own coordinate space; the editor preview has always used this size. */
-export const OVERLAY_CANVAS_WIDTH = 1280;
-export const OVERLAY_CANVAS_HEIGHT = 720;
+/** The size OBS browser sources usually use; previews draw at this size and scale down. */
+export const OVERLAY_CANVAS_WIDTH = 1920;
+export const OVERLAY_CANVAS_HEIGHT = 1080;
 
 const BORDER = '1px solid #3a3a3a';
 const PANEL_BG = '#252525';

@@ -1,3 +1,4 @@
+import { EXTRA_FIELDS } from './overlayExtras';
 import {
   SETLIST_TEMPLATE_LABELS,
   SETLIST_TEMPLATE_PRESETS,
@@ -225,7 +226,11 @@ function carryTweaksToLayout(
   for (const [key, value] of Object.entries(fields(current))) {
     if (STRUCTURAL_FIELDS.has(key)) continue;
     if (!(key in referenceFields)) {
-      // Unknown field from a newer build: never drop it.
+      // The person's own extras (or a field from a newer build) are kept, unless the new theme sets that field.
+      if ((EXTRA_FIELDS as readonly string[]).includes(key) && themeSets.has(key)) {
+        if (!sameValue(value, nextFields[key])) replacedFields.push(key);
+        continue;
+      }
       nextFields[key] = value;
       continue;
     }
@@ -289,6 +294,14 @@ export function applyImportedLyricsTheme(
   const replacedFields: string[] = [];
   const next = fields({ ...current });
   for (const [key, value] of Object.entries(fields(current))) {
+    if ((EXTRA_FIELDS as readonly string[]).includes(key)) {
+      if (key in theme.values) {
+        if (!sameValue(value, theme.values[key])) replacedFields.push(key);
+      } else {
+        keptFields.push(key);
+      }
+      continue;
+    }
     if (key === 'themeRef' || !(key in reference) || sameValue(value, reference[key])) continue;
     if (key in theme.values) {
       if (!sameValue(value, theme.values[key])) replacedFields.push(key);
@@ -310,6 +323,16 @@ export function resetLyricsToDefaultTheme(
   const keptFields: string[] = [];
   const replacedFields: string[] = [];
   for (const [key, value] of Object.entries(themeValues ?? {})) {
+    if ((EXTRA_FIELDS as readonly string[]).includes(key)) {
+      // The theme's own images, CSS and options go; ones the person changed stay.
+      if (sameValue(next[key], value)) {
+        delete next[key];
+        replacedFields.push(key);
+      } else if (next[key] !== undefined) {
+        keptFields.push(key);
+      }
+      continue;
+    }
     if (!(key in defaults)) continue;
     if (sameValue(next[key], value)) {
       next[key] = defaults[key];

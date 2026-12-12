@@ -168,16 +168,13 @@ describe('theme store', () => {
     expect(await store.list()).toEqual([]);
   });
 
-  it('exports with the base theme’s files and fills the app version', async () => {
+  it('fills the app version on export', async () => {
     const store = new OverlayThemeStore(root, '3.6.0');
-    await store.importFile(await writeTheme('a.ktheme', setlistTheme(), { 'images/bg.png': new Uint8Array([1, 2, 3]) }));
     const target = path.join(source, 'out.ktheme');
-    const mine = { ...setlistTheme(), id: 'my-copy', name: 'Mine' };
-    await store.writeExports([{ fileName: 'Mine', manifest: mine, filesFrom: { id: 'sakura-setlist', version: '1.0.0' } }], null, target);
+    await store.writeExports([{ fileName: 'Mine', manifest: { ...setlistTheme(), id: 'my-copy', name: 'Mine' } }], null, target);
     const files = unzipSync(new Uint8Array(await fs.readFile(target)));
-    expect(Object.keys(files).sort()).toEqual(['images/bg.png', 'manifest.json']);
-    const written = JSON.parse(new TextDecoder().decode(files['manifest.json']));
-    expect(written.minAppVersion).toBe('3.6.0');
+    expect(Object.keys(files)).toEqual(['manifest.json']);
+    expect(JSON.parse(new TextDecoder().decode(files['manifest.json'])).minAppVersion).toBe('3.6.0');
   });
 
   it('refuses to export a design built on a theme that can’t be shared', async () => {

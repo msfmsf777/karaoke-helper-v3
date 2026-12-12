@@ -61,6 +61,7 @@ import { getElectronLanguage, setElectronLanguage, tElectron } from './i18n'
 import { OverlayTransport, OverlayTransportPayload } from './overlayTransport'
 import { getAllowedCorsOrigin, getOverlayContentSecurityPolicy, isAllowedOverlayHost, isAllowedOverlaySocketOrigin } from './overlayRequestGuard'
 import { initializeAnalytics, registerAnalyticsIpc, shutdownAnalytics, trackAnalytics } from './analytics'
+import { OverlayAssetStore, assetContentType } from './overlayAssetStore'
 import { OverlayThemeStore, findThemePathsInArgs, sanitizeFileName, type ThemeExportRequest } from './overlayThemeStore'
 
 // Disable native swipe navigation (fixes sidebar drag sliding the screen)
@@ -967,11 +968,38 @@ ipcMain.handle('storage:pick-folder', async () => {
 })
 
 // --------- Overlay themes (.ktheme) ---------
+let overlayAssetStore: OverlayAssetStore | null = null
+const getOverlayAssetStore = () => {
+  overlayAssetStore ??= new OverlayAssetStore(path.join(app.getPath('userData'), 'overlay-assets'))
+  return overlayAssetStore
+}
 let overlayThemeStore: OverlayThemeStore | null = null
 const getOverlayThemeStore = () => {
-  overlayThemeStore ??= new OverlayThemeStore(path.join(app.getPath('userData'), 'overlay-themes'), app.getVersion())
+  overlayThemeStore ??= new OverlayThemeStore(path.join(app.getPath('userData'), 'overlay-themes'), app.getVersion(), getOverlayAssetStore())
   return overlayThemeStore
 }
+
+const ASSET_PICK_FILTERS: Record<string, { name: string; extensions: string[] }> = {
+  image: { name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] },
+  video: { name: 'Videos', extensions: ['webm', 'mp4'] },
+  font: { name: 'Fonts', extensions: ['woff2', 'woff', 'ttf', 'otf'] },
+}
+
+// Pick an image, video or font for a design; it is copied into the asset store.
+ipcMain.handle('overlay-assets:pick', async (_event, kinds: unknown) => {
+  const wanted = (Array.isArray(kinds) ? kinds : []).filter((kind): kind is string => typeof kind === 'string' && kind in ASSET_PICK_FILTERS)
+  if (!wanted.length) return null
+  const browserWindow = BrowserWindow.getFocusedWindow() ?? win
+  const options = {
+    properties: ['openFile'] as ('openFile')[],
+    filters: [{ name: wanted.map((kind) => ASSET_PICK_FILTERS[kind].name).join(', '), extensions: wanted.flatMap((kind) => ASSET_PICK_FILTERS[kind].extensions) }],
+  }
+  const result = browserWindow ? await dialog.showOpenDialog(browserWindow, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths.length) return null
+  const added = await getOverlayAssetStore().addFile(result.filePaths[0])
+  if (added.ok && !wanted.includes(added.kind)) return { ok: false, code: 'unsupported' }
+  return added
+})
 // Theme files the app was opened with (double-click, "Open with"), waiting for the window.
 const pendingThemeOpens: string[] = findThemePathsInArgs(process.argv.slice(1))
 const requestThemeOpen = (paths: string[]) => {
@@ -1603,6 +1631,30 @@ const server = http.createServer((req, res) => {
     req.on('close', () => {
       clearInterval(keepAlive)
       dispose()
+    })
+    return
+  }
+
+  // A design's own images, videos and fonts. Ids are content hashes, checked before any file access.
+  if (pathname.startsWith('/obs-assets/')) {
+    const id = pathname.slice('/obs-assets/'.length)
+    getOverlayAssetStore().read(id).then((bytes) => {
+      if (!bytes) {
+        res.writeHead(404)
+        res.end('Not found')
+        return
+      }
+      res.writeHead(200, {
+        'Content-Type': assetContentType(id),
+        'Cache-Control': 'public, max-age=31536000, immutable',
+        // The app window shows the same files in its previews; fonts need this to load there.
+        'Access-Control-Allow-Origin': '*',
+        'X-Content-Type-Options': 'nosniff',
+      })
+      res.end(Buffer.from(bytes))
+    }).catch(() => {
+      res.writeHead(500)
+      res.end()
     })
     return
   }

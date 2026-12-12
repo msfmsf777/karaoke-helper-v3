@@ -26,6 +26,7 @@ import {
   switchSetlistTheme,
 } from '../../../shared/overlayThemes';
 import type { KthemeManifest } from '../../../shared/ktheme';
+import { parseThemeOptions, type ThemeOptionValue } from '../../../shared/overlayExtras';
 import type { StoredThemeInfo, ThemeImportOutcome } from '../../../shared/overlayThemeApi';
 import { designThemeStatus, importedChoiceId, importedIdFromChoice } from '../../utils/overlayThemeLibrary';
 import type { AnyOverlayDesign, ThemeChoice } from './OverlayThemeUi';
@@ -129,6 +130,27 @@ export interface ThemeChoiceResult {
  * Returns null when the picked imported theme is no longer in the library.
  */
 export function applyThemeChoice(
+  kind: OverlayKind,
+  choice: ThemeChoice,
+  current: LyricsOverlayTemplateConfig | SetlistOverlayTemplateConfig | null,
+  library: StoredThemeInfo[],
+): ThemeChoiceResult | null {
+  const result = applyThemeChoiceValues(kind, choice, current, library);
+  const importedId = importedIdFromChoice(choice.themeId);
+  const stored = importedId ? library.find((theme) => theme.id === importedId) : null;
+  const defs = stored ? parseThemeOptions(stored.manifest.options) : [];
+  if (!result || !defs.length) return result;
+  // Options the theme offers start at their defaults; on an update of the same theme the person's choices stay.
+  const sameTheme = current ? getThemeRef(current)?.id === importedId : false;
+  const mine = sameTheme ? ((current as { themeOptions?: Record<string, ThemeOptionValue> }).themeOptions ?? {}) : {};
+  const themeOptions: Record<string, ThemeOptionValue> = {};
+  for (const def of defs) {
+    themeOptions[def.id] = mine[def.id] ?? ((stored!.manifest.values.themeOptions as Record<string, ThemeOptionValue> | undefined)?.[def.id]) ?? def.default;
+  }
+  return { ...result, config: { ...result.config, themeOptions } as unknown as ThemeChoiceResult['config'] };
+}
+
+function applyThemeChoiceValues(
   kind: OverlayKind,
   choice: ThemeChoice,
   current: LyricsOverlayTemplateConfig | SetlistOverlayTemplateConfig | null,

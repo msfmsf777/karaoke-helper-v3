@@ -61,6 +61,7 @@ import {
 } from '../utils/overlayThemeLibrary';
 import { ExportDialog, ImportResultDialog, PickerImportArea, ThemeLibraryTab, type ExportItem } from './overlayTemplates/ThemeLibraryUi';
 import { applyThemeChoice, currentThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
+import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import PrevIcon from '../assets/icons/prev.svg';
 import NextIcon from '../assets/icons/next.svg';
 import ReplayIcon from '../assets/icons/replay.svg';
@@ -650,6 +651,11 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   const [setlistPreviewWaiting, setSetlistPreviewWaiting] = useState(true);
   const [designMenuOpen, setDesignMenuOpen] = useState(false);
   const [picker, setPicker] = useState<null | 'new' | 'switch'>(initialMode === 'new' ? 'new' : null);
+  const [stageBackground, setStageBackground] = useState<StageBackground>(() => {
+    const saved = localStorage.getItem(STAGE_BACKGROUND_KEY);
+    return saved === 'dark' || saved === 'light' ? saved : 'checker';
+  });
+  const [showGuides, setShowGuides] = useState(false);
   const [copied, setCopied] = useState<string | null>(initialApplyThemeId ? t('overlays.import.appliedReview') : null);
   const [pickerSelection, setPickerSelection] = useState<{ choice: ThemeChoice; token: number } | null>(
     initialChoice ? { choice: initialChoice, token: 0 } : null,
@@ -1207,15 +1213,12 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               minHeight: 0,
               borderRadius: 12,
               border: '1px solid #444',
-              backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
-              backgroundSize: '20px 20px',
-              backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-              backgroundColor: '#1b1b1b',
+              ...STAGE_BACKGROUNDS[stageBackground],
               display: 'grid',
               placeItems: 'center',
               overflow: 'hidden',
             }}>
-              <PreviewStage>
+              <PreviewStage guides={showGuides}>
                 {kind === 'lyrics' ? (
                   <TemplatedLyricsOverlay
                     design={selectedLyricsDesign}
@@ -1230,6 +1233,21 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                   <TemplatedSetlistOverlay design={selectedSetlistDesign} state={previewSetlistState} preview />
                 )}
               </PreviewStage>
+            </div>
+            <div data-testid="stage-bar" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexShrink: 0, flexWrap: 'wrap' }}>
+              <SegmentedControl
+                value={stageBackground}
+                options={[['checker', t('overlays.look.stageChecker')], ['dark', t('overlays.look.stageDark')], ['light', t('overlays.look.stageLight')]]}
+                onChange={(value) => {
+                  setStageBackground(value as StageBackground);
+                  localStorage.setItem(STAGE_BACKGROUND_KEY, value);
+                }}
+              />
+              <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#bbb', fontSize: 12, cursor: 'pointer' }}>
+                <input type="checkbox" data-testid="stage-guides" checked={showGuides} onChange={(event) => setShowGuides(event.target.checked)} style={{ accentColor: 'var(--accent-color)' }} />
+                {t('overlays.look.safeArea')}
+              </label>
+              <span style={{ marginLeft: 'auto', color: '#777', fontSize: 12 }}>{t('overlays.look.canvasSize', { width: PREVIEW_CANVAS_WIDTH, height: PREVIEW_CANVAS_HEIGHT })}</span>
             </div>
           </div>
 
@@ -1254,6 +1272,16 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
             ) : (
               <SetlistInspector design={selectedSetlistDesign} fonts={fonts} onChange={updateSetlistDesign} />
             )}
+
+            <DesignLookControls
+              key={`${selectedDesign.id}:${(selectedDesign.config as { customCss?: string }).customCss ?? ''}`}
+              config={selectedDesign.config}
+              themeManifest={themeStatus?.manifest}
+              onChange={(patch) => {
+                if (kind === 'lyrics') updateLyricsDesign(design => ({ ...design, config: { ...design.config, ...patch } }));
+                else updateSetlistDesign(design => ({ ...design, config: { ...design.config, ...patch } }));
+              }}
+            />
           </div>
         </div>
       )}
@@ -1661,7 +1689,30 @@ const SetlistInspector: React.FC<{
   );
 };
 
-const PreviewStage: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+type StageBackground = 'checker' | 'dark' | 'light';
+const STAGE_BACKGROUND_KEY = 'khelper_overlay_stage_background';
+const STAGE_BACKGROUNDS: Record<StageBackground, React.CSSProperties> = {
+  checker: {
+    backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
+    backgroundSize: '20px 20px',
+    backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
+    backgroundColor: '#1b1b1b',
+  },
+  dark: { backgroundColor: '#0d0d10' },
+  light: { backgroundColor: '#e9e9ec' },
+};
+
+/** Broadcast safe areas: 5% (action safe) and 10% (title safe) in from each edge, plus the center lines. */
+const SafeAreaGuides: React.FC = () => (
+  <div data-testid="safe-area-guides" style={{ position: 'absolute', inset: 0, pointerEvents: 'none', zIndex: 10 }}>
+    <div style={{ position: 'absolute', inset: '5%', border: '3px dashed rgba(255, 196, 0, 0.85)' }} />
+    <div style={{ position: 'absolute', inset: '10%', border: '3px dotted rgba(0, 229, 255, 0.85)' }} />
+    <div style={{ position: 'absolute', left: '50%', top: 0, bottom: 0, borderLeft: '2px solid rgba(255,255,255,0.35)' }} />
+    <div style={{ position: 'absolute', top: '50%', left: 0, right: 0, borderTop: '2px solid rgba(255,255,255,0.35)' }} />
+  </div>
+);
+
+const PreviewStage: React.FC<{ children: React.ReactNode; guides?: boolean }> = ({ children, guides = false }) => {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frameSize, setFrameSize] = useState({ width: 0, height: 0 });
 
@@ -1723,6 +1774,7 @@ const PreviewStage: React.FC<{ children: React.ReactNode }> = ({ children }) => 
           }}
         >
           {children}
+          {guides && <SafeAreaGuides />}
         </div>
       </div>
     </div>

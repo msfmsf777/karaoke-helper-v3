@@ -11,6 +11,8 @@ import {
   type KthemeErrorCode,
   type KthemeManifest,
 } from '../shared/ktheme'
+import { packThemeAssets, unpackThemeAssets } from '../shared/kthemeAssets'
+import type { OverlayAssetStore } from './overlayAssetStore'
 
 /**
  * Imported overlay themes live in `<userData>/overlay-themes/<themeId>/<version>/`.
@@ -40,7 +42,11 @@ export interface ThemeExportRequest {
 const SAFE_SEGMENT = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}$/
 
 export class OverlayThemeStore {
-  constructor(private readonly root: string, private readonly appVersion: string) {}
+  constructor(
+    private readonly root: string,
+    private readonly appVersion: string,
+    private readonly assets?: OverlayAssetStore,
+  ) {}
 
   private themeDir(id: string, version?: string) {
     if (!SAFE_SEGMENT.test(id) || (version !== undefined && !SAFE_SEGMENT.test(version))) {
@@ -111,7 +117,8 @@ export class OverlayThemeStore {
     if (!parsed.ok) {
       return { path: filePath, ok: false, code: parsed.code, detail: parsed.detail, minAppVersion: parsed.minAppVersion }
     }
-    const { manifest, files, ignoredValues } = parsed
+    const { files, ignoredValues } = parsed
+    let manifest = parsed.manifest
     if (expectedType && manifest.type !== expectedType) {
       // Nothing is stored: the person imported into the wrong place.
       return { path: filePath, ok: false, code: 'wrong_type', actualType: manifest.type }
@@ -120,6 +127,12 @@ export class OverlayThemeStore {
     const existing = await this.list().then((themes) => themes.find((theme) => theme.id === manifest.id))
     if (existing?.versions.includes(manifest.version)) {
       return { path: filePath, ok: true, manifest, status: 'already', ignoredValues }
+    }
+
+    // The theme's images and fonts go to the asset store; the stored manifest points at them by id.
+    if (this.assets) {
+      const assets = this.assets
+      manifest = await unpackThemeAssets(manifest, files, (bytes, extension, name) => assets.addBytes(bytes, extension, name))
     }
 
     // Unpack into a temporary folder, then move it into place in one step.
@@ -152,27 +165,9 @@ export class OverlayThemeStore {
     }
   }
 
-  /** The files of a stored theme version, without its manifest. */
-  private async readStoredFiles(id: string, version: string): Promise<Record<string, Uint8Array>> {
-    const base = this.themeDir(id, version)
-    const files: Record<string, Uint8Array> = {}
-    const walk = async (folder: string) => {
-      for (const entry of await fs.readdir(folder, { withFileTypes: true })) {
-        const full = path.join(folder, entry.name)
-        if (entry.isDirectory()) await walk(full)
-        else if (entry.isFile()) {
-          const relative = path.relative(base, full).split(path.sep).join('/')
-          if (relative !== 'manifest.json') files[relative] = new Uint8Array(await fs.readFile(full))
-        }
-      }
-    }
-    await walk(base)
-    return files
-  }
-
   /**
-   * Writes theme files. Each manifest is checked like an import would check it, and a design built
-   * on a theme whose license doesn't allow sharing is refused.
+   * Writes theme files. Each manifest is checked like an import would check it, a design built on a
+   * theme whose license doesn't allow sharing is refused, and the design's images and fonts are packed in.
    */
   async writeExports(requests: ThemeExportRequest[], destinationFolder: string | null, singleFilePath: string | null): Promise<string[]> {
     const saved: string[] = []
@@ -180,18 +175,20 @@ export class OverlayThemeStore {
       const manifest = { ...request.manifest, minAppVersion: request.manifest.minAppVersion || this.appVersion }
       const checked = validateManifest(manifest, this.appVersion)
       if (!checked.ok) throw new Error(`Invalid theme: ${checked.code}`)
-      let files: Record<string, Uint8Array> = {}
       if (request.filesFrom) {
         const source = await this.getVersion(request.filesFrom.id, request.filesFrom.version)
         if (source?.license?.redistributable === false) throw new Error('This theme can\'t be shared')
-        if (source) files = await this.readStoredFiles(request.filesFrom.id, request.filesFrom.version)
       }
+      const assets = this.assets
+      const packed = assets
+        ? await packThemeAssets(checked.manifest, (id) => assets.read(id))
+        : { manifest: checked.manifest, files: {} }
       const fileName = sanitizeFileName(request.fileName) + KTHEME_EXTENSION
       const target = singleFilePath && requests.length === 1
         ? singleFilePath
         : path.join(destinationFolder ?? '', fileName)
       const unique = singleFilePath ? target : await uniquePath(target)
-      await fs.writeFile(unique, writeKtheme(checked.manifest, files))
+      await fs.writeFile(unique, writeKtheme(packed.manifest, packed.files))
       saved.push(unique)
     }
     return saved

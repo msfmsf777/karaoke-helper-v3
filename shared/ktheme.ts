@@ -8,6 +8,7 @@ import {
   type SetlistTemplateId,
 } from './overlayTemplates';
 import { LYRICS_LAYOUT_ID, SETLIST_LAYOUT_IDS } from './overlayThemes';
+import { EXTRA_FIELDS } from './overlayExtras';
 
 /**
  * The `.ktheme` file: a zip with `manifest.json` at its root.
@@ -123,10 +124,10 @@ const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 /** Value keys a theme may set for each type. */
 export function allowedValueKeys(type: OverlayKind): { top: Set<string>; templateOptions: Set<string> } {
   if (type === 'lyrics') {
-    return { top: new Set(Object.keys(createDefaultLyricsConfig())), templateOptions: new Set() };
+    return { top: new Set([...Object.keys(createDefaultLyricsConfig()), ...EXTRA_FIELDS]), templateOptions: new Set() };
   }
   const base = createDefaultSetlistConfig();
-  const top = new Set(Object.keys(base).filter((key) => key !== 'templateId' && key !== 'presetId'));
+  const top = new Set([...Object.keys(base).filter((key) => key !== 'templateId' && key !== 'presetId'), ...EXTRA_FIELDS]);
   return { top, templateOptions: new Set(Object.keys(base.templateOptions)) };
 }
 
