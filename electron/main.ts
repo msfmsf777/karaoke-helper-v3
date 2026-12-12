@@ -59,6 +59,7 @@ import { detectLyricLanguage, type LyricLanguage } from '../shared/lyricsLanguag
 import type { TextOnlyLyricScrollPayload } from '../shared/lyricsScrollSync'
 import { getElectronLanguage, setElectronLanguage, tElectron } from './i18n'
 import { OverlayTransport, OverlayTransportPayload } from './overlayTransport'
+import { getAllowedCorsOrigin, getOverlayContentSecurityPolicy, isAllowedOverlayHost, isAllowedOverlaySocketOrigin } from './overlayRequestGuard'
 import { initializeAnalytics, registerAnalyticsIpc, shutdownAnalytics, trackAnalytics } from './analytics'
 
 // Disable native swipe navigation (fixes sidebar drag sliding the screen)
@@ -1482,10 +1483,20 @@ const overlayTransport = new OverlayTransport(getCachedOverlayPayloads)
 const OVERLAY_PORT = 10001
 
 const server = http.createServer((req, res) => {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*')
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+  if (!isAllowedOverlayHost(req.headers.host, OVERLAY_PORT)) {
+    res.writeHead(403)
+    res.end('Forbidden host')
+    return
+  }
+
+  // Only the Vite dev server reads overlay data cross-origin; OBS pages are same-origin.
+  const corsOrigin = getAllowedCorsOrigin(req.headers.origin, process.env.VITE_DEV_SERVER_URL)
+  if (corsOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', corsOrigin)
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type')
+    res.setHeader('Vary', 'Origin')
+  }
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204)
@@ -1690,14 +1701,6 @@ const server = http.createServer((req, res) => {
       res.end()
       return
     }
-    if (pathname.startsWith('/obs/all') || pathname === '/all') {
-      console.log('[OverlayServer] Redirecting to Combined');
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.writeHead(302, { 'Location': `${devUrl}#/all` })
-      res.end()
-      return
-    }
     if (pathname === '/' || pathname === '/overlay' || pathname.startsWith('/#/')) {
       console.log('[OverlayServer] Redirecting to Default Overlay');
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
@@ -1718,6 +1721,13 @@ const server = http.createServer((req, res) => {
     }
   }
 
+  // Only the lyrics and setlist overlays exist; anything else under /obs/ would load the whole app in OBS.
+  if (pathname.startsWith('/obs/') && !pathname.includes('/assets/') && !/\.(svg|png|ico)$/.test(pathname) && !pathname.startsWith('/obs/lyrics') && !pathname.startsWith('/obs/setlist')) {
+    res.writeHead(404)
+    res.end('Unknown overlay')
+    return
+  }
+
   // Serve static files for the overlay
   // Handle relative path safely
   let safePath = pathname.startsWith('/') ? pathname.slice(1) : pathname;
@@ -1735,8 +1745,11 @@ const server = http.createServer((req, res) => {
   let filePath = path.join(RENDERER_DIST, safePath === '' ? 'index.html' : safePath);
 
   // SPA Routing overrides
-  if (pathname === '/' || pathname === '/overlay' || pathname === '/obs/setlist' || pathname === '/obs/all' || pathname === '/obs/lyrics' || pathname === '/lyrics') {
+  if (pathname === '/') {
     filePath = path.join(RENDERER_DIST, 'index.html')
+  }
+  if (pathname === '/overlay' || pathname === '/obs/setlist' || pathname === '/obs/lyrics' || pathname === '/lyrics') {
+    filePath = path.join(RENDERER_DIST, 'overlay.html')
   }
 
   if (isAsset || pathname.includes('/assets/')) {
@@ -1783,7 +1796,7 @@ const server = http.createServer((req, res) => {
             res.writeHead(500)
             res.end('Error loading index.html')
           } else {
-            res.writeHead(200, { 'Content-Type': 'text/html' })
+            res.writeHead(200, { 'Content-Type': 'text/html', 'Content-Security-Policy': getOverlayContentSecurityPolicy(req.headers.host ?? '') })
             res.end(content2, 'utf-8')
           }
         })
@@ -1792,7 +1805,9 @@ const server = http.createServer((req, res) => {
         res.end(`Server Error: ${err.code}`)
       }
     } else {
-      res.writeHead(200, { 'Content-Type': contentType })
+      res.writeHead(200, contentType === 'text/html'
+        ? { 'Content-Type': contentType, 'Content-Security-Policy': getOverlayContentSecurityPolicy(req.headers.host ?? '') }
+        : { 'Content-Type': contentType, 'X-Content-Type-Options': 'nosniff' })
       res.end(content, 'utf-8')
     }
   })
@@ -1820,7 +1835,11 @@ type OverlayWebSocket = WebSocket & { isAlive?: boolean }
 
 server.on('upgrade', (req, socket, head) => {
   const urlObj = new URL(req.url || '/', `http://localhost:${OVERLAY_PORT}`)
-  if (urlObj.pathname !== '/events') {
+  if (
+    urlObj.pathname !== '/events'
+    || !isAllowedOverlayHost(req.headers.host, OVERLAY_PORT)
+    || !isAllowedOverlaySocketOrigin(req.headers.origin, req.headers.host, OVERLAY_PORT, process.env.VITE_DEV_SERVER_URL)
+  ) {
     socket.destroy()
     return
   }
