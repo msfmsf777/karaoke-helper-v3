@@ -280,6 +280,12 @@ export const ThemeCard: React.FC<{
   );
 };
 
+export interface PickerExtraTheme {
+  id: string;
+  label: string;
+  author?: string;
+}
+
 export interface ThemeChoice {
   layoutId: string;
   themeId: string;
@@ -293,18 +299,27 @@ export const ThemePicker: React.FC<{
   kind: OverlayKind;
   mode: 'new' | 'switch';
   initial: ThemeChoice;
+  /** Start with this choice selected instead of `initial` (for example a theme just imported). */
+  initialSelection?: ThemeChoice;
   initialName?: string;
   namePlaceholder?: string;
   /** The design as it would look with this choice (for a switch: the user's design with the theme applied). */
   previewDesign: (choice: ThemeChoice) => AnyOverlayDesign;
   onUse: (choice: ThemeChoice, name: string) => void;
   onCancel: () => void;
-}> = ({ kind, mode, initial, initialName = '', namePlaceholder, previewDesign, onUse, onCancel }) => {
+  /** Imported themes offered for a layout, shown after the built-in ones. */
+  extraThemes?: (layoutId: string) => PickerExtraTheme[];
+  /** Shown at the top of the side panel (the import button and drop area). */
+  sideTop?: React.ReactNode;
+}> = ({ kind, mode, initial, initialSelection, initialName = '', namePlaceholder, previewDesign, onUse, onCancel, extraThemes, sideTop }) => {
   const { t } = useTranslation();
   const layouts = listOverlayLayouts(kind);
-  const [choice, setChoice] = useState<ThemeChoice>(initial);
+  const [choice, setChoice] = useState<ThemeChoice>(initialSelection ?? initial);
   const [name, setName] = useState(initialName);
-  const themes = listOverlayThemes(kind, choice.layoutId);
+  const themes = [
+    ...listOverlayThemes(kind, choice.layoutId).map((theme) => ({ id: theme.id, label: theme.label.startsWith('overlays.') ? t(theme.label) : theme.label, author: undefined as string | undefined })),
+    ...(extraThemes?.(choice.layoutId) ?? []),
+  ];
   const preview = useMemo(() => previewDesign(choice), [previewDesign, choice]);
   const isCurrent = mode === 'switch' && choice.layoutId === initial.layoutId && choice.themeId === initial.themeId;
 
@@ -345,6 +360,8 @@ export const ThemePicker: React.FC<{
                   key={theme.id}
                   type="button"
                   aria-pressed={selected}
+                  data-theme-id={theme.id}
+                  title={theme.author ? t('overlays.library.by', { author: theme.author }) : undefined}
                   onClick={() => setChoice({ layoutId: choice.layoutId, themeId: theme.id })}
                   style={{
                     borderRadius: 999,
@@ -357,7 +374,8 @@ export const ThemePicker: React.FC<{
                     cursor: 'pointer',
                   }}
                 >
-                  {theme.label.startsWith('overlays.') ? t(theme.label) : theme.label}
+                  {theme.label}
+                  {theme.author && <span style={{ color: '#999', fontWeight: 500, marginLeft: 6 }}>{theme.author}</span>}
                 </button>
               );
             })}
@@ -377,6 +395,7 @@ export const ThemePicker: React.FC<{
       </div>
 
       <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0, overflowY: 'auto' }}>
+        {sideTop}
         {mode === 'new' && (
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#aaa', fontSize: 12 }}>
             {t('overlays.picker.name')}

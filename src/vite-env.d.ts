@@ -29,6 +29,17 @@ interface Window {
     dialogs: {
       pickAudioFile: () => Promise<string[] | null>;
     };
+    overlayThemes: {
+      list: () => Promise<import('../shared/overlayThemeApi').StoredThemeInfo[]>;
+      getVersion: (id: string, version: string) => Promise<import('../shared/ktheme').KthemeManifest | null>;
+      pickAndImport: (expectedType?: 'lyrics' | 'setlist') => Promise<import('../shared/overlayThemeApi').ThemeImportOutcome[] | null>;
+      importFiles: (files: File[], expectedType?: 'lyrics' | 'setlist') => Promise<import('../shared/overlayThemeApi').ThemeImportOutcome[]>;
+      importPaths: (paths: string[], expectedType?: 'lyrics' | 'setlist') => Promise<import('../shared/overlayThemeApi').ThemeImportOutcome[]>;
+      remove: (id: string) => Promise<boolean>;
+      exportThemes: (requests: import('../shared/overlayThemeApi').ThemeExportRequestInfo[]) => Promise<string[] | null>;
+      takePendingOpens: () => Promise<string[]>;
+      subscribeOpenRequests: (callback: (paths: string[]) => void) => () => void;
+    };
     songLibrary: {
       addLocalSong: (payload: {
         sourcePath: string;

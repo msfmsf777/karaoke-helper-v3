@@ -61,6 +61,7 @@ import { getElectronLanguage, setElectronLanguage, tElectron } from './i18n'
 import { OverlayTransport, OverlayTransportPayload } from './overlayTransport'
 import { getAllowedCorsOrigin, getOverlayContentSecurityPolicy, isAllowedOverlayHost, isAllowedOverlaySocketOrigin } from './overlayRequestGuard'
 import { initializeAnalytics, registerAnalyticsIpc, shutdownAnalytics, trackAnalytics } from './analytics'
+import { OverlayThemeStore, findThemePathsInArgs, sanitizeFileName, type ThemeExportRequest } from './overlayThemeStore'
 
 // Disable native swipe navigation (fixes sidebar drag sliding the screen)
 app.commandLine.appendSwitch('disable-features', 'OverscrollHistoryNavigation')
@@ -965,6 +966,75 @@ ipcMain.handle('storage:pick-folder', async () => {
   return result.filePaths[0]
 })
 
+// --------- Overlay themes (.ktheme) ---------
+let overlayThemeStore: OverlayThemeStore | null = null
+const getOverlayThemeStore = () => {
+  overlayThemeStore ??= new OverlayThemeStore(path.join(app.getPath('userData'), 'overlay-themes'), app.getVersion())
+  return overlayThemeStore
+}
+// Theme files the app was opened with (double-click, "Open with"), waiting for the window.
+const pendingThemeOpens: string[] = findThemePathsInArgs(process.argv.slice(1))
+const requestThemeOpen = (paths: string[]) => {
+  if (!paths.length) return
+  if (win && !win.isDestroyed() && !win.webContents.isLoading()) {
+    win.webContents.send('overlay-themes:open-request', paths)
+  } else {
+    pendingThemeOpens.push(...paths)
+  }
+}
+app.on('open-file', (event, filePath) => {
+  if (!filePath.toLowerCase().endsWith('.ktheme')) return
+  event.preventDefault()
+  requestThemeOpen([filePath])
+})
+
+const normalizeThemeType = (value: unknown) => (value === 'lyrics' || value === 'setlist' ? value : undefined)
+
+ipcMain.handle('overlay-themes:list', async () => getOverlayThemeStore().list())
+
+ipcMain.handle('overlay-themes:get-version', async (_event, id: string, version: string) => getOverlayThemeStore().getVersion(id, version))
+
+ipcMain.handle('overlay-themes:pick-and-import', async (_event, expectedType?: 'lyrics' | 'setlist') => {
+  const browserWindow = BrowserWindow.getFocusedWindow() ?? win
+  const options = {
+    properties: ['openFile', 'multiSelections'] as ('openFile' | 'multiSelections')[],
+    filters: [{ name: 'KHelper Theme', extensions: ['ktheme'] }],
+  }
+  const result = browserWindow ? await dialog.showOpenDialog(browserWindow, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths.length) return null
+  const store = getOverlayThemeStore()
+  return Promise.all(result.filePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType))))
+})
+
+ipcMain.handle('overlay-themes:import-paths', async (_event, paths: unknown, expectedType?: 'lyrics' | 'setlist') => {
+  if (!Array.isArray(paths)) return []
+  const store = getOverlayThemeStore()
+  const themePaths = findThemePathsInArgs(paths.filter((item): item is string => typeof item === 'string'))
+  return Promise.all(themePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType))))
+})
+
+ipcMain.handle('overlay-themes:remove', async (_event, id: string) => getOverlayThemeStore().remove(id))
+
+ipcMain.handle('overlay-themes:export', async (_event, requests: ThemeExportRequest[]) => {
+  if (!Array.isArray(requests) || !requests.length) return null
+  const browserWindow = BrowserWindow.getFocusedWindow() ?? win
+  if (requests.length === 1) {
+    const options = {
+      defaultPath: `${sanitizeFileName(requests[0].fileName)}.ktheme`,
+      filters: [{ name: 'KHelper Theme', extensions: ['ktheme'] }],
+    }
+    const result = browserWindow ? await dialog.showSaveDialog(browserWindow, options) : await dialog.showSaveDialog(options)
+    if (result.canceled || !result.filePath) return null
+    return getOverlayThemeStore().writeExports(requests, null, result.filePath)
+  }
+  const options = { properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[] }
+  const result = browserWindow ? await dialog.showOpenDialog(browserWindow, options) : await dialog.showOpenDialog(options)
+  if (result.canceled || !result.filePaths.length) return null
+  return getOverlayThemeStore().writeExports(requests, result.filePaths[0], null)
+})
+
+ipcMain.handle('overlay-themes:take-pending-opens', () => pendingThemeOpens.splice(0))
+
 migrationManager.subscribe((progress) => {
   BrowserWindow.getAllWindows().forEach((w) => {
     if (!w.isDestroyed()) {
@@ -1356,13 +1426,15 @@ const gotTheLock = app.requestSingleInstanceLock()
 if (!gotTheLock) {
   app.quit()
 } else {
-  app.on('second-instance', (_event, _commandLine, _workingDirectory) => {
+  app.on('second-instance', (_event, commandLine, _workingDirectory) => {
     // Someone tried to run a second instance, we should focus our window.
     if (win) {
       if (win.isMinimized()) win.restore()
       win.show()
       win.focus()
     }
+    // Double-clicking a .ktheme while the app runs opens it here.
+    requestThemeOpen(findThemePathsInArgs(commandLine.slice(1)))
   })
 
   app.whenReady().then(async () => {

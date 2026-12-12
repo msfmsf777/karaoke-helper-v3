@@ -97,9 +97,15 @@ describe('layout switch', () => {
   });
 
   it('never drops fields written by a newer build', () => {
-    const current = { ...createSetlistThemeConfig('classic_list', 'neon_cyan'), themeRef: { id: 'x' } } as SetlistOverlayTemplateConfig & { themeRef: unknown };
+    const current = { ...createSetlistThemeConfig('classic_list', 'neon_cyan'), futureField: { id: 'x' } } as SetlistOverlayTemplateConfig & { futureField: unknown };
     const result = switchSetlistTheme(current, 'record_card', SETLIST_TEMPLATE_PRESETS.record_card[0].id);
-    expect((result.config as SetlistOverlayTemplateConfig & { themeRef?: unknown }).themeRef).toEqual({ id: 'x' });
+    expect((result.config as SetlistOverlayTemplateConfig & { futureField?: unknown }).futureField).toEqual({ id: 'x' });
+  });
+
+  it('drops the imported theme reference when a built-in theme is picked', () => {
+    const withRef = { ...createSetlistThemeConfig('classic_list', 'neon_cyan'), themeRef: { id: 'sakura', version: '1.0.0' } };
+    expect('themeRef' in switchSetlistTheme(withRef, 'classic_list', 'dark_glass').config).toBe(false);
+    expect('themeRef' in switchSetlistTheme(withRef, 'record_card', SETLIST_TEMPLATE_PRESETS.record_card[0].id).config).toBe(false);
   });
 });
 

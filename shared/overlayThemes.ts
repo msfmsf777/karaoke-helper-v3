@@ -1,8 +1,10 @@
 import {
   SETLIST_TEMPLATE_LABELS,
   SETLIST_TEMPLATE_PRESETS,
+  createDefaultLyricsConfig,
   createDefaultSetlistConfig,
   getSetlistTemplatePreset,
+  type LyricsOverlayTemplateConfig,
   type OverlayKind,
   type SetlistOverlayTemplateConfig,
   type SetlistTemplateId,
@@ -17,6 +19,20 @@ import {
 
 export const LYRICS_LAYOUT_ID = 'classic_scroll';
 export const LYRICS_DEFAULT_THEME_ID = 'default';
+
+/** Stored at the top of a design's config when it uses an imported theme. */
+export interface ThemeRef {
+  id: string;
+  version: string;
+  /** The theme's name when it was applied, so the design can still say it after the theme is deleted. */
+  name?: string | Record<string, string>;
+}
+export type ThemeRefField = { themeRef?: ThemeRef };
+
+export const getThemeRef = (config: object): ThemeRef | null => {
+  const ref = (config as ThemeRefField).themeRef;
+  return ref && typeof ref.id === 'string' && typeof ref.version === 'string' ? ref : null;
+};
 
 export interface OverlayLayoutInfo {
   kind: OverlayKind;
@@ -73,7 +89,7 @@ export function applySetlistPreset(
   const preset = getSetlistTemplatePreset(current.templateId, presetId);
   const { templateOptions: presetTemplateOptions, ...presetDefaults } = preset.defaults;
   const kept = Object.fromEntries(ALWAYS_KEPT_FIELDS.map((key) => [key, current[key]]));
-  return {
+  const next: SetlistOverlayTemplateConfig = {
     ...current,
     ...presetDefaults,
     templateId: current.templateId,
@@ -84,6 +100,9 @@ export function applySetlistPreset(
     },
     ...kept,
   };
+  // A built-in theme replaces an imported one.
+  delete (next as SetlistOverlayTemplateConfig & ThemeRefField).themeRef;
+  return next;
 }
 
 /** What a fresh design with this layout and theme looks like. */
@@ -92,7 +111,7 @@ export function createSetlistThemeConfig(layoutId: SetlistTemplateId, presetId?:
   return applySetlistPreset(base, presetId ?? base.presetId);
 }
 
-const STRUCTURAL_FIELDS = new Set(['templateId', 'presetId', 'templateOptions']);
+const STRUCTURAL_FIELDS = new Set(['templateId', 'presetId', 'templateOptions', 'themeRef']);
 
 const sameValue = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -123,7 +142,11 @@ export function switchSetlistTheme(
   current: SetlistOverlayTemplateConfig,
   layoutId: SetlistTemplateId,
   presetId: string,
+  currentThemeValues?: Record<string, unknown> | null,
 ): SetlistThemeSwitchResult {
+  if (currentThemeValues && getThemeRef(current)) {
+    return switchFromImportedTheme(current, layoutId, presetId, currentThemeValues);
+  }
   if (layoutId === current.templateId) {
     const config = applySetlistPreset(current, presetId);
     const preset = getSetlistTemplatePreset(layoutId, presetId);
@@ -134,13 +157,69 @@ export function switchSetlistTheme(
     return { config, keptFields: [], replacedFields, resetLayoutOptions: [], layoutChanged: false };
   }
 
-  const reference = createSetlistThemeConfig(current.templateId, current.presetId);
   const next = createSetlistThemeConfig(layoutId, presetId);
   const newPreset = getSetlistTemplatePreset(layoutId, presetId);
-  const themeSets = new Set(Object.keys(newPreset.defaults));
+  return carryTweaksToLayout(current, next, new Set(Object.keys(newPreset.defaults)));
+}
+
+/**
+ * Leaving an imported theme for a built-in one: settings still at the imported theme's values go
+ * back to the layout's own defaults first, so nothing of the old theme lingers; the user's own
+ * changes are kept like in any other switch.
+ */
+function switchFromImportedTheme(
+  current: SetlistOverlayTemplateConfig,
+  layoutId: SetlistTemplateId,
+  presetId: string,
+  themeValues: Record<string, unknown>,
+): SetlistThemeSwitchResult {
+  const reference = setlistConfigFromValues(current.templateId, themeValues);
+  const next = createSetlistThemeConfig(layoutId, presetId);
+  const newPreset = getSetlistTemplatePreset(layoutId, presetId);
+  const result = carryTweaksToLayout(current, next, new Set(Object.keys(newPreset.defaults)), reference);
+  if (layoutId === current.templateId) {
+    // Same layout: layout options the user changed stay, like a built-in theme switch.
+    const options = fields(result.config.templateOptions);
+    const presetOptions = fields(newPreset.defaults.templateOptions ?? {});
+    for (const [key, value] of Object.entries(fields(current.templateOptions))) {
+      if (key in presetOptions) continue;
+      if (!sameValue(value, fields(reference.templateOptions)[key])) options[key] = value;
+    }
+    result.resetLayoutOptions = [];
+  }
+  delete (result.config as SetlistOverlayTemplateConfig & ThemeRefField).themeRef;
+  return result;
+}
+
+/** The look a design started from: its built-in theme, or its imported theme's values. */
+export function setlistReferenceConfig(current: SetlistOverlayTemplateConfig, importedValues?: Record<string, unknown> | null) {
+  if (importedValues && getThemeRef(current)) {
+    return setlistConfigFromValues(current.templateId, importedValues);
+  }
+  return createSetlistThemeConfig(current.templateId, current.presetId);
+}
+
+/** A fresh design on a layout, with a theme's values applied over the layout's defaults. */
+export function setlistConfigFromValues(layoutId: SetlistTemplateId, values: Record<string, unknown>): SetlistOverlayTemplateConfig {
+  const base = createSetlistThemeConfig(layoutId);
+  const { templateOptions, ...rest } = values as Partial<SetlistOverlayTemplateConfig>;
+  return {
+    ...base,
+    ...rest,
+    templateId: layoutId,
+    presetId: base.presetId,
+    templateOptions: { ...base.templateOptions, ...(templateOptions ?? {}) },
+  };
+}
+
+function carryTweaksToLayout(
+  current: SetlistOverlayTemplateConfig,
+  next: SetlistOverlayTemplateConfig,
+  themeSets: Set<string>,
+  reference: SetlistOverlayTemplateConfig = createSetlistThemeConfig(current.templateId, current.presetId),
+): SetlistThemeSwitchResult {
   const keptFields: string[] = [];
   const replacedFields: string[] = [];
-
   const nextFields = fields(next);
   const referenceFields = fields(reference);
   for (const [key, value] of Object.entries(fields(current))) {
@@ -160,11 +239,104 @@ export function switchSetlistTheme(
     keptFields.push(key);
   }
 
-  const resetLayoutOptions = (Object.keys(current.templateOptions) as (keyof SetlistTemplateOptions)[])
-    .filter((key) => !sameValue(current.templateOptions[key], reference.templateOptions[key]))
-    .filter((key) => !sameValue(current.templateOptions[key], next.templateOptions[key]));
+  const layoutChanged = next.templateId !== current.templateId;
+  const resetLayoutOptions = layoutChanged
+    ? (Object.keys(current.templateOptions) as (keyof SetlistTemplateOptions)[])
+      .filter((key) => !sameValue(current.templateOptions[key], reference.templateOptions[key]))
+      .filter((key) => !sameValue(current.templateOptions[key], next.templateOptions[key]))
+    : [];
 
-  return { config: next, keptFields, replacedFields, resetLayoutOptions, layoutChanged: true };
+  return { config: next, keptFields, replacedFields, resetLayoutOptions, layoutChanged };
+}
+
+/**
+ * Apply an imported theme (layout + values) to a setlist design, keeping the user's own tweaks
+ * the same way a built-in theme switch does. The design remembers the theme in `themeRef`.
+ */
+export function applyImportedSetlistTheme(
+  current: SetlistOverlayTemplateConfig,
+  theme: { layoutId: SetlistTemplateId; values: Record<string, unknown>; ref: ThemeRef },
+  currentThemeValues?: Record<string, unknown> | null,
+): SetlistThemeSwitchResult {
+  const reference = setlistReferenceConfig(current, currentThemeValues);
+  const target = setlistConfigFromValues(theme.layoutId, theme.values);
+  const themeSets = new Set(Object.keys(theme.values));
+  let result: SetlistThemeSwitchResult;
+  if (theme.layoutId === current.templateId) {
+    // Same layout: keep layout options the theme doesn't set.
+    const merged = { ...target, templateOptions: { ...current.templateOptions, ...((theme.values.templateOptions as object) ?? {}) } };
+    result = carryTweaksToLayout(current, merged, themeSets, reference);
+  } else {
+    result = carryTweaksToLayout(current, target, themeSets, reference);
+  }
+  (result.config as SetlistOverlayTemplateConfig & ThemeRefField).themeRef = { ...theme.ref };
+  return result;
+}
+
+export interface LyricsThemeApplyResult {
+  config: LyricsOverlayTemplateConfig;
+  keptFields: string[];
+  replacedFields: string[];
+}
+
+/** Apply an imported lyrics theme. Lyrics has one layout today, so nothing resets. */
+export function applyImportedLyricsTheme(
+  current: LyricsOverlayTemplateConfig,
+  theme: { values: Record<string, unknown>; ref: ThemeRef },
+): LyricsThemeApplyResult {
+  const reference = fields(createDefaultLyricsConfig());
+  const keptFields: string[] = [];
+  const replacedFields: string[] = [];
+  const next = fields({ ...current });
+  for (const [key, value] of Object.entries(fields(current))) {
+    if (key === 'themeRef' || !(key in reference) || sameValue(value, reference[key])) continue;
+    if (key in theme.values) {
+      if (!sameValue(value, theme.values[key])) replacedFields.push(key);
+    } else {
+      keptFields.push(key);
+    }
+  }
+  Object.assign(next, theme.values, { themeRef: { ...theme.ref } });
+  return { config: next as unknown as LyricsOverlayTemplateConfig, keptFields, replacedFields };
+}
+
+/** Back to the built-in lyrics theme: the imported theme's values go, the user's own changes stay. */
+export function resetLyricsToDefaultTheme(
+  current: LyricsOverlayTemplateConfig,
+  themeValues: Record<string, unknown> | null,
+): LyricsThemeApplyResult {
+  const defaults = fields(createDefaultLyricsConfig());
+  const next = fields({ ...current });
+  const keptFields: string[] = [];
+  const replacedFields: string[] = [];
+  for (const [key, value] of Object.entries(themeValues ?? {})) {
+    if (!(key in defaults)) continue;
+    if (sameValue(next[key], value)) {
+      next[key] = defaults[key];
+      replacedFields.push(key);
+    } else if (!sameValue(next[key], defaults[key])) {
+      keptFields.push(key);
+    }
+  }
+  delete next.themeRef;
+  return { config: next as unknown as LyricsOverlayTemplateConfig, keptFields, replacedFields };
+}
+
+/** A fresh lyrics config with an imported theme's values. */
+export function lyricsConfigFromValues(values: Record<string, unknown>): LyricsOverlayTemplateConfig {
+  return { ...createDefaultLyricsConfig(), ...values } as LyricsOverlayTemplateConfig;
+}
+
+/** True when a design differs from the values of the imported theme it uses. */
+export function isEditedFromValues(config: object, values: Record<string, unknown>): boolean {
+  const current = fields(config);
+  return Object.entries(values).some(([key, value]) => {
+    if (key === 'templateOptions' && value && typeof value === 'object') {
+      const options = fields(current.templateOptions as object ?? {});
+      return Object.entries(value as FieldMap).some(([optionKey, optionValue]) => !sameValue(options[optionKey], optionValue));
+    }
+    return !sameValue(current[key], value);
+  });
 }
 
 /** True when the design differs from its theme's look (the card shows "edited"). */

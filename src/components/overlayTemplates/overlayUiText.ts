@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import type { LyricsOverlayDesign, OverlayKind, SetlistOverlayDesign } from '../../../shared/overlayTemplates';
+import i18next from 'i18next';
 import { listOverlayLayouts, listOverlayThemes } from '../../../shared/overlayThemes';
+import { findStoredTheme, importedIdFromChoice, themeName } from '../../utils/overlayThemeLibrary';
 
 export const OVERLAY_UI_TEXT_KEYS: Record<string, string> = {
   新增: 'overlays.ui.add',
@@ -201,7 +203,92 @@ export const layoutLabel = (t: TFunction, kind: OverlayKind, layoutId: string) =
 };
 
 export const themeLabel = (t: TFunction, kind: OverlayKind, layoutId: string, themeId: string) => {
+  const importedId = importedIdFromChoice(themeId);
+  if (importedId) {
+    const stored = findStoredTheme(importedId);
+    return stored ? themeName(stored.manifest, i18next.language) : t('overlays.library.missingTheme');
+  }
   const theme = listOverlayThemes(kind, layoutId).find((item) => item.id === themeId);
   if (!theme) return themeId;
   return theme.label.startsWith('overlays.') ? t(theme.label) : theme.label;
 };
+
+/** Inspector labels for theme fields, used when listing what a theme change keeps or replaces. */
+const FIELD_LABELS: Record<string, string> = {
+  accentColor: '主色',
+  activeColor: '高亮色',
+  activeFontSize: '高亮大小',
+  animation: '動畫',
+  autoScroll: '清單滾動',
+  autoScrollPauseMs: '停留時間',
+  autoScrollSpeed: '滾動速度',
+  cardTransition: '滑卡動畫',
+  cassetteDepth: '卡帶深度',
+  changeAnimation: '換歌動畫',
+  contentInset: '左右留白',
+  currentFontSize: '目前字級',
+  currentGlow: '目前發光',
+  currentLabel: '目前',
+  decorationIntensity: '裝飾強度',
+  density: '密度',
+  diskBorderWidth: '縮圖邊框',
+  diskSize: '圓盤大小',
+  diskSpinMode: '轉盤動畫',
+  diskSpinSpeed: '轉盤速度',
+  diskStyle: '圓盤樣式',
+  dividerOpacity: '分隔線',
+  emptyState: '空狀態',
+  fontFamily: '字體',
+  footerLabel: '左下文字',
+  frameStyle: '外框',
+  furiganaPolicy: '字上標音',
+  glowColor: '發光色',
+  glowStrength: '發光強度',
+  gridColumns: '欄數',
+  historyLabel: '已唱',
+  inactiveColor: '一般色',
+  inactiveFontSize: '一般大小',
+  innerRadius: '內部項目圓角',
+  letterSpacing: '字距',
+  lightAnimation: '燈光動畫',
+  lightPalette: '燈光色',
+  lineCount: '顯示行數',
+  lineGap: '行距',
+  lineMode: '填滿高度',
+  motionDetail: '裝飾動態',
+  noteColor: '音符色',
+  outerRadius: '外框圓角',
+  overallOpacity: 'overlays.ui.overallOpacity',
+  passedColor: '已唱色',
+  reserveFontSize: '待播字級',
+  romajiLetterSpacing: '羅馬拼音字距',
+  romajiMarginTop: '羅馬拼音上方間距',
+  romajiPolicy: '羅馬拼音',
+  rowGap: '項目間距',
+  rowOpacity: '已唱透明度',
+  secondaryColor: '次要文字',
+  showArtist: '歌手',
+  showCounts: '數量',
+  showCurrent: '目前歌曲',
+  showDuration: '時長',
+  showHistory: '已唱',
+  showNumbering: '編號',
+  showThumbnails: '縮圖',
+  showUpcoming: '待播',
+  showWaitingSongTitle: '顯示待播歌名',
+  strokeColor: '描邊色',
+  strokeWidth: '描邊粗細',
+  templateOptions: '裝飾強度',
+  textColor: '文字色',
+  textEffect: '文字效果',
+  textureOpacity: '材質紋理',
+  tickerSource: '跑馬內容',
+  tickerSpeed: '跑馬速度',
+  titleBarOpacity: '標題底色',
+  topOffset: '頂部位置',
+  upcomingLabel: '待播',
+  waitingText: '等待文字',
+};
+
+export const hasFieldLabel = (key: string) => key in FIELD_LABELS;
+export const fieldLabel = (t: TFunction, key: string) => (FIELD_LABELS[key] ? overlayUiText(t, FIELD_LABELS[key]) : key);

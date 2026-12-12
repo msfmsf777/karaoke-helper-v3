@@ -6,7 +6,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import CalibrationModal from './CalibrationModal';
 import { getAudioOffset, loadOutputDevicePreferences, saveStreamEnabledPreference } from '../settings/devicePreferences';
 import HotkeysSettingsSection from './HotkeysSettingsSection';
-import OverlayTemplateSettingsSection, { OverlayTemplateEditor } from './OverlayTemplateSettingsSection';
+import OverlayTemplateSettingsSection, { OverlayTemplateEditor, type OverlayEditorOpenOptions } from './OverlayTemplateSettingsSection';
 import { OverlayKind } from '../../shared/overlayTemplates';
 import WebIcon from '../assets/icons/web.svg';
 import VolumeHighIcon from '../assets/icons/volume_high.svg';
@@ -116,7 +116,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         bgmSettings,
         updateBgmSettings,
     } = useUserData();
-    const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string; mode?: 'edit' | 'new' } | null>(null);
+    const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string; mode?: 'edit' | 'new'; options?: OverlayEditorOpenOptions } | null>(null);
     const [overlayEditorDirty, setOverlayEditorDirty] = useState(false);
     const [analyticsSaving, setAnalyticsSaving] = useState(false);
     const [analyticsError, setAnalyticsError] = useState(false);
@@ -479,11 +479,23 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     width: '100%',
                 }}>
                     <OverlayTemplateEditor
+                        key={`${overlayEditor.kind}-${overlayEditor.designId}-${overlayEditor.mode ?? 'edit'}-${overlayEditor.options?.choice?.themeId ?? ''}`}
                         initialKind={overlayEditor.kind}
                         initialDesignId={overlayEditor.designId}
                         initialMode={overlayEditor.mode}
+                        initialChoice={overlayEditor.options?.choice}
+                        initialApplyThemeId={overlayEditor.options?.applyThemeId}
                         onClose={closeOverlayEditor}
                         onDirtyChange={setOverlayEditorDirty}
+                        onSwitchEditor={(kind, mode, options) => {
+                            setOverlayEditorDirty(false);
+                            setOverlayEditor({
+                                kind,
+                                designId: kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId,
+                                mode,
+                                options,
+                            });
+                        }}
                     />
                 </div>
             ) : (
@@ -965,10 +977,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     </section>
 
                     <OverlayTemplateSettingsSection
-                        onOpenEditor={(kind, designId, mode) => setOverlayEditor({
+                        onOpenEditor={(kind, designId, mode, options) => setOverlayEditor({
                             kind,
                             designId: designId ?? (kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId),
                             mode,
+                            options,
                         })}
                     />
 

@@ -72,6 +72,10 @@ export default {
     },
   ],
   win: winConfig,
+  // Double-clicking a .ktheme file opens it in KHelper's theme import.
+  fileAssociations: [
+    { ext: 'ktheme', name: 'KHelper Theme', description: 'KHelper overlay theme', role: 'Viewer' },
+  ],
   nsis: {
     oneClick: false,
     allowToChangeInstallationDirectory: true,

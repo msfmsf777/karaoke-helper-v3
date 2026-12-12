@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { TFunction } from 'i18next';
+import i18next, { type TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
@@ -43,8 +43,24 @@ import {
   LYRICS_LAYOUT_ID,
   createSetlistThemeConfig,
   isSetlistThemeEdited,
-  switchSetlistTheme,
+  lyricsConfigFromValues,
+  setlistConfigFromValues,
 } from '../../shared/overlayThemes';
+import type { StoredThemeInfo, ThemeImportOutcome } from '../../shared/overlayThemeApi';
+import { localizedText } from '../../shared/ktheme';
+import {
+  designThemeStatus,
+  getThemeLibrary,
+  importedChoiceId,
+  importedThemesFor,
+  importThemes,
+  takeThemeOpens,
+  themeName,
+  useThemeLibrary,
+  usePendingThemeOpens,
+} from '../utils/overlayThemeLibrary';
+import { ExportDialog, ImportResultDialog, PickerImportArea, ThemeLibraryTab, type ExportItem } from './overlayTemplates/ThemeLibraryUi';
+import { applyThemeChoice, currentThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
 import PrevIcon from '../assets/icons/prev.svg';
 import NextIcon from '../assets/icons/next.svg';
 import ReplayIcon from '../assets/icons/replay.svg';
@@ -55,13 +71,18 @@ const PANEL_BG = '#252525';
 const BORDER = '1px solid #3a3a3a';
 
 interface OverlayTemplateSettingsSectionProps {
-  onOpenEditor: (kind: OverlayKind, designId?: string, mode?: 'edit' | 'new') => void;
+  onOpenEditor: (kind: OverlayKind, designId?: string, mode?: 'edit' | 'new', options?: OverlayEditorOpenOptions) => void;
 }
 
 const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionProps> = ({ onOpenEditor }) => {
   const { t } = useTranslation();
   const { overlayTemplates, setOverlayTemplates } = useUserData();
+  const { themes: themeLibrary } = useThemeLibrary();
   const [copied, setCopied] = useState<string | null>(null);
+  const [tab, setTab] = useState<'designs' | 'library'>('designs');
+  const [importResults, setImportResults] = useState<ThemeImportOutcome[] | null>(null);
+  const [exportItems, setExportItems] = useState<ExportItem[] | null>(null);
+  const pendingOpens = usePendingThemeOpens();
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [undo, setUndo] = useState<{ message: string; note?: string; previous: OverlayTemplatesConfig } | null>(null);
@@ -74,6 +95,55 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
 
   const updateConfig = (config: OverlayTemplatesConfig) => {
     setOverlayTemplates(mergeOverlayTemplatesConfig(config));
+  };
+
+  const flash = (message: string, ms = 2400) => {
+    setCopied(message);
+    window.setTimeout(() => setCopied(null), ms);
+  };
+
+  const runImport = async (source: { files?: File[]; paths?: string[]; pick?: boolean }) => {
+    const results = await importThemes(source);
+    if (results?.length) setImportResults(results);
+  };
+
+  // Theme files opened from outside the app (double-click) arrive here.
+  useEffect(() => {
+    if (!pendingOpens) return;
+    const paths = takeThemeOpens();
+    if (paths.length) void runImport({ paths });
+  }, [pendingOpens]);
+
+  const drop = useThemeDrop((files) => { void runImport({ files }); });
+
+  const newDesignFromTheme = (kind: OverlayKind, choice: ThemeChoice) => {
+    setImportResults(null);
+    onOpenEditor(kind, undefined, 'new', { choice });
+  };
+
+  const applyThemeToDesign = (kind: OverlayKind, designId: string, themeId: string) => {
+    setImportResults(null);
+    onOpenEditor(kind, designId, 'edit', { applyThemeId: themeId });
+  };
+
+  const designFor = (kind: OverlayKind, id: string): OverviewDesign => (kind === 'lyrics'
+    ? findLyricsOverlayDesign(overlayTemplates, id)
+    : findSetlistOverlayDesign(overlayTemplates, id));
+
+  const updateDesignTheme = (kind: OverlayKind, designId: string) => {
+    const design = designFor(kind, designId);
+    const status = designThemeStatus(themeLibrary, design.config);
+    if (!status?.stored) return;
+    const result = applyThemeChoice(kind, { layoutId: status.stored.manifest.layout.id, themeId: importedChoiceId(status.stored.id) }, design.config, themeLibrary);
+    if (!result) return;
+    const previous = overlayTemplates;
+    updateConfig(kind === 'lyrics'
+      ? { ...overlayTemplates, lyricsDesigns: overlayTemplates.lyricsDesigns.map(item => item.id === designId ? { ...item, config: result.config as LyricsOverlayDesign['config'] } : item) }
+      : { ...overlayTemplates, setlistDesigns: overlayTemplates.setlistDesigns.map(item => item.id === designId ? { ...item, config: result.config as SetlistOverlayDesign['config'] } : item) });
+    setUndo({
+      message: t('overlays.library.updatedDesign', { name: displayOverlayDesignName(t, design), version: status.stored.manifest.version }),
+      previous,
+    });
   };
 
   const copyLink = async (kind: OverlayKind, designId: string) => {
@@ -166,23 +236,61 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
     onDuplicate: (id: string) => duplicateDesigns([{ kind, id }]),
     onCopy: (id: string) => copyLink(kind, id),
     onDelete: (id: string) => deleteDesigns([{ kind, id }]),
+    onExport: (id: string) => setExportItems([{ kind, design: designFor(kind, id) }]),
+    onUpdateTheme: (id: string) => updateDesignTheme(kind, id),
+    themeLibrary,
   });
 
   return (
-    <section id="overlay-template-settings-section" style={{ marginBottom: 40, scrollMarginTop: 24 }}>
+    <section
+      id="overlay-template-settings-section"
+      {...drop.props}
+      style={{ marginBottom: 40, scrollMarginTop: 24, position: 'relative', borderRadius: 12, outline: drop.over ? '2px dashed var(--accent-color)' : 'none', outlineOffset: 6 }}
+    >
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <SectionTitle title="直播覆蓋模板" />
-        <div style={{ marginBottom: 12 }}>
-          {selecting
+        <div style={{ marginBottom: 12, display: 'flex', gap: 8 }}>
+          <SmallButton onClick={() => { void runImport({ pick: true }); }}>{t('overlays.import.button')}</SmallButton>
+          {tab === 'designs' && (selecting
             ? <SmallButton onClick={stopSelecting}>{t('overlays.cards.done')}</SmallButton>
-            : <SmallButton onClick={() => setSelecting(true)}>{t('overlays.cards.select')}</SmallButton>}
+            : <SmallButton onClick={() => setSelecting(true)}>{t('overlays.cards.select')}</SmallButton>)}
         </div>
       </div>
-      <div style={{ color: '#aaa', fontSize: 13, lineHeight: 1.6, margin: '0 0 16px 16px' }}>
+      <div style={{ color: '#aaa', fontSize: 13, lineHeight: 1.6, margin: '0 0 12px 16px' }}>
         {t('overlays.ui.description')}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div role="tablist" style={{ display: 'flex', gap: 4, margin: '0 0 14px 16px' }}>
+        {(['designs', 'library'] as const).map(item => (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={tab === item}
+            data-testid={`tab-${item}`}
+            onClick={() => { setTab(item); stopSelecting(); }}
+            style={{
+              border: 'none',
+              borderBottom: tab === item ? '2px solid var(--accent-color)' : '2px solid transparent',
+              background: 'transparent',
+              color: tab === item ? '#fff' : '#999',
+              fontWeight: tab === item ? 800 : 600,
+              fontSize: 13,
+              padding: '6px 10px',
+              cursor: 'pointer',
+            }}
+          >
+            {t(item === 'designs' ? 'overlays.library.myDesigns' : 'overlays.library.title')}
+            {item === 'library' && themeLibrary.length > 0 && <span style={{ color: '#888', marginLeft: 6 }}>{themeLibrary.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'library' && (
+        <ThemeLibraryTab overlayTemplates={overlayTemplates} onNewDesign={newDesignFromTheme} onMessage={(message) => flash(message)} />
+      )}
+
+      {tab === 'designs' && <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <OverviewGroup
           title={t('overlays.ui.lyricsDesigns')}
           description={t('overlays.ui.lyricsDesignDescription')}
@@ -195,13 +303,14 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
           designs={overlayTemplates.setlistDesigns}
           {...groupProps('setlist')}
         />
-      </div>
+      </div>}
 
       {selecting && (
         <div data-testid="select-bar" style={{ position: 'sticky', bottom: 12, marginTop: 14, display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: 10, borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
           <span style={{ color: '#ddd', fontSize: 13, fontWeight: 700, marginRight: 'auto' }}>{t('overlays.cards.selectedCount', { count: selected.length })}</span>
           <SmallButton onClick={() => setSelected(selected.length === allKeys.length ? [] : allKeys)}>{t('overlays.cards.selectAll')}</SmallButton>
           <SmallButton onClick={() => { duplicateDesigns(selectedItems); setSelected([]); }} disabled={!selected.length}>{t('overlays.cards.duplicate')}</SmallButton>
+          <SmallButton onClick={() => setExportItems(selectedItems.map(item => ({ kind: item.kind, design: designFor(item.kind, item.id) })))} disabled={!selected.length}>{t('overlays.export.short')}</SmallButton>
           <SmallButton onClick={() => deleteDesigns(selectedItems)} disabled={!selected.length} danger>{t('common.delete')}</SmallButton>
           <SmallButton onClick={stopSelecting} primary>{t('overlays.cards.done')}</SmallButton>
         </div>
@@ -218,6 +327,23 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
       )}
 
       {copied && <div style={{ color: 'var(--accent-color)', fontSize: 12, marginTop: 12 }}>{copied}</div>}
+
+      {importResults && (
+        <ImportResultDialog
+          results={importResults}
+          overlayTemplates={overlayTemplates}
+          onClose={() => setImportResults(null)}
+          onNewDesign={newDesignFromTheme}
+          onApplyToDesign={applyThemeToDesign}
+        />
+      )}
+      {exportItems && (
+        <ExportDialog
+          items={exportItems}
+          onClose={() => setExportItems(null)}
+          onDone={(message) => { setExportItems(null); stopSelecting(); flash(message); }}
+        />
+      )}
     </section>
   );
 };
@@ -235,7 +361,15 @@ const PREVIEW_CANVAS_WIDTH = OVERLAY_CANVAS_WIDTH;
 const PREVIEW_CANVAS_HEIGHT = OVERLAY_CANVAS_HEIGHT;
 const CARD_SNAPSHOT_WIDTH = 236;
 
-const describeDesignTheme = (t: TFunction, kind: OverlayKind, design: OverviewDesign) => {
+const describeDesignTheme = (t: TFunction, kind: OverlayKind, design: OverviewDesign, library: StoredThemeInfo[]) => {
+  const status = designThemeStatus(library, design.config);
+  if (status) {
+    const layoutId = kind === 'lyrics' ? LYRICS_LAYOUT_ID : (design as SetlistOverlayDesign).config.templateId;
+    const name = status.manifest
+      ? themeName(status.manifest, i18next.language)
+      : status.ref.name ? localizedText(status.ref.name, i18next.language) : t('overlays.library.missingTheme');
+    return `${layoutLabel(t, kind, layoutId)} · ${name}${status.edited ? ` · ${t('overlays.cards.edited')}` : ''}`;
+  }
   if (kind === 'lyrics') {
     const config = (design as LyricsOverlayDesign).config;
     const lines = config.lineMode === 'fill' ? t('overlays.ui.fillHeight') : t('overlays.ui.showLineCount', { count: config.lineCount });
@@ -259,7 +393,10 @@ const OverviewGroup: React.FC<{
   onDuplicate: (id: string) => void;
   onCopy: (id: string) => void;
   onDelete: (id: string) => void;
-}> = ({ kind, title, description, designs, selecting, selectedIds, onToggle, onAdd, onEdit, onDuplicate, onCopy, onDelete }) => {
+  onExport: (id: string) => void;
+  onUpdateTheme: (id: string) => void;
+  themeLibrary: StoredThemeInfo[];
+}> = ({ kind, title, description, designs, selecting, selectedIds, onToggle, onAdd, onEdit, onDuplicate, onCopy, onDelete, onExport, onUpdateTheme, themeLibrary }) => {
   const { t } = useTranslation();
   return (
   <div data-testid={`overview-${kind}`} style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 16 }}>
@@ -284,6 +421,9 @@ const OverviewGroup: React.FC<{
           onDuplicate={() => onDuplicate(design.id)}
           onCopy={() => onCopy(design.id)}
           onDelete={() => onDelete(design.id)}
+          onExport={() => onExport(design.id)}
+          onUpdateTheme={() => onUpdateTheme(design.id)}
+          themeLibrary={themeLibrary}
           canDelete={design.id !== DEFAULT_OVERLAY_DESIGN_ID}
         />
       ))}
@@ -303,8 +443,12 @@ const DesignCard: React.FC<{
   onDuplicate: () => void;
   onCopy: () => void;
   onDelete: () => void;
-}> = ({ kind, design, selecting, selected, canDelete, onToggle, onEdit, onDuplicate, onCopy, onDelete }) => {
+  onExport: () => void;
+  onUpdateTheme: () => void;
+  themeLibrary: StoredThemeInfo[];
+}> = ({ kind, design, selecting, selected, canDelete, onToggle, onEdit, onDuplicate, onCopy, onDelete, onExport, onUpdateTheme, themeLibrary }) => {
   const { t } = useTranslation();
+  const themeStatus = designThemeStatus(themeLibrary, design.config);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
@@ -353,8 +497,18 @@ const DesignCard: React.FC<{
           {displayOverlayDesignName(t, design)}
         </div>
         <div style={{ color: '#aaa', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {describeDesignTheme(t, kind, design)}
+          {describeDesignTheme(t, kind, design, themeLibrary)}
         </div>
+        {themeStatus && (!themeStatus.stored || themeStatus.updateAvailable) && (
+          <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+            {!themeStatus.stored && <Badge testId="badge-missing" title={t('overlays.library.missingHint')}>{t('overlays.library.missingBadge')}</Badge>}
+            {themeStatus.updateAvailable && (
+              <Badge testId="badge-update" accent onClick={selecting ? undefined : onUpdateTheme}>
+                {t('overlays.library.updateBadge', { version: themeStatus.stored?.manifest.version })}
+              </Badge>
+            )}
+          </div>
+        )}
       </div>
       {!selecting && (
         <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -373,6 +527,10 @@ const DesignCard: React.FC<{
             {menuOpen && (
               <div role="menu" style={{ position: 'absolute', right: 0, bottom: 'calc(100% + 6px)', minWidth: 150, background: '#242424', border: BORDER, borderRadius: 10, padding: 6, boxShadow: '0 16px 38px rgba(0,0,0,0.42)', zIndex: 20, display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <MenuItem onClick={() => { setMenuOpen(false); onDuplicate(); }}>{t('overlays.cards.duplicate')}</MenuItem>
+                <MenuItem onClick={() => { setMenuOpen(false); onExport(); }}>{t('overlays.export.menu')}</MenuItem>
+                {themeStatus?.updateAvailable && (
+                  <MenuItem onClick={() => { setMenuOpen(false); onUpdateTheme(); }}>{t('overlays.library.updateMenu', { version: themeStatus.stored?.manifest.version })}</MenuItem>
+                )}
                 <MenuItem onClick={() => { setMenuOpen(false); onDelete(); }} disabled={!canDelete} danger>{t('common.delete')}</MenuItem>
               </div>
             )}
@@ -382,6 +540,28 @@ const DesignCard: React.FC<{
     </div>
   );
 };
+
+const Badge: React.FC<{ children: React.ReactNode; accent?: boolean; title?: string; testId?: string; onClick?: () => void }> = ({ children, accent, title, testId, onClick }) => (
+  <span
+    data-testid={testId}
+    title={title}
+    role={onClick ? 'button' : undefined}
+    onClick={onClick ? (event) => { event.stopPropagation(); onClick(); } : undefined}
+    style={{
+      fontSize: 11,
+      fontWeight: 700,
+      padding: '2px 8px',
+      borderRadius: 999,
+      border: accent ? '1px solid var(--accent-color)' : '1px solid #555',
+      color: accent ? 'var(--accent-color)' : '#bbb',
+      background: accent ? 'rgba(var(--accent-color-rgb), 0.10)' : 'transparent',
+      cursor: onClick ? 'pointer' : 'default',
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {children}
+  </span>
+);
 
 const MenuItem: React.FC<{ children: React.ReactNode; onClick: () => void; disabled?: boolean; danger?: boolean }> = ({ children, onClick, disabled, danger }) => (
   <button
@@ -405,23 +585,59 @@ const MenuItem: React.FC<{ children: React.ReactNode; onClick: () => void; disab
   </button>
 );
 
+export interface OverlayEditorOpenOptions {
+  /** For a new design: the theme to start on (for example one just imported). */
+  choice?: ThemeChoice;
+  /** For an existing design: apply this imported theme as an unsaved change to review. */
+  applyThemeId?: string;
+}
+
 interface OverlayTemplateEditorProps {
   initialKind: OverlayKind;
   initialDesignId?: string;
   initialMode?: 'edit' | 'new';
+  initialChoice?: ThemeChoice;
+  initialApplyThemeId?: string;
   onClose: () => void;
   onDirtyChange?: (dirty: boolean) => void;
+  /** Leave this editor for another one (a theme of the other type was imported here). */
+  onSwitchEditor?: (kind: OverlayKind, mode: 'edit' | 'new', options?: OverlayEditorOpenOptions) => void;
 }
 
-export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, initialMode = 'edit', onClose, onDirtyChange }) => {
-  const { t } = useTranslation();
+/** The config with an imported theme applied to one design, for review before saving. */
+const withThemeApplied = (config: OverlayTemplatesConfig, kind: OverlayKind, designId: string, themeId: string | undefined): OverlayTemplatesConfig => {
+  if (!themeId) return config;
+  const library = getThemeLibrary();
+  const stored = library.find(theme => theme.id === themeId);
+  if (!stored || stored.manifest.type !== kind) return config;
+  const choice = { layoutId: stored.manifest.layout.id, themeId: importedChoiceId(stored.id) };
+  if (kind === 'lyrics') {
+    const design = findLyricsOverlayDesign(config, designId);
+    const result = applyThemeChoice(kind, choice, design.config, library);
+    if (!result) return config;
+    return { ...config, lyricsDesigns: config.lyricsDesigns.map(item => item.id === design.id ? { ...item, config: result.config as LyricsOverlayDesign['config'] } : item) };
+  }
+  const design = findSetlistOverlayDesign(config, designId);
+  const result = applyThemeChoice(kind, choice, design.config, library);
+  if (!result) return config;
+  return { ...config, setlistDesigns: config.setlistDesigns.map(item => item.id === design.id ? { ...item, config: result.config as SetlistOverlayDesign['config'] } : item) };
+};
+
+export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, initialMode = 'edit', initialChoice, initialApplyThemeId, onClose, onDirtyChange, onSwitchEditor }) => {
+  const { t, i18n } = useTranslation();
   const { overlayTemplates, setOverlayTemplates } = useUserData();
+  const { themes: themeLibrary } = useThemeLibrary();
   const { queue, currentIndex, isStreamWaiting, playbackMode } = useQueue();
   const { getSongById } = useLibrary();
   const editorViewportRef = useRef<HTMLDivElement | null>(null);
   const designMenuRef = useRef<HTMLDivElement | null>(null);
   const [editorViewport, setEditorViewport] = useState({ width: 0, height: 0 });
-  const [draft, setDraft] = useState<OverlayTemplatesConfig>(() => mergeOverlayTemplatesConfig(overlayTemplates));
+  const [draft, setDraft] = useState<OverlayTemplatesConfig>(() => withThemeApplied(
+    mergeOverlayTemplatesConfig(overlayTemplates),
+    initialKind,
+    initialDesignId ?? (initialKind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId),
+    initialApplyThemeId,
+  ));
   const [kind] = useState<OverlayKind>(initialKind);
   const [selectedDesignId, setSelectedDesignId] = useState(
     initialDesignId ?? (initialKind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId)
@@ -434,7 +650,10 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   const [setlistPreviewWaiting, setSetlistPreviewWaiting] = useState(true);
   const [designMenuOpen, setDesignMenuOpen] = useState(false);
   const [picker, setPicker] = useState<null | 'new' | 'switch'>(initialMode === 'new' ? 'new' : null);
-  const [copied, setCopied] = useState<string | null>(null);
+  const [copied, setCopied] = useState<string | null>(initialApplyThemeId ? t('overlays.import.appliedReview') : null);
+  const [pickerSelection, setPickerSelection] = useState<{ choice: ThemeChoice; token: number } | null>(
+    initialChoice ? { choice: initialChoice, token: 0 } : null,
+  );
   const [fonts, setFonts] = useState<string[]>([
     DEFAULT_OVERLAY_FONT,
     '"Microsoft JhengHei", sans-serif',
@@ -586,52 +805,68 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     setPicker('new');
   };
 
-  const currentChoice: ThemeChoice = kind === 'lyrics'
-    ? { layoutId: LYRICS_LAYOUT_ID, themeId: LYRICS_DEFAULT_THEME_ID }
-    : { layoutId: selectedSetlistDesign.config.templateId, themeId: selectedSetlistDesign.config.presetId };
+  const currentChoice: ThemeChoice = currentThemeChoice(kind, selectedDesign.config);
+  const themeStatus = designThemeStatus(themeLibrary, selectedDesign.config);
 
   const pickerPreviewDesign = useCallback((choice: ThemeChoice): AnyOverlayDesign => {
-    if (kind === 'lyrics') {
-      return picker === 'switch' ? selectedLyricsDesign : createLyricsDesign('preview', '');
-    }
-    const layoutId = choice.layoutId as SetlistTemplateId;
-    if (picker === 'switch') {
-      return { ...selectedSetlistDesign, config: switchSetlistTheme(selectedSetlistDesign.config, layoutId, choice.themeId).config };
-    }
-    return { id: 'preview', name: '', config: createSetlistThemeConfig(layoutId, choice.themeId) };
-  }, [kind, picker, selectedLyricsDesign, selectedSetlistDesign]);
+    const base = picker === 'switch' ? selectedDesign : null;
+    const result = applyThemeChoice(kind, choice, base ? base.config : null, themeLibrary);
+    if (!result) return base ?? (kind === 'lyrics' ? createLyricsDesign('preview', '') : { id: 'preview', name: '', config: createSetlistThemeConfig(choice.layoutId as SetlistTemplateId) });
+    return { ...(base ?? { id: 'preview', name: '' }), config: result.config } as AnyOverlayDesign;
+  }, [kind, picker, selectedDesign, themeLibrary]);
+
+  const pickerExtraThemes = useCallback((layoutId: string) => importedThemesFor(themeLibrary, kind, layoutId).map(theme => ({
+    id: importedChoiceId(theme.id),
+    label: themeName(theme.manifest, i18n.language),
+    author: theme.manifest.author?.name,
+  })), [themeLibrary, kind, i18n.language]);
+
+  const addAsOtherType = async (path: string, otherKind: OverlayKind) => {
+    const results = await importThemes({ paths: [path] }, otherKind);
+    const added = results?.find((result): result is Extract<ThemeImportOutcome, { ok: true }> => result.ok);
+    if (!added || !onSwitchEditor) return;
+    if (isDirty && !window.confirm(t('settings.overlay.unsavedLeaveConfirm'))) return;
+    onSwitchEditor(otherKind, 'new', { choice: { layoutId: added.manifest.layout.id, themeId: importedChoiceId(added.manifest.id) } });
+  };
 
   const usePickedTheme = (choice: ThemeChoice, name: string) => {
     if (picker === 'new') {
+      const result = applyThemeChoice(kind, choice, null, themeLibrary);
+      if (!result) return;
       const id = `${kind}-${Date.now().toString(36)}`;
       if (kind === 'lyrics') {
-        const design = createLyricsDesign(id, name || t('overlays.defaults.newLyricsDesign'));
+        const design: LyricsOverlayDesign = {
+          ...createLyricsDesign(id, name || t('overlays.defaults.newLyricsDesign')),
+          config: result.config as LyricsOverlayDesign['config'],
+        };
         setDraft(prev => ({ ...prev, lyricsDesigns: [...prev.lyricsDesigns, design] }));
       } else {
         const design: SetlistOverlayDesign = {
           id,
           name: name || t('overlays.defaults.newSetlistDesign'),
-          config: createSetlistThemeConfig(choice.layoutId as SetlistTemplateId, choice.themeId),
+          config: result.config as SetlistOverlayDesign['config'],
         };
         setDraft(prev => ({ ...prev, setlistDesigns: [...prev.setlistDesigns, design] }));
       }
       setSelectedDesignId(id);
       setPicker(null);
+      setPickerSelection(null);
       return;
     }
 
-    if (kind === 'setlist') {
-      const result = switchSetlistTheme(selectedSetlistDesign.config, choice.layoutId as SetlistTemplateId, choice.themeId);
-      const hasTweaks = result.keptFields.length || result.replacedFields.length || result.resetLayoutOptions.length;
-      if (result.layoutChanged && hasTweaks) {
-        const lines = [t('overlays.picker.layoutSwitchConfirm', { layout: layoutLabel(t, 'setlist', choice.layoutId) })];
-        if (result.replacedFields.length) lines.push(t('overlays.picker.themeReplaces', { count: result.replacedFields.length }));
-        if (result.resetLayoutOptions.length) lines.push(t('overlays.picker.layoutSwitchReset', { count: result.resetLayoutOptions.length }));
-        if (!window.confirm(lines.join('\n\n'))) return;
-      }
-      updateSetlistDesign(design => ({ ...design, config: result.config }));
+    const result = applyThemeChoice(kind, choice, selectedDesign.config, themeLibrary);
+    if (!result) return;
+    const hasTweaks = result.kept.length || result.replaced.length || result.reset.length;
+    if (result.layoutChanged && hasTweaks) {
+      const lines = [t('overlays.picker.layoutSwitchConfirm', { layout: layoutLabel(t, 'setlist', choice.layoutId) })];
+      if (result.replaced.length) lines.push(t('overlays.picker.themeReplaces', { count: result.replaced.length }));
+      if (result.reset.length) lines.push(t('overlays.picker.layoutSwitchReset', { count: result.reset.length }));
+      if (!window.confirm(lines.join('\n\n'))) return;
     }
+    if (kind === 'lyrics') updateLyricsDesign(design => ({ ...design, config: result.config as LyricsOverlayDesign['config'] }));
+    else updateSetlistDesign(design => ({ ...design, config: result.config as SetlistOverlayDesign['config'] }));
     setPicker(null);
+    setPickerSelection(null);
   };
 
   const cancelPicker = () => {
@@ -640,6 +875,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       return;
     }
     setPicker(null);
+    setPickerSelection(null);
   };
 
   const duplicateDesign = () => {
@@ -717,6 +953,17 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   };
 
   const resetDesign = () => {
+    // A design on an imported theme goes back to that theme's look.
+    if (themeStatus?.manifest) {
+      const values = themeStatus.manifest.values;
+      const ref = { ...themeStatus.ref };
+      if (kind === 'lyrics') {
+        updateLyricsDesign(design => ({ ...design, config: { ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayDesign['config'] }));
+      } else {
+        updateSetlistDesign(design => ({ ...design, config: { ...setlistConfigFromValues(design.config.templateId, values), themeRef: ref } as SetlistOverlayDesign['config'] }));
+      }
+      return;
+    }
     if (kind === 'lyrics') {
       updateLyricsDesign(design => ({
         ...design,
@@ -881,10 +1128,19 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
 
       {picker ? (
         <ThemePicker
-          key={`${picker}-${selectedDesign.id}`}
+          key={`${picker}-${selectedDesign.id}-${pickerSelection?.token ?? 0}`}
           kind={kind}
           mode={picker}
           initial={currentChoice}
+          initialSelection={pickerSelection?.choice}
+          extraThemes={pickerExtraThemes}
+          sideTop={(
+            <PickerImportArea
+              kind={kind}
+              onImported={(choice) => setPickerSelection({ choice, token: Date.now() })}
+              onAddAsOtherType={onSwitchEditor ? addAsOtherType : undefined}
+            />
+          )}
           initialName=""
           namePlaceholder={kind === 'lyrics' ? t('overlays.defaults.newLyricsDesign') : t('overlays.defaults.newSetlistDesign')}
           previewDesign={pickerPreviewDesign}
@@ -989,7 +1245,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               design={selectedDesign}
               layoutId={currentChoice.layoutId}
               themeId={currentChoice.themeId}
-              edited={kind === 'setlist' && isSetlistThemeEdited(selectedSetlistDesign.config)}
+              edited={themeStatus ? themeStatus.edited : kind === 'setlist' && isSetlistThemeEdited(selectedSetlistDesign.config)}
               onChange={() => setPicker('switch')}
             />
 

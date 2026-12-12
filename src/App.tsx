@@ -37,6 +37,7 @@ import MiniPlayerSync from './components/MiniPlayer/MiniPlayerSync';
 import AnalyticsConsentModal from './components/AnalyticsConsentModal';
 import UpdatePopup from './components/UpdatePopup';
 import { useButtonTextFit } from './utils/useButtonTextFit';
+import { queueThemeOpens } from './utils/overlayThemeLibrary';
 
 type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | 'bgm' | 'download-manager' | 'settings' | string;
 
@@ -448,6 +449,25 @@ function AppContent() {
     }
     handleViewChange('settings');
   };
+  const openOverlaySettingsRef = useRef(handleOpenOverlaySettings);
+  openOverlaySettingsRef.current = handleOpenOverlaySettings;
+
+  // Theme files opened from outside the app (double-click, "Open with") go to the overlay settings.
+  useEffect(() => {
+    const bridge = window.khelper?.overlayThemes;
+    if (!bridge) return;
+    const open = (paths: string[]) => {
+      if (!paths.length) return;
+      queueThemeOpens(paths);
+      openOverlaySettingsRef.current();
+    };
+    void bridge.takePendingOpens().then(open).catch(() => undefined);
+    const unsubscribe = bridge.subscribeOpenRequests(open);
+    return () => {
+      unsubscribe?.();
+    };
+  }, []);
+
 
   const handleOpenBgmSettings = () => {
     setSettingsFocusRequest({ section: 'bgm', token: Date.now() });

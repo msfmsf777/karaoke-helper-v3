@@ -104,6 +104,21 @@ contextBridge.exposeInMainWorld('khelper', {
   dialogs: {
     pickAudioFile: () => ipcRenderer.invoke('dialog:open-audio-file'),
   },
+  overlayThemes: {
+    list: () => ipcRenderer.invoke('overlay-themes:list'),
+    getVersion: (id: string, version: string) => ipcRenderer.invoke('overlay-themes:get-version', id, version),
+    pickAndImport: (expectedType?: 'lyrics' | 'setlist') => ipcRenderer.invoke('overlay-themes:pick-and-import', expectedType),
+    importFiles: (files: File[], expectedType?: 'lyrics' | 'setlist') => ipcRenderer.invoke('overlay-themes:import-paths', files.map((file) => webUtils.getPathForFile(file) || ''), expectedType),
+    remove: (id: string) => ipcRenderer.invoke('overlay-themes:remove', id),
+    exportThemes: (requests: { fileName: string; manifest: unknown; filesFrom?: { id: string; version: string } }[]) => ipcRenderer.invoke('overlay-themes:export', requests),
+    takePendingOpens: (): Promise<string[]> => ipcRenderer.invoke('overlay-themes:take-pending-opens'),
+    importPaths: (paths: string[], expectedType?: 'lyrics' | 'setlist') => ipcRenderer.invoke('overlay-themes:import-paths', paths, expectedType),
+    subscribeOpenRequests: (callback: (paths: string[]) => void) => {
+      const listener = (_event: Electron.IpcRendererEvent, paths: string[]) => callback(paths)
+      ipcRenderer.on('overlay-themes:open-request', listener)
+      return () => ipcRenderer.off('overlay-themes:open-request', listener)
+    },
+  },
   songLibrary: {
     addLocalSong: (payload: {
       sourcePath: string
