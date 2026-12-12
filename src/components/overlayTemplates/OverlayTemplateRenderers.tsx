@@ -304,9 +304,9 @@ const renderLyricContent = (
   const mainContent = showFurigana && enriched
     ? enriched.ruby.map((segment, index) => (
       segment.furigana ? (
-        <ruby key={`${segment.surface}-${index}`} style={{ rubyPosition: 'over' }}>
+        <ruby key={`${segment.surface}-${index}`} className="kh-lyric-ruby" style={{ rubyPosition: 'over' }}>
           {segment.surface}
-          <rt style={{ fontSize: '0.46em', opacity: 0.88, paddingBottom: 4 }}>{segment.furigana}</rt>
+          <rt className="kh-lyric-furigana" style={{ fontSize: '0.46em', opacity: 0.88, paddingBottom: 4 }}>{segment.furigana}</rt>
         </ruby>
       ) : <span key={`${segment.surface}-${index}`}>{segment.surface}</span>
     ))
@@ -314,9 +314,9 @@ const renderLyricContent = (
 
   return (
     <>
-      <div>{mainContent}</div>
+      <div className="kh-lyric-text">{mainContent}</div>
       {showRomaji && enriched?.romaji && (
-        <div style={{
+        <div className="kh-lyric-romaji" style={{
           fontSize: '0.5em',
           opacity: 0.8,
           marginTop: config.romajiMarginTop,
@@ -481,6 +481,9 @@ export const TemplatedLyricsOverlay: React.FC<{
 
   return (
     <div
+      className="kh-overlay kh-lyrics"
+      data-layout="classic_scroll"
+      data-lyrics={status}
       style={{
         width: '100%',
         height: '100%',
@@ -559,6 +562,9 @@ export const TemplatedLyricsOverlay: React.FC<{
                 <div
                   key={line.id}
                   ref={isTimingAnchor ? activeLineRef : null}
+                  className="kh-lyric-line"
+                  data-state={isActive ? 'active' : isPast ? 'past' : 'upcoming'}
+                  data-blank={isBlankLine ? 'true' : undefined}
                   data-lyric-line-index={index}
                   style={{
                     color: isActive ? config.activeColor : isPast ? config.passedColor : config.inactiveColor,
@@ -634,11 +640,15 @@ const SetlistRow: React.FC<{
   config: SetlistOverlayTemplateConfig;
   active?: boolean;
   waitingNext?: boolean;
-}> = ({ song, index, config, active, waitingNext }) => {
+  state?: 'history';
+}> = ({ song, index, config, active, waitingNext, state }) => {
   const showNumber = Boolean(config.showNumbering && !active && index !== undefined);
 
   return (
     <div
+      className="kh-song"
+      data-state={active ? 'current' : waitingNext ? 'next' : state ?? 'upcoming'}
+      data-index={index}
       style={{
         display: 'grid',
         gridTemplateColumns: `${showNumber ? '34px ' : ''}${config.showThumbnails ? '42px ' : ''}minmax(0,1fr)${config.showDuration ? ' 54px' : ''}`,
@@ -654,7 +664,7 @@ const SetlistRow: React.FC<{
       }}
     >
     {showNumber && (
-      <div style={{
+      <div className="kh-song-number" style={{
         width: 26,
         height: 26,
         borderRadius: 8,
@@ -669,7 +679,7 @@ const SetlistRow: React.FC<{
       </div>
     )}
     {config.showThumbnails && (
-      <div style={{
+      <div className="kh-song-thumb" style={{
         width: 38,
         height: 38,
         borderRadius: config.templateId === 'record_card' ? '50%' : Math.min(14, config.innerRadius),
@@ -682,7 +692,7 @@ const SetlistRow: React.FC<{
       </div>
     )}
     <div style={{ minWidth: 0 }}>
-      <div style={{
+      <div className="kh-song-title" style={{
         fontSize: active ? 24 : config.density === 'compact' ? 15 : 17,
         fontWeight: active ? 850 : 700,
         whiteSpace: 'nowrap',
@@ -692,7 +702,7 @@ const SetlistRow: React.FC<{
         {song.title}
       </div>
       {config.showArtist && (
-        <div style={{
+        <div className="kh-song-artist" style={{
           color: config.secondaryColor,
           fontSize: active ? 15 : 12,
           marginTop: 2,
@@ -705,7 +715,7 @@ const SetlistRow: React.FC<{
       )}
     </div>
     {config.showDuration && (
-      <div style={{
+      <div className="kh-song-duration" style={{
         color: config.accentColor,
         fontSize: 12,
         fontWeight: 800,
@@ -746,10 +756,11 @@ const ScrollingText: React.FC<{
   text: string;
   threshold?: number;
   style?: React.CSSProperties;
-}> = ({ text, threshold = 24, style }) => {
+  className?: string;
+}> = ({ text, threshold = 24, style, className }) => {
   const shouldScroll = Array.from(text || '').length > threshold;
   return (
-    <div style={{ ...style, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: shouldScroll ? undefined : 'ellipsis' }}>
+    <div className={className} style={{ ...style, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: shouldScroll ? undefined : 'ellipsis' }}>
       {shouldScroll ? (
         <span style={{
           display: 'inline-flex',
@@ -968,6 +979,9 @@ export const TemplatedSetlistOverlay: React.FC<{
   };
   const renderWithOpacity = (content: React.ReactNode) => (
     <div
+      className="kh-overlay kh-setlist"
+      data-layout={config.templateId}
+      data-waiting={state.isStreamWaiting ? 'true' : undefined}
       style={{
         width: '100%',
         height: '100%',
@@ -1051,7 +1065,7 @@ export const TemplatedSetlistOverlay: React.FC<{
         }}
       >
         {config.showCurrent && (
-          <Section label={config.currentLabel} config={config} flex="0 0 auto" showCount={false}>
+          <Section label={config.currentLabel} config={config} flex="0 0 auto" showCount={false} section="current">
             {currentSong ? (
               <SetlistRow song={currentSong} config={config} active />
             ) : (
@@ -1069,7 +1083,7 @@ export const TemplatedSetlistOverlay: React.FC<{
         {(hasUpcoming || hasHistory) && (
           <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', gap: config.density === 'compact' ? 12 : 18 }}>
             {hasUpcoming && (
-              <Section label={config.upcomingLabel} count={upcomingSongs.length} config={config} flex={`${reserveFlex} 1 0`}>
+              <Section label={config.upcomingLabel} count={upcomingSongs.length} config={config} flex={`${reserveFlex} 1 0`} section="upcoming">
                 {upcomingSongs.length ? (
                   <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: config.density === 'compact' ? 6 : 8 }}>
@@ -1091,12 +1105,12 @@ export const TemplatedSetlistOverlay: React.FC<{
             )}
 
             {hasHistory && (
-              <Section label={config.historyLabel} count={historySongs.length} config={config} flex={`${historyFlex} 1 0`}>
+              <Section label={config.historyLabel} count={historySongs.length} config={config} flex={`${historyFlex} 1 0`} section="history">
                 {historySongs.length ? (
                   <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: config.density === 'compact' ? 6 : 8 }}>
                       {historySongs.map((song, index) => (
-                        <SetlistRow key={`${song.id}-${index}`} song={song} config={config} />
+                        <SetlistRow key={`${song.id}-${index}`} song={song} config={config} state="history" />
                       ))}
                     </div>
                   </AutoScrollArea>
@@ -1148,6 +1162,8 @@ const CompactStripSetlist: React.FC<{
         borderRadius: config.outerRadius,
       }}>
         <div
+          className="kh-song"
+          data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'}
           style={{
             minWidth: 0,
             display: 'flex',
@@ -1156,7 +1172,7 @@ const CompactStripSetlist: React.FC<{
           }}
         >
           {config.showThumbnails && current.song?.thumbnailUrl && (
-            <img src={current.song.thumbnailUrl} alt="" style={{
+            <img className="kh-song-thumb" src={current.song.thumbnailUrl} alt="" style={{
               width: 76,
               height: 76,
               borderRadius: Math.min(18, config.innerRadius),
@@ -1165,10 +1181,10 @@ const CompactStripSetlist: React.FC<{
             }} />
           )}
           <div style={{ minWidth: 0 }}>
-            <div style={{ color: config.accentColor, fontSize: 13, fontWeight: 900, letterSpacing: 1.6 }}>
+            <div className="kh-label" style={{ color: config.accentColor, fontSize: 13, fontWeight: 900, letterSpacing: 1.6 }}>
               {current.label}
             </div>
-            <div style={{
+            <div className="kh-song-title" style={{
               fontSize: 30,
               fontWeight: 900,
               lineHeight: 1.1,
@@ -1180,17 +1196,17 @@ const CompactStripSetlist: React.FC<{
               {current.title}
             </div>
             {config.showArtist && current.song && (
-              <div style={{ color: config.secondaryColor, fontSize: 14, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 14, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {current.artist}
               </div>
             )}
           </div>
         </div>
         {config.showUpcoming && (
-          <div style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 1.2 }}>
-              <span>{config.upcomingLabel}</span>
-              {config.showCounts && <span>{view.upcomingSongs.length}</span>}
+          <div className="kh-section" data-section="upcoming" style={{ minWidth: 0, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="kh-section-header" style={{ display: 'flex', justifyContent: 'space-between', color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 1.2 }}>
+              <span className="kh-label">{config.upcomingLabel}</span>
+              {config.showCounts && <span className="kh-count">{view.upcomingSongs.length}</span>}
             </div>
             <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
               <div style={{
@@ -1200,7 +1216,7 @@ const CompactStripSetlist: React.FC<{
                 gap: 8,
               }}>
                 {view.upcomingSongs.length ? view.upcomingSongs.map((song, index) => (
-                  <div key={`${song.id}-${index}`} style={{
+                  <div key={`${song.id}-${index}`} className="kh-song kh-song-title" data-state={state.isStreamWaiting && index === 0 ? 'next' : 'upcoming'} data-index={view.upcomingStart + index + 1} style={{
                     maxWidth: 220,
                     minWidth: 0,
                     padding: config.presetId === 'tag_queue' ? '8px 14px' : '7px 10px',
@@ -1264,7 +1280,7 @@ const NeonSignboardSetlist: React.FC<{
         boxShadow: `0 0 28px ${config.accentColor}88, inset 0 0 24px ${config.accentColor}22`,
       }}>
         {config.showCurrent && (
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             flex: '0 0 auto',
             border: `2px solid ${config.accentColor}`,
             borderRadius: config.innerRadius,
@@ -1274,14 +1290,14 @@ const NeonSignboardSetlist: React.FC<{
             animation: getSetlistChangeAnimation(config),
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: config.accentColor, fontWeight: 900, fontSize: 13, letterSpacing: 2 }}>
-              <span>{current.label}</span>
+              <span className="kh-label">{current.label}</span>
               {config.showCounts && <span>{view.upcomingSongs.length}</span>}
             </div>
-            <div style={{ marginTop: 10, fontSize: 30, fontWeight: 900, textShadow: `0 0 14px ${config.accentColor}`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div className="kh-song-title" style={{ marginTop: 10, fontSize: 30, fontWeight: 900, textShadow: `0 0 14px ${config.accentColor}`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {current.title}
             </div>
             {config.showArtist && current.song && (
-              <div style={{ color: config.secondaryColor, fontSize: 14, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 14, marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {current.artist}
               </div>
             )}
@@ -1290,7 +1306,7 @@ const NeonSignboardSetlist: React.FC<{
 
         <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: hasHistory ? '2fr 1fr' : '1fr', gap: 14 }}>
           {config.showUpcoming && (
-            <Section label={config.upcomingLabel} count={view.upcomingSongs.length} config={config} flex="1 1 0">
+            <Section label={config.upcomingLabel} count={view.upcomingSongs.length} config={config} flex="1 1 0" section="upcoming">
               <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {view.upcomingSongs.map((song, index) => (
@@ -1307,11 +1323,11 @@ const NeonSignboardSetlist: React.FC<{
             </Section>
           )}
           {hasHistory && (
-            <Section label={config.historyLabel} count={view.historySongs.length} config={config} flex="1 1 0">
+            <Section label={config.historyLabel} count={view.historySongs.length} config={config} flex="1 1 0" section="history">
               <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {view.historySongs.map((song, index) => (
-                    <SetlistRow key={`${song.id}-${index}`} song={song} config={config} />
+                    <SetlistRow key={`${song.id}-${index}`} song={song} config={config} state="history" />
                   ))}
                 </div>
               </AutoScrollArea>
@@ -1381,21 +1397,21 @@ const CountdownCounterSetlist: React.FC<{
           </div>
         </div>
         <div style={{ minHeight: 0, overflow: 'hidden', display: 'grid', gridTemplateRows: 'auto minmax(0, 1fr)', gap: 12 }}>
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             borderRadius: config.innerRadius,
             background: `${config.accentColor}12`,
             padding: '10px 16px',
             border: `1px solid ${config.accentColor}44`,
             animation: getSetlistChangeAnimation(config),
           }}>
-            <div style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>
+            <div className="kh-label" style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>
               {current.label}
             </div>
-            <div style={{ marginTop: 6, fontSize: 26, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div className="kh-song-title" style={{ marginTop: 6, fontSize: 26, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {current.title}
             </div>
             {config.showArtist && current.song && (
-              <div style={{ color: config.secondaryColor, marginTop: 3, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div className="kh-song-artist" style={{ color: config.secondaryColor, marginTop: 3, fontSize: 14, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {current.artist}
               </div>
             )}
@@ -1457,7 +1473,7 @@ const IndexGridSetlist: React.FC<{
         ...getFrameStyle(config),
       }}>
         {config.showCurrent && (
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             display: 'grid',
             gridTemplateColumns: 'minmax(0, 1fr) auto',
             gap: 14,
@@ -1469,14 +1485,14 @@ const IndexGridSetlist: React.FC<{
             animation: getSetlistChangeAnimation(config),
           }}>
             <div style={{ minWidth: 0 }}>
-              <div style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>
+              <div className="kh-label" style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>
                 {current.label}
               </div>
-              <div style={{ marginTop: 5, fontSize: 26, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div className="kh-song-title" style={{ marginTop: 5, fontSize: 26, fontWeight: 900, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {current.title}
               </div>
             </div>
-            {config.showCounts && <div style={{ color: config.accentColor, fontSize: 34, fontWeight: 950 }}>{allSongs.length}</div>}
+            {config.showCounts && <div className="kh-count" style={{ color: config.accentColor, fontSize: 34, fontWeight: 950 }}>{allSongs.length}</div>}
           </div>
         )}
         <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
@@ -1489,7 +1505,12 @@ const IndexGridSetlist: React.FC<{
               const active = !state.isStreamWaiting && index === state.currentIndex;
               const waitingNext = state.isStreamWaiting && index === state.currentIndex;
               return (
-                <div key={`${song.id}-${index}`} style={{
+                <div
+                  key={`${song.id}-${index}`}
+                  className="kh-song"
+                  data-state={active ? 'current' : waitingNext ? 'next' : index < state.currentIndex ? 'history' : 'upcoming'}
+                  data-index={index + 1}
+                  style={{
                   minWidth: 0,
                   padding: config.density === 'compact' ? '7px 8px' : '9px 10px',
                   borderRadius: config.innerRadius,
@@ -1502,16 +1523,16 @@ const IndexGridSetlist: React.FC<{
                   alignItems: 'center',
                 }}>
                   {config.showNumbering && (
-                    <div style={{ color: active || waitingNext ? config.accentColor : config.secondaryColor, fontWeight: 900, fontSize: 13, textAlign: 'right' }}>
+                    <div className="kh-song-number" style={{ color: active || waitingNext ? config.accentColor : config.secondaryColor, fontWeight: 900, fontSize: 13, textAlign: 'right' }}>
                       {index + 1}
                     </div>
                   )}
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: config.density === 'compact' ? 14 : 15, fontWeight: active || waitingNext ? 900 : 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div className="kh-song-title" style={{ fontSize: config.density === 'compact' ? 14 : 15, fontWeight: active || waitingNext ? 900 : 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {song.title}
                     </div>
                     {(config.showArtist || config.showDuration) && (
-                      <div style={{ color: config.secondaryColor, fontSize: 11, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 11, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {config.showArtist ? (song.artist || 'Unknown Artist') : ''}
                         {config.showArtist && config.showDuration ? ' · ' : ''}
                         {config.showDuration ? formatDuration(song.duration) : ''}
@@ -1606,7 +1627,7 @@ const PagerConsoleSetlist: React.FC<{
           color: config.presetId === 'lime_lcd' ? '#344234' : config.textColor,
           boxShadow: `inset 0 0 0 4px rgba(0,0,0,0.45), inset 0 0 28px rgba(0,0,0,${config.templateOptions.textureOpacity})`,
         }}>
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             minWidth: 0,
             minHeight: 0,
             display: 'grid',
@@ -1615,8 +1636,9 @@ const PagerConsoleSetlist: React.FC<{
             animation: getSetlistChangeAnimation(config),
           }}>
             <div style={{ width: '100%', minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 900, letterSpacing: 2.5, opacity: 0.72, ...lcdTextStyle }}>{current.label}</div>
+              <div className="kh-label" style={{ fontSize: 13, fontWeight: 900, letterSpacing: 2.5, opacity: 0.72, ...lcdTextStyle }}>{current.label}</div>
               <ScrollingText
+                className="kh-song-title"
                 text={current.title}
                 threshold={18}
                 style={{
@@ -1629,6 +1651,7 @@ const PagerConsoleSetlist: React.FC<{
               />
               {config.showArtist && current.song && (
                 <ScrollingText
+                  className="kh-song-artist"
                   text={current.artist}
                   threshold={28}
                   style={{ marginTop: 8, fontSize: 'clamp(14px, 2.1vw, 24px)', fontWeight: 800, opacity: 0.72, ...lcdTextStyle }}
@@ -1637,7 +1660,7 @@ const PagerConsoleSetlist: React.FC<{
             </div>
           </div>
           {config.showUpcoming && tickerText && (
-            <div style={{
+            <div className="kh-ticker" data-section={config.templateOptions.tickerSource} style={{
               minWidth: 0,
               overflow: 'hidden',
               borderTop: `1px solid ${config.accentColor}${alphaHex(0.38)}`,
@@ -1661,7 +1684,7 @@ const PagerConsoleSetlist: React.FC<{
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', opacity: 0.9 }}>
-          <div style={{ fontStyle: 'italic', fontWeight: 700, color: '#fff' }}>{config.templateOptions.footerLabel}</div>
+          <div className="kh-footer-label" style={{ fontStyle: 'italic', fontWeight: 700, color: '#fff' }}>{config.templateOptions.footerLabel}</div>
           <div style={{ display: 'flex', gap: 10 }}>
             {[0, 1, 2].map((item) => (
               <div key={item} style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(#fff, #bbb)', boxShadow: 'inset 0 -4px 8px rgba(0,0,0,0.22)' }} />
@@ -1709,7 +1732,7 @@ const CassetteDeckSetlist: React.FC<{
         overflow: 'hidden',
       }}>
         <div
-          key={getSetlistCurrentAnimationKey(state, current)}
+          key={getSetlistCurrentAnimationKey(state, current)} className="kh-deco" data-part="cassette"
           style={{
             width: 'min(92%, 980px)',
             aspectRatio: '1.68',
@@ -1732,7 +1755,7 @@ const CassetteDeckSetlist: React.FC<{
           }}
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: config.accentColor, fontWeight: 950, letterSpacing: 2, fontSize: 'clamp(12px, 1.5vw, 18px)' }}>
-            <span>{current.label}</span>
+            <span className="kh-label">{current.label}</span>
             {config.showDuration && current.song && <span>{formatDuration(current.song.duration)}</span>}
           </div>
 
@@ -1748,7 +1771,7 @@ const CassetteDeckSetlist: React.FC<{
             boxShadow: 'inset 0 0 24px rgba(0,0,0,0.35)',
           }}>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr minmax(120px, 0.8fr) 1fr', alignItems: 'center', gap: 'clamp(12px, 3vw, 34px)' }}>
-              <div style={{
+              <div className="kh-deco" data-part="reel" style={{
                 justifySelf: 'end',
                 width: 'clamp(78px, 14vw, 152px)',
                 aspectRatio: '1',
@@ -1766,7 +1789,7 @@ const CassetteDeckSetlist: React.FC<{
                 border: `2px solid ${config.accentColor}55`,
                 background: 'linear-gradient(90deg, rgba(0,0,0,0.45), rgba(255,255,255,0.12), rgba(0,0,0,0.45))',
               }} />
-              <div style={{
+              <div className="kh-deco" data-part="reel" style={{
                 justifySelf: 'start',
                 width: 'clamp(78px, 14vw, 152px)',
                 aspectRatio: '1',
@@ -1777,7 +1800,7 @@ const CassetteDeckSetlist: React.FC<{
                 animation: reelSpin ? `khelperSetlistDiskSpin ${reelDuration} linear infinite` : undefined,
               }} />
             </div>
-            <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+            <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
               minWidth: 0,
               textAlign: 'center',
               padding: 'clamp(10px, 2vw, 18px) clamp(14px, 3vw, 28px)',
@@ -1787,8 +1810,8 @@ const CassetteDeckSetlist: React.FC<{
               boxShadow: 'inset 0 0 18px rgba(0,0,0,0.18)',
               animation: getSetlistChangeAnimation(config),
             }}>
-              <div style={{ fontSize: 'clamp(24px, 5vw, 56px)', lineHeight: 1.05, fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.title}</div>
-              {config.showArtist && current.song && <div style={{ color: config.secondaryColor, fontSize: 'clamp(13px, 1.8vw, 22px)', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>}
+              <div className="kh-song-title" style={{ fontSize: 'clamp(24px, 5vw, 56px)', lineHeight: 1.05, fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.title}</div>
+              {config.showArtist && current.song && <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 'clamp(13px, 1.8vw, 22px)', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>}
             </div>
           </div>
 
@@ -1859,7 +1882,7 @@ const StageMarqueeSetlist: React.FC<{
           ))}
         </div>
         {config.showCurrent && (
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             minWidth: 0,
             textAlign: 'center',
             padding: '18px 22px',
@@ -1870,22 +1893,22 @@ const StageMarqueeSetlist: React.FC<{
             opacity: state.isStreamWaiting ? 0.78 : 1,
             animation: getSetlistChangeAnimation(config),
           }}>
-            <div style={{ color: config.accentColor, fontSize: 13, fontWeight: 950, letterSpacing: 3 }}>{current.label}</div>
-            <div style={{ marginTop: 8, fontSize: 34, fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textShadow: `0 0 16px ${config.accentColor}88` }}>{current.title}</div>
-            {config.showArtist && current.song && <div style={{ color: config.secondaryColor, marginTop: 4, fontSize: 15 }}>{current.artist}</div>}
+            <div className="kh-label" style={{ color: config.accentColor, fontSize: 13, fontWeight: 950, letterSpacing: 3 }}>{current.label}</div>
+            <div className="kh-song-title" style={{ marginTop: 8, fontSize: 34, fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textShadow: `0 0 16px ${config.accentColor}88` }}>{current.title}</div>
+            {config.showArtist && current.song && <div className="kh-song-artist" style={{ color: config.secondaryColor, marginTop: 4, fontSize: 15 }}>{current.artist}</div>}
           </div>
         )}
         <div style={{ minHeight: 0, display: 'grid', gridTemplateColumns: config.showHistory ? '2fr 1fr' : '1fr', gap: 14 }}>
           {config.showUpcoming && (
-            <Section label={config.upcomingLabel} count={view.upcomingSongs.length} config={config} flex="1 1 0">
+            <Section label={config.upcomingLabel} count={view.upcomingSongs.length} config={config} flex="1 1 0" section="upcoming">
               <GraphicReserveList config={config} state={state} view={view} />
             </Section>
           )}
           {config.showHistory && (
-            <Section label={config.historyLabel} count={view.historySongs.length} config={config} flex="1 1 0">
+            <Section label={config.historyLabel} count={view.historySongs.length} config={config} flex="1 1 0" section="history">
               <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {view.historySongs.map((song, index) => <SetlistRow key={`${song.id}-${index}`} song={song} config={config} />)}
+                  {view.historySongs.map((song, index) => <SetlistRow key={`${song.id}-${index}`} song={song} config={config} state="history" />)}
                 </div>
               </AutoScrollArea>
             </Section>
@@ -1936,7 +1959,7 @@ const PhotoStackSetlist: React.FC<{
       <SetlistAnimationStyles />
       <div style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', boxSizing: 'border-box', padding: preview ? 8 : 12 }}>
         {config.showCurrent && (
-          <div key={photoAnimationKey} style={{
+          <div key={photoAnimationKey} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             minWidth: 0,
             width: preview ? 'min(72%, 520px)' : 'min(82%, 620px)',
             padding: preview ? 'clamp(12px, 2vw, 24px)' : 'clamp(16px, 2.8vw, 34px)',
@@ -1973,7 +1996,7 @@ const PhotoStackSetlist: React.FC<{
               boxShadow: `inset 0 0 0 ${Math.max(4, Math.round(10 * config.templateOptions.textureOpacity))}px rgba(255,255,255,0.08)`,
             }}>
               {showWaitingLabel && (
-                <div style={{
+                <div className="kh-label" style={{
                   position: 'absolute',
                   top: 'clamp(10px, 2vw, 18px)',
                   left: '50%',
@@ -1996,15 +2019,15 @@ const PhotoStackSetlist: React.FC<{
                 </div>
               )}
               {config.showThumbnails && currentSong?.thumbnailUrl ? (
-                <img src={currentSong.thumbnailUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <img className="kh-song-thumb" src={currentSong.thumbnailUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
               ) : (
                 <div style={{ fontSize: 'clamp(34px, 5vw, 56px)', fontWeight: 900, color: config.templateOptions.noteColor }}>♪</div>
               )}
             </div>
             <div style={{ marginTop: 14, textAlign: 'center' }}>
-              <div style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>{current.label}</div>
-              <div style={{ marginTop: 8, fontSize: 'clamp(24px, 4.2vw, 54px)', fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.title}</div>
-              {config.showArtist && currentSong && <div style={{ color: config.presetId === 'polaroid_white' ? '#4b5563' : config.secondaryColor, fontSize: 'clamp(13px, 1.8vw, 21px)', marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>}
+              <div className="kh-label" style={{ color: config.accentColor, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>{current.label}</div>
+              <div className="kh-song-title" style={{ marginTop: 8, fontSize: 'clamp(24px, 4.2vw, 54px)', fontWeight: 950, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.title}</div>
+              {config.showArtist && currentSong && <div className="kh-song-artist" style={{ color: config.presetId === 'polaroid_white' ? '#4b5563' : config.secondaryColor, fontSize: 'clamp(13px, 1.8vw, 21px)', marginTop: 5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>}
             </div>
           </div>
         )}
@@ -2053,7 +2076,7 @@ const VerticalColumnSetlist: React.FC<{
           overflow: 'hidden',
         }}>
           {config.showCurrent && (
-            <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+            <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
               minWidth: 0,
               width: '100%',
               padding: '8px 12px',
@@ -2063,7 +2086,7 @@ const VerticalColumnSetlist: React.FC<{
               borderBottom: `1px solid ${config.accentColor}${Math.round(options.dividerOpacity * 255).toString(16).padStart(2, '0')}`,
               animation: getSetlistChangeAnimation(config),
             }}>
-              <div style={{
+              <div className="kh-song-title" style={{
                 fontSize: options.currentFontSize,
                 fontWeight: 900,
                 lineHeight: 1.1,
@@ -2074,7 +2097,7 @@ const VerticalColumnSetlist: React.FC<{
                 {current.title}
               </div>
               {(config.showArtist || config.showDuration) && current.song && (
-                <div style={{ color: config.secondaryColor, fontSize: Math.max(10, options.reserveFontSize - 1), marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: Math.max(10, options.reserveFontSize - 1), marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {config.showArtist ? current.artist : ''}
                   {config.showArtist && config.showDuration ? ' · ' : ''}
                   {config.showDuration ? formatDuration(current.song.duration) : ''}
@@ -2089,7 +2112,7 @@ const VerticalColumnSetlist: React.FC<{
                 {view.upcomingSongs.length ? view.upcomingSongs.map((song, index) => {
                   const waitingNext = state.isStreamWaiting && index === 0;
                   return (
-                    <div key={`${song.id}-${index}`} style={{
+                    <div key={`${song.id}-${index}`} className="kh-song" data-state={waitingNext ? 'next' : 'upcoming'} data-index={view.upcomingStart + index + 1} style={{
                       minWidth: 0,
                       width: '100%',
                       boxSizing: 'border-box',
@@ -2099,7 +2122,7 @@ const VerticalColumnSetlist: React.FC<{
                       background: waitingNext ? `${config.accentColor}16` : 'transparent',
                       animation: getSetlistChangeAnimation(config),
                     }}>
-                      <div style={{
+                      <div className="kh-song-title" style={{
                         fontSize: options.reserveFontSize,
                         fontWeight: waitingNext ? 850 : 700,
                         whiteSpace: 'nowrap',
@@ -2109,7 +2132,7 @@ const VerticalColumnSetlist: React.FC<{
                         {song.title}
                       </div>
                       {(config.showArtist || config.showDuration) && (
-                        <div style={{ color: config.secondaryColor, fontSize: Math.max(9, options.reserveFontSize - 3), marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: Math.max(9, options.reserveFontSize - 3), marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {config.showArtist ? (song.artist || 'Unknown Artist') : ''}
                           {config.showArtist && config.showDuration ? ' · ' : ''}
                           {config.showDuration ? formatDuration(song.duration) : ''}
@@ -2263,7 +2286,7 @@ const SpinningDiskListSetlist: React.FC<{
         <AutoScrollArea enabled={config.autoScroll} speed={config.autoScrollSpeed} pauseMs={config.autoScrollPauseMs}>
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', minHeight: '100%', gap: options.rowGap }}>
             {historySongs.length ? historySongs.map((song, index) => (
-              <div key={`${song.id}-${index}`} style={{
+              <div key={`${song.id}-${index}`} className="kh-song" data-state="history" style={{
                 minWidth: 0,
                 width: '86%',
                 alignSelf: 'flex-start',
@@ -2280,11 +2303,11 @@ const SpinningDiskListSetlist: React.FC<{
               }}>
                 <DiskIcon config={config} active={false} spin={historySpin} song={song} />
                 <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 750, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div className="kh-song-title" style={{ fontSize: 15, fontWeight: 750, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {song.title}
                   </div>
                   {(config.showArtist || config.showDuration) && (
-                    <div style={{ color: config.secondaryColor, fontSize: 12, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 12, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {config.showArtist ? (song.artist || 'Unknown Artist') : ''}
                       {config.showArtist && config.showDuration ? ' · ' : ''}
                       {config.showDuration ? formatDuration(song.duration) : ''}
@@ -2297,7 +2320,7 @@ const SpinningDiskListSetlist: React.FC<{
         </AutoScrollArea>
 
         {config.showCurrent && (
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{
+          <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             minWidth: 0,
             width: '100%',
             boxSizing: 'border-box',
@@ -2313,7 +2336,7 @@ const SpinningDiskListSetlist: React.FC<{
           }}>
             <DiskIcon config={config} active spin={currentSpin && !state.isStreamWaiting} song={current.song} />
             <div style={{ minWidth: 0 }}>
-              <div style={{
+              <div className="kh-label" style={{
                 color: config.accentColor,
                 fontSize: 11,
                 fontWeight: 900,
@@ -2321,7 +2344,7 @@ const SpinningDiskListSetlist: React.FC<{
               }}>
                 {current.label}
               </div>
-              <div style={{
+              <div className="kh-song-title" style={{
                 fontSize: 18 + Math.round(options.currentEmphasis * 8),
                 fontWeight: 950,
                 whiteSpace: 'nowrap',
@@ -2331,7 +2354,7 @@ const SpinningDiskListSetlist: React.FC<{
                 {current.title}
               </div>
               {(config.showArtist || config.showDuration) && current.song && (
-                <div style={{ color: config.secondaryColor, fontSize: 12, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: 12, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {config.showArtist ? current.artist : ''}
                   {config.showArtist && config.showDuration ? ' · ' : ''}
                   {config.showDuration ? formatDuration(current.song.duration) : ''}
@@ -2352,9 +2375,10 @@ const Section: React.FC<{
   flex: React.CSSProperties['flex'];
   children: React.ReactNode;
   showCount?: boolean;
-}> = ({ label, count = 0, config, flex, children, showCount = true }) => (
-  <section style={{ flex, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-    <div style={{
+  section?: 'current' | 'upcoming' | 'history';
+}> = ({ label, count = 0, config, flex, children, showCount = true, section }) => (
+  <section className="kh-section" data-section={section} style={{ flex, minHeight: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="kh-section-header" style={{
       flex: '0 0 auto',
       display: 'flex',
       alignItems: 'center',
@@ -2367,8 +2391,8 @@ const Section: React.FC<{
       borderBottom: `1px solid ${config.accentColor}66`,
       paddingBottom: 5,
     }}>
-      <span>{label}</span>
-      {showCount && config.showCounts && <span>{count}</span>}
+      <span className="kh-label">{label}</span>
+      {showCount && config.showCounts && <span className="kh-count">{count}</span>}
     </div>
     <div style={{
       flex: 1,
@@ -2387,7 +2411,7 @@ const WaitingCurrent: React.FC<{ text: string; song: OverlaySongMetadata | null;
   const title = song?.title || '...';
 
   return (
-    <div style={{
+    <div className="kh-waiting" style={{
       borderRadius: config.innerRadius,
       border: `1px solid ${config.accentColor}55`,
       background: `${config.accentColor}12`,
@@ -2404,7 +2428,7 @@ const WaitingCurrent: React.FC<{ text: string; song: OverlaySongMetadata | null;
 };
 
 const EmptyText: React.FC<{ text: string; color: string }> = ({ text, color }) => (
-  <div style={{ color, fontSize: 13, opacity: 0.75, padding: '8px 4px' }}>{text}</div>
+  <div className="kh-empty" style={{ color, fontSize: 13, opacity: 0.75, padding: '8px 4px' }}>{text}</div>
 );
 
 export function useOverlayDesignFromConfig<T extends LyricsOverlayDesign | SetlistOverlayDesign>(design: T) {
