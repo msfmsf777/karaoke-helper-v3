@@ -34,6 +34,15 @@ export default defineConfig({
         : {},
     }),
   ],
+  build: {
+    rollupOptions: {
+      // overlay.html is the lighter page OBS Browser Sources load (see electron/main.ts overlay server).
+      input: {
+        main: path.join(__dirname, 'index.html'),
+        overlay: path.join(__dirname, 'overlay.html'),
+      },
+    },
+  },
   server: {
     watch: {
       ignored: ['**/resources/**'],
