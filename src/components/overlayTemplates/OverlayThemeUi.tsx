@@ -13,6 +13,7 @@ import {
 } from './OverlayTemplateRenderers';
 import { styleLabel, themeLabel } from './overlayUiText';
 import { builtInPickerThemes } from './themeLibraryHelpers';
+import { getDesignBox, type OverlayBox } from '../../../shared/overlayBox';
 
 /** The overlay's own coordinate space; the editor preview has always used this size. */
 /** The size OBS browser sources usually use; previews draw at this size and scale down. */
@@ -90,10 +91,12 @@ const measureContentBounds = (root: HTMLElement) => {
 /**
  * Renders an overlay at full canvas size and scales it to the given width.
  * With `fit`, it zooms in on the part of the canvas the overlay draws on, so small overlays stay readable on cards.
+ * With `canvas` (a design's box), the overlay draws at that size instead and is fitted into the 16:9 area.
  */
-export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boolean; children: React.ReactNode }> = ({ width, still, fit, children }) => {
+export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boolean; canvas?: OverlayBox | null; children: React.ReactNode }> = ({ width, still, fit: fitWanted, canvas, children }) => {
   const baseScale = width / OVERLAY_CANVAS_WIDTH;
   const height = OVERLAY_CANVAS_HEIGHT * baseScale;
+  const fit = fitWanted && !canvas;
   const innerRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<{ scale: number; x: number; y: number } | null>(null);
 
@@ -135,9 +138,12 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
     };
   }, [fit, width, height, baseScale]);
 
-  const transform = fit && view
-    ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})`
-    : `scale(${baseScale})`;
+  const boxScale = canvas ? Math.min(width / canvas.width, height / canvas.height) : 0;
+  const transform = canvas
+    ? `translate(${(width - canvas.width * boxScale) / 2}px, ${(height - canvas.height * boxScale) / 2}px) scale(${boxScale})`
+    : fit && view
+      ? `translate(${view.x}px, ${view.y}px) scale(${view.scale})`
+      : `scale(${baseScale})`;
 
   return (
     <div style={{ width, height, position: 'relative', overflow: 'hidden', borderRadius: 8, ...CHECKER_BACKGROUND }}>
@@ -147,8 +153,8 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
         className={still ? 'kh-still' : undefined}
         aria-hidden="true"
         style={{
-          width: OVERLAY_CANVAS_WIDTH,
-          height: OVERLAY_CANVAS_HEIGHT,
+          width: canvas?.width ?? OVERLAY_CANVAS_WIDTH,
+          height: canvas?.height ?? OVERLAY_CANVAS_HEIGHT,
           transform,
           transformOrigin: 'top left',
           position: 'absolute',
@@ -163,8 +169,8 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
   );
 };
 
-/** Fills its parent while keeping the 16:9 canvas. */
-export const FillScaledOverlay: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/** Fills its parent while keeping the 16:9 canvas (with a box: the box, centered on that canvas). */
+export const FillScaledOverlay: React.FC<{ canvas?: OverlayBox | null; children: React.ReactNode }> = ({ canvas, children }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
@@ -181,7 +187,7 @@ export const FillScaledOverlay: React.FC<{ children: React.ReactNode }> = ({ chi
     : 0;
   return (
     <div ref={ref} style={{ width: '100%', height: '100%', minHeight: 0, display: 'grid', placeItems: 'center' }}>
-      {width > 0 && <ScaledOverlay width={width}>{children}</ScaledOverlay>}
+      {width > 0 && <ScaledOverlay width={width} canvas={canvas}>{children}</ScaledOverlay>}
     </div>
   );
 };
@@ -206,12 +212,13 @@ export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesi
   const shown = still
     ? { ...setlistDesign, config: { ...setlistDesign.config, autoScroll: false } }
     : setlistDesign;
-  return <TemplatedSetlistOverlay design={shown} state={SNAPSHOT_SETLIST_STATE} preview />;
+  // A boxed design draws exactly as OBS shows it; the full canvas keeps the editor's preview spacing.
+  return <TemplatedSetlistOverlay design={shown} state={SNAPSHOT_SETLIST_STATE} preview={!getDesignBox(setlistDesign.config)} />;
 };
 
 /** A small still picture of a design, used on cards. */
 export const DesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; width: number }> = ({ kind, design, width }) => (
-  <ScaledOverlay width={width} still fit>
+  <ScaledOverlay width={width} still fit canvas={getDesignBox(design.config)}>
     <SampleOverlay kind={kind} design={design} still />
   </ScaledOverlay>
 );
@@ -382,7 +389,7 @@ export const ThemePicker: React.FC<{
     >
       <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>
         <div style={{ flex: 1, minHeight: 0, borderRadius: 12, border: '1px solid #444', overflow: 'hidden', padding: 8, ...CHECKER_BACKGROUND }}>
-          <FillScaledOverlay>
+          <FillScaledOverlay canvas={getDesignBox(preview.config)}>
             <SampleOverlay kind={kind} design={preview} />
           </FillScaledOverlay>
         </div>

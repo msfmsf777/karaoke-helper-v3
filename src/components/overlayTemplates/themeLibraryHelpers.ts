@@ -30,6 +30,7 @@ import {
 } from '../../../shared/overlayThemes';
 import { DEFAULT_STYLE_ID, findThemeStyle, localizedText, styleValues, themeStyles, type KthemeManifest } from '../../../shared/ktheme';
 import { parseThemeOptions, type ThemeOptionValue } from '../../../shared/overlayExtras';
+import { boxAfterThemeChange, defaultBox, layoutIdOf, withBox } from '../../../shared/overlayBox';
 import type { StoredThemeInfo, ThemeImportOutcome } from '../../../shared/overlayThemeApi';
 import { designThemeStatus, importedChoiceId, importedIdFromChoice, importedThemesFor, themeName } from '../../utils/overlayThemeLibrary';
 import type { AnyOverlayDesign, PickerTheme, ThemeChoice } from './OverlayThemeUi';
@@ -173,7 +174,7 @@ export function applyThemeChoice(
   current: LyricsOverlayTemplateConfig | SetlistOverlayTemplateConfig | null,
   library: StoredThemeInfo[],
 ): ThemeChoiceResult | null {
-  const result = applyThemeChoiceValues(kind, choice, current, library);
+  const result = withThemeBox(kind, current, applyThemeChoiceValues(kind, choice, current, library));
   const importedId = importedIdFromChoice(choice.themeId);
   const stored = importedId ? library.find((theme) => theme.id === importedId) : null;
   const defs = stored ? parseThemeOptions(stored.manifest.options) : [];
@@ -187,6 +188,13 @@ export function applyThemeChoice(
     themeOptions[def.id] = mine[def.id] ?? styleOptions?.[def.id] ?? def.default;
   }
   return { ...result, config: { ...result.config, themeOptions } as unknown as ThemeChoiceResult['config'] };
+}
+
+/** A new design starts in its layout's box; a changed design keeps its box rules (see boxAfterThemeChange). */
+function withThemeBox(kind: OverlayKind, current: object | null, result: ThemeChoiceResult | null): ThemeChoiceResult | null {
+  if (!result) return result;
+  const box = current ? boxAfterThemeChange(kind, current, result.config) : defaultBox(layoutIdOf(kind, result.config));
+  return { ...result, config: withBox(result.config, box) };
 }
 
 function applyThemeChoiceValues(

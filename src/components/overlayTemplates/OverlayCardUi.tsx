@@ -32,7 +32,9 @@ export const OverlayIconButton: React.FC<{
   size?: number;
   showDot?: boolean;
   testId?: string;
-}> = ({ icon, title, onClick, active, disabled, keepColor, size = 18, showDot, testId }) => {
+  /** Makes the button draggable: dropping it on another app (OBS) hands over this link. */
+  dragUrl?: string;
+}> = ({ icon, title, onClick, active, disabled, keepColor, size = 18, showDot, testId, dragUrl }) => {
   const [hovered, setHovered] = useState(false);
   return (
     <button
@@ -41,6 +43,13 @@ export const OverlayIconButton: React.FC<{
       aria-label={title}
       data-testid={testId}
       disabled={disabled}
+      draggable={dragUrl ? true : undefined}
+      onDragStart={dragUrl ? (event) => {
+        event.stopPropagation();
+        event.dataTransfer.effectAllowed = 'copy';
+        event.dataTransfer.setData('text/uri-list', dragUrl);
+        event.dataTransfer.setData('text/plain', dragUrl);
+      } : undefined}
       onClick={(event) => { event.stopPropagation(); onClick(event); }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -62,7 +71,7 @@ export const OverlayIconButton: React.FC<{
         transform: hovered && !disabled ? 'scale(1.06)' : 'scale(1)',
       }}
     >
-      <img src={icon} alt="" style={{ width: size, height: size, filter: keepColor ? undefined : ICON_FILTER }} />
+      <img src={icon} alt="" draggable={false} style={{ width: size, height: size, filter: keepColor ? undefined : ICON_FILTER }} />
       {showDot && <span style={{ position: 'absolute', top: 5, right: 5, width: 6, height: 6, borderRadius: 999, background: 'var(--accent-color)' }} />}
     </button>
   );
@@ -551,3 +560,41 @@ export const SeeAllButton: React.FC<{ onClick: () => void; testId?: string }> = 
 export const EmptyRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div style={{ color: '#888', fontSize: 12, padding: '18px 12px', borderRadius: 10, border: '1px dashed #3d3d3d', textAlign: 'center' }}>{children}</div>
 );
+
+// ---------------------------------------------------------------------------------------------
+// After copying an OBS link: the size to give the browser source, since a pasted link can't set it.
+
+export const ObsCopiedToast: React.FC<{ message: string; width: number; height: number; onClose: () => void }> = ({ message, width, height, onClose }) => {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState<'width' | 'height' | null>(null);
+  useEffect(() => {
+    const id = window.setTimeout(onClose, 10000);
+    return () => window.clearTimeout(id);
+  }, [onClose, message, width, height]);
+  const copy = (which: 'width' | 'height') => {
+    void navigator.clipboard.writeText(String(which === 'width' ? width : height));
+    setCopied(which);
+  };
+  const value = (which: 'width' | 'height', label: string, number: number) => (
+    <button
+      type="button"
+      data-testid={`obs-copy-${which}`}
+      onClick={() => copy(which)}
+      title={t(which === 'width' ? 'overlays.obs.copyWidth' : 'overlays.obs.copyHeight')}
+      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: BORDER, background: copied === which ? 'rgba(var(--accent-color-rgb), 0.16)' : '#2a2a2a', color: '#fff', borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
+    >
+      <span style={{ color: '#aaa' }}>{label}</span>
+      <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{number}</strong>
+    </button>
+  );
+  return createPortal(
+    <div data-testid="obs-copied" role="status" style={{ position: 'fixed', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 10000, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.45)', maxWidth: 'calc(100vw - 48px)', flexWrap: 'wrap' }}>
+      <span style={{ color: '#ddd', fontSize: 13 }}>{message}</span>
+      <span style={{ color: '#999', fontSize: 12 }}>{t('overlays.obs.setSize')}</span>
+      {value('width', t('overlays.box.width'), width)}
+      {value('height', t('overlays.box.height'), height)}
+      <OverlayIconButton icon={CloseIcon} title={t('common.close')} onClick={onClose} size={12} testId="obs-copied-close" />
+    </div>,
+    document.body,
+  );
+};

@@ -60,6 +60,8 @@ import {
 import { ExportDialog, ImportResultDialog, Modal, PickerImportArea, ThemeLibraryTab, type ExportItem } from './overlayTemplates/ThemeLibraryUi';
 import { applyThemeChoice, currentThemeChoice, customPickerThemes, importedThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
 import { DesignLookControls } from './overlayTemplates/DesignLookControls';
+import { BoxStage } from './overlayTemplates/BoxStage';
+import { defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
   CardGrid,
   CardRow,
@@ -71,6 +73,7 @@ import {
   SeeAllButton,
   SelectBar,
   TextIconButton,
+  ObsCopiedToast,
   type CardMenuItem,
 } from './overlayTemplates/OverlayCardUi';
 import { matchesQuery, starredFirst, useSelection, useStars } from './overlayTemplates/overlayCardHelpers';
@@ -119,6 +122,8 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
   const selection = useSelection();
   const stars = useStars(DESIGN_STARS_KEY);
   const [undo, setUndo] = useState<{ message: string; note?: string; previous: OverlayTemplatesConfig } | null>(null);
+  const [obsCopied, setObsCopied] = useState<ObsCopied | null>(null);
+  const closeObsCopied = useCallback(() => setObsCopied(null), []);
 
   useEffect(() => {
     if (!undo) return;
@@ -181,9 +186,7 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
   };
 
   const copyLink = async (kind: OverlayKind, designId: string) => {
-    await navigator.clipboard.writeText(`http://localhost:10001/obs/${kind}?design=${encodeURIComponent(designId)}`);
-    setCopied(t(kind === 'lyrics' ? 'overlays.ui.copiedLyricsObs' : 'overlays.ui.copiedSetlistObs'));
-    window.setTimeout(() => setCopied(null), 1600);
+    setObsCopied(await copyObsLink(t, kind, designFor(kind, designId)));
   };
 
   const duplicateDesigns = (items: SelectionKey[]) => {
@@ -348,6 +351,7 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
       )}
 
       {copied && <div style={{ color: 'var(--accent-color)', fontSize: 12, marginTop: 12 }}>{copied}</div>}
+      {obsCopied && <ObsCopiedToast {...obsCopied} onClose={closeObsCopied} />}
 
       {importResults && (
         <ImportResultDialog
@@ -377,6 +381,18 @@ const parseSelectionKey = (key: string): SelectionKey => {
 };
 
 type OverviewDesign = LyricsOverlayDesign | SetlistOverlayDesign;
+
+interface ObsCopied { message: string; width: number; height: number }
+
+/** Copies a design's OBS link; the toast then says what size to give the browser source. */
+const copyObsLink = async (t: TFunction, kind: OverlayKind, design: OverviewDesign): Promise<ObsCopied> => {
+  await navigator.clipboard.writeText(obsLink(kind, design.id));
+  const size = obsSourceSize(design.config);
+  return { message: t(kind === 'lyrics' ? 'overlays.ui.copiedLyricsObs' : 'overlays.ui.copiedSetlistObs'), ...size };
+};
+
+/** The link handed to OBS when the design is dragged onto it: OBS names and sizes the new source from it. */
+const obsDragLink = (t: TFunction, kind: OverlayKind, design: OverviewDesign) => obsLink(kind, design.id, { name: displayOverlayDesignName(t, design), size: obsSourceSize(design.config) });
 
 const PREVIEW_CANVAS_WIDTH = OVERLAY_CANVAS_WIDTH;
 const PREVIEW_CANVAS_HEIGHT = OVERLAY_CANVAS_HEIGHT;
@@ -486,7 +502,7 @@ const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order:
       actions={(
         <>
           <OverlayIconButton icon={EditIcon} title={t('common.edit')} onClick={() => onEdit(design.id)} testId="design-edit" />
-          <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.ui.copyObsLink')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" />
+          <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.obs.dragHint')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" dragUrl={obsDragLink(t, kind, design)} />
         </>
       )}
     />
@@ -587,6 +603,9 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     return saved === 'dark' || saved === 'light' ? saved : 'checker';
   });
   const [showGuides, setShowGuides] = useState(false);
+  const [stageOrientation, setStageOrientation] = useState<StageOrientation>(() => (localStorage.getItem(STAGE_ORIENTATION_KEY) === 'portrait' ? 'portrait' : 'landscape'));
+  const [obsCopied, setObsCopied] = useState<ObsCopied | null>(null);
+  const closeObsCopied = useCallback(() => setObsCopied(null), []);
   const [copied, setCopied] = useState<string | null>(initialApplyThemeId ? t('overlays.import.appliedReview') : null);
   const [pickerSelection, setPickerSelection] = useState<{ choice: ThemeChoice; token: number } | null>(
     initialChoice ? { choice: initialChoice, token: 0 } : null,
@@ -604,6 +623,14 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
   const selectedLyricsDesign = findLyricsOverlayDesign(draft, selectedDesignId);
   const selectedSetlistDesign = findSetlistOverlayDesign(draft, selectedDesignId);
   const selectedDesign = kind === 'lyrics' ? selectedLyricsDesign : selectedSetlistDesign;
+  const designBox = getDesignBox(selectedDesign.config);
+  const designLayout = layoutIdOf(kind, selectedDesign.config);
+  const savedDesign = kind === 'lyrics'
+    ? overlayTemplates.lyricsDesigns.find(design => design.id === selectedDesign.id)
+    : overlayTemplates.setlistDesigns.find(design => design.id === selectedDesign.id);
+  const savedBox = savedDesign ? getDesignBox(savedDesign.config) : null;
+  // A source already placed in OBS keeps the size it was made with.
+  const boxChangedSinceSave = Boolean(savedDesign && designBox && (savedBox?.width !== designBox.width || savedBox?.height !== designBox.height));
   const isDirty = JSON.stringify(overlayTemplates) !== JSON.stringify(draft);
   // Edit history: every draft change is a step, except changes in quick succession (a slider drag, typing),
   // which join the step before them.
@@ -798,6 +825,11 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     else updateSetlistDesign(design => ({ ...design, name }));
   };
 
+  const setBox = (box: OverlayBox | null) => {
+    if (kind === 'lyrics') updateLyricsDesign(design => ({ ...design, config: withBox(design.config, box) }));
+    else updateSetlistDesign(design => ({ ...design, config: withBox(design.config, box) }));
+  };
+
   const currentChoice: ThemeChoice = currentThemeChoice(kind, selectedDesign.config, themeLibrary);
   const themeStatus = designThemeStatus(themeLibrary, selectedDesign.config);
   const inspectorRules = useMemo<InspectorRules>(() => {
@@ -893,29 +925,28 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       const values = themeStatus.values;
       const ref = { ...themeStatus.ref };
       if (kind === 'lyrics') {
-        updateLyricsDesign(design => ({ ...design, config: { ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayDesign['config'] }));
+        updateLyricsDesign(design => ({ ...design, config: withBox({ ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayDesign['config'], getDesignBox(design.config)) }));
       } else {
-        updateSetlistDesign(design => ({ ...design, config: { ...setlistConfigFromValues(design.config.templateId, values), themeRef: ref } as SetlistOverlayDesign['config'] }));
+        updateSetlistDesign(design => ({ ...design, config: withBox({ ...setlistConfigFromValues(design.config.templateId, values), themeRef: ref } as SetlistOverlayDesign['config'], getDesignBox(design.config)) }));
       }
       return;
     }
+    // The box stays: it is where the design sits, not how it looks.
     if (kind === 'lyrics') {
       updateLyricsDesign(design => ({
         ...design,
-        config: createDefaultLyricsConfig(),
+        config: withBox(createDefaultLyricsConfig(), getDesignBox(design.config)),
       }));
     } else {
       updateSetlistDesign(design => ({
         ...design,
-        config: createDefaultSetlistConfig(design.config.templateId),
+        config: withBox(createDefaultSetlistConfig(design.config.templateId), getDesignBox(design.config)),
       }));
     }
   };
 
   const copyLink = async () => {
-    await navigator.clipboard.writeText(`http://localhost:10001/obs/${kind}?design=${encodeURIComponent(selectedDesign.id)}`);
-    setCopied(t(kind === 'lyrics' ? 'overlays.ui.copiedLyricsObs' : 'overlays.ui.copiedSetlistObs'));
-    window.setTimeout(() => setCopied(null), 1600);
+    setObsCopied(await copyObsLink(t, kind, selectedDesign));
   };
 
   const resetSetlistPreview = () => {
@@ -957,6 +988,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
         minWidth: 0,
       }}
     >
+      {obsCopied && <ObsCopiedToast {...obsCopied} onClose={closeObsCopied} />}
       {(leaveTo || pendingLeave) && (
         <UnsavedChangesDialog
           onCancel={() => {
@@ -996,7 +1028,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
           {copied && <span style={{ color: 'var(--accent-color)', fontSize: 12 }}>{copied}</span>}
           {!picker && (
             <>
-              <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.ui.copyObsLink')} onClick={() => { void copyLink(); }} testId="editor-copy-link" />
+              <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.obs.dragHint')} onClick={() => { void copyLink(); }} testId="editor-copy-link" dragUrl={obsDragLink(t, kind, selectedDesign)} />
               <OverlayIconButton icon={UndoIcon} title={t('overlays.editor.undo')} disabled={!canUndo} onClick={undo} testId="editor-undo" />
               <OverlayIconButton icon={RedoIcon} title={t('overlays.editor.redo')} disabled={!canRedo} onClick={redo} testId="editor-redo" />
               <OverlayIconButton icon={ResetIcon} title={t('overlays.editor.resetToDesigner')} onClick={resetDesign} testId="editor-reset" />
@@ -1092,6 +1124,29 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               placeItems: 'center',
               overflow: 'hidden',
             }}>
+              {designBox ? (
+                <BoxStage
+                  orientation={stageOrientation}
+                  box={designBox}
+                  min={minBox(designLayout)}
+                  guides={showGuides ? <SafeAreaGuides /> : null}
+                  onResize={setBox}
+                >
+                  {kind === 'lyrics' ? (
+                    <TemplatedLyricsOverlay
+                      design={selectedLyricsDesign}
+                      status={lyricsPreview.status}
+                      lines={lyricsPreview.lines}
+                      currentTime={lyricsPreviewTime}
+                      enrichedLines={lyricsPreview.enrichedLines}
+                      furiganaEnabled={true}
+                      romajiEnabled={true}
+                    />
+                  ) : (
+                    <TemplatedSetlistOverlay design={selectedSetlistDesign} state={previewSetlistState} />
+                  )}
+                </BoxStage>
+              ) : (
               <PreviewStage guides={showGuides}>
                 {kind === 'lyrics' ? (
                   <TemplatedLyricsOverlay
@@ -1107,6 +1162,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                   <TemplatedSetlistOverlay design={selectedSetlistDesign} state={previewSetlistState} preview />
                 )}
               </PreviewStage>
+              )}
             </div>
             <div data-testid="stage-bar" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexShrink: 0, flexWrap: 'wrap' }}>
               <SegmentedControl
@@ -1122,8 +1178,21 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                 {t('overlays.look.safeArea')}
                 <img src={InfoIcon} alt="" style={{ width: 13, height: 13, opacity: 0.6 }} />
               </label>
-              <span style={{ marginLeft: 'auto', color: '#777', fontSize: 12 }}>{t('overlays.look.canvasSize', { width: PREVIEW_CANVAS_WIDTH, height: PREVIEW_CANVAS_HEIGHT })}</span>
+              <SizeControls
+                box={designBox}
+                orientation={stageOrientation}
+                min={minBox(designLayout)}
+                onBox={setBox}
+                onDefault={(orientation) => setBox(defaultBox(designLayout, orientation))}
+                onOrientation={(orientation) => {
+                  setStageOrientation(orientation);
+                  localStorage.setItem(STAGE_ORIENTATION_KEY, orientation);
+                }}
+              />
             </div>
+            {boxChangedSinceSave && (
+              <div data-testid="box-placed-hint" style={{ color: '#999', fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>{t('overlays.box.placedHint')}</div>
+            )}
           </div>
 
           <div style={{ ...editorPanelStyle, gridArea: 'inspector', padding: editorPanelPadding }}>
@@ -1650,6 +1719,7 @@ const SetlistInspector: React.FC<{
 
 type StageBackground = 'checker' | 'dark' | 'light';
 const STAGE_BACKGROUND_KEY = 'khelper_overlay_stage_background';
+const STAGE_ORIENTATION_KEY = 'khelper_overlay_stage_orientation';
 const STAGE_BACKGROUNDS: Record<StageBackground, React.CSSProperties> = {
   checker: {
     backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
@@ -1737,6 +1807,87 @@ const PreviewStage: React.FC<{ children: React.ReactNode; guides?: boolean }> = 
         </div>
       </div>
     </div>
+  );
+};
+
+/**
+ * Under the preview: whether the design sits in a box or on the full canvas, the box's size, and the stage shape.
+ * The size is what OBS uses for the browser source; the stage shape only changes the preview and the default size.
+ */
+const SizeControls: React.FC<{
+  box: OverlayBox | null;
+  orientation: StageOrientation;
+  min: OverlayBox;
+  onBox: (box: OverlayBox | null) => void;
+  onDefault: (orientation: StageOrientation) => void;
+  onOrientation: (orientation: StageOrientation) => void;
+}> = ({ box, orientation, min, onBox, onDefault, onOrientation }) => {
+  const { t } = useTranslation();
+  const sizeField = (which: 'width' | 'height') => {
+    if (!box) return null;
+    const low = which === 'width' ? min.width : min.height;
+    return (
+      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#999', fontSize: 12 }}>
+        {t(which === 'width' ? 'overlays.box.widthShort' : 'overlays.box.heightShort')}
+        <SizeNumberInput
+          testId={`box-${which}`}
+          value={box[which]}
+          min={low}
+          onCommit={(value) => onBox({ ...box, [which]: value })}
+        />
+      </label>
+    );
+  };
+  return (
+    <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+      <select
+        data-testid="box-mode"
+        title={t('overlays.box.modeHint')}
+        value={box ? 'box' : 'full'}
+        onChange={(event) => (event.target.value === 'box' ? onDefault(orientation) : onBox(null))}
+        style={{ ...fieldStyle, width: 'auto', maxWidth: 'none', padding: '5px 8px' }}
+      >
+        <option value="box">{t('overlays.box.modeBox')}</option>
+        <option value="full">{t('overlays.box.modeFull', { width: PREVIEW_CANVAS_WIDTH, height: PREVIEW_CANVAS_HEIGHT })}</option>
+      </select>
+      {box && (
+        <>
+          <SegmentedControl
+            value={orientation}
+            options={[['landscape', t('overlays.box.landscape')], ['portrait', t('overlays.box.portrait')]]}
+            onChange={(value) => onOrientation(value as StageOrientation)}
+          />
+          {sizeField('width')}
+          <span style={{ color: '#666', fontSize: 12 }}>×</span>
+          {sizeField('height')}
+          <OverlayIconButton icon={ResetIcon} title={t('overlays.box.reset')} onClick={() => onDefault(orientation)} size={14} testId="box-reset" />
+        </>
+      )}
+    </div>
+  );
+};
+
+/** A size in pixels: typed freely, applied on Enter or when leaving the field, kept at the minimum or more. */
+const SizeNumberInput: React.FC<{ value: number; min: number; testId: string; onCommit: (value: number) => void }> = ({ value, min, testId, onCommit }) => {
+  const [text, setText] = useState(String(value));
+  useEffect(() => { setText(String(value)); }, [value]);
+  const commit = () => {
+    const number = Math.round(Number(text));
+    if (!Number.isFinite(number) || number <= 0) { setText(String(value)); return; }
+    const next = Math.max(min, Math.min(3840, number));
+    setText(String(next));
+    if (next !== value) onCommit(next);
+  };
+  return (
+    <input
+      data-testid={testId}
+      inputMode="numeric"
+      value={text}
+      onChange={(event) => setText(event.target.value.replace(/[^0-9]/g, ''))}
+      onBlur={commit}
+      onKeyDown={(event) => { if (event.key === 'Enter') commit(); }}
+      style={{ ...fieldStyle, width: 58, maxWidth: 58, padding: '5px 6px', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}
+    />
   );
 };
 

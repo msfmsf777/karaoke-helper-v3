@@ -1,3 +1,5 @@
+import { getDesignBox, withBox, type OverlayBox } from './overlayBox';
+
 export type OverlayKind = 'lyrics' | 'setlist';
 
 export type LyricsLineMode = 'count' | 'fill';
@@ -88,6 +90,8 @@ export interface LyricsOverlayTemplateConfig {
   romajiPolicy: LyricsRubyPolicy;
   romajiLetterSpacing: number;
   romajiMarginTop: number;
+  /** The box OBS draws the design in; missing means the full 1920×1080 canvas (see overlayBox.ts). */
+  box?: OverlayBox;
 }
 
 export interface SetlistOverlayTemplateConfig {
@@ -122,6 +126,8 @@ export interface SetlistOverlayTemplateConfig {
   showWaitingSongTitle: boolean;
   gridColumns: number;
   templateOptions: SetlistTemplateOptions;
+  /** The box OBS draws the design in; missing means the full 1920×1080 canvas (see overlayBox.ts). */
+  box?: OverlayBox;
 }
 
 export interface LyricsOverlayDesign {
@@ -1726,7 +1732,7 @@ function mergeLyricsDesign(design: Partial<LyricsOverlayDesign> | null | undefin
   return {
     id: design?.id || (index === 0 ? DEFAULT_OVERLAY_DESIGN_ID : `lyrics-${index + 1}`),
     name: design?.name || (index === 0 ? '預設歌詞' : `歌詞設計 ${index + 1}`),
-    config: {
+    config: withBox({
       ...defaults.config,
       ...config,
       lineMode: normalizeLyricsLineMode(config.lineMode),
@@ -1742,7 +1748,7 @@ function mergeLyricsDesign(design: Partial<LyricsOverlayDesign> | null | undefin
       animationIntensity: clamp(config.animationIntensity, 0, 1, defaults.config.animationIntensity),
       romajiLetterSpacing: clamp(config.romajiLetterSpacing, 0, 16, defaults.config.romajiLetterSpacing),
       romajiMarginTop: clamp(config.romajiMarginTop, -20, 40, defaults.config.romajiMarginTop),
-    },
+    }, getDesignBox(config)),
   };
 }
 
@@ -1755,7 +1761,7 @@ function mergeSetlistDesign(design: Partial<SetlistOverlayDesign> | null | undef
   return {
     id: design?.id || (index === 0 ? DEFAULT_OVERLAY_DESIGN_ID : `setlist-${index + 1}`),
     name: design?.name || (index === 0 ? '預設歌單' : `歌單設計 ${index + 1}`),
-    config: {
+    config: withBox({
       ...configDefaults,
       ...config,
       templateId,
@@ -1772,7 +1778,7 @@ function mergeSetlistDesign(design: Partial<SetlistOverlayDesign> | null | undef
       showWaitingSongTitle: Boolean(config.showWaitingSongTitle ?? configDefaults.showWaitingSongTitle),
       gridColumns: clamp(config.gridColumns, 2, 6, configDefaults.gridColumns),
       templateOptions: normalizeSetlistTemplateOptions((config as any).templateOptions, configDefaults.templateOptions),
-    },
+    }, getDesignBox(config)),
   };
 }
 

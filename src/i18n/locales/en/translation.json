@@ -1534,6 +1534,26 @@
       "recommended": "★ {{name}} (recommended)",
       "themeFont": "Theme font ({{name}})",
       "notInstalled": "The recommended font “{{name}}” isn’t installed on this computer, so a fallback font is used."
+    },
+    "box": {
+      "modeBox": "Box",
+      "modeFull": "Full canvas ({{width}} × {{height}})",
+      "modeHint": "Box: the design draws in a box of this size, and OBS gets a browser source exactly that size. Full canvas: the design draws on the whole 1920 × 1080 stage, as designs did before.",
+      "landscape": "Landscape",
+      "portrait": "Portrait",
+      "width": "Width",
+      "height": "Height",
+      "widthShort": "W",
+      "heightShort": "H",
+      "reset": "Back to this theme's size for the stage shown",
+      "stageHint": "Drag the edges or the corner to resize. Drag the box to try other places; that place is only for this preview.",
+      "placedHint": "A source you already added to OBS keeps its old size. Drag the design into OBS again, or set the new Width and Height in the source's properties."
+    },
+    "obs": {
+      "dragHint": "Click to copy the OBS link, or drag this into OBS to add the design as a browser source",
+      "setSize": "In OBS, set the browser source to",
+      "copyWidth": "Copy width",
+      "copyHeight": "Copy height"
     }
   },
   "separationSetup": {

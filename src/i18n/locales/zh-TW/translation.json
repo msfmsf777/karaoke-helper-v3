@@ -1534,6 +1534,26 @@
       "recommended": "★ {{name}}（推薦）",
       "themeFont": "主題字體（{{name}}）",
       "notInstalled": "這台電腦沒有安裝推薦字體「{{name}}」，已改用替代字體。"
+    },
+    "box": {
+      "modeBox": "方框",
+      "modeFull": "整個畫布（{{width}} × {{height}}）",
+      "modeHint": "方框：設計繪製在這個尺寸的方框中，OBS 也會得到完全相同尺寸的瀏覽器來源。整個畫布：設計像以前一樣繪製在整個 1920 × 1080 舞台上。",
+      "landscape": "橫向",
+      "portrait": "直向",
+      "width": "寬度",
+      "height": "高度",
+      "widthShort": "寬",
+      "heightShort": "高",
+      "reset": "恢復為此主題在目前舞台下的尺寸",
+      "stageHint": "拖曳邊緣或角落調整大小。拖曳方框可以嘗試其他位置，該位置只用於此預覽。",
+      "placedHint": "已加入 OBS 的來源會保留原本的尺寸。請將設計再次拖進 OBS，或在來源的內容中設定新的寬度和高度。"
+    },
+    "obs": {
+      "dragHint": "點擊複製 OBS 連結，或拖進 OBS 將設計加入為瀏覽器來源",
+      "setSize": "在 OBS 中將瀏覽器來源設為",
+      "copyWidth": "複製寬度",
+      "copyHeight": "複製高度"
     }
   },
   "separationSetup": {

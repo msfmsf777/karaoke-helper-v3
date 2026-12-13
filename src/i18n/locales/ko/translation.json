@@ -1534,6 +1534,26 @@
       "recommended": "★ {{name}} (추천)",
       "themeFont": "테마 글꼴 ({{name}})",
       "notInstalled": "추천 글꼴 “{{name}}”이(가) 이 컴퓨터에 없어 대체 글꼴을 사용합니다."
+    },
+    "box": {
+      "modeBox": "상자",
+      "modeFull": "전체 캔버스 ({{width}} × {{height}})",
+      "modeHint": "상자: 디자인이 이 크기의 상자 안에 그려지고, OBS에도 정확히 같은 크기의 브라우저 소스가 만들어집니다. 전체 캔버스: 이전 디자인처럼 1920 × 1080 무대 전체에 그려집니다.",
+      "landscape": "가로",
+      "portrait": "세로",
+      "width": "너비",
+      "height": "높이",
+      "widthShort": "W",
+      "heightShort": "H",
+      "reset": "표시된 무대에 맞는 테마 크기로 되돌리기",
+      "stageHint": "가장자리나 모서리를 끌어 크기를 바꿉니다. 상자를 끌어 다른 위치를 시험할 수 있으며, 위치는 이 미리보기에만 쓰입니다.",
+      "placedHint": "이미 OBS에 추가한 소스는 이전 크기를 유지합니다. 디자인을 OBS로 다시 끌어오거나 소스 속성에서 새 너비와 높이를 설정하세요."
+    },
+    "obs": {
+      "dragHint": "클릭하면 OBS 링크를 복사하고, OBS로 끌면 디자인을 브라우저 소스로 추가합니다",
+      "setSize": "OBS에서 브라우저 소스를 다음 크기로 설정:",
+      "copyWidth": "너비 복사",
+      "copyHeight": "높이 복사"
     }
   },
   "separationSetup": {

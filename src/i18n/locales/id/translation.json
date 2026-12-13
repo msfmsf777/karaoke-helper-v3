@@ -1534,6 +1534,26 @@
       "recommended": "★ {{name}} (disarankan)",
       "themeFont": "Font tema ({{name}})",
       "notInstalled": "Font yang disarankan “{{name}}” tidak terpasang di komputer ini, jadi font pengganti dipakai."
+    },
+    "box": {
+      "modeBox": "Kotak",
+      "modeFull": "Kanvas penuh ({{width}} × {{height}})",
+      "modeHint": "Kotak: desain digambar dalam kotak berukuran ini, dan OBS mendapat sumber browser dengan ukuran persis sama. Kanvas penuh: desain digambar di seluruh panggung 1920 × 1080, seperti desain sebelumnya.",
+      "landscape": "Lanskap",
+      "portrait": "Potret",
+      "width": "Lebar",
+      "height": "Tinggi",
+      "widthShort": "L",
+      "heightShort": "T",
+      "reset": "Kembali ke ukuran tema ini untuk panggung yang ditampilkan",
+      "stageHint": "Seret tepi atau sudut untuk mengubah ukuran. Seret kotak untuk mencoba posisi lain; posisi itu hanya untuk pratinjau ini.",
+      "placedHint": "Sumber yang sudah Anda tambahkan ke OBS tetap memakai ukuran lamanya. Seret desain ke OBS lagi, atau atur Lebar dan Tinggi baru di properti sumber."
+    },
+    "obs": {
+      "dragHint": "Klik untuk menyalin tautan OBS, atau seret ini ke OBS untuk menambahkan desain sebagai sumber browser",
+      "setSize": "Di OBS, atur sumber browser ke",
+      "copyWidth": "Salin lebar",
+      "copyHeight": "Salin tinggi"
     }
   },
   "separationSetup": {

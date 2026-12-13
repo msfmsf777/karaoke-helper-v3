@@ -23,6 +23,7 @@ import {
 } from '../../../shared/lyricsScrollSync';
 import i18nInstance from '../../i18n';
 import { useOverlayExtras } from './OverlayExtrasLayer';
+import { getDesignBox } from '../../../shared/overlayBox';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -509,7 +510,8 @@ export const TemplatedLyricsOverlay: React.FC<{
         style={{
           position: 'absolute',
           inset: 0,
-          padding: 'clamp(28px, 5vw, 72px)',
+          // In a box the box is the content area; on the full canvas the lyrics keep clear of the edges.
+          padding: getDesignBox(config) ? 16 : 'clamp(28px, 5vw, 72px)',
           boxSizing: 'border-box',
           pointerEvents: 'none',
         }}
