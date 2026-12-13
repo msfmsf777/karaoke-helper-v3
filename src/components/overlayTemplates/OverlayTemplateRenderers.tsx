@@ -26,7 +26,7 @@ import { useOverlayExtras } from './OverlayExtrasLayer';
 import { getDesignBox } from '../../../shared/overlayBox';
 import { countdownState, resolveLyricsEngine } from '../../../shared/lyricsEngine';
 import { LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
-import { renderLyricContent } from './lyricsText';
+import { LYRICS_MOTION_CSS, hasIdle, renderLyricContent } from './lyricsText';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -469,6 +469,7 @@ export const TemplatedLyricsOverlay: React.FC<{
     >
       {extras?.before}
       {extras?.after}
+      {!engineView && engine.idleMotion !== 'none' && <style>{LYRICS_MOTION_CSS}</style>}
       <style>{`
         @keyframes khelperObsLyricFade { from { opacity: 0; } to { opacity: 1; } }
         @keyframes khelperObsLyricSlide { from { opacity: 0; transform: translateX(${Math.round(24 * config.animationIntensity)}px); } to { opacity: 1; transform: translateX(0); } }
@@ -571,7 +572,7 @@ export const TemplatedLyricsOverlay: React.FC<{
                     paddingInlineStart: engine.lineOffset > 0 && index % 2 === 1 ? engine.lineOffset : undefined,
                   }}
                 >
-                  {engine.estimatedFill || engine.longLines === 'shrink' || countdown?.lineIndex === index ? (
+                  {engine.estimatedFill || engine.longLines === 'shrink' || countdown?.lineIndex === index || (isVisible && hasIdle(engine, isActive)) ? (
                     <LyricLineBody
                       line={line}
                       index={index}
@@ -587,6 +588,7 @@ export const TemplatedLyricsOverlay: React.FC<{
                       countdownDots={countdown?.lineIndex === index ? countdown.dots : 0}
                       fontSize={fontSize}
                       baseColor={config.inactiveColor}
+                      onScreen={isVisible}
                     />
                   ) : renderLyricContent(line, enrichedLines?.[index], showFurigana, showRomaji, config, engine)}
                 </div>

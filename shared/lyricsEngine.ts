@@ -16,6 +16,13 @@ export type LyricsFuriganaSide = 'over' | 'under';
 export type LyricsRomajiSide = 'below' | 'above';
 export type LyricsTextAlign = 'start' | 'center' | 'end';
 export type LyricsLongLines = 'wrap' | 'shrink' | 'next_row';
+export const LYRICS_ENTRANCES = ['none', 'fade', 'rise', 'pop', 'blur', 'typewriter', 'wave', 'spread'] as const;
+export type LyricsEntrance = typeof LYRICS_ENTRANCES[number];
+export type LyricsMotionSpeed = 'slow' | 'normal' | 'fast';
+export const LYRICS_IDLE_MOTIONS = ['none', 'float', 'breathe', 'sway', 'tremble', 'shimmer', 'glow'] as const;
+export type LyricsIdleMotion = typeof LYRICS_IDLE_MOTIONS[number];
+export type LyricsIdleStrength = 'subtle' | 'normal';
+export type LyricsIdleScope = 'active' | 'all';
 
 export interface LyricsEngineFields {
   displayMode?: LyricsDisplayMode;
@@ -35,6 +42,13 @@ export interface LyricsEngineFields {
   estimatedFill?: boolean;
   /** Three dots count down before singing resumes after a long gap. */
   countdownDots?: boolean;
+  /** How lines arrive in Pages; they leave the same way, reversed. */
+  entrance?: LyricsEntrance;
+  motionSpeed?: LyricsMotionSpeed;
+  /** A small continuous motion while a line is on screen. */
+  idleMotion?: LyricsIdleMotion;
+  idleStrength?: LyricsIdleStrength;
+  idleScope?: LyricsIdleScope;
 }
 
 export type LyricsEngine = Required<LyricsEngineFields>;
@@ -51,6 +65,11 @@ export const LYRICS_ENGINE_DEFAULTS: LyricsEngine = {
   longLines: 'wrap',
   estimatedFill: false,
   countdownDots: false,
+  entrance: 'none',
+  motionSpeed: 'normal',
+  idleMotion: 'none',
+  idleStrength: 'subtle',
+  idleScope: 'active',
 };
 
 export const LINE_OFFSET_MAX = 80;
@@ -79,6 +98,11 @@ export function resolveLyricsEngine(config: object): LyricsEngine {
     longLines: pick(raw.longLines, ['wrap', 'shrink', 'next_row'], d.longLines),
     estimatedFill: raw.estimatedFill === true,
     countdownDots: raw.countdownDots === true,
+    entrance: pick(raw.entrance, LYRICS_ENTRANCES, d.entrance),
+    motionSpeed: pick(raw.motionSpeed, ['slow', 'normal', 'fast'], d.motionSpeed),
+    idleMotion: pick(raw.idleMotion, LYRICS_IDLE_MOTIONS, d.idleMotion),
+    idleStrength: pick(raw.idleStrength, ['subtle', 'normal'], d.idleStrength),
+    idleScope: pick(raw.idleScope, ['active', 'all'], d.idleScope),
   };
 }
 
@@ -212,4 +236,18 @@ export function pageForLine(pages: LyricPage[], lineIndex: number): number {
     if (found < 0 && page.lines[page.lines.length - 1] >= lineIndex) found = index;
   });
   return found < 0 ? pages.length - 1 : found;
+}
+
+/** How long an entrance (or exit) takes at each speed. */
+export const MOTION_MS: Record<LyricsMotionSpeed, number> = { slow: 900, normal: 550, fast: 320 };
+/** Entrances that move letter by letter; the others move the whole line. */
+export const LETTER_ENTRANCES: readonly LyricsEntrance[] = ['typewriter', 'wave', 'spread'];
+
+/**
+ * When each letter starts, for letter-by-letter motion: spread evenly over most of the entrance time,
+ * so a long line takes no longer than a short one.
+ */
+export function letterDelayMs(index: number, count: number, totalMs: number): number {
+  if (count <= 1) return 0;
+  return Math.round((index / (count - 1)) * totalMs * 0.8);
 }

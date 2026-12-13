@@ -61,7 +61,7 @@ import { ExportDialog, ImportResultDialog, Modal, PickerImportArea, ThemeLibrary
 import { applyThemeChoice, currentThemeChoice, customPickerThemes, importedThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
 import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import { BoxStage } from './overlayTemplates/BoxStage';
-import { LINE_OFFSET_MAX, resolveLyricsEngine } from '../../shared/lyricsEngine';
+import { LINE_OFFSET_MAX, LYRICS_ENTRANCES, LYRICS_IDLE_MOTIONS, resolveLyricsEngine } from '../../shared/lyricsEngine';
 import { defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
   CardGrid,
@@ -1371,6 +1371,36 @@ const LyricsInspector: React.FC<{
         />
         <CheckboxControl field="estimatedFill" label="overlays.lyricsEngine.estimatedFill" checked={engine.estimatedFill} onChange={(estimatedFill) => updateConfig({ estimatedFill })} />
         <CheckboxControl field="countdownDots" label="overlays.lyricsEngine.countdownDots" checked={engine.countdownDots} onChange={(countdownDots) => updateConfig({ countdownDots })} />
+      </ControlGroup>
+
+      <ControlGroup title="overlays.lyricsMotion.title">
+        {pages && (
+          <>
+            <SelectControl
+              field="entrance"
+              label="overlays.lyricsMotion.entrance"
+              value={engine.entrance}
+              onChange={(value) => updateConfig({ entrance: value as typeof engine.entrance })}
+              options={LYRICS_ENTRANCES.map((value) => [value, `overlays.lyricsMotion.in_${value}`])}
+            />
+            {engine.entrance !== 'none' && (
+              <SelectControl field="motionSpeed" label="overlays.lyricsMotion.speed" value={engine.motionSpeed} onChange={(value) => updateConfig({ motionSpeed: value as typeof engine.motionSpeed })} options={[['slow', 'overlays.lyricsMotion.slow'], ['normal', 'overlays.lyricsMotion.normal'], ['fast', 'overlays.lyricsMotion.fast']]} />
+            )}
+          </>
+        )}
+        <SelectControl
+          field="idleMotion"
+          label="overlays.lyricsMotion.idle"
+          value={engine.idleMotion}
+          onChange={(value) => updateConfig({ idleMotion: value as typeof engine.idleMotion })}
+          options={LYRICS_IDLE_MOTIONS.map((value) => [value, `overlays.lyricsMotion.idle_${value}`])}
+        />
+        {engine.idleMotion !== 'none' && (
+          <>
+            <SelectControl field="idleStrength" label="overlays.lyricsMotion.strength" value={engine.idleStrength} onChange={(value) => updateConfig({ idleStrength: value as typeof engine.idleStrength })} options={[['subtle', 'overlays.lyricsMotion.subtle'], ['normal', 'overlays.lyricsMotion.normal']]} />
+            <SelectControl field="idleScope" label="overlays.lyricsMotion.scope" value={engine.idleScope} onChange={(value) => updateConfig({ idleScope: value as typeof engine.idleScope })} options={[['active', 'overlays.lyricsMotion.activeOnly'], ['all', 'overlays.lyricsMotion.allLines']]} />
+          </>
+        )}
       </ControlGroup>
 
       <ControlGroup title="歌詞">

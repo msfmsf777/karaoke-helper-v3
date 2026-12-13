@@ -4,6 +4,7 @@ import {
   buildLyricPages,
   countdownState,
   lineEndTime,
+  letterDelayMs,
   lineFillProgress,
   pageForLine,
   resolveLyricsEngine,
@@ -113,5 +114,20 @@ describe('pages', () => {
     expect(pageForLine(pages, 1)).toBe(0);
     expect(pageForLine(pages, 3)).toBe(2);
     expect(pageForLine(pages, 99)).toBe(2);
+  });
+});
+
+describe('motion settings', () => {
+  it('motion is off unless chosen, and bad values fall back', () => {
+    expect(resolveLyricsEngine({})).toMatchObject({ entrance: 'none', idleMotion: 'none', motionSpeed: 'normal', idleStrength: 'subtle', idleScope: 'active' });
+    expect(resolveLyricsEngine({ entrance: 'explode', idleMotion: 'spin' })).toMatchObject({ entrance: 'none', idleMotion: 'none' });
+    expect(resolveLyricsEngine({ entrance: 'wave', idleMotion: 'float', idleScope: 'all' })).toMatchObject({ entrance: 'wave', idleMotion: 'float', idleScope: 'all' });
+  });
+
+  it('letters are spread over the same time however long the line is', () => {
+    expect(letterDelayMs(0, 10, 500)).toBe(0);
+    expect(letterDelayMs(9, 10, 500)).toBe(400);
+    expect(letterDelayMs(29, 30, 500)).toBe(400);
+    expect(letterDelayMs(0, 1, 500)).toBe(0);
   });
 });

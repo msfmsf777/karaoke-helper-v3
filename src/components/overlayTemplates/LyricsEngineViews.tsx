@@ -1,8 +1,8 @@
-import React, { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { EditableLyricLine } from '../../library/lyrics';
 import type { AlignedEnrichedLyricLine } from '../../../shared/lyrics';
 import type { SongMeta } from '../../../shared/songTypes';
-import { engineTextStyle, lyricTextShadow, renderLyricContent } from './lyricsText';
+import { LYRICS_MOTION_CSS, engineTextStyle, entranceLineStyle, hasIdle, idleLineStyle, lyricTextShadow, motionLetterStyle, renderLyricContent } from './lyricsText';
 import type { LyricsOverlayTemplateConfig } from '../../../shared/overlayTemplates';
 import {
   buildLyricPages,
@@ -10,6 +10,7 @@ import {
   lineFillProgress,
   pageForLine,
   resolvePageState,
+  MOTION_MS,
   type LyricsEngine,
 } from '../../../shared/lyricsEngine';
 
@@ -74,14 +75,21 @@ export interface LyricLineBodyProps {
   countdownDots: number;
   fontSize: number;
   baseColor: string;
+  /** The line has just appeared (Pages), or is on its way out. */
+  entering?: boolean;
+  leaving?: boolean;
+  /** Off for lines that are not on screen, so hidden lines never animate. */
+  onScreen?: boolean;
 }
 
 /** One lyric line's content: the countdown, the text with its readings, and the estimated fill over it. */
 export const LyricLineBody: React.FC<LyricLineBodyProps> = ({
-  line, index, lines, enriched, config, engine, showFurigana, showRomaji, isActive, currentTime, balanced, countdownDots, fontSize, baseColor,
+  line, index, lines, enriched, config, engine, showFurigana, showRomaji, isActive, currentTime, balanced, countdownDots, fontSize, baseColor, entering = false, leaving = false, onScreen = true,
 }) => {
   const vertical = engine.direction === 'vertical';
-  const content = renderLyricContent(line, enriched, showFurigana, showRomaji, config, engine);
+  const idle = onScreen && !leaving && hasIdle(engine, isActive);
+  const letterStyle = motionLetterStyle(engine, { entering, leaving, idle });
+  const content = renderLyricContent(line, enriched, showFurigana, showRomaji, config, engine, letterStyle);
   const filling = engine.estimatedFill && isActive;
   const progress = filling ? lineFillProgress(lines, index, currentTime) : 0;
   const hidden = `${((1 - progress) * 100).toFixed(2)}%`;
@@ -91,7 +99,7 @@ export const LyricLineBody: React.FC<LyricLineBodyProps> = ({
     ? {}
     : { maxWidth: vertical ? undefined : '100%', maxHeight: vertical ? '100%' : undefined, ...(balanced ? { textWrap: 'balance', wordBreak: 'auto-phrase' } as React.CSSProperties : {}) };
   const text = (
-    <div style={{ position: 'relative', display: 'inline-block', color: filling ? baseColor : undefined, ...wrapStyle }}>
+    <div style={{ position: 'relative', display: 'inline-block', color: filling ? baseColor : undefined, ...wrapStyle, ...(idle ? idleLineStyle(engine, isActive) : undefined) }}>
       {content}
       {filling && (
         <div
@@ -120,8 +128,8 @@ export const LyricLineBody: React.FC<LyricLineBodyProps> = ({
   );
 };
 
-/** Two-digit numbers stay upright, side by side, in vertical text. */
-const VERTICAL_COMBINE_CSS = '.kh-lyrics[data-direction="vertical"] .kh-lyric-text { text-combine-upright: digits 2; }';
+/** Keyframes for entrances and idle motion. */
+const ENGINE_CSS = LYRICS_MOTION_CSS;
 
 interface EngineViewProps {
   config: LyricsOverlayTemplateConfig;
@@ -149,9 +157,32 @@ function useLineMeasure(config: LyricsOverlayTemplateConfig) {
   };
 }
 
+/** A page on its way out: what it showed, kept on screen while its exit plays. */
+interface LeavingPage { pageIndex: number; shown: number[] }
+
+/** Keeps the page that was just replaced for `ms` milliseconds, so it can play its exit. */
+function useLeavingPage(pageIndex: number, shown: number[], ms: number): LeavingPage | null {
+  const previous = useRef<LeavingPage>({ pageIndex, shown });
+  const [leaving, setLeaving] = useState<LeavingPage | null>(null);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = { pageIndex, shown };
+    if (before.pageIndex === pageIndex || before.pageIndex < 0 || ms <= 0) return;
+    setLeaving(before);
+    const timer = window.setTimeout(() => setLeaving(null), ms);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pageIndex, ms]);
+  useEffect(() => {
+    if (previous.current.pageIndex === pageIndex) previous.current = { pageIndex, shown };
+  });
+  return leaving && leaving.pageIndex !== pageIndex ? leaving : null;
+}
+
 /**
  * Pages: one or two lines at a time. The page comes on with its first line; with "follow" the second line
  * appears when it is sung, with "together" both show at once. The screen clears in long gaps.
+ * Each line plays the entrance as it appears, and a replaced page plays it in reverse as it leaves.
  */
 export const LyricsPagesView: React.FC<EngineViewProps> = ({
   config, engine, status, lines, currentTime, enrichedLines, showFurigana, showRomaji, activeTextIndex, textOnlyLine,
@@ -181,72 +212,76 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
       const pageIndex = pageForLine(pages, textOnlyLine);
       return { pageIndex, shown: pageIndex >= 0 ? pages[pageIndex].lines : [] };
     })();
+  const leaving = useLeavingPage(state.pageIndex, state.shown, engine.entrance === 'none' ? 0 : MOTION_MS[engine.motionSpeed]);
   const countdown = status === 'synced' && engine.countdownDots ? countdownState(lines, currentTime) : null;
-  const page = state.pageIndex >= 0 ? pages[state.pageIndex] : null;
-  const rows = page ? page.lines : [];
   const lineHeight = showFurigana ? 1.58 : 1.22;
 
+  const layer = (pageIndex: number, shownLines: number[], isLeaving: boolean) => {
+    const rows = pageIndex >= 0 && pages[pageIndex] ? pages[pageIndex].lines : [];
+    return (
+      <div
+        key={`page-${pageIndex}-${isLeaving ? 'out' : 'in'}`}
+        data-testid={isLeaving ? 'lyrics-page-leaving' : 'lyrics-page'}
+        style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', ...engineTextStyle(engine) }}
+      >
+        {rows.map((index, position) => {
+          const shown = shownLines.includes(index);
+          const isActive = !isLeaving && (index === activeTextIndex || (status !== 'synced' && index === textOnlyLine));
+          const isPast = isLeaving || (status === 'synced' && activeTextIndex >= 0 && index < activeTextIndex);
+          const fontSize = isActive ? config.activeFontSize : config.inactiveFontSize;
+          const baseColor = isActive && !engine.estimatedFill ? config.activeColor : isPast ? config.passedColor : config.inactiveColor;
+          return (
+            <div
+              key={`${index}-${shown}`}
+              className="kh-lyric-line"
+              data-state={isActive ? 'active' : isPast ? 'past' : 'upcoming'}
+              data-lyric-line-index={isLeaving ? undefined : index}
+              style={{
+                color: baseColor,
+                fontSize,
+                fontWeight: isActive ? 850 : 600,
+                lineHeight,
+                marginBlockEnd: position === rows.length - 1 ? 0 : config.lineGap,
+                paddingInlineStart: position > 0 ? engine.lineOffset * position : 0,
+                visibility: shown ? 'visible' : 'hidden',
+                opacity: shown ? (isActive ? 1 : 0.82) : 0,
+                textShadow: lyricTextShadow(config, isActive),
+                transition: 'color 180ms ease, opacity 220ms ease',
+                overflowWrap: 'anywhere',
+                letterSpacing: config.letterSpacing,
+                ...(shown ? entranceLineStyle(engine, isLeaving) : undefined),
+              }}
+            >
+              <LyricLineBody
+                line={lines[index]}
+                index={index}
+                lines={lines}
+                enriched={enrichedLines?.[index]}
+                config={config}
+                engine={engine}
+                showFurigana={showFurigana}
+                showRomaji={showRomaji}
+                isActive={isActive}
+                currentTime={currentTime}
+                balanced
+                countdownDots={!isLeaving && countdown?.lineIndex === index ? countdown.dots : 0}
+                fontSize={fontSize}
+                baseColor={config.inactiveColor}
+                entering={shown && !isLeaving}
+                leaving={isLeaving}
+              />
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
   return (
-    <div
-      ref={boxRef}
-      data-testid="lyrics-pages"
-      data-page={state.pageIndex}
-      style={{
-        width: '100%',
-        height: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        ...engineTextStyle(engine),
-      }}
-    >
-      <style>{VERTICAL_COMBINE_CSS}</style>
-      {rows.map((index, position) => {
-        const shown = state.shown.includes(index);
-        const isActive = index === activeTextIndex || (status !== 'synced' && index === textOnlyLine);
-        const isPast = status === 'synced' && activeTextIndex >= 0 && index < activeTextIndex;
-        const fontSize = isActive ? config.activeFontSize : config.inactiveFontSize;
-        const baseColor = isActive && !engine.estimatedFill ? config.activeColor : isPast ? config.passedColor : config.inactiveColor;
-        return (
-          <div
-            key={`${state.pageIndex}-${index}`}
-            className="kh-lyric-line"
-            data-state={isActive ? 'active' : isPast ? 'past' : 'upcoming'}
-            data-lyric-line-index={index}
-            style={{
-              color: baseColor,
-              fontSize,
-              fontWeight: isActive ? 850 : 600,
-              lineHeight,
-              marginBlockEnd: position === rows.length - 1 ? 0 : config.lineGap,
-              paddingInlineStart: position > 0 ? engine.lineOffset * position : 0,
-              visibility: shown ? 'visible' : 'hidden',
-              opacity: shown ? (isActive ? 1 : 0.82) : 0,
-              textShadow: lyricTextShadow(config, isActive),
-              transition: 'color 180ms ease, opacity 220ms ease',
-              overflowWrap: 'anywhere',
-              letterSpacing: config.letterSpacing,
-            }}
-          >
-            <LyricLineBody
-              line={lines[index]}
-              index={index}
-              lines={lines}
-              enriched={enrichedLines?.[index]}
-              config={config}
-              engine={engine}
-              showFurigana={showFurigana}
-              showRomaji={showRomaji}
-              isActive={isActive}
-              currentTime={currentTime}
-              balanced
-              countdownDots={countdown?.lineIndex === index ? countdown.dots : 0}
-              fontSize={fontSize}
-              baseColor={config.inactiveColor}
-            />
-          </div>
-        );
-      })}
+    <div ref={boxRef} data-testid="lyrics-pages" data-page={state.pageIndex} style={{ width: '100%', height: '100%', position: 'relative' }}>
+      <style>{ENGINE_CSS}</style>
+      {leaving && layer(leaving.pageIndex, leaving.shown, true)}
+      {layer(state.pageIndex, state.shown, false)}
     </div>
   );
 };
@@ -279,7 +314,7 @@ export const VerticalScrollView: React.FC<EngineViewProps> = ({
   const lineHeight = showFurigana ? 1.58 : 1.22;
   return (
     <div data-testid="lyrics-vertical-scroll" style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
-      <style>{VERTICAL_COMBINE_CSS}</style>
+      <style>{ENGINE_CSS}</style>
       <div
         ref={trackRef}
         style={{
@@ -336,6 +371,7 @@ export const VerticalScrollView: React.FC<EngineViewProps> = ({
                 countdownDots={countdown?.lineIndex === index ? countdown.dots : 0}
                 fontSize={fontSize}
                 baseColor={config.inactiveColor}
+                onScreen={isVisible}
               />
             </div>
           );
