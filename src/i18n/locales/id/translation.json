@@ -584,7 +584,8 @@
       "addPlaylist": "Tambah playlist",
       "playlistName": "Nama Daftar Putar",
       "deletePlaylistConfirm": "Hapus daftar putar ini?",
-      "bgm": "BGM Jeda"
+      "bgm": "BGM Jeda",
+      "overlays": "Overlay"
     },
     "topBar": {
       "searchPlaceholder": "Cari lagu/artis",
@@ -1354,7 +1355,7 @@
     },
     "picker": {
       "newTitle": "Desain baru",
-      "changeTitle": "Ganti tata letak atau tema",
+      "changeTitle": "Ganti tema atau gaya",
       "layouts": "Tata letak",
       "themes": "Tema",
       "use": "Pakai tema ini",
@@ -1362,10 +1363,11 @@
       "current": "Saat ini",
       "layoutSwitchConfirm": "Beralih ke {{layout}}?\n\nLabel, pilihan tampil/sembunyi, dan perubahan lain Anda tetap disimpan.",
       "layoutSwitchReset": "{{count}} opsi tata letak yang Anda ubah hanya ada di tata letak lama dan akan diatur ulang.",
-      "themeReplaces": "Tema baru mengatur tampilannya sendiri untuk {{count}} pengaturan yang Anda ubah."
+      "themeReplaces": "Tema baru mengatur tampilannya sendiri untuk {{count}} pengaturan yang Anda ubah.",
+      "styles": "Gaya"
     },
     "cards": {
-      "edited": "diubah",
+      "edited": "Disesuaikan",
       "more": "Lainnya",
       "duplicate": "Duplikat",
       "select": "Pilih",
@@ -1376,7 +1378,13 @@
       "deletedMany": "{{count}} desain dihapus",
       "undo": "Urungkan",
       "defaultSkipped": "Desain bawaan tidak bisa dihapus, jadi dilewati.",
-      "change": "Ganti"
+      "change": "Ganti",
+      "clearSelection": "Hapus pilihan",
+      "selectItem": "Pilih",
+      "star": "Beri bintang (tampil pertama)",
+      "unstar": "Hapus bintang",
+      "designersLook": "Tampilan desainer",
+      "deselect": "Batalkan pilihan"
     },
     "import": {
       "button": "Impor tema…",
@@ -1426,14 +1434,15 @@
       "run": "Ekspor",
       "saved": "{{count}} file tema disimpan.",
       "failed": "Tidak bisa menyimpan file tema.",
-      "blocked": "Dibuat dari tema yang lisensinya tidak mengizinkan berbagi, jadi tidak bisa diekspor."
+      "blocked": "Dibuat dari tema yang lisensinya tidak mengizinkan berbagi, jadi tidak bisa diekspor.",
+      "skippedPersonal": "{{count}} tema khusus pribadi dilewati"
     },
     "library": {
       "title": "Pustaka tema",
       "myDesigns": "Desain saya",
       "allTypes": "Semua jenis",
       "allLayouts": "Semua tata letak",
-      "allSources": "Bawaan dan impor",
+      "allSources": "Semua sumber",
       "builtIn": "Bawaan",
       "imported": "Diimpor",
       "count": "{{count}} tema",
@@ -1454,7 +1463,22 @@
       "version": "Versi",
       "license": "Lisensi",
       "licensePersonal": "Hanya untuk pribadi (tidak bisa dibagikan)",
-      "licenseShareable": "Boleh dibagikan"
+      "licenseShareable": "Boleh dibagikan",
+      "custom": "Kustom",
+      "customDescription": "Tema yang Anda impor. Masing-masing berdasarkan tema bawaan.",
+      "builtInDescription": "Tema yang disertakan dengan KHelper.",
+      "basedOn": "Berdasarkan {{layout}}",
+      "styleCount": "{{count}} gaya",
+      "base": "Berdasarkan",
+      "newDesignWith": "Desain baru dengan {{style}}",
+      "search": "Cari tema",
+      "searchPlaceholder": "Tema, gaya, atau pembuat",
+      "filter": "Filter",
+      "source": "Sumber",
+      "starredOnly": "Hanya berbintang",
+      "deleteManyConfirm": "Hapus {{count}} tema dari pustaka Anda?",
+      "deleteManyUsedConfirm": "Hapus {{count}} tema dari pustaka Anda?\n\n{{used}} desain memakainya: {{designs}}.\nDesain tersebut tetap dengan tampilannya sekarang.",
+      "deletedMany": "{{count}} tema dihapus dari pustaka Anda."
     },
     "look": {
       "title": "Gambar & font",
@@ -1483,7 +1507,33 @@
       "stageDark": "Gelap",
       "stageLight": "Terang",
       "safeArea": "Panduan area aman",
-      "canvasSize": "{{width}} × {{height}}"
+      "canvasSize": "{{width}} × {{height}}",
+      "safeAreaHint": "Menunjukkan area tempat teks aman dari terpotong. Garis putus kuning: 5% dari setiap tepi, batas umum untuk konten penting. Titik biru muda: 10% dari tepi, area teraman untuk teks. Dua garis menandai titik tengah. Panduan hanya tampil di sini, tidak pernah di OBS."
+    },
+    "nav": {
+      "title": "Overlay",
+      "description": "Desain overlay OBS Anda dan tema yang menjadi dasarnya.",
+      "backToStream": "Kembali ke Mode Streaming",
+      "open": "Buka Overlay",
+      "settingsHint": "Desain dan tema overlay kini punya halaman sendiri, Overlay, di sidebar di bawah Editor Lirik."
+    },
+    "rows": {
+      "scrollLeft": "Gulir ke kiri",
+      "scrollRight": "Gulir ke kanan",
+      "seeAll": "Lihat semua",
+      "noMatches": "Tidak ada yang cocok.",
+      "searchDesigns": "Cari desain"
+    },
+    "editor": {
+      "resetToDesigner": "Kembalikan ke tampilan desainer",
+      "undo": "Urungkan (Ctrl+Z)",
+      "redo": "Ulangi (Ctrl+Y)"
+    },
+    "font": {
+      "label": "Font",
+      "recommended": "★ {{name}} (disarankan)",
+      "themeFont": "Font tema ({{name}})",
+      "notInstalled": "Font yang disarankan “{{name}}” tidak terpasang di komputer ini, jadi font pengganti dipakai."
     }
   },
   "separationSetup": {

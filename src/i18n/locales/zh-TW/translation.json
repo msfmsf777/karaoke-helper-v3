@@ -584,7 +584,8 @@
       "addPlaylist": "新增歌單",
       "playlistName": "歌單名稱",
       "deletePlaylistConfirm": "確定要刪除此歌單嗎？",
-      "bgm": "串場 BGM"
+      "bgm": "串場 BGM",
+      "overlays": "直播模板"
     },
     "topBar": {
       "searchPlaceholder": "搜尋歌曲 / 歌手",
@@ -1354,7 +1355,7 @@
     },
     "picker": {
       "newTitle": "新設計",
-      "changeTitle": "更換版面或主題",
+      "changeTitle": "更換主題或風格",
       "layouts": "版面",
       "themes": "主題",
       "use": "使用此主題",
@@ -1362,10 +1363,11 @@
       "current": "目前",
       "layoutSwitchConfirm": "切換到 {{layout}}？\n\n你的標籤、顯示／隱藏選項和其他修改都會保留。",
       "layoutSwitchReset": "你修改過的 {{count}} 個版面專屬選項只存在於舊版面，將被重設。",
-      "themeReplaces": "你修改過的 {{count}} 項設定會改用新主題的外觀。"
+      "themeReplaces": "你修改過的 {{count}} 項設定會改用新主題的外觀。",
+      "styles": "風格"
     },
     "cards": {
-      "edited": "已修改",
+      "edited": "已自訂",
       "more": "更多",
       "duplicate": "複製",
       "select": "選取",
@@ -1376,7 +1378,13 @@
       "deletedMany": "已刪除 {{count}} 個設計",
       "undo": "復原",
       "defaultSkipped": "預設設計無法刪除，已略過。",
-      "change": "更換"
+      "change": "更換",
+      "clearSelection": "取消選取",
+      "selectItem": "選取",
+      "star": "加星號（排在最前）",
+      "unstar": "取消星號",
+      "designersLook": "設計師原貌",
+      "deselect": "取消選取"
     },
     "import": {
       "button": "匯入主題…",
@@ -1426,14 +1434,15 @@
       "run": "匯出",
       "saved": "已儲存 {{count}} 個主題檔案。",
       "failed": "無法儲存主題檔案。",
-      "blocked": "基於不允許分享的授權主題，因此無法匯出。"
+      "blocked": "基於不允許分享的授權主題，因此無法匯出。",
+      "skippedPersonal": "已略過 {{count}} 個僅限個人使用的主題"
     },
     "library": {
       "title": "主題庫",
       "myDesigns": "我的設計",
       "allTypes": "全部類型",
       "allLayouts": "全部版面",
-      "allSources": "內建和匯入",
+      "allSources": "全部來源",
       "builtIn": "內建",
       "imported": "已匯入",
       "count": "{{count}} 個主題",
@@ -1454,7 +1463,22 @@
       "version": "版本",
       "license": "授權",
       "licensePersonal": "僅限個人使用（不可分享）",
-      "licenseShareable": "可以分享"
+      "licenseShareable": "可以分享",
+      "custom": "自訂",
+      "customDescription": "你匯入的主題，每個都以一個內建主題為基礎。",
+      "builtInDescription": "KHelper 內建的主題。",
+      "basedOn": "以 {{layout}} 為基礎",
+      "styleCount": "{{count}} 種風格",
+      "base": "基礎",
+      "newDesignWith": "用 {{style}} 新增設計",
+      "search": "搜尋主題",
+      "searchPlaceholder": "主題、風格或作者",
+      "filter": "篩選",
+      "source": "來源",
+      "starredOnly": "僅星號",
+      "deleteManyConfirm": "要從主題庫刪除 {{count}} 個主題嗎？",
+      "deleteManyUsedConfirm": "要從主題庫刪除 {{count}} 個主題嗎？\n\n有 {{used}} 個設計使用中：{{designs}}\n它們會保持現在的外觀。",
+      "deletedMany": "已從主題庫刪除 {{count}} 個主題。"
     },
     "look": {
       "title": "圖片與字型",
@@ -1483,7 +1507,33 @@
       "stageDark": "深色",
       "stageLight": "淺色",
       "safeArea": "安全區參考線",
-      "canvasSize": "{{width}} × {{height}}"
+      "canvasSize": "{{width}} × {{height}}",
+      "safeAreaHint": "顯示文字不會被裁切的安全範圍。黃色虛線：距各邊 5%，重要內容的常用界限。青色點線：距各邊 10%，文字最安全的範圍。兩條線標示中心。參考線只在這裡顯示，不會出現在 OBS 中。"
+    },
+    "nav": {
+      "title": "直播模板",
+      "description": "你的 OBS 疊加層設計，以及它們所用的主題。",
+      "backToStream": "返回直播模式",
+      "open": "開啟直播模板",
+      "settingsHint": "疊加層設計和主題現在有自己的頁面「直播模板」，在側邊欄的歌詞編輯器下方。"
+    },
+    "rows": {
+      "scrollLeft": "向左捲動",
+      "scrollRight": "向右捲動",
+      "seeAll": "查看全部",
+      "noMatches": "沒有符合的項目。",
+      "searchDesigns": "搜尋設計"
+    },
+    "editor": {
+      "resetToDesigner": "重設為設計師原貌",
+      "undo": "復原 (Ctrl+Z)",
+      "redo": "重做 (Ctrl+Y)"
+    },
+    "font": {
+      "label": "字體",
+      "recommended": "★ {{name}}（推薦）",
+      "themeFont": "主題字體（{{name}}）",
+      "notInstalled": "這台電腦沒有安裝推薦字體「{{name}}」，已改用替代字體。"
     }
   },
   "separationSetup": {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { compareVersions, localizedText, type KthemeManifest } from '../../shared/ktheme';
+import { compareVersions, findThemeStyle, localizedText, styleValues, type KthemeManifest, type KthemeStyle } from '../../shared/ktheme';
 import type { StoredThemeInfo, ThemeExportRequestInfo, ThemeImportOutcome } from '../../shared/overlayThemeApi';
 import type { OverlayKind } from '../../shared/overlayTemplates';
 import { getThemeRef, isEditedFromValues, type ThemeRef } from '../../shared/overlayThemes';
@@ -92,6 +92,9 @@ export interface DesignThemeStatus {
   stored: StoredThemeInfo | null;
   /** The manifest of the version the design uses (falls back to the newest one). */
   manifest: KthemeManifest | null;
+  /** The style the design uses, and that style's values. */
+  style: KthemeStyle | null;
+  values: Record<string, unknown> | null;
   updateAvailable: boolean;
   edited: boolean;
 }
@@ -102,9 +105,11 @@ export function designThemeStatus(list: StoredThemeInfo[], config: object): Desi
   if (!ref) return null;
   const stored = list.find((theme) => theme.id === ref.id) ?? null;
   const manifest = stored ? stored.manifests?.[ref.version] ?? stored.manifest : null;
+  const style = manifest ? findThemeStyle(manifest, ref.style) : null;
+  const values = manifest ? styleValues(manifest, style?.id) : null;
   const updateAvailable = !!stored && compareVersions(stored.manifest.version, ref.version) > 0;
-  const edited = manifest ? isEditedFromValues(config, manifest.values) : false;
-  return { ref, stored, manifest, updateAvailable, edited };
+  const edited = values ? isEditedFromValues(config, values) : false;
+  return { ref, stored, manifest, style, values, updateAvailable, edited };
 }
 
 /** Theme files the app was asked to open. The overlay settings take them when they are on screen. */

@@ -147,3 +147,42 @@ describe('applying an imported theme to an existing design', () => {
     expect(isEditedFromValues({ ...merged.setlistDesigns[1].config, accentColor: '#000000' }, manifest().values)).toBe(true);
   });
 });
+
+describe('theme styles and author rules', () => {
+  const styles = [
+    { id: 'pink', name: { en: 'Pink' }, values: { accentColor: '#ffb7c5', unknownKey: 1 } },
+    { id: 'night', name: 'Night', values: { accentColor: '#223344' } },
+  ];
+
+  it('reads styles, keeping only values the app understands', () => {
+    const result = readKtheme(writeKtheme(manifest({ styles } as Partial<KthemeManifest>)), APP);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.manifest.styles?.map((style) => style.id)).toEqual(['pink', 'night']);
+    expect(result.manifest.styles?.[0].values).toEqual({ accentColor: '#ffb7c5' });
+    expect(result.ignoredValues).toContain('pink.unknownKey');
+  });
+
+  it('refuses duplicate or invalid style ids', () => {
+    expect(readKtheme(writeKtheme(manifest({ styles: [styles[1], styles[1]] } as Partial<KthemeManifest>)), APP)).toMatchObject({ ok: false, code: 'invalid_manifest' });
+    expect(readKtheme(writeKtheme(manifest({ styles: [{ ...styles[1], id: '../x' }] } as Partial<KthemeManifest>)), APP)).toMatchObject({ ok: false, code: 'invalid_manifest' });
+  });
+
+  it('keeps hidden settings and ranges for known keys only', () => {
+    const params = {
+      hidden: ['fontFamily', 'templateOptions.cassetteDepth', 'notAKey'],
+      ranges: { autoScrollSpeed: { min: 1, max: 4 }, 'templateOptions.cassetteDepth': { min: 5, max: 1 }, nope: { min: 0 } },
+    };
+    const result = readKtheme(writeKtheme(manifest({ params } as Partial<KthemeManifest>)), APP);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.manifest.params?.hidden).toEqual(['fontFamily', 'templateOptions.cassetteDepth']);
+    expect(Object.keys(result.manifest.params?.ranges ?? {})).toEqual(['autoScrollSpeed']);
+  });
+
+  it('reads a theme without styles or rules as before', () => {
+    const result = readKtheme(writeKtheme(manifest()), APP);
+    expect(result.ok && result.manifest.styles).toBeUndefined();
+    expect(result.ok && result.manifest.params).toBeUndefined();
+  });
+});

@@ -6,8 +6,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import CalibrationModal from './CalibrationModal';
 import { getAudioOffset, loadOutputDevicePreferences, saveStreamEnabledPreference } from '../settings/devicePreferences';
 import HotkeysSettingsSection from './HotkeysSettingsSection';
-import OverlayTemplateSettingsSection, { OverlayTemplateEditor, type OverlayEditorOpenOptions } from './OverlayTemplateSettingsSection';
-import { OverlayKind } from '../../shared/overlayTemplates';
+import OverlaysIcon from '../assets/icons/overlays.svg';
 import WebIcon from '../assets/icons/web.svg';
 import VolumeHighIcon from '../assets/icons/volume_high.svg';
 import HeadphoneIcon from '../assets/icons/headphone.svg';
@@ -35,6 +34,8 @@ import type { LoudnessPreset } from '../audio/loudness';
 interface SettingsViewProps {
     onBack: () => void;
     onOpenBgm?: () => void;
+    /** Opens the Overlays page, where overlay designs and themes live. */
+    onOpenOverlays?: () => void;
     streamDeviceId: string | null;
     headphoneDeviceId: string | null;
     onChangeDevice: (role: OutputRole, deviceId: string | null) => void;
@@ -87,6 +88,7 @@ const NAV_ITEMS = [
 const SettingsView: React.FC<SettingsViewProps> = ({
     onBack,
     onOpenBgm,
+    onOpenOverlays,
     streamDeviceId,
     headphoneDeviceId,
     onChangeDevice,
@@ -99,7 +101,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     const {
         separationQuality,
         setSeparationQuality,
-        overlayTemplates,
         language,
         setLanguage,
         analytics,
@@ -116,8 +117,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
         bgmSettings,
         updateBgmSettings,
     } = useUserData();
-    const [overlayEditor, setOverlayEditor] = useState<{ kind: OverlayKind; designId: string; mode?: 'edit' | 'new'; options?: OverlayEditorOpenOptions } | null>(null);
-    const [overlayEditorDirty, setOverlayEditorDirty] = useState(false);
     const [analyticsSaving, setAnalyticsSaving] = useState(false);
     const [analyticsError, setAnalyticsError] = useState(false);
     const overlapReportedRef = useRef(false);
@@ -205,7 +204,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     };
 
     useEffect(() => {
-        if (overlayEditor) return;
         const container = scrollContainerRef.current;
         if (!container) return;
 
@@ -235,7 +233,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                 window.clearTimeout(scrollTimeoutRef.current);
             }
         };
-    }, [overlayEditor]);
+    }, []);
 
     const refreshDevices = async (showLoading = true) => {
         if (showLoading) setLoading(true);
@@ -267,31 +265,17 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
     useEffect(() => {
         if (focusRequest?.section === 'overlayTemplates') {
-            setOverlayEditor(null);
             window.setTimeout(() => {
                 document.getElementById('overlay-template-settings-section')?.scrollIntoView({ block: 'start' });
             }, 0);
         } else if (focusRequest?.section === 'bgm') {
-            setOverlayEditor(null);
             window.setTimeout(() => {
                 document.getElementById('settings-bgm')?.scrollIntoView({ block: 'start' });
             }, 0);
         }
     }, [focusRequest?.token, focusRequest?.section]);
 
-    const closeOverlayEditor = () => {
-        if (overlayEditorDirty && !window.confirm(t('settings.overlay.unsavedLeaveConfirm'))) {
-            return;
-        }
-        setOverlayEditorDirty(false);
-        setOverlayEditor(null);
-    };
-
     const handleBackClick = () => {
-        if (overlayEditor) {
-            closeOverlayEditor();
-            return;
-        }
         onBack();
     };
 
@@ -409,7 +393,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
 
             {/* Category Navigation Bar */}
-            {!overlayEditor && (
                 <nav
                     aria-label={t('common.settings')}
                     style={{
@@ -469,36 +452,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                         })}
                     </div>
                 </nav>
-            )}
 
             {/* Content Container - Scrollbar lives here */}
-            {overlayEditor ? (
-                <div style={{
-                    flex: 1,
-                    overflow: 'hidden',
-                    width: '100%',
-                }}>
-                    <OverlayTemplateEditor
-                        key={`${overlayEditor.kind}-${overlayEditor.designId}-${overlayEditor.mode ?? 'edit'}-${overlayEditor.options?.choice?.themeId ?? ''}`}
-                        initialKind={overlayEditor.kind}
-                        initialDesignId={overlayEditor.designId}
-                        initialMode={overlayEditor.mode}
-                        initialChoice={overlayEditor.options?.choice}
-                        initialApplyThemeId={overlayEditor.options?.applyThemeId}
-                        onClose={closeOverlayEditor}
-                        onDirtyChange={setOverlayEditorDirty}
-                        onSwitchEditor={(kind, mode, options) => {
-                            setOverlayEditorDirty(false);
-                            setOverlayEditor({
-                                kind,
-                                designId: kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId,
-                                mode,
-                                options,
-                            });
-                        }}
-                    />
-                </div>
-            ) : (
                 <div
                     ref={scrollContainerRef}
                     style={{
@@ -976,14 +931,26 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                         </div>
                     </section>
 
-                    <OverlayTemplateSettingsSection
-                        onOpenEditor={(kind, designId, mode, options) => setOverlayEditor({
-                            kind,
-                            designId: designId ?? (kind === 'lyrics' ? overlayTemplates.activeLyricsDesignId : overlayTemplates.activeSetlistDesignId),
-                            mode,
-                            options,
-                        })}
-                    />
+                    {/* Section: Overlays (the designs live on the Overlays page) */}
+                    <section id="overlay-template-settings-section" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
+                        <h2 style={sectionHeadingStyle}>
+                            <img src={OverlaysIcon} alt="" style={headingIconStyle} />
+                            {t('settings.nav.overlays')}
+                        </h2>
+                        <div style={{ backgroundColor: '#2a2a2a', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                            <div style={{ flex: 1, fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>
+                                {t('overlays.nav.settingsHint')}
+                            </div>
+                            <button
+                                type="button"
+                                data-testid="settings-open-overlays"
+                                onClick={onOpenOverlays}
+                                style={{ border: 'none', borderRadius: '8px', padding: '8px 14px', background: 'var(--accent-color)', color: '#041014', fontWeight: 800, fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                            >
+                                {t('overlays.nav.open')}
+                            </button>
+                        </div>
+                    </section>
 
                     {/* Section: Intermission BGM (Stream Mode) */}
                     <section id="settings-bgm" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
@@ -1712,7 +1679,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
                 </div>
                 </div>
-            )}
 
             {showCalibration && (
                 <CalibrationModal

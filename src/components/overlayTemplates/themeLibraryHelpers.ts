@@ -20,23 +20,60 @@ import {
   applyImportedSetlistTheme,
   createSetlistThemeConfig,
   getThemeRef,
+  listOverlayLayouts,
+  listOverlayThemes,
   lyricsConfigFromValues,
   resetLyricsToDefaultTheme,
   setlistConfigFromValues,
   switchSetlistTheme,
+  type ThemeRef,
 } from '../../../shared/overlayThemes';
-import type { KthemeManifest } from '../../../shared/ktheme';
+import { DEFAULT_STYLE_ID, findThemeStyle, localizedText, styleValues, themeStyles, type KthemeManifest } from '../../../shared/ktheme';
 import { parseThemeOptions, type ThemeOptionValue } from '../../../shared/overlayExtras';
 import type { StoredThemeInfo, ThemeImportOutcome } from '../../../shared/overlayThemeApi';
-import { designThemeStatus, importedChoiceId, importedIdFromChoice } from '../../utils/overlayThemeLibrary';
-import type { AnyOverlayDesign, ThemeChoice } from './OverlayThemeUi';
+import { designThemeStatus, importedChoiceId, importedIdFromChoice, importedThemesFor, themeName } from '../../utils/overlayThemeLibrary';
+import type { AnyOverlayDesign, PickerTheme, ThemeChoice } from './OverlayThemeUi';
+import { layoutLabel, overlayUiText } from './overlayUiText';
 
-/** A design that shows what a stored theme looks like. */
-export function designFromManifest(manifest: KthemeManifest): AnyOverlayDesign {
+/** A design that shows what a stored theme (one of its styles) looks like. */
+export function designFromManifest(manifest: KthemeManifest, styleId?: string | null): AnyOverlayDesign {
+  const values = styleValues(manifest, styleId);
   const config = manifest.type === 'lyrics'
-    ? lyricsConfigFromValues(manifest.values)
-    : setlistConfigFromValues(manifest.layout.id as SetlistTemplateId, manifest.values);
+    ? lyricsConfigFromValues(values)
+    : setlistConfigFromValues(manifest.layout.id as SetlistTemplateId, values);
   return { id: `theme-${manifest.id}`, name: '', config } as AnyOverlayDesign;
+}
+
+/** The reference a design keeps to the imported theme style it uses. */
+export const themeRefFor = (manifest: KthemeManifest, styleId?: string | null): ThemeRef => ({
+  id: manifest.id,
+  version: manifest.version,
+  name: manifest.name,
+  style: findThemeStyle(manifest, styleId).id,
+});
+
+/** Built-in themes of a type, with their styles. */
+export const builtInPickerThemes = (t: TFunction, kind: OverlayKind): PickerTheme[] => listOverlayLayouts(kind).map((layout) => ({
+  id: layout.id,
+  label: overlayUiText(t, layout.label),
+  styles: listOverlayThemes(kind, layout.id).map((preset) => ({ id: preset.id, label: preset.label.startsWith('overlays.') ? t(preset.label) : preset.label })),
+}));
+
+/** The picker choice for an imported theme: its first style. */
+export const importedThemeChoice = (manifest: KthemeManifest): ThemeChoice => ({
+  themeId: importedChoiceId(manifest.id),
+  styleId: themeStyles(manifest)[0].id,
+});
+
+/** Imported themes of a type, as the picker lists them. */
+export function customPickerThemes(t: TFunction, library: StoredThemeInfo[], kind: OverlayKind, language: string): PickerTheme[] {
+  return importedThemesFor(library, kind).map((theme) => ({
+    id: importedChoiceId(theme.id),
+    label: themeName(theme.manifest, language),
+    styles: themeStyles(theme.manifest).map((style) => ({ id: style.id, label: localizedText(style.name, language, style.id) })),
+    base: layoutLabel(t, kind, theme.manifest.layout.id),
+    author: theme.manifest.author?.name,
+  }));
 }
 
 /** Which designs use an imported theme (by its id). */
@@ -101,15 +138,16 @@ export interface ThemeChangePreview {
 }
 
 export function previewThemeOnDesign(kind: OverlayKind, design: AnyOverlayDesign, manifest: KthemeManifest, library: StoredThemeInfo[]): ThemeChangePreview {
-  const ref = { id: manifest.id, version: manifest.version, name: manifest.name };
-  const currentValues = designThemeStatus(library, design.config)?.manifest?.values ?? null;
+  const ref = themeRefFor(manifest);
+  const values = styleValues(manifest, ref.style);
+  const currentValues = designThemeStatus(library, design.config)?.values ?? null;
   if (kind === 'lyrics') {
-    const result = applyImportedLyricsTheme((design as LyricsOverlayDesign).config, { values: manifest.values, ref });
+    const result = applyImportedLyricsTheme((design as LyricsOverlayDesign).config, { values, ref });
     return { kept: result.keptFields, replaced: result.replacedFields, reset: [] };
   }
   const result = applyImportedSetlistTheme(
     (design as SetlistOverlayDesign).config,
-    { layoutId: manifest.layout.id as SetlistTemplateId, values: manifest.values, ref },
+    { layoutId: manifest.layout.id as SetlistTemplateId, values, ref },
     currentValues,
   );
   return { kept: result.keptFields, replaced: result.replacedFields, reset: result.resetLayoutOptions.map(String) };
@@ -140,12 +178,13 @@ export function applyThemeChoice(
   const stored = importedId ? library.find((theme) => theme.id === importedId) : null;
   const defs = stored ? parseThemeOptions(stored.manifest.options) : [];
   if (!result || !defs.length) return result;
-  // Options the theme offers start at their defaults; on an update of the same theme the person's choices stay.
+  // Options the theme offers start at their defaults; within the same theme the person's choices stay.
   const sameTheme = current ? getThemeRef(current)?.id === importedId : false;
   const mine = sameTheme ? ((current as { themeOptions?: Record<string, ThemeOptionValue> }).themeOptions ?? {}) : {};
+  const styleOptions = styleValues(stored!.manifest, choice.styleId).themeOptions as Record<string, ThemeOptionValue> | undefined;
   const themeOptions: Record<string, ThemeOptionValue> = {};
   for (const def of defs) {
-    themeOptions[def.id] = mine[def.id] ?? ((stored!.manifest.values.themeOptions as Record<string, ThemeOptionValue> | undefined)?.[def.id]) ?? def.default;
+    themeOptions[def.id] = mine[def.id] ?? styleOptions?.[def.id] ?? def.default;
   }
   return { ...result, config: { ...result.config, themeOptions } as unknown as ThemeChoiceResult['config'] };
 }
@@ -159,33 +198,35 @@ function applyThemeChoiceValues(
   const importedId = importedIdFromChoice(choice.themeId);
   const stored = importedId ? library.find((theme) => theme.id === importedId) ?? null : null;
   if (importedId && !stored) return null;
-  const ref = stored ? { id: stored.id, version: stored.manifest.version, name: stored.manifest.name } : null;
-  const currentValues = current ? designThemeStatus(library, current)?.manifest?.values ?? null : null;
+  const ref = stored ? themeRefFor(stored.manifest, choice.styleId) : null;
+  const values = stored ? styleValues(stored.manifest, choice.styleId) : null;
+  const currentValues = current ? designThemeStatus(library, current)?.values ?? null : null;
   const unchanged = { kept: [], replaced: [], reset: [], layoutChanged: false };
 
   if (kind === 'lyrics') {
     if (!current) {
-      const config = stored
-        ? ({ ...lyricsConfigFromValues(stored.manifest.values), themeRef: ref } as LyricsOverlayTemplateConfig)
+      const config = values
+        ? ({ ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayTemplateConfig)
         : createDefaultLyricsConfig();
       return { config, ...unchanged };
     }
-    const result = stored && ref
-      ? applyImportedLyricsTheme(current as LyricsOverlayTemplateConfig, { values: stored.manifest.values, ref })
+    const result = values && ref
+      ? applyImportedLyricsTheme(current as LyricsOverlayTemplateConfig, { values, ref })
       : resetLyricsToDefaultTheme(current as LyricsOverlayTemplateConfig, currentValues);
     return { config: result.config, kept: result.keptFields, replaced: result.replacedFields, reset: [], layoutChanged: false };
   }
 
-  const layoutId = choice.layoutId as SetlistTemplateId;
+  // A built-in theme is a layout and its styles are presets; a custom theme is based on a layout.
+  const layoutId = (stored ? stored.manifest.layout.id : choice.themeId) as SetlistTemplateId;
   if (!current) {
-    const config = stored
-      ? ({ ...setlistConfigFromValues(layoutId, stored.manifest.values), themeRef: ref } as SetlistOverlayTemplateConfig)
-      : createSetlistThemeConfig(layoutId, choice.themeId);
+    const config = values
+      ? ({ ...setlistConfigFromValues(layoutId, values), themeRef: ref } as SetlistOverlayTemplateConfig)
+      : createSetlistThemeConfig(layoutId, choice.styleId);
     return { config, ...unchanged };
   }
-  const result = stored && ref
-    ? applyImportedSetlistTheme(current as SetlistOverlayTemplateConfig, { layoutId, values: stored.manifest.values, ref }, currentValues)
-    : switchSetlistTheme(current as SetlistOverlayTemplateConfig, layoutId, choice.themeId, currentValues);
+  const result = values && ref
+    ? applyImportedSetlistTheme(current as SetlistOverlayTemplateConfig, { layoutId, values, ref }, currentValues)
+    : switchSetlistTheme(current as SetlistOverlayTemplateConfig, layoutId, choice.styleId, currentValues);
   return {
     config: result.config,
     kept: result.keptFields,
@@ -195,10 +236,15 @@ function applyThemeChoiceValues(
   };
 }
 
-/** The theme choice a design is on now: its imported theme, or its built-in one. */
-export function currentThemeChoice(kind: OverlayKind, config: LyricsOverlayTemplateConfig | SetlistOverlayTemplateConfig): ThemeChoice {
-  const ref = getThemeRef(config);
-  if (kind === 'lyrics') return { layoutId: LYRICS_LAYOUT_ID, themeId: ref ? importedChoiceId(ref.id) : LYRICS_DEFAULT_THEME_ID };
+/** The theme and style a design is on now: an imported theme, or a built-in one. */
+export function currentThemeChoice(
+  kind: OverlayKind,
+  config: LyricsOverlayTemplateConfig | SetlistOverlayTemplateConfig,
+  library: StoredThemeInfo[],
+): ThemeChoice {
+  const status = designThemeStatus(library, config);
+  if (status) return { themeId: importedChoiceId(status.ref.id), styleId: status.style?.id ?? status.ref.style ?? DEFAULT_STYLE_ID };
+  if (kind === 'lyrics') return { themeId: LYRICS_LAYOUT_ID, styleId: LYRICS_DEFAULT_THEME_ID };
   const setlist = config as SetlistOverlayTemplateConfig;
-  return { layoutId: setlist.templateId, themeId: ref ? importedChoiceId(ref.id) : setlist.presetId };
+  return { themeId: setlist.templateId, styleId: setlist.presetId };
 }

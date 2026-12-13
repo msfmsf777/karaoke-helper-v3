@@ -584,7 +584,8 @@
       "addPlaylist": "재생목록 추가",
       "playlistName": "재생목록 이름",
       "deletePlaylistConfirm": "이 재생목록을 삭제하시겠습니까?",
-      "bgm": "대기 BGM"
+      "bgm": "대기 BGM",
+      "overlays": "오버레이 템플릿"
     },
     "topBar": {
       "searchPlaceholder": "노래/아티스트 검색",
@@ -1354,7 +1355,7 @@
     },
     "picker": {
       "newTitle": "새 디자인",
-      "changeTitle": "레이아웃 또는 테마 변경",
+      "changeTitle": "테마 또는 스타일 변경",
       "layouts": "레이아웃",
       "themes": "테마",
       "use": "이 테마 사용",
@@ -1362,10 +1363,11 @@
       "current": "현재",
       "layoutSwitchConfirm": "{{layout}}(으)로 전환할까요?\n\n라벨, 표시/숨김 선택 및 기타 변경 사항은 유지됩니다.",
       "layoutSwitchReset": "변경한 레이아웃 전용 옵션 {{count}}개는 이전 레이아웃에만 있어 초기화됩니다.",
-      "themeReplaces": "변경했던 설정 중 {{count}}개는 새 테마의 모양으로 바뀝니다."
+      "themeReplaces": "변경했던 설정 중 {{count}}개는 새 테마의 모양으로 바뀝니다.",
+      "styles": "스타일"
     },
     "cards": {
-      "edited": "수정됨",
+      "edited": "사용자 지정됨",
       "more": "더 보기",
       "duplicate": "복제",
       "select": "선택",
@@ -1376,7 +1378,13 @@
       "deletedMany": "디자인 {{count}}개 삭제됨",
       "undo": "실행 취소",
       "defaultSkipped": "기본 디자인은 삭제할 수 없어 건너뛰었습니다.",
-      "change": "변경"
+      "change": "변경",
+      "clearSelection": "선택 해제",
+      "selectItem": "선택",
+      "star": "별표 (맨 앞에 표시)",
+      "unstar": "별표 해제",
+      "designersLook": "디자이너의 모습",
+      "deselect": "선택 해제"
     },
     "import": {
       "button": "테마 가져오기…",
@@ -1426,14 +1434,15 @@
       "run": "내보내기",
       "saved": "테마 파일 {{count}}개를 저장했습니다.",
       "failed": "테마 파일을 저장하지 못했습니다.",
-      "blocked": "공유가 허용되지 않는 라이선스의 테마를 사용해 내보낼 수 없습니다."
+      "blocked": "공유가 허용되지 않는 라이선스의 테마를 사용해 내보낼 수 없습니다.",
+      "skippedPersonal": "개인 사용 전용 테마 {{count}}개를 건너뛰었습니다"
     },
     "library": {
       "title": "테마 라이브러리",
       "myDesigns": "내 디자인",
       "allTypes": "모든 유형",
       "allLayouts": "모든 레이아웃",
-      "allSources": "기본 및 가져온 항목",
+      "allSources": "모든 출처",
       "builtIn": "기본 제공",
       "imported": "가져옴",
       "count": "테마 {{count}}개",
@@ -1454,7 +1463,22 @@
       "version": "버전",
       "license": "라이선스",
       "licensePersonal": "개인 사용 전용 (공유 불가)",
-      "licenseShareable": "공유 가능"
+      "licenseShareable": "공유 가능",
+      "custom": "사용자 지정",
+      "customDescription": "가져온 테마. 각각 기본 제공 테마를 바탕으로 합니다.",
+      "builtInDescription": "KHelper에 포함된 테마.",
+      "basedOn": "{{layout}} 기반",
+      "styleCount": "스타일 {{count}}개",
+      "base": "기반",
+      "newDesignWith": "{{style}}(으)로 새 디자인",
+      "search": "테마 검색",
+      "searchPlaceholder": "테마, 스타일 또는 제작자",
+      "filter": "필터",
+      "source": "출처",
+      "starredOnly": "별표만",
+      "deleteManyConfirm": "테마 {{count}}개를 라이브러리에서 삭제할까요?",
+      "deleteManyUsedConfirm": "테마 {{count}}개를 라이브러리에서 삭제할까요?\n\n디자인 {{used}}개가 사용 중: {{designs}}\n현재 모습은 그대로 유지됩니다.",
+      "deletedMany": "테마 {{count}}개를 라이브러리에서 삭제했습니다."
     },
     "look": {
       "title": "이미지 및 글꼴",
@@ -1483,7 +1507,33 @@
       "stageDark": "어둡게",
       "stageLight": "밝게",
       "safeArea": "안전 영역 가이드",
-      "canvasSize": "{{width}} × {{height}}"
+      "canvasSize": "{{width}} × {{height}}",
+      "safeAreaHint": "텍스트가 잘리지 않는 안전한 영역을 보여줍니다. 노란 점선: 각 가장자리에서 5% 안쪽, 중요한 내용의 일반적인 한계. 하늘색 점: 10% 안쪽, 텍스트에 가장 안전한 영역. 두 선은 중앙을 표시합니다. 가이드는 여기에만 표시되며 OBS에는 나타나지 않습니다."
+    },
+    "nav": {
+      "title": "오버레이 템플릿",
+      "description": "OBS 오버레이 디자인과 그 바탕이 되는 테마.",
+      "backToStream": "방송 모드로 돌아가기",
+      "open": "오버레이 템플릿 열기",
+      "settingsHint": "오버레이 디자인과 테마는 이제 사이드바의 가사 편집기 아래에 있는 전용 페이지 ‘오버레이 템플릿’에 있습니다."
+    },
+    "rows": {
+      "scrollLeft": "왼쪽으로 스크롤",
+      "scrollRight": "오른쪽으로 스크롤",
+      "seeAll": "모두 보기",
+      "noMatches": "일치하는 항목이 없습니다.",
+      "searchDesigns": "디자인 검색"
+    },
+    "editor": {
+      "resetToDesigner": "디자이너의 모습으로 재설정",
+      "undo": "실행 취소 (Ctrl+Z)",
+      "redo": "다시 실행 (Ctrl+Y)"
+    },
+    "font": {
+      "label": "글꼴",
+      "recommended": "★ {{name}} (추천)",
+      "themeFont": "테마 글꼴 ({{name}})",
+      "notInstalled": "추천 글꼴 “{{name}}”이(가) 이 컴퓨터에 없어 대체 글꼴을 사용합니다."
     }
   },
   "separationSetup": {

@@ -50,11 +50,29 @@ export interface KthemeManifest {
   license?: { id?: string; text?: string; redistributable?: boolean };
   minAppVersion?: string;
   layout: { kind: 'builtin'; id: string };
+  /** Shared by every style. */
   values: Record<string, unknown>;
+  /** The theme's styles; the first is the default. A theme without styles has one, made from `values`. */
+  styles?: KthemeStyle[];
+  /** The author's rules for the standard settings. */
+  params?: KthemeParams;
   css?: string[];
   previews?: string[];
   /** Anything else is kept as-is, so newer files survive older readers. */
   [key: string]: unknown;
+}
+
+export interface KthemeStyle {
+  id: string;
+  name: LocalizedText;
+  values: Record<string, unknown>;
+}
+
+/** Authors can hide a standard setting or narrow its range; they can't lock one. */
+export interface KthemeParams {
+  /** Setting keys (`fontFamily`, `templateOptions.textureOpacity` …) hidden from the person. */
+  hidden?: string[];
+  ranges?: Record<string, { min?: number; max?: number }>;
 }
 
 export type KthemeErrorCode =
@@ -179,8 +197,81 @@ export function validateManifest(raw: unknown, appVersion: string): { ok: true; 
   if (!knownLayout) return fail('unknown_layout', layoutId);
   const values = isRecord(raw.values) ? raw.values : {};
   const filtered = filterThemeValues(raw.type, values);
+  const ignored = [...filtered.ignored];
   const manifest = { ...raw, schemaVersion, values: filtered.values } as KthemeManifest;
-  return { ok: true, manifest, ignoredValues: filtered.ignored };
+  delete manifest.styles;
+  delete manifest.params;
+  if (raw.styles !== undefined) {
+    if (!Array.isArray(raw.styles) || !raw.styles.length || raw.styles.length > MAX_STYLES) return fail('invalid_manifest', 'styles');
+    const styles: KthemeStyle[] = [];
+    for (const style of raw.styles) {
+      if (!isRecord(style) || typeof style.id !== 'string' || !THEME_ID_PATTERN.test(style.id)) return fail('invalid_manifest', 'styles.id');
+      if (styles.some((item) => item.id === style.id)) return fail('invalid_manifest', 'styles.id');
+      if (!isLocalizedText(style.name) || !localizedText(style.name, 'en').trim()) return fail('invalid_manifest', 'styles.name');
+      const styleValues = filterThemeValues(raw.type, isRecord(style.values) ? style.values : {});
+      ignored.push(...styleValues.ignored.map((key) => `${style.id}.${key}`));
+      styles.push({ id: style.id, name: style.name, values: styleValues.values });
+    }
+    manifest.styles = styles;
+  }
+  const params = parseThemeParams(raw.type, raw.params);
+  if (params) manifest.params = params;
+  return { ok: true, manifest, ignoredValues: ignored };
+}
+
+const MAX_STYLES = 40;
+
+/** Keeps only the rules that name a setting this app knows. */
+export function parseThemeParams(type: OverlayKind, raw: unknown): KthemeParams | null {
+  if (!isRecord(raw)) return null;
+  const allowed = allowedValueKeys(type);
+  const known = (key: string) => (key.startsWith('templateOptions.')
+    ? allowed.templateOptions.has(key.slice('templateOptions.'.length))
+    : allowed.top.has(key));
+  const params: KthemeParams = {};
+  if (Array.isArray(raw.hidden)) {
+    const hidden = raw.hidden.filter((key): key is string => typeof key === 'string' && known(key));
+    if (hidden.length) params.hidden = [...new Set(hidden)];
+  }
+  if (isRecord(raw.ranges)) {
+    const ranges: NonNullable<KthemeParams['ranges']> = {};
+    for (const [key, range] of Object.entries(raw.ranges)) {
+      if (!known(key) || !isRecord(range)) continue;
+      const min = typeof range.min === 'number' && Number.isFinite(range.min) ? range.min : undefined;
+      const max = typeof range.max === 'number' && Number.isFinite(range.max) ? range.max : undefined;
+      if (min === undefined && max === undefined) continue;
+      if (min !== undefined && max !== undefined && min > max) continue;
+      ranges[key] = { ...(min !== undefined ? { min } : {}), ...(max !== undefined ? { max } : {}) };
+    }
+    if (Object.keys(ranges).length) params.ranges = ranges;
+  }
+  return params.hidden || params.ranges ? params : null;
+}
+
+/** The style id a theme without `styles` uses. */
+export const DEFAULT_STYLE_ID = 'default';
+
+/** A theme's styles; a theme without any has one, named after the theme. */
+export const themeStyles = (manifest: KthemeManifest): KthemeStyle[] => (manifest.styles?.length
+  ? manifest.styles
+  : [{ id: DEFAULT_STYLE_ID, name: manifest.name, values: {} }]);
+
+/** The style with this id, or the theme's first style. */
+export const findThemeStyle = (manifest: KthemeManifest, styleId?: string | null): KthemeStyle => {
+  const styles = themeStyles(manifest);
+  return styles.find((style) => style.id === styleId) ?? styles[0];
+};
+
+const MERGED_VALUE_FIELDS = ['templateOptions', 'media', 'themeOptions'];
+
+/** What a style looks like: the theme's shared values with the style's own values on top. */
+export function styleValues(manifest: KthemeManifest, styleId?: string | null): Record<string, unknown> {
+  const own = findThemeStyle(manifest, styleId).values;
+  const merged: Record<string, unknown> = { ...manifest.values, ...own };
+  for (const key of MERGED_VALUE_FIELDS) {
+    if (isRecord(manifest.values[key]) && isRecord(own[key])) merged[key] = { ...manifest.values[key], ...own[key] };
+  }
+  return merged;
 }
 
 /** Reads a `.ktheme` file. Nothing is written anywhere; the caller stores the result. */

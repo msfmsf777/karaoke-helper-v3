@@ -84,34 +84,65 @@ describe('theme choices in the picker', () => {
   const library = [stored(setlistTheme()), stored(lyricsTheme)];
 
   it('makes a new design from an imported theme, remembering it', () => {
-    const result = applyThemeChoice('setlist', { layoutId: 'classic_list', themeId: '@sakura-setlist' }, null, library)!;
+    const result = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'default' }, null, library)!;
     expect(result.config).toMatchObject({ accentColor: '#ffb7c5', templateId: 'classic_list', themeRef: { id: 'sakura-setlist', version: '1.0.0' } });
-    expect(currentThemeChoice('setlist', result.config)).toEqual({ layoutId: 'classic_list', themeId: '@sakura-setlist' });
+    expect(currentThemeChoice('setlist', result.config, library)).toEqual({ themeId: '@sakura-setlist', styleId: 'default' });
   });
 
   it('makes a new lyrics design from an imported theme', () => {
-    const result = applyThemeChoice('lyrics', { layoutId: 'classic_scroll', themeId: '@moon-lyrics' }, null, library)!;
+    const result = applyThemeChoice('lyrics', { themeId: '@moon-lyrics', styleId: 'default' }, null, library)!;
     expect(result.config).toMatchObject({ activeColor: '#aaccff', themeRef: { id: 'moon-lyrics' } });
-    expect(currentThemeChoice('lyrics', createDefaultLyricsConfig())).toEqual({ layoutId: 'classic_scroll', themeId: 'default' });
+    expect(currentThemeChoice('lyrics', createDefaultLyricsConfig(), library)).toEqual({ themeId: 'classic_scroll', styleId: 'default' });
   });
 
   it('refuses a theme that is no longer in the library', () => {
-    expect(applyThemeChoice('setlist', { layoutId: 'classic_list', themeId: '@gone' }, null, library)).toBeNull();
+    expect(applyThemeChoice('setlist', { themeId: '@gone', styleId: 'default' }, null, library)).toBeNull();
   });
 
   it('built-in choices behave exactly as before', () => {
     const current = createSetlistThemeConfig('classic_list');
     const target = createSetlistThemeConfig('cassette_deck').presetId;
     const before = switchSetlistTheme(current, 'cassette_deck', target);
-    const result = applyThemeChoice('setlist', { layoutId: 'cassette_deck', themeId: target }, current, library)!;
+    const result = applyThemeChoice('setlist', { themeId: 'cassette_deck', styleId: target }, current, library)!;
     expect(result.config).toEqual(before.config);
+  });
+});
+
+describe('themes with several styles', () => {
+  const styled: KthemeManifest = {
+    ...setlistTheme(),
+    values: { fontFamily: '"Sakura", sans-serif', templateOptions: { rowGap: 4 } },
+    styles: [
+      { id: 'pink', name: 'Pink', values: { accentColor: '#ffb7c5' } },
+      { id: 'night', name: 'Night', values: { accentColor: '#223344', templateOptions: { currentGlow: 0.5 } } },
+    ],
+  };
+  const library = [stored(styled)];
+
+  it('lists the theme once and applies the chosen style on top of the shared values', () => {
+    const result = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'night' }, null, library)!;
+    expect(result.config).toMatchObject({ accentColor: '#223344', fontFamily: '"Sakura", sans-serif', themeRef: { id: 'sakura-setlist', style: 'night' } });
+    expect((result.config as { templateOptions: Record<string, unknown> }).templateOptions).toMatchObject({ rowGap: 4, currentGlow: 0.5 });
+    expect(currentThemeChoice('setlist', result.config, library)).toEqual({ themeId: '@sakura-setlist', styleId: 'night' });
+  });
+
+  it('judges edits against the style in use', () => {
+    const config = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'pink' }, null, library)!.config;
+    expect(designThemeStatus(library, config)!.edited).toBe(false);
+    expect(designThemeStatus(library, { ...config, accentColor: '#000000' })!.edited).toBe(true);
+  });
+
+  it('falls back to the first style when the saved one is gone', () => {
+    const config = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'night' }, null, library)!.config;
+    const withoutNight = [stored({ ...styled, styles: [styled.styles![0]] })];
+    expect(designThemeStatus(withoutNight, config)!.style?.id).toBe('pink');
   });
 });
 
 describe('design status for imported themes', () => {
   const v1 = setlistTheme('1.0.0');
   const v2 = setlistTheme('1.1.0', { accentColor: '#ff0000', fontFamily: '"Sakura", sans-serif' });
-  const design = applyThemeChoice('setlist', { layoutId: 'classic_list', themeId: '@sakura-setlist' }, null, [stored(v1)])!.config;
+  const design = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'default' }, null, [stored(v1)])!.config;
 
   it('offers an update and judges edits against the version in use', () => {
     const status = designThemeStatus([stored(v1, v2)], design)!;
@@ -122,7 +153,7 @@ describe('design status for imported themes', () => {
 
   it('updating keeps the person’s own changes', () => {
     const tweaked = { ...design, currentLabel: 'NOW', textColor: '#010101' };
-    const result = applyThemeChoice('setlist', { layoutId: 'classic_list', themeId: '@sakura-setlist' }, tweaked, [stored(v1, v2)])!;
+    const result = applyThemeChoice('setlist', { themeId: '@sakura-setlist', styleId: 'default' }, tweaked, [stored(v1, v2)])!;
     expect(result.config).toMatchObject({ accentColor: '#ff0000', currentLabel: 'NOW', textColor: '#010101', themeRef: { version: '1.1.0' } });
   });
 

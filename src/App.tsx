@@ -24,6 +24,7 @@ import { SongType } from './library/songLibrary';
 const LyricEditorView = lazy(() => import('./components/LyricEditorView'));
 const StreamModeView = lazy(() => import('./components/StreamModeView'));
 const SettingsView = lazy(() => import('./components/SettingsView'));
+const OverlaysView = lazy(() => import('./components/OverlaysView'));
 
 const FavoritesView = lazy(() => import('./components/FavoritesView'));
 const HistoryView = lazy(() => import('./components/HistoryView'));
@@ -39,7 +40,7 @@ import UpdatePopup from './components/UpdatePopup';
 import { useButtonTextFit } from './utils/useButtonTextFit';
 import { queueThemeOpens } from './utils/overlayThemeLibrary';
 
-type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | 'bgm' | 'download-manager' | 'settings' | string;
+type View = 'library' | 'lyrics' | 'stream' | 'favorites' | 'history' | 'bgm' | 'download-manager' | 'settings' | 'overlays' | string;
 
 interface AddSongWizardState {
   isOpen: boolean;
@@ -68,12 +69,14 @@ function AppContent() {
   const [focusedBgmPlaylist, setFocusedBgmPlaylist] = useState<{ id: string; token: number } | null>(null);
   // Navigation Blocking State
   const [isLyricsDirty, setIsLyricsDirty] = useState(false);
+  const [isOverlaysDirty, setIsOverlaysDirty] = useState(false);
   const [pendingView, setPendingView] = useState<View | null>(null);
 
   const mainContentRef = useRef<HTMLDivElement>(null);
   const streamModeReportedRef = useRef(false);
   const returnViewBeforeStreamRef = useRef<View>('library');
   const streamOpenedSettingsRef = useRef(false);
+  const [overlaysFromStream, setOverlaysFromStream] = useState(false);
 
   const {
     currentSongId,
@@ -338,8 +341,9 @@ function AppContent() {
   }, [isStreamMode]);
 
   const handleViewChange = (newView: View, force = false) => {
-    // Intercept navigation if lyrics are dirty
-    if (!force && currentView === 'lyrics' && isLyricsDirty && newView !== 'lyrics') {
+    // Intercept navigation if lyrics or an overlay design have unsaved edits
+    const leavingDirty = (currentView === 'lyrics' && isLyricsDirty) || (currentView === 'overlays' && isOverlaysDirty);
+    if (!force && leavingDirty && newView !== currentView) {
       if (isStreamMode) {
         setIsStreamMode(false);
         setTimeout(() => {
@@ -416,6 +420,7 @@ function AppContent() {
   const handleConfirmLeave = () => {
     if (pendingView) {
       setIsLyricsDirty(false); // Clear dirty flag
+      setIsOverlaysDirty(false);
       handleViewChange(pendingView, true); // Force navigation
     }
   };
@@ -438,28 +443,22 @@ function AppContent() {
     }
   };
 
-  const handleOpenOverlaySettings = () => {
-    setSettingsFocusRequest({ section: 'overlayTemplates', token: Date.now() });
-    if (isStreamMode) {
-      streamOpenedSettingsRef.current = true;
-      setPreviousView('stream');
-    } else {
-      streamOpenedSettingsRef.current = false;
-      setPreviousView(currentView === 'settings' ? previousView : currentView);
-    }
-    handleViewChange('settings');
+  // The Overlays page; opened from Stream Mode it offers a way back there.
+  const handleOpenOverlays = () => {
+    setOverlaysFromStream(isStreamMode);
+    handleViewChange('overlays');
   };
-  const openOverlaySettingsRef = useRef(handleOpenOverlaySettings);
-  openOverlaySettingsRef.current = handleOpenOverlaySettings;
+  const openOverlaysRef = useRef(handleOpenOverlays);
+  openOverlaysRef.current = handleOpenOverlays;
 
-  // Theme files opened from outside the app (double-click, "Open with") go to the overlay settings.
+  // Theme files opened from outside the app (double-click, "Open with") go to the Overlays page.
   useEffect(() => {
     const bridge = window.khelper?.overlayThemes;
     if (!bridge) return;
     const open = (paths: string[]) => {
       if (!paths.length) return;
       queueThemeOpens(paths);
-      openOverlaySettingsRef.current();
+      openOverlaysRef.current();
     };
     void bridge.takePendingOpens().then(open).catch(() => undefined);
     const unsubscribe = bridge.subscribeOpenRequests(open);
@@ -495,7 +494,7 @@ function AppContent() {
       }
     });
     return () => removeListener?.();
-  }, [currentView, isStreamMode, isLyricsDirty]);
+  }, [currentView, isStreamMode, isLyricsDirty, isOverlaysDirty]);
 
   const openLyricsView = (songId?: string | null) => {
     if (songId !== undefined) {
@@ -577,10 +576,28 @@ function AppContent() {
                     streamOpenedSettingsRef.current = false;
                     handleViewChange('bgm');
                   }}
+                  onOpenOverlays={() => {
+                    setOverlaysFromStream(false);
+                    handleViewChange('overlays');
+                  }}
                   streamDeviceId={outputDevices.streamDeviceId}
                   headphoneDeviceId={outputDevices.headphoneDeviceId}
                   onChangeDevice={handleDeviceChange}
                   focusRequest={settingsFocusRequest}
+                />
+              );
+            case 'overlays':
+              return (
+                <OverlaysView
+                  onDirtyChange={setIsOverlaysDirty}
+                  pendingLeave={pendingView !== null}
+                  onConfirmLeave={handleConfirmLeave}
+                  onCancelLeave={handleCancelLeave}
+                  onBackToStream={overlaysFromStream ? () => {
+                    // Back to the stream the person came from, keeping where Stream Mode exits to.
+                    streamOpenedSettingsRef.current = true;
+                    handleViewChange('stream');
+                  } : undefined}
                 />
               );
             case 'favorites':
@@ -663,7 +680,7 @@ function AppContent() {
             <Suspense fallback={null}>
               <StreamModeView
                 currentTime={currentTime}
-                onOpenOverlaySettings={handleOpenOverlaySettings}
+                onOpenOverlaySettings={handleOpenOverlays}
                 onOpenLyricsEditor={(songId) => {
                   setLyricsEditorSongId(songId);
                   handleViewChange('lyrics');

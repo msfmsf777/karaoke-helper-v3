@@ -584,7 +584,8 @@
       "addPlaylist": "Add Playlist",
       "playlistName": "Playlist Name",
       "deletePlaylistConfirm": "Delete this playlist?",
-      "bgm": "Intermission BGM"
+      "bgm": "Intermission BGM",
+      "overlays": "Overlays"
     },
     "topBar": {
       "searchPlaceholder": "Search songs / artists",
@@ -1354,7 +1355,7 @@
     },
     "picker": {
       "newTitle": "New design",
-      "changeTitle": "Change layout or theme",
+      "changeTitle": "Change theme or style",
       "layouts": "Layouts",
       "themes": "Themes",
       "use": "Use this theme",
@@ -1362,10 +1363,11 @@
       "current": "Current",
       "layoutSwitchConfirm": "Switch to {{layout}}?\n\nYour labels, show/hide choices and other changes are kept.",
       "layoutSwitchReset": "{{count}} layout option(s) you changed only exist in the old layout and will reset.",
-      "themeReplaces": "The new theme sets its own look for {{count}} setting(s) you had changed."
+      "themeReplaces": "The new theme sets its own look for {{count}} setting(s) you had changed.",
+      "styles": "Styles"
     },
     "cards": {
-      "edited": "edited",
+      "edited": "Customized",
       "more": "More",
       "duplicate": "Duplicate",
       "select": "Select",
@@ -1376,7 +1378,13 @@
       "deletedMany": "{{count}} designs deleted",
       "undo": "Undo",
       "defaultSkipped": "The default design can't be deleted, so it was skipped.",
-      "change": "Change"
+      "change": "Change",
+      "clearSelection": "Clear selection",
+      "selectItem": "Select",
+      "star": "Star (shows first)",
+      "unstar": "Remove star",
+      "designersLook": "Designer’s look",
+      "deselect": "Deselect"
     },
     "import": {
       "button": "Import theme…",
@@ -1426,14 +1434,15 @@
       "run": "Export",
       "saved": "Saved {{count}} theme file(s).",
       "failed": "Couldn’t save the theme file.",
-      "blocked": "Built on a theme whose license doesn’t allow sharing, so it can’t be exported."
+      "blocked": "Built on a theme whose license doesn’t allow sharing, so it can’t be exported.",
+      "skippedPersonal": "{{count}} personal-use theme(s) skipped"
     },
     "library": {
       "title": "Theme library",
       "myDesigns": "My designs",
       "allTypes": "All types",
       "allLayouts": "All layouts",
-      "allSources": "Built-in and imported",
+      "allSources": "All sources",
       "builtIn": "Built-in",
       "imported": "Imported",
       "count": "{{count}} themes",
@@ -1454,7 +1463,22 @@
       "version": "Versions",
       "license": "License",
       "licensePersonal": "Personal use only (can’t be shared)",
-      "licenseShareable": "Can be shared"
+      "licenseShareable": "Can be shared",
+      "custom": "Custom",
+      "customDescription": "Themes you imported. Each is based on a built-in theme.",
+      "builtInDescription": "Themes that come with KHelper.",
+      "basedOn": "Based on {{layout}}",
+      "styleCount": "{{count}} styles",
+      "base": "Based on",
+      "newDesignWith": "New design with {{style}}",
+      "search": "Search themes",
+      "searchPlaceholder": "Theme, style or author",
+      "filter": "Filter",
+      "source": "Source",
+      "starredOnly": "Starred only",
+      "deleteManyConfirm": "Delete {{count}} themes from your library?",
+      "deleteManyUsedConfirm": "Delete {{count}} themes from your library?\n\n{{used}} design(s) use them: {{designs}}.\nThey keep their current look.",
+      "deletedMany": "{{count}} themes were removed from your library."
     },
     "look": {
       "title": "Images & font",
@@ -1483,7 +1507,33 @@
       "stageDark": "Dark",
       "stageLight": "Light",
       "safeArea": "Safe-area guides",
-      "canvasSize": "{{width}} × {{height}}"
+      "canvasSize": "{{width}} × {{height}}",
+      "safeAreaHint": "Shows where text is safe from being cut off. Yellow dashes: 5% in from each edge, the usual limit for important content. Cyan dots: 10% in, the safest area for text. The two lines mark the center. Guides only show here, never in OBS."
+    },
+    "nav": {
+      "title": "Overlays",
+      "description": "Your OBS overlay designs and the themes they are built on.",
+      "backToStream": "Back to Stream Mode",
+      "open": "Open Overlays",
+      "settingsHint": "Overlay designs and themes now have their own page, Overlays, in the sidebar under Lyrics Editor."
+    },
+    "rows": {
+      "scrollLeft": "Scroll left",
+      "scrollRight": "Scroll right",
+      "seeAll": "See all",
+      "noMatches": "Nothing matches.",
+      "searchDesigns": "Search designs"
+    },
+    "editor": {
+      "resetToDesigner": "Reset to designer’s look",
+      "undo": "Undo (Ctrl+Z)",
+      "redo": "Redo (Ctrl+Y)"
+    },
+    "font": {
+      "label": "Font",
+      "recommended": "★ {{name}} (recommended)",
+      "themeFont": "Theme font ({{name}})",
+      "notInstalled": "The recommended font “{{name}}” isn’t installed on this computer, so a fallback font is used."
     }
   },
   "separationSetup": {

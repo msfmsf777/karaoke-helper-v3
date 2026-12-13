@@ -30,8 +30,9 @@ export async function unpackThemeAssets(manifest: KthemeManifest, files: Record<
     return result.id;
   };
 
-  if (isRecord(values.media)) {
-    const media: Record<string, unknown> = { ...values.media };
+  const unpackMedia = async (target: Record<string, unknown>) => {
+    if (!isRecord(target.media)) return;
+    const media: Record<string, unknown> = { ...target.media };
     for (const slot of MEDIA_SLOTS) {
       const entry = media[slot];
       if (!isRecord(entry)) continue;
@@ -39,27 +40,36 @@ export async function unpackThemeAssets(manifest: KthemeManifest, files: Record<
       if (id) media[slot] = { id, name: typeof entry.name === 'string' ? entry.name : String(entry.file).split('/').pop() };
       else delete media[slot];
     }
-    values.media = media;
-  }
+    target.media = media;
+  };
+  const unpackCss = async (css: string) => {
+    const paths = new Set<string>();
+    mapCssRelativeUrls(css, (target) => { paths.add(target); return null; });
+    for (const target of paths) await assetFor(target);
+    return mapCssRelativeUrls(css, (target) => {
+      const id = byPath.get(target);
+      return id ? `asset:${id}` : null;
+    });
+  };
 
+  await unpackMedia(values);
   const cssParts: string[] = [];
   for (const file of Array.isArray(manifest.css) ? manifest.css : []) {
     if (typeof file === 'string' && files[file]) cssParts.push(decode(files[file]));
   }
   if (typeof values.customCss === 'string') cssParts.push(values.customCss);
-  if (cssParts.length) {
-    let css = cssParts.join('\n');
-    const paths = new Set<string>();
-    mapCssRelativeUrls(css, (target) => { paths.add(target); return null; });
-    for (const target of paths) await assetFor(target);
-    css = mapCssRelativeUrls(css, (target) => {
-      const id = byPath.get(target);
-      return id ? `asset:${id}` : null;
-    });
-    values.customCss = css;
-  }
+  if (cssParts.length) values.customCss = await unpackCss(cssParts.join('\n'));
 
   const next: KthemeManifest = { ...manifest, values };
+  if (manifest.styles) {
+    next.styles = [];
+    for (const style of manifest.styles) {
+      const own = { ...style.values };
+      await unpackMedia(own);
+      if (typeof own.customCss === 'string') own.customCss = await unpackCss(own.customCss);
+      next.styles.push({ ...style, values: own });
+    }
+  }
   delete next.css;
   return next;
 }
@@ -77,20 +87,32 @@ export async function packThemeAssets(manifest: KthemeManifest, readAsset: ReadA
     return file;
   };
 
-  if (isRecord(values.media)) {
-    const media: Record<string, unknown> = { ...values.media };
-    for (const slot of MEDIA_SLOTS) {
-      const entry = media[slot];
-      if (!isRecord(entry)) continue;
-      const file = typeof entry.id === 'string' ? await fileFor(entry.id) : null;
-      if (file) media[slot] = { file, ...(typeof entry.name === 'string' ? { name: entry.name } : {}) };
-      else delete media[slot];
+  const pack = async (target: Record<string, unknown>) => {
+    if (isRecord(target.media)) {
+      const media: Record<string, unknown> = { ...target.media };
+      for (const slot of MEDIA_SLOTS) {
+        const entry = media[slot];
+        if (!isRecord(entry)) continue;
+        const file = typeof entry.id === 'string' ? await fileFor(entry.id) : null;
+        if (file) media[slot] = { file, ...(typeof entry.name === 'string' ? { name: entry.name } : {}) };
+        else delete media[slot];
+      }
+      target.media = media;
     }
-    values.media = media;
+    if (typeof target.customCss === 'string') {
+      for (const id of cssAssetIds(target.customCss)) await fileFor(id);
+      target.customCss = mapCssAssetUrls(target.customCss, (id) => (files[`media/${id}`] ? `media/${id}` : null));
+    }
+  };
+  await pack(values);
+  const next: KthemeManifest = { ...manifest, values };
+  if (manifest.styles) {
+    next.styles = [];
+    for (const style of manifest.styles) {
+      const own = { ...style.values };
+      await pack(own);
+      next.styles.push({ ...style, values: own });
+    }
   }
-  if (typeof values.customCss === 'string') {
-    for (const id of cssAssetIds(values.customCss)) await fileFor(id);
-    values.customCss = mapCssAssetUrls(values.customCss, (id) => (files[`media/${id}`] ? `media/${id}` : null));
-  }
-  return { manifest: { ...manifest, values }, files };
+  return { manifest: next, files };
 }

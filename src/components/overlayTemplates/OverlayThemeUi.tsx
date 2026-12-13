@@ -5,14 +5,14 @@ import type {
   OverlayKind,
   SetlistOverlayDesign,
 } from '../../../shared/overlayTemplates';
-import { listOverlayLayouts, listOverlayThemes } from '../../../shared/overlayThemes';
 import {
   getSampleLyrics,
   SAMPLE_SETLIST_STATE,
   TemplatedLyricsOverlay,
   TemplatedSetlistOverlay,
 } from './OverlayTemplateRenderers';
-import { layoutLabel, overlayUiText, themeLabel } from './overlayUiText';
+import { styleLabel, themeLabel } from './overlayUiText';
+import { builtInPickerThemes } from './themeLibraryHelpers';
 
 /** The overlay's own coordinate space; the editor preview has always used this size. */
 /** The size OBS browser sources usually use; previews draw at this size and scale down. */
@@ -236,15 +236,14 @@ export const FluidDesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverl
   );
 };
 
-/** Pinned at the top of the editor's controls: what this design is built on. */
+/** Pinned at the top of the editor's controls: the theme and style this design is built on. */
 export const ThemeCard: React.FC<{
   kind: OverlayKind;
   design: AnyOverlayDesign;
-  layoutId: string;
-  themeId: string;
+  choice: ThemeChoice;
   edited: boolean;
   onChange: () => void;
-}> = ({ kind, design, layoutId, themeId, edited, onChange }) => {
+}> = ({ kind, design, choice, edited, onChange }) => {
   const { t } = useTranslation();
   return (
     <button
@@ -269,11 +268,11 @@ export const ThemeCard: React.FC<{
       <DesignSnapshot kind={kind} design={design} width={96} />
       <span style={{ minWidth: 0 }}>
         <span style={{ display: 'block', color: '#fff', fontWeight: 800, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {layoutLabel(t, kind, layoutId)}
+          {themeLabel(t, kind, choice.themeId)}
         </span>
         <span style={{ display: 'block', color: '#aaa', fontSize: 12, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-          {themeLabel(t, kind, layoutId, themeId)}
-          {edited ? ` · ${t('overlays.cards.edited')}` : ''}
+          {styleLabel(t, kind, choice.themeId, choice.styleId)}
+          {` · ${edited ? t('overlays.cards.edited') : t('overlays.cards.designersLook')}`}
         </span>
       </span>
       <span style={{ color: 'var(--accent-color)', fontSize: 12, fontWeight: 700 }}>{t('overlays.cards.change')}</span>
@@ -281,19 +280,24 @@ export const ThemeCard: React.FC<{
   );
 };
 
-export interface PickerExtraTheme {
+/** A theme offered in the picker: built-in (a layout and its presets) or custom (an imported theme). */
+export interface PickerTheme {
   id: string;
   label: string;
+  styles: { id: string; label: string }[];
+  /** Custom themes: "Based on Classic List". */
+  base?: string;
   author?: string;
 }
 
+/** The theme (outer) and its style (inner) a design uses. */
 export interface ThemeChoice {
-  layoutId: string;
   themeId: string;
+  styleId: string;
 }
 
 /**
- * Choose a layout, then a theme for it. Used for a new design and for changing an existing one.
+ * Choose a theme, then one of its styles. Used for a new design and for changing an existing one.
  * The preview sits where the editor's preview sits, so the eye doesn't have to move.
  */
 export const ThemePicker: React.FC<{
@@ -308,27 +312,61 @@ export const ThemePicker: React.FC<{
   previewDesign: (choice: ThemeChoice) => AnyOverlayDesign;
   onUse: (choice: ThemeChoice, name: string) => void;
   onCancel: () => void;
-  /** Imported themes offered for a layout, shown after the built-in ones. */
-  extraThemes?: (layoutId: string) => PickerExtraTheme[];
+  /** Imported themes of this type, listed under "Custom". */
+  customThemes: PickerTheme[];
   /** Shown at the top of the side panel (the import button and drop area). */
   sideTop?: React.ReactNode;
-}> = ({ kind, mode, initial, initialSelection, initialName = '', namePlaceholder, previewDesign, onUse, onCancel, extraThemes, sideTop }) => {
+}> = ({ kind, mode, initial, initialSelection, initialName = '', namePlaceholder, previewDesign, onUse, onCancel, customThemes, sideTop }) => {
   const { t } = useTranslation();
-  const layouts = listOverlayLayouts(kind);
+  const builtIn = useMemo(() => builtInPickerThemes(t, kind), [t, kind]);
+  const allThemes = [...builtIn, ...customThemes];
   const [choice, setChoice] = useState<ThemeChoice>(initialSelection ?? initial);
   const [name, setName] = useState(initialName);
-  const themes = [
-    ...listOverlayThemes(kind, choice.layoutId).map((theme) => ({ id: theme.id, label: theme.label.startsWith('overlays.') ? t(theme.label) : theme.label, author: undefined as string | undefined })),
-    ...(extraThemes?.(choice.layoutId) ?? []),
-  ];
+  const selectedTheme = allThemes.find((theme) => theme.id === choice.themeId);
+  const styles = selectedTheme?.styles ?? [];
   const preview = useMemo(() => previewDesign(choice), [previewDesign, choice]);
-  const isCurrent = mode === 'switch' && choice.layoutId === initial.layoutId && choice.themeId === initial.themeId;
+  const isCurrent = mode === 'switch' && choice.themeId === initial.themeId && choice.styleId === initial.styleId;
 
-  const pickLayout = (layoutId: string) => {
-    if (layoutId === choice.layoutId) return;
-    const first = listOverlayThemes(kind, layoutId)[0];
-    const keepTheme = layoutId === initial.layoutId ? initial.themeId : first?.id;
-    setChoice({ layoutId, themeId: keepTheme ?? '' });
+  const pickTheme = (theme: PickerTheme) => {
+    if (theme.id === choice.themeId) return;
+    const styleId = theme.id === initial.themeId ? initial.styleId : theme.styles[0]?.id;
+    setChoice({ themeId: theme.id, styleId: styleId ?? '' });
+  };
+
+  const tile = (theme: PickerTheme) => {
+    const selected = theme.id === choice.themeId;
+    const sampleStyle = theme.id === initial.themeId ? initial.styleId : theme.styles[0]?.id ?? '';
+    return (
+      <button
+        key={theme.id}
+        type="button"
+        aria-pressed={selected}
+        data-layout={theme.id}
+        onClick={() => pickTheme(theme)}
+        title={theme.author ? t('overlays.library.by', { author: theme.author }) : undefined}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+          padding: 6,
+          borderRadius: 10,
+          border: selected ? '2px solid var(--accent-color)' : BORDER,
+          background: selected ? 'rgba(var(--accent-color-rgb), 0.12)' : PANEL_BG,
+          color: selected ? '#fff' : '#ccc',
+          cursor: 'pointer',
+          textAlign: 'left',
+          fontSize: 12,
+          fontWeight: selected ? 800 : 600,
+          minWidth: 0,
+        }}
+      >
+        <FluidDesignSnapshot kind={kind} design={previewDesign({ themeId: theme.id, styleId: sampleStyle })} />
+        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{theme.label}</span>
+        <span style={{ color: '#888', fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+          {theme.base ? t('overlays.library.basedOn', { layout: theme.base }) : t('overlays.library.styleCount', { count: theme.styles.length })}
+        </span>
+      </button>
+    );
   };
 
   return (
@@ -350,20 +388,20 @@ export const ThemePicker: React.FC<{
         </div>
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
           <div style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>
-            {layoutLabel(t, kind, choice.layoutId)} · {themeLabel(t, kind, choice.layoutId, choice.themeId)}
+            {selectedTheme?.label ?? themeLabel(t, kind, choice.themeId)} · {styleLabel(t, kind, choice.themeId, choice.styleId)}
+            {selectedTheme?.author && <span style={{ color: '#999', fontSize: 12, fontWeight: 600, marginLeft: 8 }}>{t('overlays.library.by', { author: selectedTheme.author })}</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ color: '#999', fontSize: 12, marginRight: 4 }}>{t('overlays.picker.themes')}</span>
-            {themes.map((theme) => {
-              const selected = theme.id === choice.themeId;
+            <span style={{ color: '#999', fontSize: 12, marginRight: 4 }}>{t('overlays.picker.styles')}</span>
+            {styles.map((style) => {
+              const selected = style.id === choice.styleId;
               return (
                 <button
-                  key={theme.id}
+                  key={style.id}
                   type="button"
                   aria-pressed={selected}
-                  data-theme-id={theme.id}
-                  title={theme.author ? t('overlays.library.by', { author: theme.author }) : undefined}
-                  onClick={() => setChoice({ layoutId: choice.layoutId, themeId: theme.id })}
+                  data-theme-id={style.id}
+                  onClick={() => setChoice({ themeId: choice.themeId, styleId: style.id })}
                   style={{
                     borderRadius: 999,
                     padding: '6px 12px',
@@ -375,8 +413,7 @@ export const ThemePicker: React.FC<{
                     cursor: 'pointer',
                   }}
                 >
-                  {theme.label}
-                  {theme.author && <span style={{ color: '#999', fontWeight: 500, marginLeft: 6 }}>{theme.author}</span>}
+                  {style.label}
                 </button>
               );
             })}
@@ -385,9 +422,9 @@ export const ThemePicker: React.FC<{
             <button
               type="button"
               data-testid="picker-use"
-              disabled={isCurrent || !choice.themeId}
+              disabled={isCurrent || !choice.styleId}
               onClick={() => onUse(choice, name.trim())}
-              style={{ ...primaryButtonStyle, opacity: isCurrent || !choice.themeId ? 0.45 : 1, cursor: isCurrent ? 'not-allowed' : 'pointer' }}
+              style={{ ...primaryButtonStyle, opacity: isCurrent || !choice.styleId ? 0.45 : 1, cursor: isCurrent ? 'not-allowed' : 'pointer' }}
             >
               {isCurrent ? t('overlays.picker.current') : t('overlays.picker.use')}
             </button>
@@ -408,39 +445,17 @@ export const ThemePicker: React.FC<{
             />
           </label>
         )}
-        <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.picker.layouts')}</div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-          {layouts.map((layout) => {
-            const selected = layout.id === choice.layoutId;
-            const sampleTheme = layout.id === initial.layoutId ? initial.themeId : listOverlayThemes(kind, layout.id)[0]?.id ?? '';
-            return (
-              <button
-                key={layout.id}
-                type="button"
-                aria-pressed={selected}
-                data-layout={layout.id}
-                onClick={() => pickLayout(layout.id)}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                  padding: 6,
-                  borderRadius: 10,
-                  border: selected ? '2px solid var(--accent-color)' : BORDER,
-                  background: selected ? 'rgba(var(--accent-color-rgb), 0.12)' : PANEL_BG,
-                  color: selected ? '#fff' : '#ccc',
-                  cursor: 'pointer',
-                  textAlign: 'left',
-                  fontSize: 12,
-                  fontWeight: selected ? 800 : 600,
-                  minWidth: 0,
-                }}
-              >
-                <FluidDesignSnapshot kind={kind} design={previewDesign({ layoutId: layout.id, themeId: sampleTheme })} />
-                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{overlayUiText(t, layout.label)}</span>
-              </button>
-            );
-          })}
+        {customThemes.length > 0 && (
+          <>
+            <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.custom')}</div>
+            <div data-testid="picker-custom" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+              {customThemes.map(tile)}
+            </div>
+          </>
+        )}
+        <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.builtIn')}</div>
+        <div data-testid="picker-builtin" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+          {builtIn.map(tile)}
         </div>
       </div>
     </div>

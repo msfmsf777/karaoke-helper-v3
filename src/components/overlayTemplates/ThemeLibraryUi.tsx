@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
+  createDefaultLyricsConfig,
   createLyricsDesign,
   type OverlayKind,
   type OverlayTemplatesConfig,
@@ -15,7 +16,7 @@ import {
   listOverlayLayouts,
   listOverlayThemes,
 } from '../../../shared/overlayThemes';
-import { localizedText, manifestFromDesign, newThemeId, type KthemeManifest } from '../../../shared/ktheme';
+import { localizedText, manifestFromDesign, newThemeId, styleValues, themeStyles } from '../../../shared/ktheme';
 import type { StoredThemeInfo, ThemeExportRequestInfo, ThemeImportOutcome } from '../../../shared/overlayThemeApi';
 import {
   designThemeStatus,
@@ -29,13 +30,36 @@ import {
 import {
   designFromManifest,
   designsUsingTheme,
+  importedThemeChoice,
   importErrorText,
   previewThemeOnDesign,
   useThemeDrop,
   type ThemeChangePreview,
 } from './themeLibraryHelpers';
 import { FluidDesignSnapshot, type AnyOverlayDesign, type ThemeChoice } from './OverlayThemeUi';
-import { displayOverlayDesignName, fieldLabel, hasFieldLabel, layoutLabel, themeLabel } from './overlayUiText';
+import { displayOverlayDesignName, fieldLabel, hasFieldLabel, layoutLabel, styleLabel, themeLabel } from './overlayUiText';
+import {
+  CardGrid,
+  CardRow,
+  EmptyRow,
+  OverlayCard,
+  OverlayIconButton,
+  RowHeader,
+  SearchToggle,
+  SeeAllButton,
+  SelectBar,
+  StyleDots,
+  type CardMenuItem,
+} from './OverlayCardUi';
+import { matchesQuery, starredFirst, useSelection, useStars } from './overlayCardHelpers';
+import AddIcon from '../../assets/icons/add.svg';
+import StarIcon from '../../assets/icons/star.svg';
+import StarFilledIcon from '../../assets/icons/star_filled.svg';
+import InfoIcon from '../../assets/icons/about.svg';
+import ExportIcon from '../../assets/icons/file_export.svg';
+import DeleteIcon from '../../assets/icons/delete.svg';
+import FilterIcon from '../../assets/icons/filter.svg';
+import SelectAllIcon from '../../assets/icons/multi_select.svg';
 
 const CONTROL_BG = '#2a2a2a';
 const PANEL_BG = '#252525';
@@ -44,10 +68,11 @@ const AUTHOR_STORAGE_KEY = 'khelper_theme_author';
 
 const fileNameOf = (filePath: string) => filePath.split(/[\\/]/).pop() ?? filePath;
 
+
 // ---------------------------------------------------------------------------------------------
 // Small building blocks
 
-export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; width?: number; testId?: string }> = ({ title, onClose, children, footer, width = 560, testId }) => {
+export const Modal: React.FC<{ title: string; onClose: () => void; children: React.ReactNode; footer?: React.ReactNode; width?: number; testId?: string; headerExtra?: React.ReactNode }> = ({ title, onClose, children, footer, width = 560, testId, headerExtra }) => {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -62,7 +87,10 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
     >
       <div role="dialog" aria-label={title} data-testid={testId} style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column', background: '#1f1f1f', border: BORDER, borderRadius: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}>
-        <div style={{ padding: '14px 16px', borderBottom: BORDER, color: '#fff', fontSize: 15, fontWeight: 800 }}>{title}</div>
+        <div style={{ padding: headerExtra ? '8px 10px 8px 16px' : '14px 16px', borderBottom: BORDER, color: '#fff', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ marginRight: 'auto' }}>{title}</span>
+          {headerExtra}
+        </div>
         <div style={{ padding: 16, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 12 }}>{children}</div>
         {footer && <div style={{ padding: '12px 16px', borderTop: BORDER, display: 'flex', justifyContent: 'flex-end', gap: 8 }}>{footer}</div>}
       </div>
@@ -187,14 +215,12 @@ export const ImportResultDialog: React.FC<{
     return t('overlays.import.added');
   };
 
-  const choiceFor = (manifest: KthemeManifest): ThemeChoice => ({ layoutId: manifest.layout.id, themeId: importedChoiceId(manifest.id) });
-
   const go = () => {
     if (!single || action === 'keep') {
       onClose();
       return;
     }
-    if (action === 'new') onNewDesign(single.type, choiceFor(single));
+    if (action === 'new') onNewDesign(single.type, importedThemeChoice(single));
     else if (target) onApplyToDesign(single.type, target.id, single.id);
   };
 
@@ -224,7 +250,7 @@ export const ImportResultDialog: React.FC<{
               </span>
               <span style={{ display: 'block', color: '#aaa', fontSize: 12, marginTop: 2 }}>
                 {result.ok
-                  ? `${t(`overlays.import.type_${result.manifest.type}`)} · ${layoutLabel(t, result.manifest.type, result.manifest.layout.id)}${result.manifest.author?.name ? ` · ${t('overlays.library.by', { author: result.manifest.author.name })}` : ''} · ${statusText(result)}`
+                  ? `${t(`overlays.import.type_${result.manifest.type}`)} · ${t('overlays.library.basedOn', { layout: layoutLabel(t, result.manifest.type, result.manifest.layout.id) })} · ${t('overlays.library.styleCount', { count: themeStyles(result.manifest).length })}${result.manifest.author?.name ? ` · ${t('overlays.library.by', { author: result.manifest.author.name })}` : ''} · ${statusText(result)}`
                   : importErrorText(t, result, expectedType)}
               </span>
               {result.ok && result.ignoredValues.length > 0 && (
@@ -237,7 +263,7 @@ export const ImportResultDialog: React.FC<{
               </Button>
             )}
             {result.ok && added.length > 1 && (
-              <Button onClick={() => onNewDesign(result.manifest.type, choiceFor(result.manifest))}>{t('overlays.picker.newTitle')}</Button>
+              <Button onClick={() => onNewDesign(result.manifest.type, importedThemeChoice(result.manifest))}>{t('overlays.picker.newTitle')}</Button>
             )}
           </div>
         ))}
@@ -360,45 +386,56 @@ export const ExportDialog: React.FC<{ items: ExportItem[]; onClose: () => void; 
 };
 
 // ---------------------------------------------------------------------------------------------
-// Theme library tab
+// Theme library tab: themes, never styles. Custom (imported) themes first, then built-in ones.
 
-interface LibraryEntry {
+interface LibraryTheme {
   key: string;
   kind: OverlayKind;
-  layoutId: string;
-  choice: ThemeChoice;
+  /** The picker's theme id: a layout id, or `@<id>` for a custom theme. */
+  themeId: string;
   name: string;
+  /** Custom themes: the built-in layout they are based on. */
+  base?: string;
   author?: string;
   stored?: StoredThemeInfo;
-  design: AnyOverlayDesign;
+  styles: { id: string; label: string; color: string }[];
+  designFor: (styleId: string) => AnyOverlayDesign;
   usedBy: AnyOverlayDesign[];
 }
 
-const builtInEntries = (t: TFunction, config: OverlayTemplatesConfig): LibraryEntry[] => {
-  const entries: LibraryEntry[] = [{
-    key: `lyrics:${LYRICS_DEFAULT_THEME_ID}`,
+const THEME_STARS_KEY = 'khelper_overlay_starred_themes';
+const swatch = (values: Record<string, unknown>) => String(values.accentColor ?? values.activeColor ?? '#888888');
+
+const builtInLibraryThemes = (t: TFunction, config: OverlayTemplatesConfig): LibraryTheme[] => {
+  const lyricsDefaults = createDefaultLyricsConfig();
+  const entries: LibraryTheme[] = [{
+    key: `builtin:lyrics:${LYRICS_LAYOUT_ID}`,
     kind: 'lyrics',
-    layoutId: LYRICS_LAYOUT_ID,
-    choice: { layoutId: LYRICS_LAYOUT_ID, themeId: LYRICS_DEFAULT_THEME_ID },
-    name: themeLabel(t, 'lyrics', LYRICS_LAYOUT_ID, LYRICS_DEFAULT_THEME_ID),
-    design: createLyricsDesign('builtin-lyrics', ''),
+    themeId: LYRICS_LAYOUT_ID,
+    name: themeLabel(t, 'lyrics', LYRICS_LAYOUT_ID),
+    styles: [{ id: LYRICS_DEFAULT_THEME_ID, label: styleLabel(t, 'lyrics', LYRICS_LAYOUT_ID, LYRICS_DEFAULT_THEME_ID), color: lyricsDefaults.activeColor }],
+    designFor: () => createLyricsDesign('builtin-lyrics', ''),
     usedBy: config.lyricsDesigns.filter((design) => !getThemeRef(design.config)),
   }];
   for (const layout of listOverlayLayouts('setlist')) {
-    for (const theme of listOverlayThemes('setlist', layout.id)) {
-      entries.push({
-        key: `setlist:${layout.id}:${theme.id}`,
-        kind: 'setlist',
-        layoutId: layout.id,
-        choice: { layoutId: layout.id, themeId: theme.id },
-        name: themeLabel(t, 'setlist', layout.id, theme.id),
-        design: { id: `builtin-${layout.id}-${theme.id}`, name: '', config: createSetlistThemeConfig(layout.id as SetlistTemplateId, theme.id) },
-        usedBy: config.setlistDesigns.filter((design) => !getThemeRef(design.config) && design.config.templateId === layout.id && design.config.presetId === theme.id),
-      });
-    }
+    const layoutId = layout.id as SetlistTemplateId;
+    entries.push({
+      key: `builtin:setlist:${layout.id}`,
+      kind: 'setlist',
+      themeId: layout.id,
+      name: themeLabel(t, 'setlist', layout.id),
+      styles: listOverlayThemes('setlist', layout.id).map((preset) => {
+        const config = createSetlistThemeConfig(layoutId, preset.id);
+        return { id: preset.id, label: styleLabel(t, 'setlist', layout.id, preset.id), color: config.accentColor };
+      }),
+      designFor: (styleId) => ({ id: `builtin-${layout.id}-${styleId}`, name: '', config: createSetlistThemeConfig(layoutId, styleId) }),
+      usedBy: config.setlistDesigns.filter((design) => !getThemeRef(design.config) && design.config.templateId === layout.id),
+    });
   }
   return entries;
 };
+
+type SourceFilter = 'all' | 'builtin' | 'custom';
 
 export const ThemeLibraryTab: React.FC<{
   overlayTemplates: OverlayTemplatesConfig;
@@ -407,123 +444,242 @@ export const ThemeLibraryTab: React.FC<{
 }> = ({ overlayTemplates, onNewDesign, onMessage }) => {
   const { t, i18n } = useTranslation();
   const { themes, loaded } = useThemeLibrary();
+  const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'all' | OverlayKind>('all');
-  const [layoutFilter, setLayoutFilter] = useState('all');
-  const [sourceFilter, setSourceFilter] = useState<'all' | 'builtin' | 'imported'>('all');
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
+  const [starredOnly, setStarredOnly] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement | null>(null);
+  const [seeAll, setSeeAll] = useState<'custom' | 'builtin' | null>(null);
   const [details, setDetails] = useState<StoredThemeInfo | null>(null);
+  const [shownStyle, setShownStyle] = useState<Record<string, string>>({});
+  const stars = useStars(THEME_STARS_KEY);
+  const selection = useSelection();
 
-  const entries = useMemo(() => {
-    const imported: LibraryEntry[] = themes.map((theme) => ({
-      key: `imported:${theme.id}`,
-      kind: theme.manifest.type,
-      layoutId: theme.manifest.layout.id,
-      choice: { layoutId: theme.manifest.layout.id, themeId: importedChoiceId(theme.id) },
-      name: themeName(theme.manifest, i18n.language),
-      author: theme.manifest.author?.name,
-      stored: theme,
-      design: designFromManifest(theme.manifest),
-      usedBy: designsUsingTheme(overlayTemplates, theme.id),
-    }));
-    return [...imported, ...builtInEntries(t, overlayTemplates)];
-  }, [themes, overlayTemplates, t, i18n.language]);
+  useEffect(() => {
+    if (!filterOpen) return;
+    const close = (event: MouseEvent) => {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) setFilterOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, [filterOpen]);
 
-  const visible = entries.filter((entry) =>
+  const custom = useMemo<LibraryTheme[]>(() => themes.map((theme) => ({
+    key: `custom:${theme.id}`,
+    kind: theme.manifest.type,
+    themeId: importedChoiceId(theme.id),
+    name: themeName(theme.manifest, i18n.language),
+    base: layoutLabel(t, theme.manifest.type, theme.manifest.layout.id),
+    author: theme.manifest.author?.name,
+    stored: theme,
+    styles: themeStyles(theme.manifest).map((style) => ({
+      id: style.id,
+      label: localizedText(style.name, i18n.language, style.id),
+      color: swatch(styleValues(theme.manifest, style.id)),
+    })),
+    designFor: (styleId) => designFromManifest(theme.manifest, styleId),
+    usedBy: designsUsingTheme(overlayTemplates, theme.id),
+  })), [themes, overlayTemplates, t, i18n.language]);
+  const builtIn = useMemo(() => builtInLibraryThemes(t, overlayTemplates), [t, overlayTemplates]);
+
+  // Selected keys can outlive a theme that was deleted; only ones still in the library count.
+  const selectedThemes = custom.filter((entry) => selection.isSelected(entry.key));
+  const selecting = selectedThemes.length > 0;
+
+  const visible = (entries: LibraryTheme[]) => starredFirst(entries.filter((entry) =>
     (typeFilter === 'all' || entry.kind === typeFilter)
-    && (layoutFilter === 'all' || entry.layoutId === layoutFilter)
-    && (sourceFilter === 'all' || (sourceFilter === 'imported') === !!entry.stored));
+    && (!starredOnly || stars.isStarred(entry.key))
+    && matchesQuery(query, entry.name, entry.base, entry.author, ...entry.styles.map((style) => style.label))), (entry) => stars.isStarred(entry.key));
+  const visibleCustom = sourceFilter === 'builtin' ? [] : visible(custom);
+  const visibleBuiltIn = sourceFilter === 'custom' ? [] : visible(builtIn);
+  const filtersActive = typeFilter !== 'all' || sourceFilter !== 'all' || starredOnly;
 
-  const layoutOptions = typeFilter === 'all'
-    ? [...listOverlayLayouts('lyrics'), ...listOverlayLayouts('setlist')]
-    : listOverlayLayouts(typeFilter);
-
-  const exportStored = async (theme: StoredThemeInfo) => {
+  const exportStored = async (entries: LibraryTheme[]) => {
+    const shareable = entries.filter((entry) => entry.stored && entry.stored.manifest.license?.redistributable !== false);
+    if (!shareable.length) {
+      onMessage(t('overlays.export.blocked'));
+      return;
+    }
     try {
-      const saved = await exportThemes([{ fileName: themeName(theme.manifest, i18n.language), manifest: theme.manifest, filesFrom: { id: theme.id, version: theme.manifest.version } }]);
-      if (saved) onMessage(t('overlays.export.saved', { count: saved.length }));
+      const saved = await exportThemes(shareable.map((entry) => ({
+        fileName: entry.name,
+        manifest: entry.stored!.manifest,
+        filesFrom: { id: entry.stored!.id, version: entry.stored!.manifest.version },
+      })));
+      if (saved) {
+        const skipped = entries.length - shareable.length;
+        onMessage(`${t('overlays.export.saved', { count: saved.length })}${skipped ? ` · ${t('overlays.export.skippedPersonal', { count: skipped })}` : ''}`);
+        selection.clear();
+      }
     } catch {
       onMessage(t('overlays.export.failed'));
     }
   };
 
-  const deleteStored = async (entry: LibraryEntry) => {
-    const names = entry.usedBy.map((design) => displayOverlayDesignName(t, design));
-    const message = names.length
-      ? t('overlays.library.deleteUsedConfirm', { name: entry.name, count: names.length, designs: names.join(', ') })
-      : t('overlays.library.deleteConfirm', { name: entry.name });
+  const deleteStored = async (entries: LibraryTheme[]) => {
+    const used = entries.flatMap((entry) => entry.usedBy.map((design) => displayOverlayDesignName(t, design)));
+    const message = entries.length === 1
+      ? used.length
+        ? t('overlays.library.deleteUsedConfirm', { name: entries[0].name, count: used.length, designs: used.join(', ') })
+        : t('overlays.library.deleteConfirm', { name: entries[0].name })
+      : used.length
+        ? t('overlays.library.deleteManyUsedConfirm', { count: entries.length, used: used.length, designs: used.join(', ') })
+        : t('overlays.library.deleteManyConfirm', { count: entries.length });
     if (!window.confirm(message)) return;
-    await removeTheme(entry.stored!.id);
-    onMessage(t('overlays.library.deleted', { name: entry.name }));
+    for (const entry of entries) await removeTheme(entry.stored!.id);
+    selection.clear();
+    onMessage(entries.length === 1 ? t('overlays.library.deleted', { name: entries[0].name }) : t('overlays.library.deletedMany', { count: entries.length }));
   };
 
+  const card = (entry: LibraryTheme, order: string[]) => {
+    const styleId = shownStyle[entry.key] && entry.styles.some((style) => style.id === shownStyle[entry.key]) ? shownStyle[entry.key] : entry.styles[0]?.id ?? '';
+    const newDesign = () => onNewDesign(entry.kind, { themeId: entry.themeId, styleId });
+    const meta = [
+      entry.stored
+        ? `${entry.author ? t('overlays.library.by', { author: entry.author }) : t('overlays.library.custom')} · v${entry.stored.manifest.version}`
+        : t('overlays.library.builtIn'),
+      entry.usedBy.length > 0 ? t('overlays.library.usedBy', { count: entry.usedBy.length }) : '',
+    ].filter(Boolean).join(' · ');
+    const styleName = entry.styles.find((style) => style.id === styleId)?.label ?? '';
+    const starred = stars.isStarred(entry.key);
+    const blocked = entry.stored?.manifest.license?.redistributable === false;
+    const menuItems: CardMenuItem[] = [
+      { key: 'new-design', label: t('overlays.library.newDesignWith', { style: styleName }), icon: AddIcon, onClick: newDesign },
+      ...(entry.stored ? [
+        { key: 'details', label: t('overlays.library.details'), icon: InfoIcon, onClick: () => setDetails(entry.stored!) },
+        { key: 'export', label: blocked ? t('overlays.export.blocked') : t('overlays.export.short'), icon: ExportIcon, onClick: () => { void exportStored([entry]); }, disabled: blocked },
+      ] : []),
+      { key: 'star', label: starred ? t('overlays.cards.unstar') : t('overlays.cards.star'), icon: starred ? StarFilledIcon : StarIcon, onClick: () => stars.toggle(entry.key), divided: true },
+      ...(entry.stored ? [
+        { key: 'select', label: selection.isSelected(entry.key) ? t('overlays.cards.deselect') : t('overlays.cards.selectItem'), icon: SelectAllIcon, onClick: () => selection.toggle(entry.key, false, order) },
+        { key: 'delete', label: t('common.delete'), icon: DeleteIcon, onClick: () => { void deleteStored([entry]); }, danger: true, divided: true },
+      ] : []),
+    ];
+    return (
+      <OverlayCard
+        key={entry.key}
+        menuItems={menuItems}
+        testId="library-card"
+        data={{ 'theme-key': entry.key }}
+        snapshot={<LazySnapshot kind={entry.kind} design={entry.designFor(styleId)} />}
+        title={entry.name}
+        subtitle={`${t(`overlays.import.type_${entry.kind}`)} · ${entry.base ? t('overlays.library.basedOn', { layout: entry.base }) : t('overlays.library.styleCount', { count: entry.styles.length })}`}
+        meta={meta}
+        extra={entry.styles.length > 1
+          ? <StyleDots styles={entry.styles} value={styleId} onChange={(id) => setShownStyle((prev) => ({ ...prev, [entry.key]: id }))} />
+          : undefined}
+        starred={stars.isStarred(entry.key)}
+        onStar={() => stars.toggle(entry.key)}
+        onSelect={entry.stored ? (shift) => selection.toggle(entry.key, shift, order) : undefined}
+        selected={selection.isSelected(entry.key)}
+        selecting={selecting && !!entry.stored}
+        onOpen={newDesign}
+        openTitle={t('overlays.picker.newTitle')}
+        actions={(
+          <>
+            <OverlayIconButton icon={AddIcon} title={t('overlays.library.newDesignWith', { style: styleName })} onClick={newDesign} testId="library-new-design" />
+            {entry.stored && (
+              <>
+                <OverlayIconButton icon={InfoIcon} keepColor title={t('overlays.library.details')} onClick={() => setDetails(entry.stored!)} testId="library-details" />
+                <OverlayIconButton
+                  icon={ExportIcon}
+                  title={blocked ? t('overlays.export.blocked') : t('overlays.export.short')}
+                  disabled={blocked}
+                  onClick={() => { void exportStored([entry]); }}
+                  testId="library-export"
+                />
+              </>
+            )}
+          </>
+        )}
+      />
+    );
+  };
+
+  const row = (which: 'custom' | 'builtin', entries: LibraryTheme[]) => {
+    const order = entries.map((entry) => entry.key);
+    return (
+      <div data-testid={`library-row-${which}`} style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 16 }}>
+        <RowHeader title={t(which === 'custom' ? 'overlays.library.custom' : 'overlays.library.builtIn')} description={t(which === 'custom' ? 'overlays.library.customDescription' : 'overlays.library.builtInDescription')} count={entries.length}>
+          {entries.length > 0 && <SeeAllButton onClick={() => setSeeAll(which)} testId={`library-see-all-${which}`} />}
+        </RowHeader>
+        {entries.length
+          ? <CardRow testId={`library-cards-${which}`}>{entries.map((entry) => card(entry, order))}</CardRow>
+          : <EmptyRow>{which === 'custom' && !themes.length && loaded ? t('overlays.library.emptyImported') : t('overlays.rows.noMatches')}</EmptyRow>}
+      </div>
+    );
+  };
+
+  const selectBar = (inline: boolean) => selecting && (
+    <SelectBar count={selectedThemes.length} onClear={selection.clear} inline={inline}>
+      <OverlayIconButton icon={SelectAllIcon} title={t('overlays.cards.selectAll')} onClick={() => selection.setSelected(visibleCustom.map((entry) => entry.key))} testId="select-all" />
+      <OverlayIconButton icon={ExportIcon} title={t('overlays.export.short')} onClick={() => { void exportStored(selectedThemes); }} testId="select-export" />
+      <OverlayIconButton icon={DeleteIcon} keepColor title={t('common.delete')} onClick={() => { void deleteStored(selectedThemes); }} testId="select-delete" />
+    </SelectBar>
+  );
+
+  const seeAllEntries = seeAll === 'custom' ? visibleCustom : seeAll === 'builtin' ? visibleBuiltIn : [];
+
   return (
-    <div data-testid="theme-library" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <FilterSelect testId="library-type" value={typeFilter} onChange={(value) => { setTypeFilter(value as 'all' | OverlayKind); setLayoutFilter('all'); }} options={[
-          ['all', t('overlays.library.allTypes')],
-          ['lyrics', t('overlays.import.type_lyrics')],
-          ['setlist', t('overlays.import.type_setlist')],
-        ]} />
-        <FilterSelect testId="library-layout" value={layoutFilter} onChange={setLayoutFilter} options={[
-          ['all', t('overlays.library.allLayouts')],
-          ...layoutOptions.map((layout) => [layout.id, layoutLabel(t, layout.kind, layout.id)] as [string, string]),
-        ]} />
-        <FilterSelect testId="library-source" value={sourceFilter} onChange={(value) => setSourceFilter(value as typeof sourceFilter)} options={[
-          ['all', t('overlays.library.allSources')],
-          ['builtin', t('overlays.library.builtIn')],
-          ['imported', t('overlays.library.imported')],
-        ]} />
-        <span style={{ color: '#888', fontSize: 12, marginLeft: 'auto' }}>{t('overlays.library.count', { count: visible.length })}</span>
+    <div data-testid="theme-library" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', gap: 4, alignItems: 'center', justifyContent: 'flex-end' }}>
+        <span style={{ color: '#888', fontSize: 12, marginRight: 'auto' }}>{t('overlays.library.count', { count: visibleCustom.length + visibleBuiltIn.length })}</span>
+        <SearchToggle value={query} onChange={setQuery} placeholder={t('overlays.library.searchPlaceholder')} title={t('overlays.library.search')} testId="library-search" />
+        <div ref={filterRef} style={{ position: 'relative' }}>
+          <OverlayIconButton icon={FilterIcon} title={t('overlays.library.filter')} active={filterOpen || filtersActive} showDot={filtersActive} onClick={() => setFilterOpen((open) => !open)} testId="library-filter" />
+          {filterOpen && (
+            <div data-testid="library-filter-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, background: '#242424', border: BORDER, borderRadius: 12, padding: 10, boxShadow: '0 16px 38px rgba(0,0,0,0.42)', zIndex: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>{t('overlays.library.filter')}</div>
+              <FilterSelect label={t('overlays.library.type')} testId="library-type" value={typeFilter} onChange={(value) => setTypeFilter(value as 'all' | OverlayKind)} options={[
+                ['all', t('overlays.library.allTypes')],
+                ['lyrics', t('overlays.import.type_lyrics')],
+                ['setlist', t('overlays.import.type_setlist')],
+              ]} />
+              <FilterSelect label={t('overlays.library.source')} testId="library-source" value={sourceFilter} onChange={(value) => setSourceFilter(value as SourceFilter)} options={[
+                ['all', t('overlays.library.allSources')],
+                ['custom', t('overlays.library.custom')],
+                ['builtin', t('overlays.library.builtIn')],
+              ]} />
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#ccc', fontSize: 12, cursor: 'pointer', padding: '2px 0' }}>
+                <input type="checkbox" data-testid="library-starred" checked={starredOnly} onChange={(event) => setStarredOnly(event.target.checked)} style={{ accentColor: 'var(--accent-color)' }} />
+                {t('overlays.library.starredOnly')}
+              </label>
+            </div>
+          )}
+        </div>
       </div>
 
-      {loaded && !themes.length && sourceFilter !== 'builtin' && (
-        <div style={{ color: '#aaa', fontSize: 12, padding: '10px 12px', borderRadius: 10, border: '1px dashed #444' }}>{t('overlays.library.emptyImported')}</div>
+      {sourceFilter !== 'builtin' && row('custom', visibleCustom)}
+      {sourceFilter !== 'custom' && row('builtin', visibleBuiltIn)}
+      {!seeAll && selectBar(false)}
+
+      {seeAll && (
+        <Modal
+          title={t(seeAll === 'custom' ? 'overlays.library.custom' : 'overlays.library.builtIn')}
+          onClose={() => setSeeAll(null)}
+          width={1100}
+          testId="see-all-dialog"
+          headerExtra={<SearchToggle value={query} onChange={setQuery} placeholder={t('overlays.library.searchPlaceholder')} title={t('overlays.library.search')} />}
+          footer={selecting && seeAll === 'custom' ? selectBar(true) : undefined}
+        >
+          {seeAllEntries.length
+            ? <CardGrid>{seeAllEntries.map((entry) => card(entry, seeAllEntries.map((item) => item.key)))}</CardGrid>
+            : <EmptyRow>{t('overlays.rows.noMatches')}</EmptyRow>}
+        </Modal>
       )}
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
-        {visible.map((entry) => (
-          <div key={entry.key} data-testid="library-card" data-theme-key={entry.key} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 8, borderRadius: 12, border: BORDER, background: '#222', minWidth: 0 }}>
-            <LazySnapshot kind={entry.kind} design={entry.design} />
-            <div style={{ minWidth: 0, padding: '0 2px' }}>
-              <div style={{ color: '#fff', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.name}</div>
-              <div style={{ color: '#aaa', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {t(`overlays.import.type_${entry.kind}`)} · {layoutLabel(t, entry.kind, entry.layoutId)}
-              </div>
-              <div style={{ color: '#888', fontSize: 11, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {entry.stored
-                  ? `${entry.author ? t('overlays.library.by', { author: entry.author }) : t('overlays.library.imported')} · v${entry.stored.manifest.version}`
-                  : t('overlays.library.builtIn')}
-                {entry.usedBy.length > 0 && ` · ${t('overlays.library.usedBy', { count: entry.usedBy.length })}`}
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              <Button onClick={() => onNewDesign(entry.kind, entry.choice)} testId="library-new-design">{t('overlays.picker.newTitle')}</Button>
-              {entry.stored && (
-                <>
-                  <Button onClick={() => setDetails(entry.stored!)}>{t('overlays.library.details')}</Button>
-                  <Button
-                    onClick={() => exportStored(entry.stored!)}
-                    disabled={entry.stored.manifest.license?.redistributable === false}
-                    title={entry.stored.manifest.license?.redistributable === false ? t('overlays.export.blocked') : undefined}
-                  >
-                    {t('overlays.export.short')}
-                  </Button>
-                  <Button onClick={() => deleteStored(entry)} danger testId="library-delete">{t('common.delete')}</Button>
-                </>
-              )}
-            </div>
-          </div>
-        ))}
-      </div>
-
       {details && <ThemeDetails theme={details} onClose={() => setDetails(null)} />}
     </div>
   );
 };
 
-const FilterSelect: React.FC<{ value: string; options: [string, string][]; onChange: (value: string) => void; testId?: string }> = ({ value, options, onChange, testId }) => (
-  <select data-testid={testId} value={value} onChange={(event) => onChange(event.target.value)} style={{ background: PANEL_BG, border: BORDER, borderRadius: 8, color: '#ddd', padding: '6px 8px', fontSize: 12 }}>
-    {options.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-  </select>
+const FilterSelect: React.FC<{ label: string; value: string; options: [string, string][]; onChange: (value: string) => void; testId?: string }> = ({ label, value, options, onChange, testId }) => (
+  <label style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', alignItems: 'center', gap: 8 }}>
+    <span style={{ color: '#aaa', fontSize: 12 }}>{label}</span>
+    <select data-testid={testId} value={value} onChange={(event) => onChange(event.target.value)} style={{ background: '#202020', border: '1px solid #3f3f3f', borderRadius: 6, color: '#ddd', padding: '5px 8px', fontSize: 12 }}>
+      {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
+    </select>
+  </label>
 );
 
 const ThemeDetails: React.FC<{ theme: StoredThemeInfo; onClose: () => void }> = ({ theme, onClose }) => {
@@ -531,7 +687,8 @@ const ThemeDetails: React.FC<{ theme: StoredThemeInfo; onClose: () => void }> = 
   const manifest = theme.manifest;
   const rows: [string, string][] = [
     [t('overlays.library.type'), t(`overlays.import.type_${manifest.type}`)],
-    [t('overlays.picker.layouts'), layoutLabel(t, manifest.type, manifest.layout.id)],
+    [t('overlays.library.base'), layoutLabel(t, manifest.type, manifest.layout.id)],
+    [t('overlays.picker.styles'), themeStyles(manifest).map((style) => localizedText(style.name, i18n.language, style.id)).join(', ')],
     [t('overlays.export.author'), manifest.author?.name ?? '—'],
     [t('overlays.library.version'), theme.versions.join(', ')],
     [t('overlays.library.license'), manifest.license?.redistributable === false ? t('overlays.library.licensePersonal') : t('overlays.library.licenseShareable')],
@@ -568,7 +725,7 @@ export const PickerImportArea: React.FC<{
     if (!results) return;
     setFailures(results.filter((result): result is Extract<ThemeImportOutcome, { ok: false }> => !result.ok));
     const last = [...results].reverse().find((result): result is Extract<ThemeImportOutcome, { ok: true }> => result.ok);
-    if (last) onImported({ layoutId: last.manifest.layout.id, themeId: importedChoiceId(last.manifest.id) });
+    if (last) onImported(importedThemeChoice(last.manifest));
   };
   const drop = useThemeDrop((files) => { void run({ files }); });
   return (

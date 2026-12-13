@@ -6,6 +6,7 @@ import { useLibrary } from '../contexts/LibraryContext';
 import LibraryIcon from '../assets/icons/library.svg';
 import DownloadIcon from '../assets/icons/download.svg';
 import LyricsIcon from '../assets/icons/lyrics.svg';
+import OverlaysIcon from '../assets/icons/overlays.svg';
 import FavoritesIcon from '../assets/icons/favorites.svg';
 import HistoryIcon from '../assets/icons/history.svg';
 import PlaylistItemIcon from '../assets/icons/playlist_item.svg';
@@ -226,6 +227,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
         <NavItem isActive={currentView === 'lyrics'} onClick={() => onViewChange('lyrics')}>
           <img src={LyricsIcon} alt="Lyrics" style={{ width: '24px', height: '24px', marginRight: '12px', flexShrink: 0 }} />
           {t('shell.nav.lyrics')}
+        </NavItem>
+        <NavItem isActive={currentView === 'overlays'} onClick={() => onViewChange('overlays')}>
+          <img src={OverlaysIcon} alt="" style={{ width: '20px', height: '20px', marginRight: '12px', flexShrink: 0 }} />
+          {t('shell.nav.overlays')}
         </NavItem>
 
         <div style={{ height: '1px', backgroundColor: '#282828', margin: '16px 8px' }}></div>

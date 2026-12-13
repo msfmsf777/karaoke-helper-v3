@@ -584,7 +584,8 @@
       "addPlaylist": "セットリストを追加",
       "playlistName": "プレイリスト名",
       "deletePlaylistConfirm": "このプレイリストを削除しますか?",
-      "bgm": "待機 BGM"
+      "bgm": "待機 BGM",
+      "overlays": "配信オーバーレイ"
     },
     "topBar": {
       "searchPlaceholder": "曲/アーティストを検索する",
@@ -1354,7 +1355,7 @@
     },
     "picker": {
       "newTitle": "新しいデザイン",
-      "changeTitle": "レイアウトまたはテーマを変更",
+      "changeTitle": "テーマまたはスタイルを変更",
       "layouts": "レイアウト",
       "themes": "テーマ",
       "use": "このテーマを使う",
@@ -1362,10 +1363,11 @@
       "current": "使用中",
       "layoutSwitchConfirm": "{{layout}} に切り替えますか？\n\nラベル、表示／非表示の設定、その他の変更はそのまま残ります。",
       "layoutSwitchReset": "変更したレイアウト専用の設定 {{count}} 件は、新しいレイアウトにはないためリセットされます。",
-      "themeReplaces": "変更していた設定のうち {{count}} 件は、新しいテーマの見た目に置き換わります。"
+      "themeReplaces": "変更していた設定のうち {{count}} 件は、新しいテーマの見た目に置き換わります。",
+      "styles": "スタイル"
     },
     "cards": {
-      "edited": "編集済み",
+      "edited": "カスタマイズ済み",
       "more": "その他",
       "duplicate": "複製",
       "select": "選択",
@@ -1376,7 +1378,13 @@
       "deletedMany": "{{count}} 件のデザインを削除しました",
       "undo": "元に戻す",
       "defaultSkipped": "デフォルトのデザインは削除できないため、スキップしました。",
-      "change": "変更"
+      "change": "変更",
+      "clearSelection": "選択を解除",
+      "selectItem": "選択",
+      "star": "スターを付ける（先頭に表示）",
+      "unstar": "スターを外す",
+      "designersLook": "デザイナーの見た目",
+      "deselect": "選択を解除"
     },
     "import": {
       "button": "テーマを読み込む…",
@@ -1426,14 +1434,15 @@
       "run": "書き出す",
       "saved": "テーマファイルを {{count}} 件保存しました。",
       "failed": "テーマファイルを保存できませんでした。",
-      "blocked": "共有が許可されていないライセンスのテーマを使っているため、書き出せません。"
+      "blocked": "共有が許可されていないライセンスのテーマを使っているため、書き出せません。",
+      "skippedPersonal": "個人利用限定のテーマ {{count}} 個をスキップしました"
     },
     "library": {
       "title": "テーマライブラリ",
       "myDesigns": "マイデザイン",
       "allTypes": "すべての種類",
       "allLayouts": "すべてのレイアウト",
-      "allSources": "内蔵と読み込み",
+      "allSources": "すべての提供元",
       "builtIn": "内蔵",
       "imported": "読み込み済み",
       "count": "{{count}} 件のテーマ",
@@ -1454,7 +1463,22 @@
       "version": "バージョン",
       "license": "ライセンス",
       "licensePersonal": "個人利用のみ（共有不可）",
-      "licenseShareable": "共有可"
+      "licenseShareable": "共有可",
+      "custom": "カスタム",
+      "customDescription": "読み込んだテーマ。それぞれ内蔵テーマを元にしています。",
+      "builtInDescription": "KHelper に付属のテーマ。",
+      "basedOn": "{{layout}} ベース",
+      "styleCount": "{{count}} スタイル",
+      "base": "ベース",
+      "newDesignWith": "{{style}} で新しいデザイン",
+      "search": "テーマを検索",
+      "searchPlaceholder": "テーマ、スタイル、作者",
+      "filter": "絞り込み",
+      "source": "提供元",
+      "starredOnly": "スター付きのみ",
+      "deleteManyConfirm": "{{count}} 個のテーマをライブラリから削除しますか？",
+      "deleteManyUsedConfirm": "{{count}} 個のテーマをライブラリから削除しますか？\n\n{{used}} 個のデザインが使用中：{{designs}}\n今の見た目はそのまま残ります。",
+      "deletedMany": "{{count}} 個のテーマをライブラリから削除しました。"
     },
     "look": {
       "title": "画像とフォント",
@@ -1483,7 +1507,33 @@
       "stageDark": "ダーク",
       "stageLight": "ライト",
       "safeArea": "セーフエリアガイド",
-      "canvasSize": "{{width}} × {{height}}"
+      "canvasSize": "{{width}} × {{height}}",
+      "safeAreaHint": "文字が切れずに表示される範囲を示します。黄色の破線：各辺から 5% 内側、重要な内容の一般的な限界。水色の点線：10% 内側、文字に最も安全な範囲。2 本の線は中心を示します。ガイドはここだけに表示され、OBS には表示されません。"
+    },
+    "nav": {
+      "title": "配信オーバーレイ",
+      "description": "OBS オーバーレイのデザインと、その元になるテーマ。",
+      "backToStream": "配信モードに戻る",
+      "open": "配信オーバーレイを開く",
+      "settingsHint": "オーバーレイのデザインとテーマは、サイドバーの歌詞エディターの下にある専用ページ「配信オーバーレイ」に移りました。"
+    },
+    "rows": {
+      "scrollLeft": "左へスクロール",
+      "scrollRight": "右へスクロール",
+      "seeAll": "すべて表示",
+      "noMatches": "一致する項目はありません。",
+      "searchDesigns": "デザインを検索"
+    },
+    "editor": {
+      "resetToDesigner": "デザイナーの見た目に戻す",
+      "undo": "元に戻す (Ctrl+Z)",
+      "redo": "やり直す (Ctrl+Y)"
+    },
+    "font": {
+      "label": "フォント",
+      "recommended": "★ {{name}}（推奨）",
+      "themeFont": "テーマのフォント（{{name}}）",
+      "notInstalled": "推奨フォント「{{name}}」がこのパソコンにないため、代わりのフォントを使います。"
     }
   },
   "separationSetup": {

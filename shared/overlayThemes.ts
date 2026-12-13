@@ -27,6 +27,8 @@ export interface ThemeRef {
   version: string;
   /** The theme's name when it was applied, so the design can still say it after the theme is deleted. */
   name?: string | Record<string, string>;
+  /** The style of the theme; missing means the theme's first style (designs made before styles existed). */
+  style?: string;
 }
 export type ThemeRefField = { themeRef?: ThemeRef };
 

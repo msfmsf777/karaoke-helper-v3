@@ -3,6 +3,7 @@ import type { LyricsOverlayDesign, OverlayKind, SetlistOverlayDesign } from '../
 import i18next from 'i18next';
 import { listOverlayLayouts, listOverlayThemes } from '../../../shared/overlayThemes';
 import { findStoredTheme, importedIdFromChoice, themeName } from '../../utils/overlayThemeLibrary';
+import { findThemeStyle, localizedText } from '../../../shared/ktheme';
 
 export const OVERLAY_UI_TEXT_KEYS: Record<string, string> = {
   新增: 'overlays.ui.add',
@@ -202,15 +203,26 @@ export const layoutLabel = (t: TFunction, kind: OverlayKind, layoutId: string) =
   return layout ? overlayUiText(t, layout.label) : layoutId;
 };
 
-export const themeLabel = (t: TFunction, kind: OverlayKind, layoutId: string, themeId: string) => {
+/** A theme's name: a built-in one is named after its layout; a custom one by its author. */
+export const themeLabel = (t: TFunction, kind: OverlayKind, themeId: string) => {
   const importedId = importedIdFromChoice(themeId);
   if (importedId) {
     const stored = findStoredTheme(importedId);
     return stored ? themeName(stored.manifest, i18next.language) : t('overlays.library.missingTheme');
   }
-  const theme = listOverlayThemes(kind, layoutId).find((item) => item.id === themeId);
-  if (!theme) return themeId;
-  return theme.label.startsWith('overlays.') ? t(theme.label) : theme.label;
+  return layoutLabel(t, kind, themeId);
+};
+
+/** A style's name within its theme. */
+export const styleLabel = (t: TFunction, kind: OverlayKind, themeId: string, styleId: string) => {
+  const importedId = importedIdFromChoice(themeId);
+  if (importedId) {
+    const stored = findStoredTheme(importedId);
+    return stored ? localizedText(findThemeStyle(stored.manifest, styleId).name, i18next.language, styleId) : styleId;
+  }
+  const preset = listOverlayThemes(kind, themeId).find((item) => item.id === styleId);
+  if (!preset) return styleId;
+  return preset.label.startsWith('overlays.') ? t(preset.label) : preset.label;
 };
 
 /** Inspector labels for theme fields, used when listing what a theme change keeps or replaces. */
