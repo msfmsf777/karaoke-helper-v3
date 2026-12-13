@@ -25,7 +25,8 @@ import i18nInstance from '../../i18n';
 import { useOverlayExtras } from './OverlayExtrasLayer';
 import { getDesignBox } from '../../../shared/overlayBox';
 import { countdownState, resolveLyricsEngine } from '../../../shared/lyricsEngine';
-import { LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
+import { KaraokeView, LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
+import { lyricsLayoutEngine, lyricsLayoutOf, panelBackground } from '../../../shared/lyricsThemes';
 import { LYRICS_MOTION_CSS, hasIdle, renderLyricContent } from './lyricsText';
 
 export interface OverlaySongMetadata {
@@ -349,8 +350,15 @@ export const TemplatedLyricsOverlay: React.FC<{
   const showFurigana = config.furiganaPolicy === 'show' || (config.furiganaPolicy === 'follow_app' && furiganaEnabled);
   const showRomaji = config.romajiPolicy === 'show' || (config.romajiPolicy === 'follow_app' && romajiEnabled);
   const usesEntranceAnimation = config.animation === 'fade' || config.animation === 'slide' || config.animation === 'scale';
-  const engine = resolveLyricsEngine(config);
-  const engineView = engine.displayMode === 'pages' ? LyricsPagesView : engine.direction === 'vertical' ? VerticalScrollView : null;
+  const layoutId = lyricsLayoutOf(config);
+  const engine = lyricsLayoutEngine(layoutId, resolveLyricsEngine(config));
+  const engineView = layoutId === 'karaoke'
+    ? KaraokeView
+    : engine.displayMode === 'pages' ? LyricsPagesView : engine.direction === 'vertical' ? VerticalScrollView : null;
+  // Caption box: the box is a translucent panel. Card pop: each line sits on its own card.
+  const panel = layoutId === 'caption_box' || layoutId === 'card_pop'
+    ? { background: panelBackground(config), borderRadius: config.panelRadius ?? 12, ...(config.panelBlur ? { backdropFilter: 'blur(14px)' } : {}) }
+    : null;
   const countdown = engine.countdownDots && status === 'synced' ? countdownState(lines, currentTime) : null;
 
   useLayoutEffect(() => {
@@ -451,7 +459,7 @@ export const TemplatedLyricsOverlay: React.FC<{
   return (
     <div
       className="kh-overlay kh-lyrics"
-      data-layout="classic_scroll"
+      data-layout={layoutId}
       data-lyrics={status}
       data-display={engine.displayMode}
       data-direction={engine.direction}
@@ -483,7 +491,9 @@ export const TemplatedLyricsOverlay: React.FC<{
           padding: getDesignBox(config) ? 16 : 'clamp(28px, 5vw, 72px)',
           boxSizing: 'border-box',
           pointerEvents: 'none',
+          ...(layoutId === 'caption_box' && panel ? { ...panel, padding: getDesignBox(config) ? '12px 28px' : 'clamp(18px, 3vw, 40px)' } : null),
         }}
+        data-testid={layoutId === 'caption_box' ? 'lyrics-caption-panel' : undefined}
       >
         {engineView ? React.createElement(engineView, {
           config,
@@ -497,6 +507,7 @@ export const TemplatedLyricsOverlay: React.FC<{
           timingAnchorIndex,
           activeTextIndex,
           textOnlyLine: externalScrollAnchor?.anchorLineIndex ?? 0,
+          lineFrame: layoutId === 'card_pop' && panel ? { ...panel, padding: '0.35em 0.9em' } : undefined,
         }) : (
         <div
           ref={scrollRef}
@@ -565,6 +576,7 @@ export const TemplatedLyricsOverlay: React.FC<{
                     marginBottom: index === lines.length - 1 ? 0 : config.lineGap,
                     visibility: isVisible ? 'visible' : 'hidden',
                     opacity: isVisible ? isActive ? 1 : isPast ? 0.48 : 0.72 : 0,
+                    filter: config.inactiveBlur && !isActive ? `blur(${config.inactiveBlur}px)` : undefined,
                     textShadow: textShadow || undefined,
                     transition: config.animation === 'none' ? 'none' : 'color 180ms ease, opacity 180ms ease',
                     overflowWrap: 'anywhere',

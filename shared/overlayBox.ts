@@ -33,6 +33,11 @@ interface LayoutBoxes {
 const LAYOUT_BOXES: Record<string, LayoutBoxes> = {
   // Lyrics
   classic_scroll: { landscape: { width: 1200, height: 600 }, portrait: { width: 960, height: 900 }, min: { width: 360, height: 160 } },
+  karaoke: { landscape: { width: 1600, height: 260 }, portrait: { width: 1000, height: 300 }, min: { width: 480, height: 140 } },
+  karaoke_one: { landscape: { width: 1600, height: 220 }, portrait: { width: 1000, height: 240 }, min: { width: 480, height: 120 } },
+  caption_box: { landscape: { width: 1400, height: 180 }, portrait: { width: 1000, height: 220 }, min: { width: 360, height: 90 } },
+  caption_box_tall: { landscape: { width: 220, height: 900 }, portrait: { width: 220, height: 1100 }, min: { width: 100, height: 300 } },
+  card_pop: { landscape: { width: 1200, height: 240 }, portrait: { width: 960, height: 260 }, min: { width: 360, height: 120 } },
   // Setlist
   classic_list: { landscape: { width: 520, height: 760 }, portrait: { width: 760, height: 1000 }, min: { width: 280, height: 260 } },
   record_card: { landscape: { width: 560, height: 680 }, portrait: { width: 760, height: 960 }, min: { width: 300, height: 300 } },
@@ -52,11 +57,17 @@ const FALLBACK_BOXES: LayoutBoxes = { landscape: { width: 960, height: 540 }, po
 
 const boxesFor = (layoutId: string) => LAYOUT_BOXES[layoutId] ?? FALLBACK_BOXES;
 
-/** The layout a design uses: its setlist template, or the lyrics layout. */
+/**
+ * The layout a design uses, for its box sizes: its setlist template, or its lyrics layout. A lyrics layout
+ * with two shapes names the shape: Karaoke with one line, or Caption box written vertically.
+ */
 export function layoutIdOf(kind: OverlayKind, config: object): string {
-  const raw = config as { templateId?: unknown; layoutId?: unknown };
+  const raw = config as { templateId?: unknown; layoutId?: unknown; karaokeLines?: unknown; direction?: unknown };
   if (kind === 'setlist') return typeof raw.templateId === 'string' ? raw.templateId : 'classic_list';
-  return typeof raw.layoutId === 'string' ? raw.layoutId : 'classic_scroll';
+  const layout = typeof raw.layoutId === 'string' ? raw.layoutId : 'classic_scroll';
+  if (layout === 'karaoke' && Number(raw.karaokeLines) === 1) return 'karaoke_one';
+  if (layout === 'caption_box' && raw.direction === 'vertical') return 'caption_box_tall';
+  return layout;
 }
 
 export const defaultBox = (layoutId: string, orientation: StageOrientation = 'landscape'): OverlayBox => ({ ...boxesFor(layoutId)[orientation] });
@@ -101,6 +112,23 @@ export function boxAfterThemeChange(kind: OverlayKind, before: object, after: ob
   const from = layoutIdOf(kind, before);
   const to = layoutIdOf(kind, after);
   return from === to ? box : defaultBox(to);
+}
+
+/**
+ * After a setting that changes the layout's shape (Karaoke lines, Caption box direction): a box still at the old
+ * shape's default size takes the new shape's default; a box the person sized themselves stays.
+ */
+export function boxAfterShapeChange(kind: OverlayKind, before: object, after: object): OverlayBox | null {
+  const box = getDesignBox(before);
+  if (!box) return null;
+  const from = layoutIdOf(kind, before);
+  const to = layoutIdOf(kind, after);
+  if (from === to) return box;
+  for (const orientation of ['landscape', 'portrait'] as const) {
+    const old = defaultBox(from, orientation);
+    if (old.width === box.width && old.height === box.height) return defaultBox(to, orientation);
+  }
+  return box;
 }
 
 /**

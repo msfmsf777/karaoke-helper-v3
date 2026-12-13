@@ -7,7 +7,9 @@ import {
   type SetlistOverlayTemplateConfig,
   type SetlistTemplateId,
 } from './overlayTemplates';
-import { LYRICS_LAYOUT_ID, SETLIST_LAYOUT_IDS } from './overlayThemes';
+import { SETLIST_LAYOUT_IDS } from './overlayThemes';
+import { LYRICS_ENGINE_DEFAULTS } from './lyricsEngine';
+import { LYRICS_LAYOUT_IDS, LYRICS_THEME_FIELDS, lyricsLayoutOf } from './lyricsThemes';
 import { EXTRA_FIELDS } from './overlayExtras';
 
 /**
@@ -142,7 +144,7 @@ const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 /** Value keys a theme may set for each type. */
 export function allowedValueKeys(type: OverlayKind): { top: Set<string>; templateOptions: Set<string> } {
   if (type === 'lyrics') {
-    return { top: new Set([...Object.keys(createDefaultLyricsConfig()), ...EXTRA_FIELDS]), templateOptions: new Set() };
+    return { top: new Set([...Object.keys(createDefaultLyricsConfig()), ...Object.keys(LYRICS_ENGINE_DEFAULTS), ...LYRICS_THEME_FIELDS, ...EXTRA_FIELDS]), templateOptions: new Set() };
   }
   const base = createDefaultSetlistConfig();
   const top = new Set([...Object.keys(base).filter((key) => key !== 'templateId' && key !== 'presetId'), ...EXTRA_FIELDS]);
@@ -192,7 +194,7 @@ export function validateManifest(raw: unknown, appVersion: string): { ok: true; 
   }
   const layoutId = raw.layout.id;
   const knownLayout = raw.type === 'lyrics'
-    ? layoutId === LYRICS_LAYOUT_ID
+    ? (LYRICS_LAYOUT_IDS as readonly string[]).includes(layoutId)
     : (SETLIST_LAYOUT_IDS as string[]).includes(layoutId);
   if (!knownLayout) return fail('unknown_layout', layoutId);
   const values = isRecord(raw.values) ? raw.values : {};
@@ -335,7 +337,7 @@ export interface ThemeExportInfo {
   appVersion: string;
 }
 
-const LAYOUT_FIELDS = new Set(['templateId', 'presetId', 'themeRef']);
+const LAYOUT_FIELDS = new Set(['templateId', 'presetId', 'themeRef', 'layoutId', 'styleId']);
 
 /** Turns a design's look into a theme manifest. Song data and OBS links are never part of a design's config. */
 export function manifestFromDesign(
@@ -348,7 +350,7 @@ export function manifestFromDesign(
     if (!LAYOUT_FIELDS.has(key)) values[key] = value;
   }
   const filtered = filterThemeValues(type, values);
-  const layoutId = type === 'lyrics' ? LYRICS_LAYOUT_ID : (config as SetlistOverlayTemplateConfig).templateId;
+  const layoutId = type === 'lyrics' ? lyricsLayoutOf(config) : (config as SetlistOverlayTemplateConfig).templateId;
   return {
     format: 'ktheme',
     schemaVersion: KTHEME_SCHEMA_VERSION,

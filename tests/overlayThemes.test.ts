@@ -37,9 +37,9 @@ describe('built-in themes', () => {
     expect(total).toBe(36);
   });
 
-  it('lists one lyrics layout with one default theme', () => {
-    expect(listOverlayLayouts('lyrics').map((l) => l.id)).toEqual(['classic_scroll']);
-    expect(listOverlayThemes('lyrics', 'classic_scroll').map((t) => t.id)).toEqual(['default']);
+  it('lists Classic scroll first, with its default style first', () => {
+    expect(listOverlayLayouts('lyrics')[0].id).toBe('classic_scroll');
+    expect(listOverlayThemes('lyrics', 'classic_scroll')[0].id).toBe('default');
   });
 });
 

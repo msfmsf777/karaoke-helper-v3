@@ -11,6 +11,15 @@ import {
   type SetlistTemplateId,
   type SetlistTemplateOptions,
 } from './overlayTemplates';
+import {
+  LYRICS_LAYOUT_IDS,
+  createLyricsThemeConfig,
+  lyricsLayoutLabel,
+  lyricsLayoutOf,
+  lyricsStyleOf,
+  lyricsStyles,
+  lyricsThemeSets,
+} from './lyricsThemes';
 
 /**
  * Themes, as the user sees them: a Layout (structure) plus a Theme (look).
@@ -56,16 +65,14 @@ export const SETLIST_LAYOUT_IDS = Object.keys(SETLIST_TEMPLATE_LABELS) as Setlis
 
 export function listOverlayLayouts(kind: OverlayKind): OverlayLayoutInfo[] {
   if (kind === 'lyrics') {
-    return [{ kind, id: LYRICS_LAYOUT_ID, label: 'overlays.layouts.classic_scroll' }];
+    return LYRICS_LAYOUT_IDS.map((id) => ({ kind, id, label: lyricsLayoutLabel(id) }));
   }
   return SETLIST_LAYOUT_IDS.map((id) => ({ kind, id, label: SETLIST_TEMPLATE_LABELS[id] }));
 }
 
 export function listOverlayThemes(kind: OverlayKind, layoutId: string): OverlayThemeInfo[] {
   if (kind === 'lyrics') {
-    return layoutId === LYRICS_LAYOUT_ID
-      ? [{ kind, layoutId, id: LYRICS_DEFAULT_THEME_ID, label: 'overlays.themes.lyricsDefault', builtIn: true }]
-      : [];
+    return lyricsStyles(layoutId).map((style) => ({ kind, layoutId, id: style.id, label: style.label, builtIn: true }));
   }
   const presets = SETLIST_TEMPLATE_PRESETS[layoutId as SetlistTemplateId] ?? [];
   return presets.map((preset) => ({ kind, layoutId, id: preset.id, label: preset.label, builtIn: true }));
@@ -286,10 +293,10 @@ export interface LyricsThemeApplyResult {
   replacedFields: string[];
 }
 
-/** Apply an imported lyrics theme. Lyrics has one layout today, so nothing resets. */
+/** Apply an imported lyrics theme: its values go over the design, and the design moves to the theme's layout. */
 export function applyImportedLyricsTheme(
   current: LyricsOverlayTemplateConfig,
-  theme: { values: Record<string, unknown>; ref: ThemeRef },
+  theme: { values: Record<string, unknown>; ref: ThemeRef; layoutId?: string },
 ): LyricsThemeApplyResult {
   const reference = fields(createDefaultLyricsConfig());
   const keptFields: string[] = [];
@@ -312,7 +319,53 @@ export function applyImportedLyricsTheme(
     }
   }
   Object.assign(next, theme.values, { themeRef: { ...theme.ref } });
+  if (theme.layoutId) next.layoutId = theme.layoutId;
+  delete next.styleId;
   return { config: next as unknown as LyricsOverlayTemplateConfig, keptFields, replacedFields };
+}
+
+const LYRICS_STRUCTURAL_FIELDS = new Set(['layoutId', 'styleId', 'themeRef', 'box']);
+
+/**
+ * Switch a lyrics design to a built-in layout and style, keeping the person's own changes: every setting they
+ * changed from the look they started from carries over, unless the new theme sets it on purpose.
+ * The look they started from is their built-in theme, or the imported theme's values when they used one.
+ */
+export function switchLyricsTheme(
+  current: LyricsOverlayTemplateConfig,
+  layoutId: string,
+  styleId: string,
+  currentThemeValues?: Record<string, unknown> | null,
+): LyricsThemeApplyResult & { layoutChanged: boolean } {
+  const imported = currentThemeValues && getThemeRef(current);
+  const reference = fields(imported
+    ? lyricsConfigFromValues(currentThemeValues!, lyricsLayoutOf(current))
+    : createLyricsThemeConfig(lyricsLayoutOf(current), lyricsStyleOf(current)));
+  const next = fields(createLyricsThemeConfig(layoutId, styleId));
+  const themeSets = lyricsThemeSets(lyricsLayoutOf(next), String(next.styleId), !imported && lyricsLayoutOf(next) === lyricsLayoutOf(current));
+  const keptFields: string[] = [];
+  const replacedFields: string[] = [];
+  for (const [key, value] of Object.entries(fields(current))) {
+    if (LYRICS_STRUCTURAL_FIELDS.has(key)) continue;
+    const isExtra = (EXTRA_FIELDS as readonly string[]).includes(key);
+    if (!(key in reference)) {
+      // The person's own extras, engine settings left at their defaults, or fields from a newer build.
+      if (themeSets.has(key) || (imported && isExtra && key in currentThemeValues!)) {
+        if (!sameValue(value, next[key])) replacedFields.push(key);
+        continue;
+      }
+      next[key] = value;
+      continue;
+    }
+    if (sameValue(value, reference[key])) continue; // not a change of theirs
+    if (themeSets.has(key)) {
+      if (!sameValue(value, next[key])) replacedFields.push(key);
+      continue;
+    }
+    next[key] = value;
+    keptFields.push(key);
+  }
+  return { config: next as unknown as LyricsOverlayTemplateConfig, keptFields, replacedFields, layoutChanged: lyricsLayoutOf(current) !== lyricsLayoutOf(next) };
 }
 
 /** Back to the built-in lyrics theme: the imported theme's values go, the user's own changes stay. */
@@ -347,9 +400,11 @@ export function resetLyricsToDefaultTheme(
   return { config: next as unknown as LyricsOverlayTemplateConfig, keptFields, replacedFields };
 }
 
-/** A fresh lyrics config with an imported theme's values. */
-export function lyricsConfigFromValues(values: Record<string, unknown>): LyricsOverlayTemplateConfig {
-  return { ...createDefaultLyricsConfig(), ...values } as LyricsOverlayTemplateConfig;
+/** A fresh lyrics config on a layout, with an imported theme's values. */
+export function lyricsConfigFromValues(values: Record<string, unknown>, layoutId?: string): LyricsOverlayTemplateConfig {
+  const base: Record<string, unknown> = layoutId && layoutId !== LYRICS_LAYOUT_ID ? { ...createLyricsThemeConfig(layoutId) } : { ...createDefaultLyricsConfig() };
+  delete base.styleId;
+  return { ...base, ...values } as unknown as LyricsOverlayTemplateConfig;
 }
 
 /** True when a design differs from the values of the imported theme it uses. */

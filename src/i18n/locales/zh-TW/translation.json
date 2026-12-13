@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "當目前沒有播放歌曲或直播模式正在等待時，控制 OBS 歌單覆蓋要顯示等待文字或隱藏內容。"
     },
     "layouts": {
-      "classic_scroll": "經典捲動"
+      "classic_scroll": "經典捲動",
+      "karaoke": "卡拉OK",
+      "caption_box": "字幕框",
+      "card_pop": "卡片彈出"
     },
     "themes": {
       "lyricsDefault": "預設"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "顫動",
       "idle_shimmer": "閃爍",
       "idle_glow": "光暈脈動"
+    },
+    "lyricsThemes": {
+      "style_focus": "聚焦",
+      "style_white": "白色",
+      "style_gold": "金色",
+      "style_sakura": "櫻花",
+      "style_stage_blue": "舞台藍",
+      "style_broadcast": "廣播",
+      "style_glass": "玻璃",
+      "style_pill": "膠囊",
+      "style_candy": "糖果",
+      "style_night": "夜色",
+      "style_clear": "透明",
+      "options": "主題選項",
+      "lines": "行數",
+      "linesOne": "一行（下一行小字）",
+      "linesTwo": "兩行（交替）",
+      "panelColor": "面板顏色",
+      "panelOpacity": "面板不透明度",
+      "panelRadius": "圓角",
+      "panelBlur": "模糊背後畫面",
+      "inactiveBlur": "模糊其他行"
     }
   },
   "separationSetup": {

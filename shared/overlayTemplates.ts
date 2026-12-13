@@ -1,5 +1,6 @@
 import { getDesignBox, withBox, type OverlayBox } from './overlayBox';
 import type { LyricsEngineFields } from './lyricsEngine';
+import { normalizeLyricsThemeFields, type LyricsThemeFields } from './lyricsThemes';
 
 export type OverlayKind = 'lyrics' | 'setlist';
 
@@ -70,7 +71,7 @@ export interface SetlistTemplateOptions {
 }
 
 /** The optional fields from LyricsEngineFields are the shared lyrics building blocks (see lyricsEngine.ts). */
-export interface LyricsOverlayTemplateConfig extends LyricsEngineFields {
+export interface LyricsOverlayTemplateConfig extends LyricsEngineFields, LyricsThemeFields {
   fontFamily: string;
   lineMode: LyricsLineMode;
   lineCount: number;
@@ -1736,7 +1737,7 @@ function mergeLyricsDesign(design: Partial<LyricsOverlayDesign> | null | undefin
     name: design?.name || (index === 0 ? '預設歌詞' : `歌詞設計 ${index + 1}`),
     config: withBox({
       ...defaults.config,
-      ...config,
+      ...normalizeLyricsThemeFields(config as Record<string, unknown>),
       lineMode: normalizeLyricsLineMode(config.lineMode),
       lineCount: clamp(config.lineCount, 1, 15, defaults.config.lineCount),
       activeFontSize: clamp(config.activeFontSize, 20, 96, defaults.config.activeFontSize),

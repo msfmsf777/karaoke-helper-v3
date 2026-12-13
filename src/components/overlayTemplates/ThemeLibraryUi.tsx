@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import {
-  createDefaultLyricsConfig,
   createLyricsDesign,
   type OverlayKind,
   type OverlayTemplatesConfig,
@@ -16,6 +15,7 @@ import {
   listOverlayLayouts,
   listOverlayThemes,
 } from '../../../shared/overlayThemes';
+import { createLyricsThemeConfig, lyricsLayoutOf } from '../../../shared/lyricsThemes';
 import { localizedText, manifestFromDesign, newThemeId, styleValues, themeStyles } from '../../../shared/ktheme';
 import type { StoredThemeInfo, ThemeExportRequestInfo, ThemeImportOutcome } from '../../../shared/overlayThemeApi';
 import {
@@ -407,16 +407,22 @@ const THEME_STARS_KEY = 'khelper_overlay_starred_themes';
 const swatch = (values: Record<string, unknown>) => String(values.accentColor ?? values.activeColor ?? '#888888');
 
 const builtInLibraryThemes = (t: TFunction, config: OverlayTemplatesConfig): LibraryTheme[] => {
-  const lyricsDefaults = createDefaultLyricsConfig();
-  const entries: LibraryTheme[] = [{
-    key: `builtin:lyrics:${LYRICS_LAYOUT_ID}`,
+  const entries: LibraryTheme[] = listOverlayLayouts('lyrics').map((layout) => ({
+    key: `builtin:lyrics:${layout.id}`,
     kind: 'lyrics',
-    themeId: LYRICS_LAYOUT_ID,
-    name: themeLabel(t, 'lyrics', LYRICS_LAYOUT_ID),
-    styles: [{ id: LYRICS_DEFAULT_THEME_ID, label: styleLabel(t, 'lyrics', LYRICS_LAYOUT_ID, LYRICS_DEFAULT_THEME_ID), color: lyricsDefaults.activeColor }],
-    designFor: () => createLyricsDesign('builtin-lyrics', ''),
-    usedBy: config.lyricsDesigns.filter((design) => !getThemeRef(design.config)),
-  }];
+    themeId: layout.id,
+    name: themeLabel(t, 'lyrics', layout.id),
+    styles: listOverlayThemes('lyrics', layout.id).map((preset) => ({
+      id: preset.id,
+      label: styleLabel(t, 'lyrics', layout.id, preset.id),
+      color: createLyricsThemeConfig(layout.id, preset.id).activeColor,
+    })),
+    // Classic scroll's default style is the lyrics overlay as it always was.
+    designFor: (styleId) => (layout.id === LYRICS_LAYOUT_ID && styleId === LYRICS_DEFAULT_THEME_ID
+      ? createLyricsDesign('builtin-lyrics', '')
+      : { id: `builtin-${layout.id}-${styleId}`, name: '', config: createLyricsThemeConfig(layout.id, styleId) }),
+    usedBy: config.lyricsDesigns.filter((design) => !getThemeRef(design.config) && lyricsLayoutOf(design.config) === layout.id),
+  }));
   for (const layout of listOverlayLayouts('setlist')) {
     const layoutId = layout.id as SetlistTemplateId;
     entries.push({

@@ -130,8 +130,8 @@ export function lineFillProgress(lines: EditableLyricLine[], index: number, curr
   return (currentTime - start) / (end - start);
 }
 
-/** The next text line that follows a gap of at least LONG_GAP_SECONDS, from the time singing last stopped. */
-function gapBefore(lines: EditableLyricLine[], textIndex: number): number {
+/** How long nobody sang before this text line: since the last text line ended, or since the start for the first. */
+export function gapBefore(lines: EditableLyricLine[], textIndex: number): number {
   const start = timeOf(lines[textIndex]);
   if (start === null) return 0;
   for (let previous = textIndex - 1; previous >= 0; previous--) {
@@ -250,4 +250,44 @@ export const LETTER_ENTRANCES: readonly LyricsEntrance[] = ['typewriter', 'wave'
 export function letterDelayMs(index: number, count: number, totalMs: number): number {
   if (count <= 1) return 0;
   return Math.round((index / (count - 1)) * totalMs * 0.8);
+}
+
+export interface KaraokeState {
+  /** The line in each row (One: the line, then the next one small; Two: KTV rows), or null for an empty row. */
+  rows: [number | null, number | null];
+  /** The line being sung, or about to be. */
+  focus: number;
+  /** True while the focus line is being sung (it fills); false while it waits. */
+  focusActive: boolean;
+}
+
+/**
+ * Karaoke rows at this time. The focus is the line being sung, else the next line, which shows early only
+ * when no long gap comes first (then it comes back LEAD_IN_SECONDS before it starts). With Two rows, lines
+ * alternate between the rows from the start of each passage, and the other row always shows the next line:
+ * while the top row is sung the bottom one waits, and the top one is replaced once its line is over.
+ */
+export function karaokeState(lines: EditableLyricLine[], currentTime: number, rowCount: number): KaraokeState | null {
+  const text = lines.map((line, index) => (isText(line) && timeOf(line) !== null ? index : -1)).filter((index) => index >= 0);
+  let focus = -1;
+  let focusActive = false;
+  for (const index of text) {
+    const start = timeOf(lines[index])!;
+    const end = lineEndTime(lines, index) ?? start;
+    if (start <= currentTime && currentTime < end) { focus = index; focusActive = true; }
+  }
+  if (focus < 0) {
+    const upcoming = text.find((index) => timeOf(lines[index])! > currentTime);
+    if (upcoming === undefined) return null;
+    if (gapBefore(lines, upcoming) >= LONG_GAP_SECONDS && timeOf(lines[upcoming])! - currentTime > LEAD_IN_SECONDS) return null;
+    focus = upcoming;
+  }
+  const position = text.indexOf(focus);
+  const following = text[position + 1];
+  const next = following !== undefined && gapBefore(lines, following) < LONG_GAP_SECONDS ? following : null;
+  if (rowCount === 1) return { rows: [focus, next], focus, focusActive };
+  let ordinal = 0;
+  for (let back = position; back > 0 && gapBefore(lines, text[back]) < LONG_GAP_SECONDS; back--) ordinal++;
+  const rows: [number | null, number | null] = ordinal % 2 === 0 ? [focus, next] : [next, focus];
+  return { rows, focus, focusActive };
 }

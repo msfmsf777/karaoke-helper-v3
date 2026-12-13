@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "Choose whether OBS setlist overlays show waiting text or stay hidden when nothing is playing or Stream Mode is waiting."
     },
     "layouts": {
-      "classic_scroll": "Classic scroll"
+      "classic_scroll": "Classic scroll",
+      "karaoke": "Karaoke",
+      "caption_box": "Caption box",
+      "card_pop": "Card pop"
     },
     "themes": {
       "lyricsDefault": "Default"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "Tremble",
       "idle_shimmer": "Shimmer",
       "idle_glow": "Glow pulse"
+    },
+    "lyricsThemes": {
+      "style_focus": "Focus",
+      "style_white": "White",
+      "style_gold": "Gold",
+      "style_sakura": "Sakura",
+      "style_stage_blue": "Stage blue",
+      "style_broadcast": "Broadcast",
+      "style_glass": "Glass",
+      "style_pill": "Pill",
+      "style_candy": "Candy",
+      "style_night": "Night",
+      "style_clear": "Clear",
+      "options": "Theme options",
+      "lines": "Lines",
+      "linesOne": "One (next line small)",
+      "linesTwo": "Two (alternating rows)",
+      "panelColor": "Panel colour",
+      "panelOpacity": "Panel opacity",
+      "panelRadius": "Corner rounding",
+      "panelBlur": "Blur what is behind",
+      "inactiveBlur": "Blur other lines"
     }
   },
   "separationSetup": {

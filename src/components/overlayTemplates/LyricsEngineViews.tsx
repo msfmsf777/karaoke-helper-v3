@@ -10,6 +10,7 @@ import {
   lineFillProgress,
   pageForLine,
   resolvePageState,
+  karaokeState,
   MOTION_MS,
   type LyricsEngine,
 } from '../../../shared/lyricsEngine';
@@ -144,6 +145,8 @@ interface EngineViewProps {
   activeTextIndex: number;
   /** For lyrics without timing: the line the app shows. */
   textOnlyLine: number;
+  /** Each line sits on its own card (Card pop). */
+  lineFrame?: React.CSSProperties;
 }
 
 /** Measures how wide a line would be on one row, to decide whether it needs both rows. */
@@ -185,7 +188,7 @@ function useLeavingPage(pageIndex: number, shown: number[], ms: number): Leaving
  * Each line plays the entrance as it appears, and a replaced page plays it in reverse as it leaves.
  */
 export const LyricsPagesView: React.FC<EngineViewProps> = ({
-  config, engine, status, lines, currentTime, enrichedLines, showFurigana, showRomaji, activeTextIndex, textOnlyLine,
+  config, engine, status, lines, currentTime, enrichedLines, showFurigana, showRomaji, activeTextIndex, textOnlyLine, lineFrame,
 }) => {
   const boxRef = useRef<HTMLDivElement | null>(null);
   const [room, setRoom] = useState(0);
@@ -230,6 +233,29 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
           const isPast = isLeaving || (status === 'synced' && activeTextIndex >= 0 && index < activeTextIndex);
           const fontSize = isActive ? config.activeFontSize : config.inactiveFontSize;
           const baseColor = isActive && !engine.estimatedFill ? config.activeColor : isPast ? config.passedColor : config.inactiveColor;
+          // On a card, the card floats rather than the text inside it (shimmer still runs letter by letter).
+          const cardIdle = lineFrame && engine.idleMotion !== 'shimmer' && !isLeaving ? idleLineStyle(engine, isActive) : undefined;
+          const lineEngine = cardIdle ? { ...engine, idleMotion: 'none' as const } : engine;
+          const body = (
+            <LyricLineBody
+              line={lines[index]}
+              index={index}
+              lines={lines}
+              enriched={enrichedLines?.[index]}
+              config={config}
+              engine={lineEngine}
+              showFurigana={showFurigana}
+              showRomaji={showRomaji}
+              isActive={isActive}
+              currentTime={currentTime}
+              balanced
+              countdownDots={!isLeaving && countdown?.lineIndex === index ? countdown.dots : 0}
+              fontSize={fontSize}
+              baseColor={config.inactiveColor}
+              entering={shown && !isLeaving}
+              leaving={isLeaving}
+            />
+          );
           return (
             <div
               key={`${index}-${shown}`}
@@ -245,6 +271,7 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
                 paddingInlineStart: position > 0 ? engine.lineOffset * position : 0,
                 visibility: shown ? 'visible' : 'hidden',
                 opacity: shown ? (isActive ? 1 : 0.82) : 0,
+                filter: config.inactiveBlur && !isActive ? `blur(${config.inactiveBlur}px)` : undefined,
                 textShadow: lyricTextShadow(config, isActive),
                 transition: 'color 180ms ease, opacity 220ms ease',
                 overflowWrap: 'anywhere',
@@ -252,24 +279,7 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
                 ...(shown ? entranceLineStyle(engine, isLeaving) : undefined),
               }}
             >
-              <LyricLineBody
-                line={lines[index]}
-                index={index}
-                lines={lines}
-                enriched={enrichedLines?.[index]}
-                config={config}
-                engine={engine}
-                showFurigana={showFurigana}
-                showRomaji={showRomaji}
-                isActive={isActive}
-                currentTime={currentTime}
-                balanced
-                countdownDots={!isLeaving && countdown?.lineIndex === index ? countdown.dots : 0}
-                fontSize={fontSize}
-                baseColor={config.inactiveColor}
-                entering={shown && !isLeaving}
-                leaving={isLeaving}
-              />
+              {lineFrame ? <div className="kh-lyric-card" style={{ display: 'inline-block', maxWidth: '100%', boxSizing: 'border-box', ...lineFrame, ...cardIdle }}>{body}</div> : body}
             </div>
           );
         })}
@@ -349,6 +359,7 @@ export const VerticalScrollView: React.FC<EngineViewProps> = ({
                 paddingInlineStart: index % 2 === 1 ? engine.lineOffset : 0,
                 visibility: isVisible ? 'visible' : 'hidden',
                 opacity: isVisible ? isActive ? 1 : isPast ? 0.48 : 0.72 : 0,
+                filter: config.inactiveBlur && !isActive ? `blur(${config.inactiveBlur}px)` : undefined,
                 textShadow: lyricTextShadow(config, isActive),
                 transition: config.animation === 'none' ? 'none' : 'color 180ms ease, opacity 180ms ease',
                 overflowWrap: 'anywhere',
@@ -377,6 +388,85 @@ export const VerticalScrollView: React.FC<EngineViewProps> = ({
           );
         })}
       </div>
+    </div>
+  );
+};
+
+/**
+ * Karaoke: the line being sung fills from its unsung colour to its sung colour.
+ * One line: the line, with the next one small beneath. Two lines (KTV): rows alternate, the first row from
+ * the start and the second from the end, and the row not being sung shows the next line.
+ */
+export const KaraokeView: React.FC<EngineViewProps> = ({
+  config, engine, status, lines, currentTime, enrichedLines, showFurigana, showRomaji, textOnlyLine,
+}) => {
+  const rowCount = config.karaokeLines === 1 ? 1 : 2;
+  const state = status === 'synced'
+    ? karaokeState(lines, currentTime, rowCount)
+    : (() => {
+      const textLines = lines.map((line, index) => (line.text.trim() ? index : -1)).filter((index) => index >= 0);
+      const focus = textLines.find((index) => index >= textOnlyLine) ?? textLines[textLines.length - 1];
+      if (focus === undefined) return null;
+      const next = textLines[textLines.indexOf(focus) + 1] ?? null;
+      return { rows: [focus, next] as [number | null, number | null], focus, focusActive: true };
+    })();
+  const countdown = status === 'synced' && engine.countdownDots ? countdownState(lines, currentTime) : null;
+  const lineHeight = showFurigana ? 1.58 : 1.22;
+  const rows = state ? state.rows : [null, null];
+  return (
+    <div data-testid="lyrics-karaoke" data-rows={rowCount} style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center', ...engineTextStyle(engine) }}>
+      <style>{ENGINE_CSS}</style>
+      {rows.map((index, row) => {
+        const isFocus = state !== null && index === state.focus;
+        const isActive = isFocus && state!.focusActive;
+        // One line: the next line is a small preview. Two lines: both rows are full lines.
+        const fontSize = isFocus ? config.activeFontSize : rowCount === 1 ? Math.round(config.inactiveFontSize * 0.7) : config.inactiveFontSize;
+        const align = rowCount === 2 ? (row === 0 ? 'start' : 'end') : engine.textAlign;
+        return (
+          <div
+            key={index === null ? `empty-${row}` : `${index}`}
+            className="kh-lyric-line"
+            data-state={isActive ? 'active' : 'upcoming'}
+            data-lyric-line-index={index ?? undefined}
+            data-row={row}
+            style={{
+              color: isActive && !engine.estimatedFill ? config.activeColor : config.inactiveColor,
+              fontSize,
+              fontWeight: isFocus ? 850 : 700,
+              lineHeight,
+              textAlign: align,
+              marginBlockEnd: row === 0 ? config.lineGap : 0,
+              visibility: index === null ? 'hidden' : 'visible',
+              minBlockSize: Math.ceil(fontSize * lineHeight),
+              opacity: isFocus || rowCount === 2 ? 1 : 0.78,
+              textShadow: lyricTextShadow(config, isActive),
+              overflowWrap: 'anywhere',
+              letterSpacing: config.letterSpacing,
+              ...(index !== null ? entranceLineStyle(engine, false) : undefined),
+            }}
+          >
+            {index !== null && (
+              <LyricLineBody
+                line={lines[index]}
+                index={index}
+                lines={lines}
+                enriched={enrichedLines?.[index]}
+                config={config}
+                engine={engine}
+                showFurigana={showFurigana}
+                showRomaji={showRomaji}
+                isActive={isActive}
+                currentTime={currentTime}
+                balanced
+                countdownDots={countdown?.lineIndex === index ? countdown.dots : 0}
+                fontSize={fontSize}
+                baseColor={config.inactiveColor}
+                entering
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 };

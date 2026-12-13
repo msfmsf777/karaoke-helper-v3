@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "ควบคุมว่าโอเวอร์เลย์เซ็ตลิสต์ OBS จะแสดงข้อความรอหรือซ่อนเนื้อหาเมื่อไม่มีอะไรเล่นอยู่หรือโหมดไลฟ์กำลังรออยู่"
     },
     "layouts": {
-      "classic_scroll": "เลื่อนแบบคลาสสิก"
+      "classic_scroll": "เลื่อนแบบคลาสสิก",
+      "karaoke": "คาราโอเกะ",
+      "caption_box": "กล่องคำบรรยาย",
+      "card_pop": "การ์ดป๊อป"
     },
     "themes": {
       "lyricsDefault": "ค่าเริ่มต้น"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "สั่น",
       "idle_shimmer": "ระยิบระยับ",
       "idle_glow": "แสงเต้น"
+    },
+    "lyricsThemes": {
+      "style_focus": "โฟกัส",
+      "style_white": "ขาว",
+      "style_gold": "ทอง",
+      "style_sakura": "ซากุระ",
+      "style_stage_blue": "ฟ้าเวที",
+      "style_broadcast": "ออกอากาศ",
+      "style_glass": "กระจก",
+      "style_pill": "แคปซูล",
+      "style_candy": "แคนดี้",
+      "style_night": "กลางคืน",
+      "style_clear": "ใส",
+      "options": "ตัวเลือกธีม",
+      "lines": "จำนวนบรรทัด",
+      "linesOne": "หนึ่ง (บรรทัดถัดไปเล็ก)",
+      "linesTwo": "สอง (สลับแถว)",
+      "panelColor": "สีแผง",
+      "panelOpacity": "ความทึบของแผง",
+      "panelRadius": "ความโค้งมุม",
+      "panelBlur": "เบลอสิ่งที่อยู่ด้านหลัง",
+      "inactiveBlur": "เบลอบรรทัดอื่น"
     }
   },
   "separationSetup": {

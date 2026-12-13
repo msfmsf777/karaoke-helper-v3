@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "OBS 세트리스트 오버레이가 대기 텍스트를 표시할지, 아무것도 재생되지 않거나 라이브 모드가 대기 중일 때 콘텐츠를 숨길지 여부를 제어합니다."
     },
     "layouts": {
-      "classic_scroll": "클래식 스크롤"
+      "classic_scroll": "클래식 스크롤",
+      "karaoke": "노래방",
+      "caption_box": "자막 상자",
+      "card_pop": "카드 팝"
     },
     "themes": {
       "lyricsDefault": "기본"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "떨림",
       "idle_shimmer": "반짝임",
       "idle_glow": "빛 맥동"
+    },
+    "lyricsThemes": {
+      "style_focus": "포커스",
+      "style_white": "화이트",
+      "style_gold": "골드",
+      "style_sakura": "벚꽃",
+      "style_stage_blue": "스테이지 블루",
+      "style_broadcast": "방송",
+      "style_glass": "유리",
+      "style_pill": "알약",
+      "style_candy": "캔디",
+      "style_night": "나이트",
+      "style_clear": "클리어",
+      "options": "테마 옵션",
+      "lines": "줄 수",
+      "linesOne": "한 줄 (다음 줄 작게)",
+      "linesTwo": "두 줄 (번갈아)",
+      "panelColor": "패널 색",
+      "panelOpacity": "패널 불투명도",
+      "panelRadius": "모서리 둥글기",
+      "panelBlur": "뒤 배경 흐리게",
+      "inactiveBlur": "다른 줄 흐리게"
     }
   },
   "separationSetup": {

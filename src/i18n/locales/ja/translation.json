@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "未再生またはライブモード待機中に、OBS セットリストオーバーレイで待機テキストを表示するか内容を隠すかを設定します。"
     },
     "layouts": {
-      "classic_scroll": "クラシックスクロール"
+      "classic_scroll": "クラシックスクロール",
+      "karaoke": "カラオケ",
+      "caption_box": "字幕ボックス",
+      "card_pop": "カードポップ"
     },
     "themes": {
       "lyricsDefault": "デフォルト"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "ふるえ",
       "idle_shimmer": "きらめき",
       "idle_glow": "光の脈動"
+    },
+    "lyricsThemes": {
+      "style_focus": "フォーカス",
+      "style_white": "ホワイト",
+      "style_gold": "ゴールド",
+      "style_sakura": "サクラ",
+      "style_stage_blue": "ステージブルー",
+      "style_broadcast": "放送",
+      "style_glass": "ガラス",
+      "style_pill": "ピル",
+      "style_candy": "キャンディ",
+      "style_night": "ナイト",
+      "style_clear": "クリア",
+      "options": "テーマのオプション",
+      "lines": "行数",
+      "linesOne": "1行（次の行を小さく）",
+      "linesTwo": "2行（交互）",
+      "panelColor": "パネルの色",
+      "panelOpacity": "パネルの不透明度",
+      "panelRadius": "角の丸み",
+      "panelBlur": "背景をぼかす",
+      "inactiveBlur": "他の行をぼかす"
     }
   },
   "separationSetup": {

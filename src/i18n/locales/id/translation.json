@@ -1348,7 +1348,10 @@
       "emptyStateDescription": "Mengatur apakah overlay setlist OBS menampilkan teks tunggu atau menyembunyikan konten saat tidak ada yang diputar atau Mode Live sedang menunggu."
     },
     "layouts": {
-      "classic_scroll": "Gulir klasik"
+      "classic_scroll": "Gulir klasik",
+      "karaoke": "Karaoke",
+      "caption_box": "Kotak teks",
+      "card_pop": "Kartu pop"
     },
     "themes": {
       "lyricsDefault": "Bawaan"
@@ -1615,6 +1618,28 @@
       "idle_tremble": "Bergetar",
       "idle_shimmer": "Berkilau",
       "idle_glow": "Denyut cahaya"
+    },
+    "lyricsThemes": {
+      "style_focus": "Fokus",
+      "style_white": "Putih",
+      "style_gold": "Emas",
+      "style_sakura": "Sakura",
+      "style_stage_blue": "Biru panggung",
+      "style_broadcast": "Siaran",
+      "style_glass": "Kaca",
+      "style_pill": "Pil",
+      "style_candy": "Permen",
+      "style_night": "Malam",
+      "style_clear": "Bening",
+      "options": "Opsi tema",
+      "lines": "Baris",
+      "linesOne": "Satu (baris berikut kecil)",
+      "linesTwo": "Dua (baris bergantian)",
+      "panelColor": "Warna panel",
+      "panelOpacity": "Opasitas panel",
+      "panelRadius": "Kelengkungan sudut",
+      "panelBlur": "Buramkan latar belakang",
+      "inactiveBlur": "Buramkan baris lain"
     }
   },
   "separationSetup": {

@@ -8,14 +8,9 @@ import type {
   SetlistOverlayDesign,
   SetlistTemplateId,
 } from '../../../shared/overlayTemplates';
+import type { LyricsOverlayTemplateConfig, SetlistOverlayTemplateConfig } from '../../../shared/overlayTemplates';
+import { createLyricsThemeConfig, lyricsLayoutOf, lyricsStyleOf } from '../../../shared/lyricsThemes';
 import {
-  createDefaultLyricsConfig,
-  type LyricsOverlayTemplateConfig,
-  type SetlistOverlayTemplateConfig,
-} from '../../../shared/overlayTemplates';
-import {
-  LYRICS_DEFAULT_THEME_ID,
-  LYRICS_LAYOUT_ID,
   applyImportedLyricsTheme,
   applyImportedSetlistTheme,
   createSetlistThemeConfig,
@@ -23,8 +18,8 @@ import {
   listOverlayLayouts,
   listOverlayThemes,
   lyricsConfigFromValues,
-  resetLyricsToDefaultTheme,
   setlistConfigFromValues,
+  switchLyricsTheme,
   switchSetlistTheme,
   type ThemeRef,
 } from '../../../shared/overlayThemes';
@@ -40,7 +35,7 @@ import { layoutLabel, overlayUiText } from './overlayUiText';
 export function designFromManifest(manifest: KthemeManifest, styleId?: string | null): AnyOverlayDesign {
   const values = styleValues(manifest, styleId);
   const config = manifest.type === 'lyrics'
-    ? lyricsConfigFromValues(values)
+    ? lyricsConfigFromValues(values, manifest.layout.id)
     : setlistConfigFromValues(manifest.layout.id as SetlistTemplateId, values);
   return { id: `theme-${manifest.id}`, name: '', config } as AnyOverlayDesign;
 }
@@ -143,7 +138,7 @@ export function previewThemeOnDesign(kind: OverlayKind, design: AnyOverlayDesign
   const values = styleValues(manifest, ref.style);
   const currentValues = designThemeStatus(library, design.config)?.values ?? null;
   if (kind === 'lyrics') {
-    const result = applyImportedLyricsTheme((design as LyricsOverlayDesign).config, { values, ref });
+    const result = applyImportedLyricsTheme((design as LyricsOverlayDesign).config, { values, ref, layoutId: manifest.layout.id });
     return { kept: result.keptFields, replaced: result.replacedFields, reset: [] };
   }
   const result = applyImportedSetlistTheme(
@@ -212,16 +207,20 @@ function applyThemeChoiceValues(
   const unchanged = { kept: [], replaced: [], reset: [], layoutChanged: false };
 
   if (kind === 'lyrics') {
+    // A built-in lyrics theme is a layout and its styles; an imported one is based on a layout.
+    const lyricsLayout = stored ? stored.manifest.layout.id : choice.themeId;
     if (!current) {
       const config = values
-        ? ({ ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayTemplateConfig)
-        : createDefaultLyricsConfig();
+        ? ({ ...lyricsConfigFromValues(values, lyricsLayout), themeRef: ref } as LyricsOverlayTemplateConfig)
+        : createLyricsThemeConfig(lyricsLayout, choice.styleId);
       return { config, ...unchanged };
     }
-    const result = values && ref
-      ? applyImportedLyricsTheme(current as LyricsOverlayTemplateConfig, { values, ref })
-      : resetLyricsToDefaultTheme(current as LyricsOverlayTemplateConfig, currentValues);
-    return { config: result.config, kept: result.keptFields, replaced: result.replacedFields, reset: [], layoutChanged: false };
+    if (values && ref) {
+      const result = applyImportedLyricsTheme(current as LyricsOverlayTemplateConfig, { values, ref, layoutId: lyricsLayout });
+      return { config: result.config, kept: result.keptFields, replaced: result.replacedFields, reset: [], layoutChanged: lyricsLayoutOf(current) !== lyricsLayout };
+    }
+    const result = switchLyricsTheme(current as LyricsOverlayTemplateConfig, lyricsLayout, choice.styleId, currentValues);
+    return { config: result.config, kept: result.keptFields, replaced: result.replacedFields, reset: [], layoutChanged: result.layoutChanged };
   }
 
   // A built-in theme is a layout and its styles are presets; a custom theme is based on a layout.
@@ -252,7 +251,7 @@ export function currentThemeChoice(
 ): ThemeChoice {
   const status = designThemeStatus(library, config);
   if (status) return { themeId: importedChoiceId(status.ref.id), styleId: status.style?.id ?? status.ref.style ?? DEFAULT_STYLE_ID };
-  if (kind === 'lyrics') return { themeId: LYRICS_LAYOUT_ID, styleId: LYRICS_DEFAULT_THEME_ID };
+  if (kind === 'lyrics') return { themeId: lyricsLayoutOf(config), styleId: lyricsStyleOf(config) };
   const setlist = config as SetlistOverlayTemplateConfig;
   return { themeId: setlist.templateId, styleId: setlist.presetId };
 }

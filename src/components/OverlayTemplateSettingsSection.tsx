@@ -5,7 +5,6 @@ import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
 import { useUserData } from '../contexts/UserDataContext';
 import {
-  createDefaultLyricsConfig,
   createDefaultSetlistConfig,
   createLyricsDesign,
   createSetlistDesign,
@@ -62,7 +61,8 @@ import { applyThemeChoice, currentThemeChoice, customPickerThemes, importedTheme
 import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import { BoxStage } from './overlayTemplates/BoxStage';
 import { LINE_OFFSET_MAX, LYRICS_ENTRANCES, LYRICS_IDLE_MOTIONS, resolveLyricsEngine } from '../../shared/lyricsEngine';
-import { defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
+import { createLyricsThemeConfig, lyricsHiddenBlocks, lyricsLayoutEngine, lyricsLayoutOf, lyricsStyleOf } from '../../shared/lyricsThemes';
+import { boxAfterShapeChange, defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
   CardGrid,
   CardRow,
@@ -926,7 +926,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       const values = themeStatus.values;
       const ref = { ...themeStatus.ref };
       if (kind === 'lyrics') {
-        updateLyricsDesign(design => ({ ...design, config: withBox({ ...lyricsConfigFromValues(values), themeRef: ref } as LyricsOverlayDesign['config'], getDesignBox(design.config)) }));
+        updateLyricsDesign(design => ({ ...design, config: withBox({ ...lyricsConfigFromValues(values, lyricsLayoutOf(design.config)), themeRef: ref } as LyricsOverlayDesign['config'], getDesignBox(design.config)) }));
       } else {
         updateSetlistDesign(design => ({ ...design, config: withBox({ ...setlistConfigFromValues(design.config.templateId, values), themeRef: ref } as SetlistOverlayDesign['config'], getDesignBox(design.config)) }));
       }
@@ -936,7 +936,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     if (kind === 'lyrics') {
       updateLyricsDesign(design => ({
         ...design,
-        config: withBox(createDefaultLyricsConfig(), getDesignBox(design.config)),
+        config: withBox(createLyricsThemeConfig(lyricsLayoutOf(design.config), lyricsStyleOf(design.config)), getDesignBox(design.config)),
       }));
     } else {
       updateSetlistDesign(design => ({
@@ -1324,18 +1324,44 @@ const LyricsInspector: React.FC<{
   onChange: (recipe: (design: LyricsOverlayDesign) => LyricsOverlayDesign) => void;
 }> = ({ design, fonts, onChange }) => {
   const config = design.config;
-  const engine = resolveLyricsEngine(config);
+  const layoutId = lyricsLayoutOf(config);
+  const hidden = lyricsHiddenBlocks(layoutId);
+  const shows = (block: string) => !hidden.includes(block);
+  const engine = lyricsLayoutEngine(layoutId, resolveLyricsEngine(config));
   const pages = engine.displayMode === 'pages';
   const vertical = engine.direction === 'vertical';
   const updateConfig = (updates: Partial<typeof config>) => {
-    onChange(current => ({ ...current, config: { ...current.config, ...updates } }));
+    // Karaoke lines and Caption box direction change the theme's shape, and a box at its default size follows.
+    onChange(current => {
+      const next = { ...current.config, ...updates };
+      return { ...current, config: withBox(next, boxAfterShapeChange('lyrics', current.config, next)) };
+    });
   };
   const display = pages ? `pages_${engine.pageLines}` : 'scroll';
 
   return (
     <>
+      {layoutId !== 'classic_scroll' || config.inactiveBlur ? (
+        <ControlGroup title="overlays.lyricsThemes.options">
+          {layoutId === 'karaoke' && (
+            <SelectControl field="karaokeLines" label="overlays.lyricsThemes.lines" value={String(config.karaokeLines === 1 ? 1 : 2)} onChange={(value) => updateConfig({ karaokeLines: Number(value) })} options={[['1', 'overlays.lyricsThemes.linesOne'], ['2', 'overlays.lyricsThemes.linesTwo']]} />
+          )}
+          {(layoutId === 'caption_box' || layoutId === 'card_pop') && (
+            <>
+              <ColorControl field="panelColor" label="overlays.lyricsThemes.panelColor" value={config.panelColor ?? '#000000'} onChange={(panelColor) => updateConfig({ panelColor })} />
+              <RangeControl field="panelOpacity" label="overlays.lyricsThemes.panelOpacity" min={0} max={1} step={0.05} value={config.panelOpacity ?? 0.7} onChange={(panelOpacity) => updateConfig({ panelOpacity })} />
+              <RangeControl field="panelRadius" label="overlays.lyricsThemes.panelRadius" min={0} max={60} value={Math.min(60, config.panelRadius ?? 12)} onChange={(panelRadius) => updateConfig({ panelRadius })} />
+              <CheckboxControl field="panelBlur" label="overlays.lyricsThemes.panelBlur" checked={config.panelBlur === true} onChange={(panelBlur) => updateConfig({ panelBlur })} />
+            </>
+          )}
+          {layoutId === 'classic_scroll' && (
+            <RangeControl field="inactiveBlur" label="overlays.lyricsThemes.inactiveBlur" min={0} max={8} step={0.5} value={config.inactiveBlur ?? 0} onChange={(inactiveBlur) => updateConfig({ inactiveBlur })} />
+          )}
+        </ControlGroup>
+      ) : null}
+
       <ControlGroup title="overlays.lyricsEngine.layout">
-        <SelectControl
+        {shows('displayMode') && <SelectControl
           field="displayMode"
           label="overlays.lyricsEngine.display"
           value={display}
@@ -1343,12 +1369,12 @@ const LyricsInspector: React.FC<{
             ? { displayMode: 'scroll' }
             : { displayMode: 'pages', pageLines: value === 'pages_1' ? 1 : 2, longLines: engine.longLines })}
           options={[['scroll', 'overlays.lyricsEngine.scroll'], ['pages_1', 'overlays.lyricsEngine.pages1'], ['pages_2', 'overlays.lyricsEngine.pages2']]}
-        />
-        {pages && engine.pageLines === 2 && (
+        />}
+        {shows('pageReveal') && pages && engine.pageLines === 2 && (
           <SelectControl field="pageReveal" label="overlays.lyricsEngine.pageReveal" value={engine.pageReveal} onChange={(value) => updateConfig({ pageReveal: value as typeof engine.pageReveal })} options={[['follow', 'overlays.lyricsEngine.revealFollow'], ['together', 'overlays.lyricsEngine.revealTogether']]} />
         )}
-        <SelectControl field="direction" label="overlays.lyricsEngine.direction" value={engine.direction} onChange={(value) => updateConfig({ direction: value as typeof engine.direction })} options={[['horizontal', 'overlays.lyricsEngine.horizontal'], ['vertical', 'overlays.lyricsEngine.vertical']]} />
-        <SelectControl
+        {shows('direction') && <SelectControl field="direction" label="overlays.lyricsEngine.direction" value={engine.direction} onChange={(value) => updateConfig({ direction: value as typeof engine.direction })} options={[['horizontal', 'overlays.lyricsEngine.horizontal'], ['vertical', 'overlays.lyricsEngine.vertical']]} />}
+        {(layoutId !== 'karaoke' || config.karaokeLines === 1) && <SelectControl
           field="textAlign"
           label="overlays.lyricsEngine.align"
           value={engine.textAlign}
@@ -1356,8 +1382,8 @@ const LyricsInspector: React.FC<{
           options={vertical
             ? [['start', 'overlays.lyricsEngine.alignTop'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignBottom']]
             : [['start', 'overlays.lyricsEngine.alignLeft'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignRight']]}
-        />
-        <RangeControl field="lineOffset" label="overlays.lyricsEngine.lineOffset" min={0} max={LINE_OFFSET_MAX} value={engine.lineOffset} onChange={(lineOffset) => updateConfig({ lineOffset })} />
+        />}
+        {shows('lineOffset') && <RangeControl field="lineOffset" label="overlays.lyricsEngine.lineOffset" min={0} max={LINE_OFFSET_MAX} value={engine.lineOffset} onChange={(lineOffset) => updateConfig({ lineOffset })} />}
         <SelectControl
           field="longLines"
           label="overlays.lyricsEngine.longLines"
@@ -1405,13 +1431,13 @@ const LyricsInspector: React.FC<{
 
       <ControlGroup title="歌詞">
         <FontControl value={config.fontFamily} media={(config as OverlayDesignExtras).media} fonts={fonts} onChange={updateConfig} />
-        {!pages && (
+        {!pages && shows('lineCount') && (
           <>
             <CheckboxControl field="lineMode" label="填滿高度" checked={config.lineMode === 'fill'} onChange={(checked) => updateConfig({ lineMode: checked ? 'fill' : 'count' })} />
             <NumberControl field="lineCount" label="顯示行數" min={1} max={15} value={config.lineCount} disabled={config.lineMode === 'fill'} onChange={(lineCount) => updateConfig({ lineCount })} />
           </>
         )}
-        <SelectControl field="animation" label="動畫" value={config.animation} onChange={(animation) => updateConfig({ animation: animation as any })} options={[['scroll', '滑動'], ['none', '無'], ['fade', '淡入'], ['slide', '滑入'], ['scale', '縮放']]} />
+        {shows('animation') && <SelectControl field="animation" label="動畫" value={config.animation} onChange={(animation) => updateConfig({ animation: animation as any })} options={[['scroll', '滑動'], ['none', '無'], ['fade', '淡入'], ['slide', '滑入'], ['scale', '縮放']]} />}
         <RangeControl field="activeFontSize" label="高亮大小" min={20} max={96} value={config.activeFontSize} onChange={(activeFontSize) => updateConfig({ activeFontSize })} />
         <RangeControl field="inactiveFontSize" label="一般大小" min={16} max={72} value={config.inactiveFontSize} onChange={(inactiveFontSize) => updateConfig({ inactiveFontSize })} />
         <RangeControl field="lineGap" label="行距" min={0} max={80} value={config.lineGap} onChange={(lineGap) => updateConfig({ lineGap })} />
