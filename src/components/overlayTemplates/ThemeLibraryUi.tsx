@@ -36,7 +36,7 @@ import {
   useThemeDrop,
   type ThemeChangePreview,
 } from './themeLibraryHelpers';
-import { FluidDesignSnapshot, type AnyOverlayDesign, type ThemeChoice } from './OverlayThemeUi';
+import { FluidDesignSnapshot, HOVER_PREVIEW_ATTRIBUTE, type AnyOverlayDesign, type ThemeChoice } from './OverlayThemeUi';
 import { displayOverlayDesignName, fieldLabel, hasFieldLabel, layoutLabel, styleLabel, themeLabel } from './overlayUiText';
 import {
   CardGrid,
@@ -126,7 +126,7 @@ const inputStyle: React.CSSProperties = { background: '#161616', border: BORDER,
 const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, color: '#aaa', fontSize: 12 };
 
 /** Renders its snapshot only once scrolled into view, so a long library stays quick. */
-const LazySnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign }> = ({ kind, design }) => {
+const LazySnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; playOnHover?: boolean }> = ({ kind, design, playOnHover }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -140,7 +140,7 @@ const LazySnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign }> = 
   }, [visible]);
   return (
     <div ref={ref} style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: 8, background: '#1a1a1a' }}>
-      {visible && <FluidDesignSnapshot kind={kind} design={design} />}
+      {visible && <FluidDesignSnapshot kind={kind} design={design} playOnHover={playOnHover} />}
     </div>
   );
 };
@@ -567,8 +567,8 @@ export const ThemeLibraryTab: React.FC<{
         key={entry.key}
         menuItems={menuItems}
         testId="library-card"
-        data={{ 'theme-key': entry.key }}
-        snapshot={<LazySnapshot kind={entry.kind} design={entry.designFor(styleId)} />}
+        data={{ 'theme-key': entry.key, [HOVER_PREVIEW_ATTRIBUTE.slice('data-'.length)]: '' }}
+        snapshot={<LazySnapshot kind={entry.kind} design={entry.designFor(styleId)} playOnHover />}
         title={entry.name}
         subtitle={`${t(`overlays.import.type_${entry.kind}`)} · ${entry.base ? t('overlays.library.basedOn', { layout: entry.base }) : t('overlays.library.styleCount', { count: entry.styles.length })}`}
         meta={meta}

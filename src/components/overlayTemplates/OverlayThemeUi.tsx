@@ -49,6 +49,20 @@ export type AnyOverlayDesign = LyricsOverlayDesign | SetlistOverlayDesign;
 
 const SNAPSHOT_SETLIST_STATE = { ...SAMPLE_SETLIST_STATE, isStreamWaiting: false, playbackMode: 'normal' as const };
 const SNAPSHOT_LYRICS_TIME = 2.5;
+/** A hovered card plays the sample lyrics from the snapshot time for this long, then starts again. */
+const HOVER_LOOP_SECONDS = 12;
+
+/** Seconds since `active` became true, ticking ten times a second; 0 while inactive. */
+const useLoopClock = (active: boolean, loopSeconds: number) => {
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    if (!active) return;
+    const start = performance.now();
+    const timer = window.setInterval(() => setElapsed(((performance.now() - start) / 1000) % loopSeconds), 100);
+    return () => { window.clearInterval(timer); setElapsed(0); };
+  }, [active, loopSeconds]);
+  return active ? elapsed : 0;
+};
 
 /** Finds the area of the canvas that the overlay actually draws on (text, images, painted boxes). */
 const measureContentBounds = (root: HTMLElement) => {
@@ -99,9 +113,13 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
   const fit = fitWanted && !canvas;
   const innerRef = useRef<HTMLDivElement | null>(null);
   const [view, setView] = useState<{ scale: number; x: number; y: number } | null>(null);
+  const measuredRef = useRef(false);
+  measuredRef.current = view !== null;
 
   useEffect(() => {
     if (!fit) return;
+    // While a card plays, keep the framing found on the still picture so the view does not jump.
+    if (!still && measuredRef.current) return;
     const element = innerRef.current;
     if (!element) return;
     let frame = 0;
@@ -136,7 +154,7 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
       observer.disconnect();
       if (frame) cancelAnimationFrame(frame);
     };
-  }, [fit, width, height, baseScale]);
+  }, [fit, width, height, baseScale, still]);
 
   const boxScale = canvas ? Math.min(width / canvas.width, height / canvas.height) : 0;
   const transform = canvas
@@ -193,7 +211,7 @@ export const FillScaledOverlay: React.FC<{ canvas?: OverlayBox | null; children:
 };
 
 /** The overlay itself, drawn with sample songs or sample lyrics. */
-export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; still?: boolean }> = ({ kind, design, still }) => {
+export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; still?: boolean; lyricsTime?: number }> = ({ kind, design, still, lyricsTime }) => {
   const sampleLyrics = useMemo(() => getSampleLyrics(), []);
   if (kind === 'lyrics') {
     return (
@@ -201,7 +219,7 @@ export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesi
         design={design as LyricsOverlayDesign}
         status={sampleLyrics.status}
         lines={sampleLyrics.lines}
-        currentTime={still ? SNAPSHOT_LYRICS_TIME : SNAPSHOT_LYRICS_TIME}
+        currentTime={lyricsTime ?? SNAPSHOT_LYRICS_TIME}
         enrichedLines={sampleLyrics.enrichedLines}
         furiganaEnabled={true}
         romajiEnabled={true}
@@ -216,17 +234,24 @@ export const SampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesi
   return <TemplatedSetlistOverlay design={shown} state={SNAPSHOT_SETLIST_STATE} preview={!getDesignBox(setlistDesign.config)} />;
 };
 
-/** A small still picture of a design, used on cards. */
-export const DesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; width: number }> = ({ kind, design, width }) => (
-  <ScaledOverlay width={width} still fit canvas={getDesignBox(design.config)}>
-    <SampleOverlay kind={kind} design={design} still />
-  </ScaledOverlay>
-);
+/** A small still picture of a design, used on cards. While `playing`, it moves: lyrics advance on a loop and animations run. */
+export const DesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; width: number; playing?: boolean }> = ({ kind, design, width, playing = false }) => {
+  const elapsed = useLoopClock(playing, HOVER_LOOP_SECONDS);
+  return (
+    <ScaledOverlay width={width} still={!playing} fit canvas={getDesignBox(design.config)}>
+      <SampleOverlay kind={kind} design={design} still={!playing} lyricsTime={SNAPSHOT_LYRICS_TIME + elapsed} />
+    </ScaledOverlay>
+  );
+};
+
+/** Marks a card whose snapshot plays while the pointer is over it (see FluidDesignSnapshot's playOnHover). */
+export const HOVER_PREVIEW_ATTRIBUTE = 'data-hover-preview';
 
 /** A snapshot as wide as its container. */
-export const FluidDesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign }> = ({ kind, design }) => {
+export const FluidDesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; playOnHover?: boolean }> = ({ kind, design, playOnHover = false }) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const [width, setWidth] = useState(0);
+  const [hovered, setHovered] = useState(false);
   useEffect(() => {
     const element = ref.current;
     if (!element) return;
@@ -236,9 +261,23 @@ export const FluidDesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverl
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
+  useEffect(() => {
+    // The whole card counts as hovered, not only its picture.
+    const card = playOnHover ? ref.current?.closest(`[${HOVER_PREVIEW_ATTRIBUTE}]`) ?? ref.current : null;
+    if (!card) return;
+    const enter = () => setHovered(true);
+    const leave = () => setHovered(false);
+    card.addEventListener('pointerenter', enter);
+    card.addEventListener('pointerleave', leave);
+    return () => {
+      card.removeEventListener('pointerenter', enter);
+      card.removeEventListener('pointerleave', leave);
+      setHovered(false);
+    };
+  }, [playOnHover]);
   return (
-    <div ref={ref} style={{ width: '100%', aspectRatio: '16 / 9' }}>
-      {width > 0 && <DesignSnapshot kind={kind} design={design} width={width} />}
+    <div ref={ref} data-playing={hovered ? 'true' : undefined} style={{ width: '100%', aspectRatio: '16 / 9' }}>
+      {width > 0 && <DesignSnapshot kind={kind} design={design} width={width} playing={hovered} />}
     </div>
   );
 };
@@ -349,6 +388,7 @@ export const ThemePicker: React.FC<{
         type="button"
         aria-pressed={selected}
         data-layout={theme.id}
+        {...{ [HOVER_PREVIEW_ATTRIBUTE]: '' }}
         onClick={() => pickTheme(theme)}
         title={theme.author ? t('overlays.library.by', { author: theme.author }) : undefined}
         style={{
@@ -367,7 +407,7 @@ export const ThemePicker: React.FC<{
           minWidth: 0,
         }}
       >
-        <FluidDesignSnapshot kind={kind} design={previewDesign({ themeId: theme.id, styleId: sampleStyle })} />
+        <FluidDesignSnapshot kind={kind} design={previewDesign({ themeId: theme.id, styleId: sampleStyle })} playOnHover />
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{theme.label}</span>
         <span style={{ color: '#888', fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {theme.base ? t('overlays.library.basedOn', { layout: theme.base }) : t('overlays.library.styleCount', { count: theme.styles.length })}
