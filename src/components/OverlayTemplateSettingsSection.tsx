@@ -61,6 +61,7 @@ import { ExportDialog, ImportResultDialog, Modal, PickerImportArea, ThemeLibrary
 import { applyThemeChoice, currentThemeChoice, customPickerThemes, importedThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
 import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import { BoxStage } from './overlayTemplates/BoxStage';
+import { LINE_OFFSET_MAX, resolveLyricsEngine } from '../../shared/lyricsEngine';
 import { defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
   CardGrid,
@@ -1323,16 +1324,63 @@ const LyricsInspector: React.FC<{
   onChange: (recipe: (design: LyricsOverlayDesign) => LyricsOverlayDesign) => void;
 }> = ({ design, fonts, onChange }) => {
   const config = design.config;
+  const engine = resolveLyricsEngine(config);
+  const pages = engine.displayMode === 'pages';
+  const vertical = engine.direction === 'vertical';
   const updateConfig = (updates: Partial<typeof config>) => {
     onChange(current => ({ ...current, config: { ...current.config, ...updates } }));
   };
+  const display = pages ? `pages_${engine.pageLines}` : 'scroll';
 
   return (
     <>
+      <ControlGroup title="overlays.lyricsEngine.layout">
+        <SelectControl
+          field="displayMode"
+          label="overlays.lyricsEngine.display"
+          value={display}
+          onChange={(value) => updateConfig(value === 'scroll'
+            ? { displayMode: 'scroll' }
+            : { displayMode: 'pages', pageLines: value === 'pages_1' ? 1 : 2, longLines: engine.longLines })}
+          options={[['scroll', 'overlays.lyricsEngine.scroll'], ['pages_1', 'overlays.lyricsEngine.pages1'], ['pages_2', 'overlays.lyricsEngine.pages2']]}
+        />
+        {pages && engine.pageLines === 2 && (
+          <SelectControl field="pageReveal" label="overlays.lyricsEngine.pageReveal" value={engine.pageReveal} onChange={(value) => updateConfig({ pageReveal: value as typeof engine.pageReveal })} options={[['follow', 'overlays.lyricsEngine.revealFollow'], ['together', 'overlays.lyricsEngine.revealTogether']]} />
+        )}
+        <SelectControl field="direction" label="overlays.lyricsEngine.direction" value={engine.direction} onChange={(value) => updateConfig({ direction: value as typeof engine.direction })} options={[['horizontal', 'overlays.lyricsEngine.horizontal'], ['vertical', 'overlays.lyricsEngine.vertical']]} />
+        <SelectControl
+          field="textAlign"
+          label="overlays.lyricsEngine.align"
+          value={engine.textAlign}
+          onChange={(value) => updateConfig({ textAlign: value as typeof engine.textAlign })}
+          options={vertical
+            ? [['start', 'overlays.lyricsEngine.alignTop'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignBottom']]
+            : [['start', 'overlays.lyricsEngine.alignLeft'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignRight']]}
+        />
+        <RangeControl field="lineOffset" label="overlays.lyricsEngine.lineOffset" min={0} max={LINE_OFFSET_MAX} value={engine.lineOffset} onChange={(lineOffset) => updateConfig({ lineOffset })} />
+        <SelectControl
+          field="longLines"
+          label="overlays.lyricsEngine.longLines"
+          value={engine.longLines === 'next_row' && !(pages && engine.pageLines === 2) ? 'wrap' : engine.longLines}
+          onChange={(value) => updateConfig({ longLines: value as typeof engine.longLines })}
+          options={[
+            ['wrap', 'overlays.lyricsEngine.longWrap'],
+            ['shrink', 'overlays.lyricsEngine.longShrink'],
+            ...(pages && engine.pageLines === 2 ? [['next_row', 'overlays.lyricsEngine.longNextRow'] as [string, string]] : []),
+          ]}
+        />
+        <CheckboxControl field="estimatedFill" label="overlays.lyricsEngine.estimatedFill" checked={engine.estimatedFill} onChange={(estimatedFill) => updateConfig({ estimatedFill })} />
+        <CheckboxControl field="countdownDots" label="overlays.lyricsEngine.countdownDots" checked={engine.countdownDots} onChange={(countdownDots) => updateConfig({ countdownDots })} />
+      </ControlGroup>
+
       <ControlGroup title="歌詞">
         <FontControl value={config.fontFamily} media={(config as OverlayDesignExtras).media} fonts={fonts} onChange={updateConfig} />
-        <CheckboxControl field="lineMode" label="填滿高度" checked={config.lineMode === 'fill'} onChange={(checked) => updateConfig({ lineMode: checked ? 'fill' : 'count' })} />
-        <NumberControl field="lineCount" label="顯示行數" min={1} max={15} value={config.lineCount} disabled={config.lineMode === 'fill'} onChange={(lineCount) => updateConfig({ lineCount })} />
+        {!pages && (
+          <>
+            <CheckboxControl field="lineMode" label="填滿高度" checked={config.lineMode === 'fill'} onChange={(checked) => updateConfig({ lineMode: checked ? 'fill' : 'count' })} />
+            <NumberControl field="lineCount" label="顯示行數" min={1} max={15} value={config.lineCount} disabled={config.lineMode === 'fill'} onChange={(lineCount) => updateConfig({ lineCount })} />
+          </>
+        )}
         <SelectControl field="animation" label="動畫" value={config.animation} onChange={(animation) => updateConfig({ animation: animation as any })} options={[['scroll', '滑動'], ['none', '無'], ['fade', '淡入'], ['slide', '滑入'], ['scale', '縮放']]} />
         <RangeControl field="activeFontSize" label="高亮大小" min={20} max={96} value={config.activeFontSize} onChange={(activeFontSize) => updateConfig({ activeFontSize })} />
         <RangeControl field="inactiveFontSize" label="一般大小" min={16} max={72} value={config.inactiveFontSize} onChange={(inactiveFontSize) => updateConfig({ inactiveFontSize })} />
@@ -1352,9 +1400,21 @@ const LyricsInspector: React.FC<{
 
       <ControlGroup title="標音輔助">
         <SelectControl field="furiganaPolicy" label="字上標音" value={config.furiganaPolicy} onChange={(furiganaPolicy) => updateConfig({ furiganaPolicy: furiganaPolicy as any })} options={[['follow_app', '跟隨 App'], ['show', '顯示'], ['hide', '隱藏']]} />
+        {config.furiganaPolicy !== 'hide' && (
+          <SelectControl
+            field="furiganaSide"
+            label="overlays.lyricsEngine.furiganaSide"
+            value={engine.furiganaSide}
+            onChange={(value) => updateConfig({ furiganaSide: value as typeof engine.furiganaSide })}
+            options={vertical
+              ? [['over', 'overlays.lyricsEngine.sideRight'], ['under', 'overlays.lyricsEngine.sideLeft']]
+              : [['over', 'overlays.lyricsEngine.sideAbove'], ['under', 'overlays.lyricsEngine.sideBelow']]}
+          />
+        )}
         <SelectControl field="romajiPolicy" label="羅馬拼音" value={config.romajiPolicy} onChange={(romajiPolicy) => updateConfig({ romajiPolicy: romajiPolicy as any })} options={[['follow_app', '跟隨 App'], ['show', '顯示'], ['hide', '隱藏']]} />
         {config.romajiPolicy !== 'hide' && (
           <>
+            <SelectControl field="romajiSide" label="overlays.lyricsEngine.romajiSide" value={engine.romajiSide} onChange={(value) => updateConfig({ romajiSide: value as typeof engine.romajiSide })} options={vertical ? [['below', 'overlays.lyricsEngine.sideLeft'], ['above', 'overlays.lyricsEngine.sideRight']] : [['below', 'overlays.lyricsEngine.sideBelow'], ['above', 'overlays.lyricsEngine.sideAbove']]} />
             <RangeControl field="romajiLetterSpacing" label="羅馬拼音字距" min={0} max={16} value={config.romajiLetterSpacing} onChange={(romajiLetterSpacing) => updateConfig({ romajiLetterSpacing })} />
             <RangeControl field="romajiMarginTop" label="羅馬拼音上方間距" min={-20} max={40} value={config.romajiMarginTop} onChange={(romajiMarginTop) => updateConfig({ romajiMarginTop })} />
           </>

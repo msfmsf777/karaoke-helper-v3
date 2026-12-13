@@ -1,4 +1,5 @@
 import { getDesignBox, withBox, type OverlayBox } from './overlayBox';
+import type { LyricsEngineFields } from './lyricsEngine';
 
 export type OverlayKind = 'lyrics' | 'setlist';
 
@@ -68,7 +69,8 @@ export interface SetlistTemplateOptions {
   noteColor: string;
 }
 
-export interface LyricsOverlayTemplateConfig {
+/** The optional fields from LyricsEngineFields are the shared lyrics building blocks (see lyricsEngine.ts). */
+export interface LyricsOverlayTemplateConfig extends LyricsEngineFields {
   fontFamily: string;
   lineMode: LyricsLineMode;
   lineCount: number;

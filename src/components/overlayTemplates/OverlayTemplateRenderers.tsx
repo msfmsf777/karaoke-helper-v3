@@ -24,6 +24,9 @@ import {
 import i18nInstance from '../../i18n';
 import { useOverlayExtras } from './OverlayExtrasLayer';
 import { getDesignBox } from '../../../shared/overlayBox';
+import { countdownState, resolveLyricsEngine } from '../../../shared/lyricsEngine';
+import { LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
+import { renderLyricContent } from './lyricsText';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -292,46 +295,6 @@ const getVisibleLineRange = (
   return { start, end };
 };
 
-const renderLyricContent = (
-  line: EditableLyricLine,
-  enriched: EnrichedLyricLine | null | undefined,
-  showFurigana: boolean,
-  showRomaji: boolean,
-  config: LyricsOverlayTemplateConfig
-) => {
-  if (line.text.trim().length === 0) {
-    return <div aria-hidden="true">&nbsp;</div>;
-  }
-
-  const mainContent = showFurigana && enriched
-    ? enriched.ruby.map((segment, index) => (
-      segment.furigana ? (
-        <ruby key={`${segment.surface}-${index}`} className="kh-lyric-ruby" style={{ rubyPosition: 'over' }}>
-          {segment.surface}
-          <rt className="kh-lyric-furigana" style={{ fontSize: '0.46em', opacity: 0.88, paddingBottom: 4 }}>{segment.furigana}</rt>
-        </ruby>
-      ) : <span key={`${segment.surface}-${index}`}>{segment.surface}</span>
-    ))
-    : line.text;
-
-  return (
-    <>
-      <div className="kh-lyric-text">{mainContent}</div>
-      {showRomaji && enriched?.romaji && (
-        <div className="kh-lyric-romaji" style={{
-          fontSize: '0.5em',
-          opacity: 0.8,
-          marginTop: config.romajiMarginTop,
-          fontWeight: 500,
-          letterSpacing: config.romajiLetterSpacing,
-        }}>
-          {enriched.romaji}
-        </div>
-      )}
-    </>
-  );
-};
-
 const getOffsetTopWithin = (element: HTMLElement, ancestor: HTMLElement) => {
   let offsetTop = 0;
   let node: HTMLElement | null = element;
@@ -386,6 +349,9 @@ export const TemplatedLyricsOverlay: React.FC<{
   const showFurigana = config.furiganaPolicy === 'show' || (config.furiganaPolicy === 'follow_app' && furiganaEnabled);
   const showRomaji = config.romajiPolicy === 'show' || (config.romajiPolicy === 'follow_app' && romajiEnabled);
   const usesEntranceAnimation = config.animation === 'fade' || config.animation === 'slide' || config.animation === 'scale';
+  const engine = resolveLyricsEngine(config);
+  const engineView = engine.displayMode === 'pages' ? LyricsPagesView : engine.direction === 'vertical' ? VerticalScrollView : null;
+  const countdown = engine.countdownDots && status === 'synced' ? countdownState(lines, currentTime) : null;
 
   useLayoutEffect(() => {
     const scrollContainer = scrollRef.current;
@@ -487,6 +453,8 @@ export const TemplatedLyricsOverlay: React.FC<{
       className="kh-overlay kh-lyrics"
       data-layout="classic_scroll"
       data-lyrics={status}
+      data-display={engine.displayMode}
+      data-direction={engine.direction}
       {...extras?.rootProps}
       style={{
         width: '100%',
@@ -516,6 +484,19 @@ export const TemplatedLyricsOverlay: React.FC<{
           pointerEvents: 'none',
         }}
       >
+        {engineView ? React.createElement(engineView, {
+          config,
+          engine,
+          status,
+          lines,
+          currentTime,
+          enrichedLines,
+          showFurigana,
+          showRomaji,
+          timingAnchorIndex,
+          activeTextIndex,
+          textOnlyLine: externalScrollAnchor?.anchorLineIndex ?? 0,
+        }) : (
         <div
           ref={scrollRef}
           style={{
@@ -523,7 +504,7 @@ export const TemplatedLyricsOverlay: React.FC<{
             height: '100%',
             position: 'relative',
             overflow: 'hidden',
-            textAlign: 'center',
+            textAlign: engine.textAlign,
             scrollbarWidth: 'none',
             msOverflowStyle: 'none',
             maskImage: config.lineMode === 'fill'
@@ -575,7 +556,7 @@ export const TemplatedLyricsOverlay: React.FC<{
                   data-blank={isBlankLine ? 'true' : undefined}
                   data-lyric-line-index={index}
                   style={{
-                    color: isActive ? config.activeColor : isPast ? config.passedColor : config.inactiveColor,
+                    color: isActive && !engine.estimatedFill ? config.activeColor : isPast ? config.passedColor : config.inactiveColor,
                     fontSize,
                     fontWeight: isActive ? 850 : 600,
                     lineHeight,
@@ -587,15 +568,34 @@ export const TemplatedLyricsOverlay: React.FC<{
                     transition: config.animation === 'none' ? 'none' : 'color 180ms ease, opacity 180ms ease',
                     overflowWrap: 'anywhere',
                     letterSpacing: config.letterSpacing,
+                    paddingInlineStart: engine.lineOffset > 0 && index % 2 === 1 ? engine.lineOffset : undefined,
                   }}
                 >
-                  {renderLyricContent(line, enrichedLines?.[index], showFurigana, showRomaji, config)}
+                  {engine.estimatedFill || engine.longLines === 'shrink' || countdown?.lineIndex === index ? (
+                    <LyricLineBody
+                      line={line}
+                      index={index}
+                      lines={lines}
+                      enriched={enrichedLines?.[index]}
+                      config={config}
+                      engine={engine}
+                      showFurigana={showFurigana}
+                      showRomaji={showRomaji}
+                      isActive={isActive}
+                      currentTime={currentTime}
+                      balanced={false}
+                      countdownDots={countdown?.lineIndex === index ? countdown.dots : 0}
+                      fontSize={fontSize}
+                      baseColor={config.inactiveColor}
+                    />
+                  ) : renderLyricContent(line, enrichedLines?.[index], showFurigana, showRomaji, config, engine)}
                 </div>
               );
             })}
           </div>
           <div style={{ height: '50%', flexShrink: 0 }} />
         </div>
+        )}
       </div>
     </div>
   );
