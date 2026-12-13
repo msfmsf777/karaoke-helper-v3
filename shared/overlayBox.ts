@@ -42,6 +42,7 @@ const LAYOUT_BOXES: Record<string, LayoutBoxes> = {
   classic_list: { landscape: { width: 520, height: 760 }, portrait: { width: 760, height: 1000 }, min: { width: 280, height: 260 } },
   record_card: { landscape: { width: 560, height: 680 }, portrait: { width: 760, height: 960 }, min: { width: 300, height: 300 } },
   compact_strip: { landscape: { width: 1600, height: 132 }, portrait: { width: 1000, height: 150 }, min: { width: 520, height: 96 } },
+  compact_strip_bar: { landscape: { width: 1600, height: 96 }, portrait: { width: 1000, height: 96 }, min: { width: 480, height: 56 } },
   neon_signboard: { landscape: { width: 620, height: 760 }, portrait: { width: 760, height: 1000 }, min: { width: 320, height: 320 } },
   countdown_counter: { landscape: { width: 620, height: 520 }, portrait: { width: 760, height: 760 }, min: { width: 320, height: 280 } },
   index_grid: { landscape: { width: 1400, height: 720 }, portrait: { width: 1000, height: 1300 }, min: { width: 560, height: 320 } },
@@ -63,7 +64,11 @@ const boxesFor = (layoutId: string) => LAYOUT_BOXES[layoutId] ?? FALLBACK_BOXES;
  */
 export function layoutIdOf(kind: OverlayKind, config: object): string {
   const raw = config as { templateId?: unknown; layoutId?: unknown; karaokeLines?: unknown; direction?: unknown };
-  if (kind === 'setlist') return typeof raw.templateId === 'string' ? raw.templateId : 'classic_list';
+  if (kind === 'setlist') {
+    const template = typeof raw.templateId === 'string' ? raw.templateId : 'classic_list';
+    const options = (config as { templateOptions?: { stripArrangement?: unknown } }).templateOptions;
+    return template === 'compact_strip' && options?.stripArrangement === 'strip' ? 'compact_strip_bar' : template;
+  }
   const layout = typeof raw.layoutId === 'string' ? raw.layoutId : 'classic_scroll';
   if (layout === 'karaoke' && Number(raw.karaokeLines) === 1) return 'karaoke_one';
   if (layout === 'caption_box' && raw.direction === 'vertical') return 'caption_box_tall';
@@ -115,7 +120,7 @@ export function boxAfterThemeChange(kind: OverlayKind, before: object, after: ob
 }
 
 /**
- * After a setting that changes the layout's shape (Karaoke lines, Caption box direction): a box still at the old
+ * After a setting that changes the layout's shape (Karaoke lines, Caption box direction, Compact strip arrangement): a box still at the old
  * shape's default size takes the new shape's default; a box the person sized themselves stays.
  */
 export function boxAfterShapeChange(kind: OverlayKind, before: object, after: object): OverlayBox | null {

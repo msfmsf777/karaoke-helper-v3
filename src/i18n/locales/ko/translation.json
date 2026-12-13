@@ -1640,6 +1640,14 @@
       "panelRadius": "모서리 둥글기",
       "panelBlur": "뒤 배경 흐리게",
       "inactiveBlur": "다른 줄 흐리게"
+    },
+    "strip": {
+      "arrangement": "배치",
+      "strip": "스트립 (얇은 막대 하나)",
+      "split": "분할 (원래 레이아웃)",
+      "tickerMode": "다음 곡 줄",
+      "tickerScroll": "옆으로 스크롤",
+      "tickerStill": "고정 (들어가는 만큼)"
     }
   },
   "separationSetup": {

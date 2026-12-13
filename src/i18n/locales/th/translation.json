@@ -1640,6 +1640,14 @@
       "panelRadius": "ความโค้งมุม",
       "panelBlur": "เบลอสิ่งที่อยู่ด้านหลัง",
       "inactiveBlur": "เบลอบรรทัดอื่น"
+    },
+    "strip": {
+      "arrangement": "การจัดวาง",
+      "strip": "แถบ (แถบบางแถบเดียว)",
+      "split": "แยก (เลย์เอาต์เดิม)",
+      "tickerMode": "บรรทัดเพลงถัดไป",
+      "tickerScroll": "เลื่อนด้านข้าง",
+      "tickerStill": "นิ่ง (เท่าที่พอดี)"
     }
   },
   "separationSetup": {

@@ -1640,6 +1640,14 @@
       "panelRadius": "圆角",
       "panelBlur": "模糊背后画面",
       "inactiveBlur": "模糊其他行"
+    },
+    "strip": {
+      "arrangement": "排列",
+      "strip": "横条（一条细条）",
+      "split": "分栏（原布局）",
+      "tickerMode": "待播行",
+      "tickerScroll": "横向滚动",
+      "tickerStill": "静止（显示放得下的）"
     }
   },
   "separationSetup": {

@@ -1640,6 +1640,14 @@
       "panelRadius": "Kelengkungan sudut",
       "panelBlur": "Buramkan latar belakang",
       "inactiveBlur": "Buramkan baris lain"
+    },
+    "strip": {
+      "arrangement": "Susunan",
+      "strip": "Strip (satu bilah tipis)",
+      "split": "Terpisah (tata letak asli)",
+      "tickerMode": "Baris berikutnya",
+      "tickerScroll": "Gulir ke samping",
+      "tickerStill": "Diam (sebanyak yang muat)"
     }
   },
   "separationSetup": {

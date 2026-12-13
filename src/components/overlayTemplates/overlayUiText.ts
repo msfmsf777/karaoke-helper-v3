@@ -319,6 +319,8 @@ const FIELD_LABELS: Record<string, string> = {
   textColor: '文字色',
   textEffect: '文字效果',
   textureOpacity: '材質紋理',
+  stripArrangement: 'overlays.strip.arrangement',
+  tickerMode: 'overlays.strip.tickerMode',
   tickerSource: '跑馬內容',
   tickerSpeed: '跑馬速度',
   titleBarOpacity: '標題底色',

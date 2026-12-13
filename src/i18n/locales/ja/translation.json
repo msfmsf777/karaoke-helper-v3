@@ -1640,6 +1640,14 @@
       "panelRadius": "角の丸み",
       "panelBlur": "背景をぼかす",
       "inactiveBlur": "他の行をぼかす"
+    },
+    "strip": {
+      "arrangement": "配置",
+      "strip": "ストリップ（細いバー1本）",
+      "split": "分割（元のレイアウト）",
+      "tickerMode": "次の曲の行",
+      "tickerScroll": "横にスクロール",
+      "tickerStill": "固定（収まる分だけ）"
     }
   },
   "separationSetup": {

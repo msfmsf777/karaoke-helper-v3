@@ -1640,6 +1640,14 @@
       "panelRadius": "Corner rounding",
       "panelBlur": "Blur what is behind",
       "inactiveBlur": "Blur other lines"
+    },
+    "strip": {
+      "arrangement": "Arrangement",
+      "strip": "Strip (one slim bar)",
+      "split": "Split (original layout)",
+      "tickerMode": "Up next line",
+      "tickerScroll": "Scroll sideways",
+      "tickerStill": "Still (as many as fit)"
     }
   },
   "separationSetup": {

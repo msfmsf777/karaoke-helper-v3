@@ -34,6 +34,9 @@ export type SetlistLightAnimation = 'off' | 'breathe' | 'flash' | 'chase' | 'rai
 export type SetlistLightPalette = 'accent' | 'warm' | 'cool' | 'rainbow';
 export type SetlistCardTransition = 'none' | 'slide';
 export type SetlistTickerSource = 'upcoming' | 'history';
+/** Compact strip: one slim bar (Strip) or the original two-part layout (Split). */
+export type SetlistStripArrangement = 'strip' | 'split';
+export type SetlistTickerMode = 'scroll' | 'still';
 
 export interface SetlistTemplateOptions {
   columnAlign: SetlistColumnAlign;
@@ -66,6 +69,8 @@ export interface SetlistTemplateOptions {
   currentGlow: number;
   cassetteDepth: number;
   tickerSource: SetlistTickerSource;
+  stripArrangement: SetlistStripArrangement;
+  tickerMode: SetlistTickerMode;
   footerLabel: string;
   noteColor: string;
 }
@@ -1218,6 +1223,8 @@ const DEFAULT_SETLIST_TEMPLATE_OPTIONS: SetlistTemplateOptions = {
   currentGlow: 0.72,
   cassetteDepth: 0.68,
   tickerSource: 'upcoming',
+  stripArrangement: 'split',
+  tickerMode: 'scroll',
   footerLabel: 'Set List',
   noteColor: '#f8fafc',
 };
@@ -1274,6 +1281,9 @@ const normalizeSetlistTemplateOptions = (
   tickerSource: ['upcoming', 'history'].includes(String(incoming?.tickerSource))
     ? incoming?.tickerSource as SetlistTickerSource
     : fallback.tickerSource,
+  // Designs saved before the Strip arrangement existed are Split, whatever the template default.
+  stripArrangement: incoming?.stripArrangement === 'strip' ? 'strip' : 'split',
+  tickerMode: incoming?.tickerMode === 'still' ? 'still' : 'scroll',
   footerLabel: String(incoming?.footerLabel || fallback.footerLabel || 'Set List'),
   noteColor: String(incoming?.noteColor || fallback.noteColor || '#f8fafc'),
 });
@@ -1386,6 +1396,7 @@ export function createDefaultSetlistConfig(
       historyLabel: 'HISTORY',
       autoScrollSpeed: 4,
       autoScrollPauseMs: 900,
+      templateOptions: { stripArrangement: 'strip' },
     });
   } else if (templateId === 'neon_signboard') {
     Object.assign(templateDefaults, {

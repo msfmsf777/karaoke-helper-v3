@@ -218,7 +218,12 @@ export function setlistConfigFromValues(layoutId: SetlistTemplateId, values: Rec
     ...rest,
     templateId: layoutId,
     presetId: base.presetId,
-    templateOptions: { ...base.templateOptions, ...(templateOptions ?? {}) },
+    templateOptions: {
+      ...base.templateOptions,
+      // A Compact strip theme from before the Strip arrangement keeps the look it was made with.
+      ...(layoutId === 'compact_strip' ? { stripArrangement: 'split' as const } : {}),
+      ...(templateOptions ?? {}),
+    },
   };
 }
 

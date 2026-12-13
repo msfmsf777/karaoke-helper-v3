@@ -1658,18 +1658,20 @@ const SetlistInspector: React.FC<{
 }> = ({ design, fonts, onChange }) => {
   const { t } = useTranslation();
   const config = design.config;
-  const capabilities = SETLIST_TEMPLATE_CAPABILITIES[config.templateId];
+  const strip = config.templateId === 'compact_strip' && config.templateOptions.stripArrangement === 'strip';
+  // The slim strip has no room for density or a scrolling list.
+  const capabilities = strip
+    ? { ...SETLIST_TEMPLATE_CAPABILITIES[config.templateId], density: false, scrolling: false }
+    : SETLIST_TEMPLATE_CAPABILITIES[config.templateId];
   const updateConfig = (updates: Partial<typeof config>) => {
     onChange(current => ({ ...current, config: { ...current.config, ...updates } }));
   };
   const updateTemplateOptions = (updates: Partial<typeof config.templateOptions>) => {
-    onChange(current => ({
-      ...current,
-      config: {
-        ...current.config,
-        templateOptions: { ...current.config.templateOptions, ...updates },
-      },
-    }));
+    onChange(current => {
+      const next = { ...current.config, templateOptions: { ...current.config.templateOptions, ...updates } };
+      // The strip arrangement changes the shape, and a box at its default size follows.
+      return { ...current, config: withBox(next, boxAfterShapeChange('setlist', current.config, next)) };
+    });
   };
   return (
     <>
@@ -1738,6 +1740,23 @@ const SetlistInspector: React.FC<{
             <RangeControl field="templateOptions.decorationIntensity" label="裝飾強度" min={0} max={1} step={0.05} value={config.templateOptions.decorationIntensity} displayValue={`${Math.round(config.templateOptions.decorationIntensity * 100)}%`} onChange={(decorationIntensity) => updateTemplateOptions({ decorationIntensity })} />
             <RangeControl field="templateOptions.textureOpacity" label="材質紋理" min={0} max={1} step={0.05} value={config.templateOptions.textureOpacity} displayValue={`${Math.round(config.templateOptions.textureOpacity * 100)}%`} onChange={(textureOpacity) => updateTemplateOptions({ textureOpacity })} />
             <SelectControl field="templateOptions.motionDetail" label="裝飾動態" value={config.templateOptions.motionDetail} onChange={(motionDetail) => updateTemplateOptions({ motionDetail: motionDetail as any })} options={[['off', '關閉'], ['subtle', '細緻'], ['full', '完整']]} />
+          </>
+        )}
+        {config.templateId === 'compact_strip' && (
+          <>
+            <SelectControl field="templateOptions.stripArrangement" label="overlays.strip.arrangement" value={config.templateOptions.stripArrangement} onChange={(stripArrangement) => updateTemplateOptions({ stripArrangement: stripArrangement as 'strip' | 'split' })} options={[['strip', 'overlays.strip.strip'], ['split', 'overlays.strip.split']]} />
+            {strip && (
+              <>
+                <SelectControl field="templateOptions.tickerSource" label="跑馬內容" value={config.templateOptions.tickerSource} onChange={(tickerSource) => updateTemplateOptions({ tickerSource: tickerSource as 'upcoming' | 'history' })} options={[['upcoming', '待播清單'], ['history', '已唱清單']]} />
+                {config.templateOptions.tickerSource === 'history' && (
+                  <TextControl field="historyLabel" label="已唱" value={config.historyLabel} onChange={(historyLabel) => updateConfig({ historyLabel })} />
+                )}
+                <SelectControl field="templateOptions.tickerMode" label="overlays.strip.tickerMode" value={config.templateOptions.tickerMode} onChange={(tickerMode) => updateTemplateOptions({ tickerMode: tickerMode as 'scroll' | 'still' })} options={[['scroll', 'overlays.strip.tickerScroll'], ['still', 'overlays.strip.tickerStill']]} />
+                {config.templateOptions.tickerMode === 'scroll' && (
+                  <RangeControl field="templateOptions.tickerSpeed" label="跑馬速度" min={1} max={10} value={config.templateOptions.tickerSpeed} onChange={(tickerSpeed) => updateTemplateOptions({ tickerSpeed })} />
+                )}
+              </>
+            )}
           </>
         )}
         {capabilities.templateOptions === 'pager' && (

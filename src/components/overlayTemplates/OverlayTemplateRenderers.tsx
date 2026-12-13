@@ -1160,6 +1160,7 @@ const CompactStripSetlist: React.FC<{
   preview: boolean;
 }> = ({ config, state, view, preview }) => {
   const current = getSetlistCurrentDisplay(config, state, view);
+  if (config.templateOptions.stripArrangement === 'strip') return <CompactStripBar config={config} state={state} view={view} current={current} />;
   const stripHeight = preview ? config.presetId === 'minimal_text' ? '24%' : '32%' : '100%';
   return (
     <div style={{
@@ -1268,6 +1269,123 @@ const CompactStripSetlist: React.FC<{
             </AutoScrollArea>
           </div>
         )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Compact strip as one slim bar: cover, NOW with title and artist, a "5 / 12" counter, then after a divider the
+ * up-next (or history) titles as one line that scrolls sideways or shows as many as fit. Text follows the bar's
+ * height. On the full canvas the bar sits at the bottom at its natural height.
+ */
+const CompactStripBar: React.FC<{
+  config: SetlistOverlayTemplateConfig;
+  state: OverlaySetlistState;
+  view: SetlistViewData;
+  current: ReturnType<typeof getSetlistCurrentDisplay>;
+}> = ({ config, state, view, current }) => {
+  const boxed = Boolean(getDesignBox(config));
+  const options = config.templateOptions;
+  const tickerItems = options.tickerSource === 'history' ? view.historySongs : view.upcomingSongs;
+  const tickerLabel = options.tickerSource === 'history' ? config.historyLabel : config.upcomingLabel;
+  const total = state.queue.length;
+  const position = Math.min(total, state.currentIndex + 1);
+  const titleOf = (song: { title: string; artist?: string }) => `${song.title}${config.showArtist && song.artist ? ` / ${song.artist}` : ''}`;
+  const item = (song: typeof tickerItems[number], index: number, copy = '') => (
+    <span
+      key={`${copy}${song.id}-${index}`}
+      className="kh-song kh-song-title"
+      data-state={options.tickerSource === 'history' ? 'history' : state.isStreamWaiting && index === 0 ? 'next' : 'upcoming'}
+      style={{ flexShrink: 0, whiteSpace: 'nowrap', fontWeight: 800 }}
+    >
+      {/* The separator belongs to the title after it, so a title that does not fit leaves no stray dot. */}
+      {index > 0 && <span aria-hidden style={{ color: config.accentColor, opacity: 0.7, marginRight: '0.6em' }}>·</span>}
+      {config.showNumbering && options.tickerSource !== 'history' ? `${view.upcomingStart + index + 1}. ` : ''}{titleOf(song)}
+    </span>
+  );
+  const list = (copy = '') => tickerItems.map((song, index) => item(song, index, copy));
+  return (
+    <div style={{
+      width: '100%',
+      height: '100%',
+      boxSizing: 'border-box',
+      padding: boxed ? 0 : 28,
+      display: 'flex',
+      alignItems: boxed ? 'stretch' : 'flex-end',
+      color: config.textColor,
+      fontFamily: config.fontFamily,
+      overflow: 'hidden',
+    }}>
+      <SetlistAnimationStyles />
+      <div data-testid="strip-bar" style={{
+        width: '100%',
+        height: boxed ? '100%' : 96,
+        boxSizing: 'border-box',
+        // Sizes inside are in cqh (a share of the bar's height), so text follows the box height.
+        containerType: 'size',
+        ...getFrameStyle(config),
+        borderRadius: config.outerRadius,
+        overflow: 'hidden',
+      }}>
+        <div style={{ height: '100%', boxSizing: 'border-box', padding: '0 24cqh', display: 'flex', alignItems: 'center', gap: '24cqh' }}>
+        {config.showThumbnails && current.song?.thumbnailUrl && (
+          <img className="kh-song-thumb" src={current.song.thumbnailUrl} alt="" style={{
+            height: '74cqh',
+            aspectRatio: '1',
+            flexShrink: 0,
+            borderRadius: Math.min(14, config.innerRadius),
+            objectFit: 'cover',
+          }} />
+        )}
+        {config.showCurrent && (
+          <div
+            key={getSetlistCurrentAnimationKey(state, current)}
+            className="kh-song"
+            data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'}
+            style={{ minWidth: 0, flex: '0 1 auto', maxWidth: '50%', display: 'flex', alignItems: 'center', gap: '12cqh', animation: getSetlistChangeAnimation(config) }}
+          >
+            <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '18cqh', fontWeight: 900, letterSpacing: '0.12em' }}>{current.label}</span>
+            <div style={{ minWidth: 0 }}>
+              <ScrollingText className="kh-song-title" text={current.title} threshold={26} style={{ fontSize: '30cqh', fontWeight: 900, lineHeight: 1.15 }} />
+              {config.showArtist && current.song && current.artist && (
+                <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: '17cqh', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>
+              )}
+            </div>
+          </div>
+        )}
+        {config.showCounts && total > 0 && (
+          <span className="kh-count" data-testid="strip-counter" style={{ flexShrink: 0, color: config.secondaryColor, fontSize: '20cqh', fontWeight: 800, fontVariantNumeric: 'tabular-nums' }}>
+            {position} / {total}
+          </span>
+        )}
+        {config.showUpcoming && (
+          <>
+            {config.showCurrent && <span aria-hidden style={{ alignSelf: 'stretch', margin: '22cqh 0', width: 1, flexShrink: 0, background: config.secondaryColor, opacity: 0.4 }} />}
+            <div className="kh-section" data-section={options.tickerSource} style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '12cqh' }}>
+              <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '18cqh', fontWeight: 900, letterSpacing: '0.12em' }}>{tickerLabel}</span>
+              {tickerItems.length ? (
+                options.tickerMode === 'still' ? (
+                  // Still: as many whole titles as fit on one row; the rest wrap out of sight.
+                  <div data-testid="strip-ticker" data-mode="still" style={{ flex: 1, minWidth: 0, height: '1.3em', fontSize: '22cqh', lineHeight: 1.3, display: 'flex', flexWrap: 'wrap', columnGap: '0.6em', overflow: 'hidden' }}>
+                    {list()}
+                  </div>
+                ) : (
+                  <div data-testid="strip-ticker" data-mode="scroll" style={{ flex: 1, minWidth: 0, overflow: 'hidden', fontSize: '22cqh', lineHeight: 1.3, whiteSpace: 'nowrap' }}>
+                    <div style={{ display: 'inline-flex', minWidth: 'max-content', animation: `khelperSetlistTicker ${getTickerDuration(options.tickerSpeed)} linear infinite` }}>
+                      {/* Two equal halves, so the loop is seamless. */}
+                      <span style={{ display: 'inline-flex', gap: '0.6em', paddingRight: '2em' }}>{list()}</span>
+                      <span aria-hidden style={{ display: 'inline-flex', gap: '0.6em', paddingRight: '2em' }}>{list('copy-')}</span>
+                    </div>
+                  </div>
+                )
+              ) : (
+                <EmptyText text={overlayText('overlays.defaults.noUpcoming')} color={config.secondaryColor} />
+              )}
+            </div>
+          </>
+        )}
+        </div>
       </div>
     </div>
   );
