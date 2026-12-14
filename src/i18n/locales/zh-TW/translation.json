@@ -1197,7 +1197,8 @@
       "stage_marquee": "舞台燈牌",
       "photo_stack": "拍立得歌單",
       "vertical_column": "直式留白清單",
-      "spinning_disk_list": "圓盤歌列"
+      "spinning_disk_list": "圓盤歌列",
+      "phone_player": "手機播放器"
     },
     "ui": {
       "add": "新增",
@@ -1648,6 +1649,13 @@
       "tickerMode": "待播行",
       "tickerScroll": "橫向捲動",
       "tickerStill": "靜止（顯示放得下的）"
+    },
+    "styles": {
+      "phone_glass": "玻璃",
+      "phone_dark": "深色",
+      "phone_pastel": "粉彩",
+      "real_lcd": "真實液晶",
+      "real_tape": "真實卡帶"
     }
   },
   "separationSetup": {

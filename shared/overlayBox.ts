@@ -52,6 +52,7 @@ const LAYOUT_BOXES: Record<string, LayoutBoxes> = {
   photo_stack: { landscape: { width: 980, height: 620 }, portrait: { width: 960, height: 760 }, min: { width: 520, height: 360 } },
   vertical_column: { landscape: { width: 600, height: 1000 }, portrait: { width: 760, height: 1400 }, min: { width: 280, height: 400 } },
   spinning_disk_list: { landscape: { width: 600, height: 760 }, portrait: { width: 760, height: 1000 }, min: { width: 300, height: 300 } },
+  phone_player: { landscape: { width: 540, height: 960 }, portrait: { width: 540, height: 960 }, min: { width: 300, height: 520 } },
 };
 
 const FALLBACK_BOXES: LayoutBoxes = { landscape: { width: 960, height: 540 }, portrait: { width: 900, height: 900 }, min: { width: 240, height: 120 } };

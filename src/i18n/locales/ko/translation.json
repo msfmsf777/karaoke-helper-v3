@@ -1197,7 +1197,8 @@
       "stage_marquee": "무대 천막",
       "photo_stack": "폴라로이드 세트리스트",
       "vertical_column": "수직 스페이서 목록",
-      "spinning_disk_list": "회전하는 디스크 목록"
+      "spinning_disk_list": "회전하는 디스크 목록",
+      "phone_player": "폰 플레이어"
     },
     "ui": {
       "add": "추가",
@@ -1648,6 +1649,13 @@
       "tickerMode": "다음 곡 줄",
       "tickerScroll": "옆으로 스크롤",
       "tickerStill": "고정 (들어가는 만큼)"
+    },
+    "styles": {
+      "phone_glass": "유리",
+      "phone_dark": "다크",
+      "phone_pastel": "파스텔",
+      "real_lcd": "리얼 LCD",
+      "real_tape": "리얼 테이프"
     }
   },
   "separationSetup": {

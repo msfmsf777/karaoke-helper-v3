@@ -34,7 +34,7 @@ describe('built-in themes', () => {
   it('lists every setlist layout with its presets as themes', () => {
     expect(listOverlayLayouts('setlist').map((l) => l.id)).toEqual(SETLIST_LAYOUT_IDS);
     const total = SETLIST_LAYOUT_IDS.reduce((sum, id) => sum + listOverlayThemes('setlist', id).length, 0);
-    expect(total).toBe(36);
+    expect(total).toBe(41); // 36, plus Phone player (3) and Real LCD and Real tape
   });
 
   it('lists Classic scroll first, with its default style first', () => {

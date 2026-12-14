@@ -1197,7 +1197,8 @@
       "stage_marquee": "Stage Marquee",
       "photo_stack": "Polaroid Setlist",
       "vertical_column": "Vertical Spacer List",
-      "spinning_disk_list": "Spinning Disk List"
+      "spinning_disk_list": "Spinning Disk List",
+      "phone_player": "Phone Player"
     },
     "ui": {
       "add": "Add",
@@ -1648,6 +1649,13 @@
       "tickerMode": "Up next line",
       "tickerScroll": "Scroll sideways",
       "tickerStill": "Still (as many as fit)"
+    },
+    "styles": {
+      "phone_glass": "Glass",
+      "phone_dark": "Dark",
+      "phone_pastel": "Pastel",
+      "real_lcd": "Real LCD",
+      "real_tape": "Real tape"
     }
   },
   "separationSetup": {

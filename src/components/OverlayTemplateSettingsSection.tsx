@@ -1480,6 +1480,20 @@ const LyricsInspector: React.FC<{
   );
 };
 
+const PHONE_PLAYER_CAPABILITIES = {
+  currentControl: false,
+  upcomingControl: true,
+  history: false,
+  counts: true,
+  numbering: false,
+  thumbnails: true,
+  density: false,
+  frame: true,
+  scrolling: false,
+  gridColumns: false,
+  templateOptions: null,
+};
+
 const SETLIST_TEMPLATE_CAPABILITIES: Record<SetlistTemplateId, {
   currentControl: boolean;
   upcomingControl: boolean;
@@ -1649,6 +1663,7 @@ const SETLIST_TEMPLATE_CAPABILITIES: Record<SetlistTemplateId, {
     gridColumns: false,
     templateOptions: 'disk',
   },
+  phone_player: PHONE_PLAYER_CAPABILITIES,
 };
 
 const SetlistInspector: React.FC<{

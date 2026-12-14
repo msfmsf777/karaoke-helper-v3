@@ -174,6 +174,7 @@ export const OVERLAY_UI_TEXT_KEYS: Record<string, string> = {
   拍立得歌單: 'overlays.templates.photo_stack',
   直式留白清單: 'overlays.templates.vertical_column',
   圓盤歌列: 'overlays.templates.spinning_disk_list',
+  手機播放器: 'overlays.templates.phone_player',
 };
 
 export const overlayUiText = (t: TFunction, text: string) => {

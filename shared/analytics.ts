@@ -189,6 +189,7 @@ const SETLIST_TEMPLATE_IDS = new Set<SetlistTemplateId>([
   'photo_stack',
   'vertical_column',
   'spinning_disk_list',
+  'phone_player',
 ]);
 
 export function createDefaultAnalyticsSettings(): AnalyticsSettings {

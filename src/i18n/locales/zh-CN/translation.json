@@ -1197,7 +1197,8 @@
       "stage_marquee": "舞台帐篷",
       "photo_stack": "拍立得专辑列表",
       "vertical_column": "垂直间隔列表",
-      "spinning_disk_list": "旋转唱片列表"
+      "spinning_disk_list": "旋转唱片列表",
+      "phone_player": "手机播放器"
     },
     "ui": {
       "add": "添加",
@@ -1648,6 +1649,13 @@
       "tickerMode": "待播行",
       "tickerScroll": "横向滚动",
       "tickerStill": "静止（显示放得下的）"
+    },
+    "styles": {
+      "phone_glass": "玻璃",
+      "phone_dark": "深色",
+      "phone_pastel": "粉彩",
+      "real_lcd": "真实液晶",
+      "real_tape": "真实磁带"
     }
   },
   "separationSetup": {

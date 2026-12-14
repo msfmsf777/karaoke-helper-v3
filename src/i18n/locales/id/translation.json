@@ -1197,7 +1197,8 @@
       "stage_marquee": "Tenda Panggung",
       "photo_stack": "Daftar Set Polaroid",
       "vertical_column": "Daftar Spacer Vertikal",
-      "spinning_disk_list": "Daftar Disk Berputar"
+      "spinning_disk_list": "Daftar Disk Berputar",
+      "phone_player": "Pemutar Ponsel"
     },
     "ui": {
       "add": "Tambahkan",
@@ -1648,6 +1649,13 @@
       "tickerMode": "Baris berikutnya",
       "tickerScroll": "Gulir ke samping",
       "tickerStill": "Diam (sebanyak yang muat)"
+    },
+    "styles": {
+      "phone_glass": "Kaca",
+      "phone_dark": "Gelap",
+      "phone_pastel": "Pastel",
+      "real_lcd": "LCD Asli",
+      "real_tape": "Kaset Asli"
     }
   },
   "separationSetup": {

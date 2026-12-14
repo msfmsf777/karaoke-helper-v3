@@ -1197,7 +1197,8 @@
       "stage_marquee": "เวทีกระโจม",
       "photo_stack": "รายการเซ็ตโพลารอยด์",
       "vertical_column": "รายการตัวเว้นวรรคแนวตั้ง",
-      "spinning_disk_list": "รายการดิสก์ปั่น"
+      "spinning_disk_list": "รายการดิสก์ปั่น",
+      "phone_player": "เครื่องเล่นมือถือ"
     },
     "ui": {
       "add": "เพิ่ม",
@@ -1648,6 +1649,13 @@
       "tickerMode": "บรรทัดเพลงถัดไป",
       "tickerScroll": "เลื่อนด้านข้าง",
       "tickerStill": "นิ่ง (เท่าที่พอดี)"
+    },
+    "styles": {
+      "phone_glass": "กระจก",
+      "phone_dark": "มืด",
+      "phone_pastel": "พาสเทล",
+      "real_lcd": "จอ LCD สมจริง",
+      "real_tape": "เทปสมจริง"
     }
   },
   "separationSetup": {

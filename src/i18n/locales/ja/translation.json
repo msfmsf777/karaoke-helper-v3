@@ -1197,7 +1197,8 @@
       "stage_marquee": "ステージマーキー",
       "photo_stack": "ポラロイド セットリスト",
       "vertical_column": "垂直スペーサーリスト",
-      "spinning_disk_list": "スピニングディスク一覧"
+      "spinning_disk_list": "スピニングディスク一覧",
+      "phone_player": "スマホプレイヤー"
     },
     "ui": {
       "add": "追加",
@@ -1648,6 +1649,13 @@
       "tickerMode": "次の曲の行",
       "tickerScroll": "横にスクロール",
       "tickerStill": "固定（収まる分だけ）"
+    },
+    "styles": {
+      "phone_glass": "ガラス",
+      "phone_dark": "ダーク",
+      "phone_pastel": "パステル",
+      "real_lcd": "リアル液晶",
+      "real_tape": "リアルテープ"
     }
   },
   "separationSetup": {

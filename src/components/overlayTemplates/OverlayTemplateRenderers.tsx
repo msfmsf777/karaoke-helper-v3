@@ -28,6 +28,7 @@ import { countdownState, resolveLyricsEngine } from '../../../shared/lyricsEngin
 import { KaraokeView, LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
 import { lyricsLayoutEngine, lyricsLayoutOf, panelBackground } from '../../../shared/lyricsThemes';
 import { LYRICS_MOTION_CSS, hasIdle, renderLyricContent } from './lyricsText';
+import { grainTexture, scratchTexture } from './overlayTextures';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -1040,6 +1041,10 @@ export const TemplatedSetlistOverlay: React.FC<{
     return renderWithOpacity(<PagerConsoleSetlist config={config} state={state} view={view} preview={preview} />);
   }
 
+  if (config.templateId === 'phone_player') {
+    return renderWithOpacity(<PhonePlayerSetlist config={config} state={state} view={view} />);
+  }
+
   if (config.templateId === 'cassette_deck') {
     return renderWithOpacity(<CassetteDeckSetlist config={config} state={state} view={view} preview={preview} />);
   }
@@ -1724,8 +1729,9 @@ const PagerConsoleSetlist: React.FC<{
   preview: boolean;
 }> = ({ config, state, view, preview }) => {
   const current = getSetlistCurrentDisplay(config, state, view);
-  const lcdColor = config.presetId === 'lime_lcd' ? '#bdd3a5' : config.presetId === 'amber_lcd' ? '#2f2110' : '#0f172a';
-  const shellColor = config.presetId === 'lime_lcd' ? '#49698a' : config.presetId === 'amber_lcd' ? '#5b3920' : '#1f2937';
+  const realLcd = config.presetId === 'real_lcd';
+  const lcdColor = config.presetId === 'lime_lcd' ? '#bdd3a5' : config.presetId === 'amber_lcd' ? '#2f2110' : realLcd ? '#a9bd8c' : '#0f172a';
+  const shellColor = config.presetId === 'lime_lcd' ? '#49698a' : config.presetId === 'amber_lcd' ? '#5b3920' : realLcd ? '#3a4339' : '#1f2937';
   const surfaceOpacity = alphaValue(config.overallOpacity);
   const tickerItems = config.templateOptions.tickerSource === 'history' ? view.historySongs : view.upcomingSongs;
   const tickerLabel = config.templateOptions.tickerSource === 'history' ? config.historyLabel : config.upcomingLabel;
@@ -1771,7 +1777,26 @@ const PagerConsoleSetlist: React.FC<{
           background: withAlpha(lcdColor, surfaceOpacity),
           color: config.presetId === 'lime_lcd' ? '#344234' : config.textColor,
           boxShadow: `inset 0 0 0 4px rgba(0,0,0,0.45), inset 0 0 28px rgba(0,0,0,${config.templateOptions.textureOpacity})`,
+          ...(realLcd ? { position: 'relative' as const } : null),
         }}>
+          {realLcd && (
+            // Real LCD: pixel grid, backlight bleeding in from the bottom edge, and faint scratches on the glass.
+            <div className="kh-deco" data-part="lcd-texture" aria-hidden style={{
+              position: 'absolute',
+              inset: 0,
+              borderRadius: 'inherit',
+              pointerEvents: 'none',
+              backgroundImage: [
+                scratchTexture,
+                'repeating-linear-gradient(0deg, rgba(20,30,10,0.09) 0 1px, transparent 1px 3px)',
+                'repeating-linear-gradient(90deg, rgba(20,30,10,0.09) 0 1px, transparent 1px 3px)',
+                'radial-gradient(ellipse at 50% 115%, rgba(255,255,215,0.42), transparent 62%)',
+                'radial-gradient(ellipse at 50% 50%, transparent 58%, rgba(0,0,0,0.2) 100%)',
+              ].join(', '),
+              backgroundSize: '480px 280px, auto, auto, auto, auto',
+              mixBlendMode: 'multiply',
+            }} />
+          )}
           <div key={getSetlistCurrentAnimationKey(state, current)} className="kh-song" data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'} style={{
             minWidth: 0,
             minHeight: 0,
@@ -1841,6 +1866,121 @@ const PagerConsoleSetlist: React.FC<{
   );
 };
 
+const PHONE_EQ_CSS = '@keyframes khPhoneEq { 0%, 100% { transform: scaleY(0.3); } 50% { transform: scaleY(1); } }';
+
+/**
+ * Phone player: a phone-like now-singing card, tall (540×960 by default). Cover or disc, title and artist,
+ * EQ bars, a line for how far through the set we are, and a small "next" card. Sizes are a share of the
+ * card's width, so it reads the same at any size.
+ */
+const PhonePlayerSetlist: React.FC<{
+  config: SetlistOverlayTemplateConfig;
+  state: OverlaySetlistState;
+  view: SetlistViewData;
+}> = ({ config, state, view }) => {
+  const current = getSetlistCurrentDisplay(config, state, view);
+  const boxed = Boolean(getDesignBox(config));
+  const opacity = alphaValue(config.overallOpacity);
+  const playing = Boolean(current.song) && !state.isStreamWaiting;
+  const spin = playing && config.templateOptions.diskSpinMode !== 'off';
+  const total = state.queue.length;
+  const position = Math.min(total, state.currentIndex + 1);
+  const next = view.upcomingSongs[state.isStreamWaiting ? 1 : 0] ?? null;
+  const surface: React.CSSProperties = config.presetId === 'pastel'
+    ? { background: `linear-gradient(165deg, ${withAlpha('#ffe4f1', opacity)}, ${withAlpha('#e6e1ff', opacity)})`, border: '1px solid rgba(255,255,255,0.7)' }
+    : config.presetId === 'dark'
+      ? { background: withAlpha('#0c0c12', opacity), border: '1px solid rgba(255,255,255,0.1)' }
+      : getFrameStyle(config);
+  const soft = config.presetId === 'pastel' ? 'rgba(59,42,74,0.08)' : 'rgba(255,255,255,0.08)';
+  return (
+    <div style={{
+      width: '100%',
+      height: '100%',
+      boxSizing: 'border-box',
+      padding: boxed ? 0 : 36,
+      display: 'grid',
+      placeItems: boxed ? 'stretch' : 'center',
+      color: config.textColor,
+      fontFamily: config.fontFamily,
+      overflow: 'hidden',
+    }}>
+      <SetlistAnimationStyles />
+      <style>{PHONE_EQ_CSS}</style>
+      <div data-testid="phone-card" style={{
+        ...surface,
+        width: boxed ? '100%' : undefined,
+        height: '100%',
+        aspectRatio: boxed ? undefined : '9 / 16',
+        boxSizing: 'border-box',
+        borderRadius: config.outerRadius,
+        // Sizes inside are in cqw, a share of the card's width.
+        containerType: 'size',
+        overflow: 'hidden',
+        boxShadow: '0 24px 60px rgba(0,0,0,0.35)',
+      }}>
+        <div style={{ height: '100%', boxSizing: 'border-box', padding: '8cqw 8cqw 7cqw', display: 'flex', flexDirection: 'column', gap: '5cqw' }}>
+          <div className="kh-label" style={{ color: config.accentColor, fontSize: '4cqw', fontWeight: 900, letterSpacing: '0.14em', textAlign: 'center' }}>{current.label}</div>
+          <div key={getSetlistCurrentAnimationKey(state, current)} style={{ flex: '1 1 auto', minHeight: 0, display: 'grid', placeItems: 'center', animation: getSetlistChangeAnimation(config) }}>
+            {config.showThumbnails && current.song?.thumbnailUrl ? (
+              <img className="kh-song-thumb" src={current.song.thumbnailUrl} alt="" style={{ height: '100%', maxWidth: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: config.innerRadius, boxShadow: '0 14px 34px rgba(0,0,0,0.3)' }} />
+            ) : (
+              <div className="kh-deco" data-part="disc" style={{
+                height: '100%',
+                maxWidth: '100%',
+                aspectRatio: '1',
+                borderRadius: '50%',
+                background: `radial-gradient(circle, #111 0 5%, ${config.accentColor} 5.5% 30%, #151515 30.5% 31.5%, transparent 32%), repeating-radial-gradient(circle, #1b1b1f 0 1.2%, #26262c 1.2% 2.4%)`,
+                boxShadow: '0 14px 34px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.06)',
+                animation: spin ? `khelperSetlistDiskSpin ${Math.max(1.5, 10 - config.templateOptions.diskSpinSpeed * 0.7)}s linear infinite` : undefined,
+              }} />
+            )}
+          </div>
+          <div className="kh-song" data-state={playing ? 'current' : 'waiting'} style={{ minWidth: 0, textAlign: 'center' }}>
+            <ScrollingText className="kh-song-title" text={current.title} threshold={20} style={{ fontSize: '7.4cqw', fontWeight: 900, lineHeight: 1.15 }} />
+            {config.showArtist && current.song && (
+              <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: '4.4cqw', fontWeight: 700, marginTop: '1cqw', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>
+            )}
+          </div>
+          <div aria-hidden className="kh-deco" data-part="eq" style={{ display: 'flex', justifyContent: 'center', alignItems: 'flex-end', gap: '1.6cqw', height: '7cqw' }}>
+            {[0.9, 0.5, 1.1, 0.7, 1.3, 0.6, 1].map((speed, index) => (
+              <span key={index} style={{
+                width: '2cqw',
+                height: '100%',
+                borderRadius: '1cqw',
+                background: config.accentColor,
+                transformOrigin: 'bottom',
+                transform: 'scaleY(0.3)',
+                animation: playing ? `khPhoneEq ${speed}s ease-in-out ${-index * 0.17}s infinite` : undefined,
+              }} />
+            ))}
+          </div>
+          <div>
+            <div style={{ height: '1.2cqw', borderRadius: '1cqw', background: soft, overflow: 'hidden' }}>
+              <div data-testid="phone-progress" style={{ width: `${total ? (position / total) * 100 : 0}%`, height: '100%', borderRadius: 'inherit', background: config.accentColor }} />
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.6cqw', color: config.secondaryColor, fontSize: '3.4cqw', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+              <span className="kh-count">{config.showCounts && total ? `${position} / ${total}` : ''}</span>
+              <span>{config.showDuration && current.song ? formatDuration(current.song.duration) : ''}</span>
+            </div>
+          </div>
+          {config.showUpcoming && (
+            <div className="kh-section" data-section="upcoming" data-testid="phone-next" style={{ display: 'flex', alignItems: 'center', gap: '3cqw', padding: '3cqw 4cqw', borderRadius: config.innerRadius, background: soft }}>
+              <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '3.4cqw', fontWeight: 900, letterSpacing: '0.12em' }}>{config.upcomingLabel}</span>
+              {next ? (
+                <div className="kh-song kh-song-title" data-state="upcoming" style={{ minWidth: 0, fontSize: '4cqw', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {next.title}{config.showArtist && next.artist ? <span style={{ color: config.secondaryColor, fontWeight: 600 }}> · {next.artist}</span> : null}
+                </div>
+              ) : (
+                <EmptyText text={overlayText('overlays.defaults.noUpcoming')} color={config.secondaryColor} />
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const CassetteDeckSetlist: React.FC<{
   config: SetlistOverlayTemplateConfig;
   state: OverlaySetlistState;
@@ -1851,9 +1991,25 @@ const CassetteDeckSetlist: React.FC<{
   const reelSpin = config.templateOptions.diskSpinMode !== 'off' && !state.isStreamWaiting;
   const reelDuration = `${Math.max(1.5, 10 - config.templateOptions.diskSpinSpeed * 0.7)}s`;
   const depth = config.templateOptions.cassetteDepth;
-  const shellBase = config.presetId === 'cream_retro' ? '#fff7dc' : config.presetId === 'noir_tape' ? '#1a1c20' : '#222430';
+  const realTape = config.presetId === 'real_tape';
+  const shellBase = config.presetId === 'cream_retro' ? '#fff7dc' : config.presetId === 'noir_tape' ? '#1a1c20' : realTape ? '#33353b' : '#222430';
   const shellLight = withAlpha(shellBase, config.overallOpacity);
-  const labelBg = config.presetId === 'cream_retro' ? '#fff7d6' : config.presetId === 'noir_tape' ? '#111827' : `${config.accentColor}20`;
+  const labelBg = config.presetId === 'cream_retro' ? '#fff7d6' : config.presetId === 'noir_tape' ? '#111827' : realTape ? '#eee3c6' : `${config.accentColor}20`;
+  // Real tape: spools of wound tape with a white hub show through the window.
+  const reelBackground = realTape
+    ? 'radial-gradient(circle, transparent 0 10%, #f2eee4 10.5% 26%, rgba(0,0,0,0.35) 26.5% 28%, #4a3424 28.5% 70%, #2b1e15 70.5% 100%)'
+    : `repeating-conic-gradient(from 0deg, ${config.accentColor} 0 8deg, rgba(255,255,255,0.18) 8deg 16deg, rgba(0,0,0,0.28) 16deg 24deg)`;
+  const screw = (position: React.CSSProperties) => (
+    <span aria-hidden className="kh-deco" data-part="screw" style={{
+      position: 'absolute',
+      width: 'clamp(10px, 1.5vw, 18px)',
+      aspectRatio: '1',
+      borderRadius: '50%',
+      background: 'linear-gradient(45deg, transparent 44%, rgba(0,0,0,0.55) 45% 55%, transparent 56%), radial-gradient(circle at 35% 30%, #f4f4f4, #9a9a9a 55%, #4b4b4b)',
+      boxShadow: '0 1px 2px rgba(0,0,0,0.5)',
+      ...position,
+    }} />
+  );
 
   return (
     <div style={{
@@ -1899,6 +2055,23 @@ const CassetteDeckSetlist: React.FC<{
             animation: getSetlistChangeAnimation(config),
           }}
         >
+          {realTape && (
+            <>
+              {/* Moulded plastic: a soft sheen across the shell and a fine grain. */}
+              <div aria-hidden className="kh-deco" data-part="tape-texture" style={{
+                position: 'absolute',
+                inset: 0,
+                borderRadius: 'inherit',
+                pointerEvents: 'none',
+                backgroundImage: `linear-gradient(112deg, transparent 28%, rgba(255,255,255,0.14) 40%, rgba(255,255,255,0.04) 48%, transparent 56%), ${grainTexture(0.22, 1.1)}`,
+              }} />
+              {screw({ top: '4%', left: '2.6%' })}
+              {screw({ top: '4%', right: '2.6%' })}
+              {screw({ bottom: '4%', left: '2.6%' })}
+              {screw({ bottom: '4%', right: '2.6%' })}
+              {screw({ bottom: '3%', left: '50%', transform: 'translateX(-50%)' })}
+            </>
+          )}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: config.accentColor, fontWeight: 950, letterSpacing: 2, fontSize: 'clamp(12px, 1.5vw, 18px)' }}>
             <span className="kh-label">{current.label}</span>
             {config.showDuration && current.song && <span>{formatDuration(current.song.duration)}</span>}
@@ -1922,7 +2095,7 @@ const CassetteDeckSetlist: React.FC<{
                 aspectRatio: '1',
                 borderRadius: '50%',
                 border: `clamp(8px, 1.4vw, 16px) solid rgba(255,255,255,0.18)`,
-                background: `repeating-conic-gradient(from 0deg, ${config.accentColor} 0 8deg, rgba(255,255,255,0.18) 8deg 16deg, rgba(0,0,0,0.28) 16deg 24deg)`,
+                background: reelBackground,
                 boxShadow: `0 0 24px ${config.accentColor}44, inset 0 0 22px rgba(0,0,0,0.42)`,
                 animation: reelSpin ? `khelperSetlistDiskSpin ${reelDuration} linear infinite` : undefined,
               }} />
@@ -1940,7 +2113,7 @@ const CassetteDeckSetlist: React.FC<{
                 aspectRatio: '1',
                 borderRadius: '50%',
                 border: `clamp(8px, 1.4vw, 16px) solid rgba(255,255,255,0.18)`,
-                background: `repeating-conic-gradient(from 0deg, ${config.accentColor} 0 8deg, rgba(255,255,255,0.18) 8deg 16deg, rgba(0,0,0,0.28) 16deg 24deg)`,
+                background: reelBackground,
                 boxShadow: `0 0 24px ${config.accentColor}44, inset 0 0 22px rgba(0,0,0,0.42)`,
                 animation: reelSpin ? `khelperSetlistDiskSpin ${reelDuration} linear infinite` : undefined,
               }} />
@@ -1951,6 +2124,8 @@ const CassetteDeckSetlist: React.FC<{
               padding: 'clamp(10px, 2vw, 18px) clamp(14px, 3vw, 28px)',
               borderRadius: 'clamp(8px, 1.5vw, 16px)',
               background: labelBg,
+              // Real tape: a paper label with a little grain.
+              ...(realTape ? { backgroundImage: grainTexture(0.16, 0.7), color: config.textColor } : null),
               border: `1px solid ${config.accentColor}55`,
               boxShadow: 'inset 0 0 18px rgba(0,0,0,0.18)',
               animation: getSetlistChangeAnimation(config),

@@ -19,7 +19,8 @@ export type SetlistTemplateId =
   | 'stage_marquee'
   | 'photo_stack'
   | 'vertical_column'
-  | 'spinning_disk_list';
+  | 'spinning_disk_list'
+  | 'phone_player';
 export type SetlistDensity = 'compact' | 'comfortable';
 export type SetlistFrameStyle = 'solid' | 'glass' | 'neon';
 export type SetlistEmptyState = 'hide' | 'waiting';
@@ -212,6 +213,7 @@ export const SETLIST_TEMPLATE_LABELS: Record<SetlistTemplateId, string> = {
   photo_stack: '拍立得歌單',
   vertical_column: '直式留白清單',
   spinning_disk_list: '圓盤歌列',
+  phone_player: '手機播放器',
 };
 
 type SetlistPresetDefaults =
@@ -670,6 +672,34 @@ export const SETLIST_TEMPLATE_PRESETS: Record<SetlistTemplateId, SetlistTemplate
         },
       },
     },
+    {
+      // A drawn texture style: a visible pixel grid, backlight bleed and a faint scratch layer.
+      id: 'real_lcd',
+      label: 'overlays.styles.real_lcd',
+      defaults: {
+        accentColor: '#4b5e3c',
+        textColor: '#1f2b18',
+        secondaryColor: '#3a4a2e',
+        frameStyle: 'solid',
+        outerRadius: 30,
+        innerRadius: 10,
+        density: 'compact',
+        showHistory: false,
+        showThumbnails: false,
+        showDuration: false,
+        autoScroll: true,
+        autoScrollSpeed: 4,
+        autoScrollPauseMs: 900,
+        templateOptions: {
+          decorationIntensity: 0.8,
+          textureOpacity: 0.3,
+          motionDetail: 'subtle',
+          graphicVariant: 'lime',
+          tickerSpeed: 4,
+          textEffect: 'lcd',
+        },
+      },
+    },
   ],
   cassette_deck: [
     {
@@ -751,6 +781,35 @@ export const SETLIST_TEMPLATE_PRESETS: Record<SetlistTemplateId, SetlistTemplate
           motionDetail: 'subtle',
           graphicVariant: 'cream',
           cassetteDepth: 0.7,
+          diskSpinMode: 'current',
+          diskSpinSpeed: 3,
+        },
+      },
+    },
+    {
+      // A drawn texture style: moulded plastic sheen, paper grain on the label, screw heads and spools behind the window.
+      id: 'real_tape',
+      label: 'overlays.styles.real_tape',
+      defaults: {
+        accentColor: '#e8b04a',
+        textColor: '#2a2118',
+        secondaryColor: '#5c4a36',
+        frameStyle: 'solid',
+        outerRadius: 20,
+        innerRadius: 10,
+        density: 'compact',
+        showHistory: false,
+        showThumbnails: false,
+        showDuration: true,
+        autoScroll: true,
+        autoScrollSpeed: 3,
+        autoScrollPauseMs: 1000,
+        templateOptions: {
+          decorationIntensity: 0.7,
+          textureOpacity: 0.14,
+          motionDetail: 'subtle',
+          graphicVariant: 'real',
+          cassetteDepth: 0.72,
           diskSpinMode: 'current',
           diskSpinSpeed: 3,
         },
@@ -1128,6 +1187,47 @@ export const SETLIST_TEMPLATE_PRESETS: Record<SetlistTemplateId, SetlistTemplate
           contentInset: 7,
           currentGlow: 0.5,
         },
+      },
+    },
+  ],
+  phone_player: [
+    {
+      id: 'glass',
+      label: 'overlays.styles.phone_glass',
+      defaults: {
+        accentColor: '#7dd3fc',
+        textColor: '#ffffff',
+        secondaryColor: '#cbd5e1',
+        frameStyle: 'glass',
+        overallOpacity: 0.55,
+        outerRadius: 44,
+        innerRadius: 18,
+      },
+    },
+    {
+      id: 'dark',
+      label: 'overlays.styles.phone_dark',
+      defaults: {
+        accentColor: '#f472b6',
+        textColor: '#ffffff',
+        secondaryColor: '#a1a1aa',
+        frameStyle: 'solid',
+        overallOpacity: 0.92,
+        outerRadius: 40,
+        innerRadius: 16,
+      },
+    },
+    {
+      id: 'pastel',
+      label: 'overlays.styles.phone_pastel',
+      defaults: {
+        accentColor: '#df5f9f',
+        textColor: '#3b2a4a',
+        secondaryColor: '#7c6a8a',
+        frameStyle: 'solid',
+        overallOpacity: 0.95,
+        outerRadius: 48,
+        innerRadius: 22,
       },
     },
   ],
@@ -1606,6 +1706,23 @@ export function createDefaultSetlistConfig(
         contentInset: 6,
         currentGlow: 0.72,
       },
+    });
+  } else if (templateId === 'phone_player') {
+    Object.assign(templateDefaults, {
+      showHistory: false,
+      showNumbering: false,
+      showThumbnails: true,
+      showDuration: true,
+      density: 'compact',
+      frameStyle: 'glass',
+      overallOpacity: 0.55,
+      outerRadius: 44,
+      innerRadius: 18,
+      currentLabel: 'NOW PLAYING',
+      upcomingLabel: 'NEXT',
+      historyLabel: 'HISTORY',
+      autoScroll: false,
+      templateOptions: { diskSpinMode: 'current', diskSpinSpeed: 4 },
     });
   }
 
