@@ -1340,10 +1340,20 @@ const CompactStripBar: React.FC<{
             data-state={current.song && !state.isStreamWaiting ? 'current' : 'waiting'}
             style={{ minWidth: 0, flex: '0 1 auto', maxWidth: '50%', display: 'flex', alignItems: 'center', gap: '12cqh', animation: getSetlistChangeAnimation(config) }}
           >
-            <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '18cqh', fontWeight: 900, letterSpacing: '0.12em' }}>{current.label}</span>
+            {state.isStreamWaiting ? (
+              // Between songs, a pause mark holds NOW's place so the bar keeps its shape; the waiting text sits where the artist goes.
+              <svg data-testid="strip-waiting-icon" aria-label={current.label} viewBox="0 0 24 24" style={{ flexShrink: 0, height: '22cqh', width: '22cqh', color: config.accentColor }}>
+                <rect x="6" y="4" width="4" height="16" rx="1.5" fill="currentColor" />
+                <rect x="14" y="4" width="4" height="16" rx="1.5" fill="currentColor" />
+              </svg>
+            ) : (
+              <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '18cqh', fontWeight: 900, letterSpacing: '0.12em' }}>{current.label}</span>
+            )}
             <div style={{ minWidth: 0 }}>
-              <ScrollingText className="kh-song-title" text={current.title} threshold={26} style={{ fontSize: '30cqh', fontWeight: 900, lineHeight: 1.15 }} />
-              {config.showArtist && current.song && current.artist && (
+              <ScrollingText className="kh-song-title" text={state.isStreamWaiting && !current.song ? current.label : current.title} threshold={26} style={{ fontSize: '30cqh', fontWeight: 900, lineHeight: 1.15 }} />
+              {state.isStreamWaiting && current.song ? (
+                <div className="kh-label" data-testid="strip-waiting-text" style={{ color: config.secondaryColor, fontSize: '17cqh', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.label}</div>
+              ) : config.showArtist && current.song && current.artist && (
                 <div className="kh-song-artist" style={{ color: config.secondaryColor, fontSize: '17cqh', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{current.artist}</div>
               )}
             </div>
