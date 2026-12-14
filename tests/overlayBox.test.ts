@@ -7,6 +7,7 @@ import {
   minBox,
   obsLink,
   obsSourceSize,
+  scaleBox,
   withBox,
 } from '../shared/overlayBox';
 import { createDefaultSetlistConfig, mergeOverlayTemplatesConfig } from '../shared/overlayTemplates';
@@ -83,5 +84,16 @@ describe('overlay boxes', () => {
     expect(url.searchParams.get('layer-name')).toBe('My lyrics');
     expect(url.searchParams.get('layer-width')).toBe('1200');
     expect(url.searchParams.get('layer-height')).toBe('600');
+  });
+});
+
+describe('scaleBox (proportion lock)', () => {
+  const stage = { width: 1920, height: 1080 };
+  it('keeps the shape, and stops at the minimum height', () => {
+    expect(scaleBox({ width: 1600, height: 96 }, 0.5, { width: 480, height: 56 }, stage)).toEqual({ width: 933, height: 56 });
+  });
+  it('stops at the minimum and the stage, still keeping the shape', () => {
+    expect(scaleBox({ width: 540, height: 960 }, 0.1, { width: 300, height: 520 }, stage)).toEqual({ width: 300, height: 533 });
+    expect(scaleBox({ width: 540, height: 960 }, 3, { width: 300, height: 520 }, stage)).toEqual({ width: 608, height: 1080 });
   });
 });

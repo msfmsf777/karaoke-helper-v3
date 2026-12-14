@@ -1552,7 +1552,9 @@
       "heightShort": "T",
       "reset": "Kembali ke ukuran tema ini untuk panggung yang ditampilkan",
       "stageHint": "Seret tepi atau sudut untuk mengubah ukuran. Seret kotak untuk mencoba posisi lain; posisi itu hanya untuk pratinjau ini.",
-      "placedHint": "Sumber yang sudah Anda tambahkan ke OBS tetap memakai ukuran lamanya. Seret desain ke OBS lagi, atau atur Lebar dan Tinggi baru di properti sumber."
+      "placedHint": "Sumber yang sudah Anda tambahkan ke OBS tetap memakai ukuran lamanya. Seret desain ke OBS lagi, atau atur Lebar dan Tinggi baru di properti sumber.",
+      "ratioLocked": "Proporsi terkunci: sudut dan ukuran yang diketik menjaga bentuk. Tahan Shift untuk meregangkan sudut. Klik untuk membuka.",
+      "ratioFree": "Proporsi bebas: ukuran berubah bebas. Klik untuk mengunci proporsi."
     },
     "obs": {
       "dragHint": "Klik untuk menyalin tautan OBS, atau seret ini ke OBS untuk menambahkan desain sebagai sumber browser",

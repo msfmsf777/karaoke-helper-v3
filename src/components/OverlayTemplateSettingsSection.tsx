@@ -62,7 +62,7 @@ import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import { BoxStage } from './overlayTemplates/BoxStage';
 import { LINE_OFFSET_MAX, LYRICS_ENTRANCES, LYRICS_IDLE_MOTIONS, resolveLyricsEngine } from '../../shared/lyricsEngine';
 import { createLyricsThemeConfig, lyricsHiddenBlocks, lyricsLayoutEngine, lyricsLayoutOf, lyricsStyleOf } from '../../shared/lyricsThemes';
-import { boxAfterShapeChange, defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
+import { boxAfterShapeChange, defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, scaleBox, STAGE_SIZES, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
   CardGrid,
   CardRow,
@@ -93,6 +93,7 @@ import UpdateIcon from '../assets/icons/update_base.svg';
 import ImportIcon from '../assets/icons/file_import.svg';
 import ExportIcon from '../assets/icons/file_export.svg';
 import CopyIcon from '../assets/icons/copy.svg';
+import LinkIcon from '../assets/icons/link.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
 import SelectAllIcon from '../assets/icons/multi_select.svg';
 import SaveIcon from '../assets/icons/save_lrc.svg';
@@ -606,6 +607,8 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     return saved === 'dark' || saved === 'light' ? saved : 'checker';
   });
   const [showGuides, setShowGuides] = useState(false);
+  // Corner drags and typed sizes keep the box's proportions unless the person unlocks them (remembered for the editor, not the design).
+  const [keepRatio, setKeepRatio] = useState(() => localStorage.getItem(BOX_RATIO_KEY) !== 'free');
   const [stageOrientation, setStageOrientation] = useState<StageOrientation>(() => (localStorage.getItem(STAGE_ORIENTATION_KEY) === 'portrait' ? 'portrait' : 'landscape'));
   const [obsCopied, setObsCopied] = useState<ObsCopied | null>(null);
   const closeObsCopied = useCallback(() => setObsCopied(null), []);
@@ -1139,6 +1142,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                   box={designBox}
                   min={minBox(designLayout)}
                   guides={showGuides ? <SafeAreaGuides /> : null}
+                  keepRatio={keepRatio}
                   onResize={setBox}
                 >
                   {kind === 'lyrics' ? (
@@ -1192,6 +1196,11 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                 orientation={stageOrientation}
                 min={minBox(designLayout)}
                 onBox={setBox}
+                keepRatio={keepRatio}
+                onKeepRatio={(next) => {
+                  setKeepRatio(next);
+                  localStorage.setItem(BOX_RATIO_KEY, next ? 'locked' : 'free');
+                }}
                 onDefault={(orientation) => setBox(defaultBox(designLayout, orientation))}
                 onOrientation={(orientation) => {
                   setStageOrientation(orientation);
@@ -1887,6 +1896,7 @@ const SetlistInspector: React.FC<{
 type StageBackground = 'checker' | 'dark' | 'light';
 const STAGE_BACKGROUND_KEY = 'khelper_overlay_stage_background';
 const STAGE_ORIENTATION_KEY = 'khelper_overlay_stage_orientation';
+const BOX_RATIO_KEY = 'khelper_overlay_box_ratio';
 const STAGE_BACKGROUNDS: Record<StageBackground, React.CSSProperties> = {
   checker: {
     backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
@@ -1985,10 +1995,12 @@ const SizeControls: React.FC<{
   box: OverlayBox | null;
   orientation: StageOrientation;
   min: OverlayBox;
+  keepRatio: boolean;
   onBox: (box: OverlayBox | null) => void;
+  onKeepRatio: (keepRatio: boolean) => void;
   onDefault: (orientation: StageOrientation) => void;
   onOrientation: (orientation: StageOrientation) => void;
-}> = ({ box, orientation, min, onBox, onDefault, onOrientation }) => {
+}> = ({ box, orientation, min, keepRatio, onBox, onKeepRatio, onDefault, onOrientation }) => {
   const { t } = useTranslation();
   const sizeField = (which: 'width' | 'height') => {
     if (!box) return null;
@@ -2000,7 +2012,7 @@ const SizeControls: React.FC<{
           testId={`box-${which}`}
           value={box[which]}
           min={low}
-          onCommit={(value) => onBox({ ...box, [which]: value })}
+          onCommit={(value) => onBox(keepRatio ? scaleBox(box, value / box[which], min, STAGE_SIZES[orientation]) : { ...box, [which]: value })}
         />
       </label>
     );
@@ -2025,7 +2037,14 @@ const SizeControls: React.FC<{
             onChange={(value) => onOrientation(value as StageOrientation)}
           />
           {sizeField('width')}
-          <span style={{ color: '#666', fontSize: 12 }}>×</span>
+          <OverlayIconButton
+            icon={LinkIcon}
+            title={t(keepRatio ? 'overlays.box.ratioLocked' : 'overlays.box.ratioFree')}
+            active={keepRatio}
+            size={14}
+            testId="box-ratio"
+            onClick={() => onKeepRatio(!keepRatio)}
+          />
           {sizeField('height')}
           <OverlayIconButton icon={ResetIcon} title={t('overlays.box.reset')} onClick={() => onDefault(orientation)} size={14} testId="box-reset" />
         </>

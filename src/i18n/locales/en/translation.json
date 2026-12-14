@@ -1552,7 +1552,9 @@
       "heightShort": "H",
       "reset": "Back to this theme's size for the stage shown",
       "stageHint": "Drag the edges or the corner to resize. Drag the box to try other places; that place is only for this preview.",
-      "placedHint": "A source you already added to OBS keeps its old size. Drag the design into OBS again, or set the new Width and Height in the source's properties."
+      "placedHint": "A source you already added to OBS keeps its old size. Drag the design into OBS again, or set the new Width and Height in the source's properties.",
+      "ratioLocked": "Keeping proportions: corners and typed sizes keep the shape. Hold Shift to stretch a corner. Click to unlock.",
+      "ratioFree": "Proportions unlocked: sizes change freely. Click to keep proportions."
     },
     "obs": {
       "dragHint": "Click to copy the OBS link, or drag this into OBS to add the design as a browser source",

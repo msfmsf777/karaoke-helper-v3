@@ -1,21 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { STAGE_SIZES, type OverlayBox, type StageOrientation } from '../../../shared/overlayBox';
+import { STAGE_SIZES, scaleBox, type OverlayBox, type StageOrientation } from '../../../shared/overlayBox';
 
 /**
  * The editor's stage for a design with a box: a landscape or portrait stage at true scale, with the box on it.
  * The box draws its overlay at its own size, exactly as an OBS browser source of that size does.
  * Dragging its edges resizes it (saved with the design); dragging the box moves it on the stage, which is
- * only for judging placement and is never saved.
+ * only for judging placement and is never saved. With `keepRatio`, the corner keeps the box's proportions
+ * (hold Shift to stretch freely for one drag); the side and bottom edges always stretch one way.
  */
 export const BoxStage: React.FC<{
   orientation: StageOrientation;
   box: OverlayBox;
   min: OverlayBox;
   guides?: React.ReactNode;
+  keepRatio?: boolean;
   onResize: (box: OverlayBox) => void;
   children: React.ReactNode;
-}> = ({ orientation, box, min, guides, onResize, children }) => {
+}> = ({ orientation, box, min, guides, keepRatio = false, onResize, children }) => {
   const { t } = useTranslation();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [frame, setFrame] = useState({ width: 0, height: 0 });
@@ -60,8 +62,14 @@ export const BoxStage: React.FC<{
       setPosition(keepOnStage({ x: current.pos.x + dx, y: current.pos.y + dy }, box));
       return;
     }
-    const width = current.mode === 'bottom' ? current.box.width : Math.round(Math.max(min.width, Math.min(stage.width, current.box.width + dx)));
-    const height = current.mode === 'right' ? current.box.height : Math.round(Math.max(min.height, Math.min(stage.height, current.box.height + dy)));
+    let width = current.mode === 'bottom' ? current.box.width : Math.round(Math.max(min.width, Math.min(stage.width, current.box.width + dx)));
+    let height = current.mode === 'right' ? current.box.height : Math.round(Math.max(min.height, Math.min(stage.height, current.box.height + dy)));
+    if (current.mode === 'corner' && keepRatio && !event.shiftKey) {
+      // Follow the pointer along the box's diagonal, so the shape stays as designed.
+      const { width: w0, height: h0 } = current.box;
+      const k = ((w0 + dx) * w0 + (h0 + dy) * h0) / (w0 * w0 + h0 * h0);
+      ({ width, height } = scaleBox(current.box, k, min, stage));
+    }
     // Resizing keeps the box's top-left corner where it is.
     setPosition(current.pos);
     if (width !== box.width || height !== box.height) onResize({ width, height });

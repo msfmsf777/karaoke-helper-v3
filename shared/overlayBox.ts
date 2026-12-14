@@ -124,6 +124,17 @@ export function boxAfterThemeChange(kind: OverlayKind, before: object, after: ob
  * After a setting that changes the layout's shape (Karaoke lines, Caption box direction, Compact strip arrangement): a box still at the old
  * shape's default size takes the new shape's default; a box the person sized themselves stays.
  */
+/**
+ * Scales a box by k, keeping its proportions, within the minimum size and the stage.
+ * Used when the proportion lock is on (corner drags and typed sizes).
+ */
+export function scaleBox(box: OverlayBox, k: number, min: OverlayBox, stage: OverlayBox): OverlayBox {
+  const low = Math.max(min.width / box.width, min.height / box.height);
+  const high = Math.min(stage.width / box.width, stage.height / box.height);
+  const safe = Math.max(low, Math.min(Math.max(low, high), k));
+  return { width: Math.round(box.width * safe), height: Math.round(box.height * safe) };
+}
+
 export function boxAfterShapeChange(kind: OverlayKind, before: object, after: object): OverlayBox | null {
   const box = getDesignBox(before);
   if (!box) return null;
