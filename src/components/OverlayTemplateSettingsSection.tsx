@@ -75,6 +75,7 @@ import {
   SelectBar,
   TextIconButton,
   ObsCopiedToast,
+  ObsDragPill,
   SaveFailedNotice,
   type CardMenuItem,
 } from './overlayTemplates/OverlayCardUi';
@@ -392,7 +393,7 @@ interface ObsCopied { message: string; width: number; height: number }
 const copyObsLink = async (t: TFunction, kind: OverlayKind, design: OverviewDesign): Promise<ObsCopied> => {
   await navigator.clipboard.writeText(obsLink(kind, design.id));
   const size = obsSourceSize(design.config);
-  return { message: t(kind === 'lyrics' ? 'overlays.ui.copiedLyricsObs' : 'overlays.ui.copiedSetlistObs'), ...size };
+  return { message: t('overlays.obs.linkCopied'), ...size };
 };
 
 /** The link handed to OBS when the design is dragged onto it: OBS names and sizes the new source from it. */
@@ -506,7 +507,7 @@ const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order:
       actions={(
         <>
           <OverlayIconButton icon={EditIcon} title={t('common.edit')} onClick={() => onEdit(design.id)} testId="design-edit" />
-          <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.obs.dragHint')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" dragUrl={obsDragLink(t, kind, design)} />
+          <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" dragUrl={obsDragLink(t, kind, design)} />
         </>
       )}
     />
@@ -1040,7 +1041,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
           {copied && <span style={{ color: 'var(--accent-color)', fontSize: 12 }}>{copied}</span>}
           {!picker && (
             <>
-              <OverlayIconButton icon={ObsLinkIcon} keepColor title={t('overlays.obs.dragHint')} onClick={() => { void copyLink(); }} testId="editor-copy-link" dragUrl={obsDragLink(t, kind, selectedDesign)} />
+              <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void copyLink(); }} testId="editor-copy-link" dragUrl={obsDragLink(t, kind, selectedDesign)} />
               <OverlayIconButton icon={UndoIcon} title={t('overlays.editor.undo')} disabled={!canUndo} onClick={undo} testId="editor-undo" />
               <OverlayIconButton icon={RedoIcon} title={t('overlays.editor.redo')} disabled={!canRedo} onClick={redo} testId="editor-redo" />
               <OverlayIconButton icon={ResetIcon} title={t('overlays.editor.resetToDesigner')} onClick={resetDesign} testId="editor-reset" />

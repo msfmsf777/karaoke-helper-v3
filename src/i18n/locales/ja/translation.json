@@ -1558,10 +1558,12 @@
       "ratioFree": "縦横比は自由：サイズを自由に変更できます。クリックで固定。"
     },
     "obs": {
-      "dragHint": "クリックで OBS リンクをコピー、OBS へドラッグするとデザインをブラウザソースとして追加します",
+      "dragHint": "OBSのシーンへドラッグしてこのデザインを追加、またはクリックでリンクをコピー",
       "setSize": "OBS でブラウザソースのサイズを次に設定：",
       "copyWidth": "幅をコピー",
-      "copyHeight": "高さをコピー"
+      "copyHeight": "高さをコピー",
+      "dragPill": "OBSへドラッグ",
+      "linkCopied": "リンクをコピーしました。ソースのサイズ："
     },
     "lyricsEngine": {
       "layout": "レイアウト",

@@ -1558,10 +1558,12 @@
       "ratioFree": "比例未鎖定：尺寸可自由調整。點擊鎖定比例。"
     },
     "obs": {
-      "dragHint": "點擊複製 OBS 連結，或拖進 OBS 將設計加入為瀏覽器來源",
+      "dragHint": "拖到 OBS 場景即可加入此設計，或點擊複製連結",
       "setSize": "在 OBS 中將瀏覽器來源設為",
       "copyWidth": "複製寬度",
-      "copyHeight": "複製高度"
+      "copyHeight": "複製高度",
+      "dragPill": "拖到 OBS",
+      "linkCopied": "已複製連結，將來源設為"
     },
     "lyricsEngine": {
       "layout": "版面",

@@ -77,6 +77,56 @@ export const OverlayIconButton: React.FC<{
   );
 };
 
+/**
+ * "Drag to OBS": a pill with a grip, so it reads as something to drag. Dropping it on OBS adds the design as a
+ * browser source; clicking copies the link instead.
+ */
+export const ObsDragPill: React.FC<{ icon: string; title: string; dragUrl: string; onClick: () => void; testId?: string }> = ({ icon, title, dragUrl, onClick, testId }) => {
+  const { t } = useTranslation();
+  const [hovered, setHovered] = useState(false);
+  return (
+    <button
+      type="button"
+      title={title}
+      aria-label={title}
+      data-testid={testId}
+      draggable
+      onDragStart={(event) => {
+        event.stopPropagation();
+        event.dataTransfer.effectAllowed = 'copy';
+        event.dataTransfer.setData('text/uri-list', dragUrl);
+        event.dataTransfer.setData('text/plain', dragUrl);
+      }}
+      onClick={(event) => { event.stopPropagation(); onClick(); }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 6,
+        height: 28,
+        padding: '0 10px 0 6px',
+        borderRadius: 999,
+        border: `1px solid ${hovered ? 'var(--accent-color)' : '#3a3a3a'}`,
+        background: hovered ? 'rgba(var(--accent-color-rgb), 0.12)' : '#232323',
+        color: '#e6e6e6',
+        fontSize: 12,
+        fontWeight: 600,
+        whiteSpace: 'nowrap',
+        cursor: 'grab',
+        flexShrink: 0,
+        transition: 'border-color 0.16s ease, background 0.16s ease',
+      }}
+    >
+      <svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true" style={{ flexShrink: 0, opacity: 0.55 }}>
+        {[2, 7, 12].map((y) => [2, 6].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.3" fill="#fff" />))}
+      </svg>
+      <img src={icon} alt="" draggable={false} style={{ width: 14, height: 14 }} />
+      {t('overlays.obs.dragPill')}
+    </button>
+  );
+};
+
 /** A main action that keeps its text, with an icon in front (Save, Use this style). */
 export const TextIconButton: React.FC<{
   icon: string;
@@ -611,6 +661,7 @@ export const SaveFailedNotice: React.FC = () => {
 export const ObsCopiedToast: React.FC<{ message: string; width: number; height: number; onClose: () => void }> = ({ message, width, height, onClose }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState<'width' | 'height' | null>(null);
+  const [hovered, setHovered] = useState<'width' | 'height' | null>(null);
   useEffect(() => {
     const id = window.setTimeout(onClose, 10000);
     return () => window.clearTimeout(id);
@@ -619,26 +670,27 @@ export const ObsCopiedToast: React.FC<{ message: string; width: number; height: 
     void navigator.clipboard.writeText(String(which === 'width' ? width : height));
     setCopied(which);
   };
-  const value = (which: 'width' | 'height', label: string, number: number) => (
-    <button
-      type="button"
+  // The numbers are plain text; clicking one copies it (underlined on hover, in the accent color once copied).
+  const value = (which: 'width' | 'height', number: number) => (
+    <span
+      role="button"
+      tabIndex={0}
       data-testid={`obs-copy-${which}`}
       onClick={() => copy(which)}
+      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); copy(which); } }}
+      onMouseEnter={() => setHovered(which)}
+      onMouseLeave={() => setHovered(null)}
       title={t(which === 'width' ? 'overlays.obs.copyWidth' : 'overlays.obs.copyHeight')}
-      style={{ display: 'inline-flex', alignItems: 'center', gap: 6, border: BORDER, background: copied === which ? 'rgba(var(--accent-color-rgb), 0.16)' : '#2a2a2a', color: '#fff', borderRadius: 8, padding: '4px 10px', fontSize: 12, cursor: 'pointer' }}
+      style={{ cursor: 'pointer', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: copied === which ? 'var(--accent-color)' : '#fff', textDecoration: hovered === which ? 'underline' : 'none', textUnderlineOffset: 3 }}
     >
-      <span style={{ color: '#aaa' }}>{label}</span>
-      <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{number}</strong>
-    </button>
+      {number}
+    </span>
   );
-  return createPortal(
-    <div data-testid="obs-copied" role="status" style={{ position: 'fixed', left: '50%', bottom: 24, transform: 'translateX(-50%)', zIndex: 10000, display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.45)', maxWidth: 'calc(100vw - 48px)', flexWrap: 'wrap' }}>
-      <span style={{ color: '#ddd', fontSize: 13 }}>{message}</span>
-      <span style={{ color: '#999', fontSize: 12 }}>{t('overlays.obs.setSize')}</span>
-      {value('width', t('overlays.box.width'), width)}
-      {value('height', t('overlays.box.height'), height)}
-      <OverlayIconButton icon={CloseIcon} title={t('common.close')} onClick={onClose} size={12} testId="obs-copied-close" />
-    </div>,
-    document.body,
+  return (
+    <TopNotice testId="obs-copied">
+      <span>{message}</span>
+      <span style={{ whiteSpace: 'nowrap' }}>{value('width', width)}<span style={{ color: '#999' }}> × </span>{value('height', height)}</span>
+      <OverlayIconButton icon={CloseIcon} title={t('common.close')} onClick={onClose} size={10} testId="obs-copied-close" />
+    </TopNotice>
   );
 };

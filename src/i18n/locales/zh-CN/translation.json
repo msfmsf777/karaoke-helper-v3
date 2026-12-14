@@ -1558,10 +1558,12 @@
       "ratioFree": "比例未锁定：尺寸可自由调整。点击锁定比例。"
     },
     "obs": {
-      "dragHint": "点击复制 OBS 链接，或拖入 OBS 将设计添加为浏览器源",
+      "dragHint": "拖到 OBS 场景即可添加此设计，或点击复制链接",
       "setSize": "在 OBS 中将浏览器源设为",
       "copyWidth": "复制宽度",
-      "copyHeight": "复制高度"
+      "copyHeight": "复制高度",
+      "dragPill": "拖到 OBS",
+      "linkCopied": "已复制链接，将来源设为"
     },
     "lyricsEngine": {
       "layout": "布局",

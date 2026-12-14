@@ -1558,10 +1558,12 @@
       "ratioFree": "Proporsi bebas: ukuran berubah bebas. Klik untuk mengunci proporsi."
     },
     "obs": {
-      "dragHint": "Klik untuk menyalin tautan OBS, atau seret ini ke OBS untuk menambahkan desain sebagai sumber browser",
+      "dragHint": "Seret ke adegan OBS untuk menambahkan desain ini, atau klik untuk menyalin tautannya",
       "setSize": "Di OBS, atur sumber browser ke",
       "copyWidth": "Salin lebar",
-      "copyHeight": "Salin tinggi"
+      "copyHeight": "Salin tinggi",
+      "dragPill": "Seret ke OBS",
+      "linkCopied": "Tautan disalin, atur sumbernya ke"
     },
     "lyricsEngine": {
       "layout": "Tata letak",

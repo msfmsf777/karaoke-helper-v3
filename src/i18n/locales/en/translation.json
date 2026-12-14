@@ -1558,10 +1558,12 @@
       "ratioFree": "Proportions unlocked: sizes change freely. Click to keep proportions."
     },
     "obs": {
-      "dragHint": "Click to copy the OBS link, or drag this into OBS to add the design as a browser source",
+      "dragHint": "Drag into an OBS scene to add this design, or click to copy its link",
       "setSize": "In OBS, set the browser source to",
       "copyWidth": "Copy width",
-      "copyHeight": "Copy height"
+      "copyHeight": "Copy height",
+      "dragPill": "Drag to OBS",
+      "linkCopied": "Link copied, set the source to"
     },
     "lyricsEngine": {
       "layout": "Layout",
