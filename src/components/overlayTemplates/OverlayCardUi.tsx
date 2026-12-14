@@ -562,6 +562,50 @@ export const EmptyRow: React.FC<{ children: React.ReactNode }> = ({ children }) 
 );
 
 // ---------------------------------------------------------------------------------------------
+// A slim notice that slides down from the top of the window, like the app's other top notices (Stream mode).
+
+const TOP_NOTICE_CSS = '@keyframes khTopNoticeIn { from { opacity: 0; transform: translate(-50%, -16px); } to { opacity: 1; transform: translate(-50%, 0); } }';
+
+export const TopNotice: React.FC<{ tone?: 'ok' | 'error'; testId?: string; children: React.ReactNode }> = ({ tone = 'ok', testId, children }) => createPortal(
+  <div data-testid={testId} role={tone === 'error' ? 'alert' : 'status'} style={{
+    position: 'fixed',
+    top: 24,
+    left: '50%',
+    transform: 'translateX(-50%)',
+    zIndex: 10000,
+    display: 'flex',
+    alignItems: 'center',
+    gap: 10,
+    padding: '8px 16px',
+    borderRadius: 999,
+    border: `1px solid ${tone === 'error' ? '#f87171' : 'var(--accent-color, #00e5ff)'}`,
+    background: 'rgba(20, 20, 20, 0.92)',
+    backdropFilter: 'blur(8px)',
+    boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: 500,
+    maxWidth: 'calc(100vw - 48px)',
+    animation: 'khTopNoticeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
+  }}>
+    <style>{TOP_NOTICE_CSS}</style>
+    {tone === 'error' ? (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f87171" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><circle cx="12" cy="12" r="10" /><line x1="12" y1="7" x2="12" y2="13" /><line x1="12" y1="17" x2="12" y2="17" /></svg>
+    ) : (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-color, #00e5ff)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><polyline points="20 6 9 17 4 12" /></svg>
+    )}
+    {children}
+  </div>,
+  document.body,
+);
+
+/** Shown on the Overlays page and in the editor while saving settings fails, since OBS only sees saved designs. */
+export const SaveFailedNotice: React.FC = () => {
+  const { t } = useTranslation();
+  return <TopNotice tone="error" testId="save-failed">{t('overlays.ui.saveFailed')}</TopNotice>;
+};
+
+// ---------------------------------------------------------------------------------------------
 // After copying an OBS link: the size to give the browser source, since a pasted link can't set it.
 
 export const ObsCopiedToast: React.FC<{ message: string; width: number; height: number; onClose: () => void }> = ({ message, width, height, onClose }) => {

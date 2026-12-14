@@ -1346,7 +1346,8 @@
       "id": "ID: {{id}}",
       "savedObs": "Templat OBS yang disimpan",
       "obsLinkDescription": "Tautan OBS menggunakan desain dan bahasa aplikasi yang dipilih.",
-      "emptyStateDescription": "Mengatur apakah overlay setlist OBS menampilkan teks tunggu atau menyembunyikan konten saat tidak ada yang diputar atau Mode Live sedang menunggu."
+      "emptyStateDescription": "Mengatur apakah overlay setlist OBS menampilkan teks tunggu atau menyembunyikan konten saat tidak ada yang diputar atau Mode Live sedang menunggu.",
+      "saveFailed": "Perubahan tidak dapat disimpan, jadi OBS belum melihatnya."
     },
     "layouts": {
       "classic_scroll": "Gulir klasik",

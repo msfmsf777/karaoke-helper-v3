@@ -1346,7 +1346,8 @@
       "id": "ID: {{id}}",
       "savedObs": "Saved OBS templates",
       "obsLinkDescription": "OBS links use the selected design and app language.",
-      "emptyStateDescription": "Choose whether OBS setlist overlays show waiting text or stay hidden when nothing is playing or Stream Mode is waiting."
+      "emptyStateDescription": "Choose whether OBS setlist overlays show waiting text or stay hidden when nothing is playing or Stream Mode is waiting.",
+      "saveFailed": "Couldn't save your changes, so OBS won't see them yet."
     },
     "layouts": {
       "classic_scroll": "Classic scroll",

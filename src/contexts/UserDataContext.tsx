@@ -77,6 +77,8 @@ interface UserDataContextType {
     setSongListViewConfig: (key: string, config: Partial<SongListViewConfig>) => void;
     overlayTemplates: OverlayTemplatesConfig;
     setOverlayTemplates: (config: OverlayTemplatesConfig) => void;
+    /** True while the last settings save failed (for example a read-only settings file), so pages can say so. */
+    settingsSaveFailed: boolean;
     analytics: AnalyticsSettings;
     setAnalytics: (settings: AnalyticsSettings) => void;
     vocalRange: UserVocalRange | null;
@@ -155,6 +157,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [hotkeys, setHotkeys] = useState<HotkeyConfig>(() => mergeHotkeyConfig());
     const [songListViews, setSongListViews] = useState<SongListViewConfigs>({});
     const [overlayTemplates, setOverlayTemplates] = useState<OverlayTemplatesConfig>(() => mergeOverlayTemplatesConfig());
+    const [settingsSaveFailed, setSettingsSaveFailed] = useState(false);
     const [analytics, setAnalytics] = useState<AnalyticsSettings>(() => createDefaultAnalyticsSettings());
     const [vocalRange, setVocalRange] = useState<UserVocalRange | null>(null);
     const [vocalRangeAutoShow, setVocalRangeAutoShow] = useState<boolean>(true);
@@ -386,8 +389,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             console.warn('[UserData] Persisting first explicit settings change after unsafe settings load');
             unsafeSettingsLoad.current = false;
         }
-        window.khelper?.userData.saveSettings(payload).catch(err =>
-            console.error('[UserData] Failed to save settings', err)
+        window.khelper?.userData.saveSettings(payload).then(
+            () => setSettingsSaveFailed(false),
+            (err) => {
+                console.error('[UserData] Failed to save settings', err);
+                setSettingsSaveFailed(true);
+            },
         );
     }, [createSettingsPayload]);
 
@@ -687,6 +694,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             setSongListViewConfig,
             overlayTemplates,
             setOverlayTemplates,
+            settingsSaveFailed,
             analytics,
             setAnalytics,
             vocalRange,

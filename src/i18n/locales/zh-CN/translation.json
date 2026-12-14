@@ -1346,7 +1346,8 @@
       "id": "ID：{{id}}",
       "savedObs": "已保存的 OBS 模板",
       "obsLinkDescription": "OBS 链接会使用当前选择的设计与 App 语言。",
-      "emptyStateDescription": "当目前没有播放歌曲或直播模式正在等待时，控制 OBS 歌单覆盖显示等待文字或隐藏内容。"
+      "emptyStateDescription": "当目前没有播放歌曲或直播模式正在等待时，控制 OBS 歌单覆盖显示等待文字或隐藏内容。",
+      "saveFailed": "无法保存你的更改，OBS 暂时看不到这些更改。"
     },
     "layouts": {
       "classic_scroll": "经典滚动",

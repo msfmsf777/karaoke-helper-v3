@@ -75,6 +75,7 @@ import {
   SelectBar,
   TextIconButton,
   ObsCopiedToast,
+  SaveFailedNotice,
   type CardMenuItem,
 } from './overlayTemplates/OverlayCardUi';
 import { matchesQuery, starredFirst, useSelection, useStars } from './overlayTemplates/overlayCardHelpers';
@@ -113,7 +114,7 @@ interface OverlayTemplateSettingsSectionProps {
 /** The Overlays page's overview: the person's designs (lyrics and setlist) and the theme library. */
 const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionProps> = ({ onOpenEditor }) => {
   const { t } = useTranslation();
-  const { overlayTemplates, setOverlayTemplates } = useUserData();
+  const { overlayTemplates, setOverlayTemplates, settingsSaveFailed } = useUserData();
   const { themes: themeLibrary } = useThemeLibrary();
   const [copied, setCopied] = useState<string | null>(null);
   const [tab, setTab] = useState<'designs' | 'library'>('designs');
@@ -353,6 +354,7 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
 
       {copied && <div style={{ color: 'var(--accent-color)', fontSize: 12, marginTop: 12 }}>{copied}</div>}
       {obsCopied && <ObsCopiedToast {...obsCopied} onClose={closeObsCopied} />}
+      {settingsSaveFailed && <SaveFailedNotice />}
 
       {importResults && (
         <ImportResultDialog
@@ -576,7 +578,7 @@ const withThemeApplied = (config: OverlayTemplatesConfig, kind: OverlayKind, des
 
 export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, initialMode = 'edit', initialChoice, initialApplyThemeId, onClose, onDirtyChange, pendingLeave = false, onConfirmLeave, onCancelLeave, onSwitchEditor }) => {
   const { t, i18n } = useTranslation();
-  const { overlayTemplates, setOverlayTemplates } = useUserData();
+  const { overlayTemplates, setOverlayTemplates, settingsSaveFailed } = useUserData();
   const { themes: themeLibrary } = useThemeLibrary();
   const { queue, currentIndex, isStreamWaiting, playbackMode } = useQueue();
   const { getSongById } = useLibrary();
@@ -990,6 +992,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       }}
     >
       {obsCopied && <ObsCopiedToast {...obsCopied} onClose={closeObsCopied} />}
+      {settingsSaveFailed && <SaveFailedNotice />}
       {(leaveTo || pendingLeave) && (
         <UnsavedChangesDialog
           onCancel={() => {
