@@ -38,6 +38,8 @@ export type SetlistTickerSource = 'upcoming' | 'history';
 /** Compact strip: one slim bar (Strip) or the original two-part layout (Split). */
 export type SetlistStripArrangement = 'strip' | 'split';
 export type SetlistTickerMode = 'scroll' | 'still';
+/** Phone player: the cover replaces the disc, or sits on the disc's label and spins with it. */
+export type PhoneCoverMode = 'replace' | 'label';
 
 export interface SetlistTemplateOptions {
   columnAlign: SetlistColumnAlign;
@@ -72,6 +74,7 @@ export interface SetlistTemplateOptions {
   tickerSource: SetlistTickerSource;
   stripArrangement: SetlistStripArrangement;
   tickerMode: SetlistTickerMode;
+  phoneCover: PhoneCoverMode;
   footerLabel: string;
   noteColor: string;
 }
@@ -1325,6 +1328,7 @@ const DEFAULT_SETLIST_TEMPLATE_OPTIONS: SetlistTemplateOptions = {
   tickerSource: 'upcoming',
   stripArrangement: 'split',
   tickerMode: 'scroll',
+  phoneCover: 'replace',
   footerLabel: 'Set List',
   noteColor: '#f8fafc',
 };
@@ -1384,6 +1388,7 @@ const normalizeSetlistTemplateOptions = (
   // Designs saved before the Strip arrangement existed are Split, whatever the template default.
   stripArrangement: incoming?.stripArrangement === 'strip' ? 'strip' : 'split',
   tickerMode: incoming?.tickerMode === 'still' ? 'still' : 'scroll',
+  phoneCover: incoming?.phoneCover === 'label' ? 'label' : 'replace',
   footerLabel: String(incoming?.footerLabel || fallback.footerLabel || 'Set List'),
   noteColor: String(incoming?.noteColor || fallback.noteColor || '#f8fafc'),
 });

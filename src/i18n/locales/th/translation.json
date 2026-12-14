@@ -1657,6 +1657,11 @@
       "phone_pastel": "พาสเทล",
       "real_lcd": "จอ LCD สมจริง",
       "real_tape": "เทปสมจริง"
+    },
+    "phone": {
+      "cover": "ปก",
+      "coverReplace": "แทนแผ่นเสียง",
+      "coverLabel": "บนฉลากแผ่นเสียง"
     }
   },
   "separationSetup": {

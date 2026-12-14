@@ -29,6 +29,7 @@ import { KaraokeView, LyricLineBody, LyricsPagesView, VerticalScrollView } from 
 import { lyricsLayoutEngine, lyricsLayoutOf, panelBackground } from '../../../shared/lyricsThemes';
 import { LYRICS_MOTION_CSS, hasIdle, renderLyricContent } from './lyricsText';
 import { grainTexture, scratchTexture } from './overlayTextures';
+import { localizeOverlayDefaultText } from './overlayUiText';
 
 export interface OverlaySongMetadata {
   id: string;
@@ -46,26 +47,9 @@ export interface OverlaySetlistState {
   songs: Record<string, OverlaySongMetadata>;
   isStreamWaiting: boolean;
   playbackMode: OverlayPlaybackMode;
+  /** The song playing and how far in it is, in whole seconds. Only the Phone player reads it. */
+  playback?: { songId: string; currentTime: number; isPlaying: boolean };
 }
-
-const overlayDefaultTextKeys: Record<string, string> = {
-  '歌唱中': 'overlays.defaults.currentLabel',
-  'Now Singing': 'overlays.defaults.currentLabel',
-  '下一首': 'overlays.defaults.upcomingLabel',
-  'Up Next': 'overlays.defaults.upcomingLabel',
-  '已唱': 'overlays.defaults.historyLabel',
-  'Sung': 'overlays.defaults.historyLabel',
-  '等待下一首': 'overlays.defaults.waitingNext',
-  'Waiting for next song': 'overlays.defaults.waitingNext',
-  '尚未播放': 'overlays.defaults.notPlaying',
-  'Nothing playing': 'overlays.defaults.notPlaying',
-};
-
-const localizeOverlayDefaultText = (t: TFunction, value?: string) => {
-  if (!value) return value;
-  const key = overlayDefaultTextKeys[value];
-  return key ? t(key) : value;
-};
 
 const localizeSetlistConfig = (t: TFunction, config: SetlistOverlayTemplateConfig): SetlistOverlayTemplateConfig => ({
   ...config,
@@ -190,6 +174,7 @@ export const SAMPLE_SETLIST_STATE: OverlaySetlistState = {
   currentIndex: 0,
   isStreamWaiting: false,
   playbackMode: 'normal',
+  playback: { songId: 'sample-current', currentTime: 72, isPlaying: true },
   songs: {
     'sample-current': {
       id: 'sample-current',
@@ -644,6 +629,11 @@ const getFrameStyle = (config: SetlistOverlayTemplateConfig): React.CSSPropertie
     };
   }
   return base;
+};
+
+const formatElapsed = (seconds: number) => {
+  const safe = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(safe / 60)}:${String(safe % 60).padStart(2, '0')}`;
 };
 
 const formatDuration = (seconds?: number) => {
@@ -1881,10 +1871,18 @@ const PhonePlayerSetlist: React.FC<{
   const current = getSetlistCurrentDisplay(config, state, view);
   const boxed = Boolean(getDesignBox(config));
   const opacity = alphaValue(config.overallOpacity);
-  const playing = Boolean(current.song) && !state.isStreamWaiting;
+  const hasSong = Boolean(current.song) && !state.isStreamWaiting;
+  const live = state.playback && current.song && state.playback.songId === current.song.id ? state.playback : null;
+  // Playing: the line shows how far into the song we are. Paused or waiting: it rests, and the count shows instead.
+  const playing = hasSong && (state.playback ? Boolean(live?.isPlaying) : true);
   const spin = playing && config.templateOptions.diskSpinMode !== 'off';
   const total = state.queue.length;
   const position = Math.min(total, state.currentIndex + 1);
+  const duration = hasSong ? current.song?.duration ?? 0 : 0;
+  const elapsed = hasSong && live ? Math.min(duration || Infinity, live.currentTime) : 0;
+  const coverUrl = config.showThumbnails ? current.song?.thumbnailUrl : undefined;
+  const coverOnLabel = Boolean(coverUrl) && config.templateOptions.phoneCover === 'label';
+  const spinAnimation = spin ? `khelperSetlistDiskSpin ${Math.max(1.5, 10 - config.templateOptions.diskSpinSpeed * 0.7)}s linear infinite` : undefined;
   const next = view.upcomingSongs[state.isStreamWaiting ? 1 : 0] ?? null;
   const surface: React.CSSProperties = config.presetId === 'pastel'
     ? { background: `linear-gradient(165deg, ${withAlpha('#ffe4f1', opacity)}, ${withAlpha('#e6e1ff', opacity)})`, border: '1px solid rgba(255,255,255,0.7)' }
@@ -1920,19 +1918,28 @@ const PhonePlayerSetlist: React.FC<{
       }}>
         <div style={{ height: '100%', boxSizing: 'border-box', padding: '8cqw 8cqw 7cqw', display: 'flex', flexDirection: 'column', gap: '5cqw' }}>
           <div className="kh-label" style={{ color: config.accentColor, fontSize: '4cqw', fontWeight: 900, letterSpacing: '0.14em', textAlign: 'center' }}>{current.label}</div>
-          <div key={getSetlistCurrentAnimationKey(state, current)} style={{ flex: '1 1 auto', minHeight: 0, display: 'grid', placeItems: 'center', animation: getSetlistChangeAnimation(config) }}>
-            {config.showThumbnails && current.song?.thumbnailUrl ? (
-              <img className="kh-song-thumb" src={current.song.thumbnailUrl} alt="" style={{ height: '100%', maxWidth: '100%', aspectRatio: '1', objectFit: 'cover', borderRadius: config.innerRadius, boxShadow: '0 14px 34px rgba(0,0,0,0.3)' }} />
+          {/* Its own size container, so the cover or disc is as large as the smaller of width and height, and centred. */}
+          <div key={getSetlistCurrentAnimationKey(state, current)} style={{ flex: '1 1 auto', minHeight: 0, containerType: 'size', display: 'grid', placeItems: 'center', animation: getSetlistChangeAnimation(config) }}>
+            {coverUrl && !coverOnLabel ? (
+              <img className="kh-song-thumb" data-part="cover" src={coverUrl} alt="" style={{ width: 'min(100cqw, 100cqh)', aspectRatio: '1', objectFit: 'cover', borderRadius: config.innerRadius, boxShadow: '0 14px 34px rgba(0,0,0,0.3)' }} />
             ) : (
               <div className="kh-deco" data-part="disc" style={{
-                height: '100%',
-                maxWidth: '100%',
+                position: 'relative',
+                width: 'min(100cqw, 100cqh)',
                 aspectRatio: '1',
                 borderRadius: '50%',
-                background: `radial-gradient(circle, #111 0 5%, ${config.accentColor} 5.5% 30%, #151515 30.5% 31.5%, transparent 32%), repeating-radial-gradient(circle, #1b1b1f 0 1.2%, #26262c 1.2% 2.4%)`,
+                overflow: 'hidden',
+                background: coverOnLabel
+                  ? 'radial-gradient(circle, transparent 0 30%, #151515 30.5% 31.5%, transparent 32%), repeating-radial-gradient(circle, #1b1b1f 0 1.2%, #26262c 1.2% 2.4%)'
+                  : `radial-gradient(circle, #111 0 5%, ${config.accentColor} 5.5% 30%, #151515 30.5% 31.5%, transparent 32%), repeating-radial-gradient(circle, #1b1b1f 0 1.2%, #26262c 1.2% 2.4%)`,
                 boxShadow: '0 14px 34px rgba(0,0,0,0.35), inset 0 0 0 2px rgba(255,255,255,0.06)',
-                animation: spin ? `khelperSetlistDiskSpin ${Math.max(1.5, 10 - config.templateOptions.diskSpinSpeed * 0.7)}s linear infinite` : undefined,
-              }} />
+                animation: spinAnimation,
+              }}>
+                {coverOnLabel && (
+                  // The cover is the disc's label: it turns with the disc, with no centre hole.
+                  <img className="kh-song-thumb" data-part="disc-label" src={coverUrl} alt="" style={{ position: 'absolute', inset: '20%', width: '60%', height: '60%', objectFit: 'cover', borderRadius: '50%' }} />
+                )}
+              </div>
             )}
           </div>
           <div className="kh-song" data-state={playing ? 'current' : 'waiting'} style={{ minWidth: 0, textAlign: 'center' }}>
@@ -1954,15 +1961,21 @@ const PhonePlayerSetlist: React.FC<{
               }} />
             ))}
           </div>
-          <div>
-            <div style={{ height: '1.2cqw', borderRadius: '1cqw', background: soft, overflow: 'hidden' }}>
-              <div data-testid="phone-progress" style={{ width: `${total ? (position / total) * 100 : 0}%`, height: '100%', borderRadius: 'inherit', background: config.accentColor }} />
+          {(config.showDuration || config.showCounts) && (
+            <div>
+              {config.showDuration && (
+                <div style={{ height: '1.2cqw', borderRadius: '1cqw', background: soft, overflow: 'hidden' }}>
+                  <div data-testid="phone-progress" style={{ width: `${duration ? Math.min(100, (elapsed / duration) * 100) : 0}%`, height: '100%', borderRadius: 'inherit', background: config.accentColor }} />
+                </div>
+              )}
+              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: config.showDuration ? '1.6cqw' : 0, color: config.secondaryColor, fontSize: '3.4cqw', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                <span data-testid="phone-time-left" className={playing && config.showDuration ? undefined : 'kh-count'}>
+                  {playing && config.showDuration ? formatElapsed(elapsed) : config.showCounts && total ? `${position} / ${total}` : ''}
+                </span>
+                <span>{config.showDuration && hasSong ? formatDuration(duration) : ''}</span>
+              </div>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.6cqw', color: config.secondaryColor, fontSize: '3.4cqw', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
-              <span className="kh-count">{config.showCounts && total ? `${position} / ${total}` : ''}</span>
-              <span>{config.showDuration && current.song ? formatDuration(current.song.duration) : ''}</span>
-            </div>
-          </div>
+          )}
           {config.showUpcoming && (
             <div className="kh-section" data-section="upcoming" data-testid="phone-next" style={{ display: 'flex', alignItems: 'center', gap: '3cqw', padding: '3cqw 4cqw', borderRadius: config.innerRadius, background: soft }}>
               <span className="kh-label" style={{ flexShrink: 0, color: config.accentColor, fontSize: '3.4cqw', fontWeight: 900, letterSpacing: '0.12em' }}>{config.upcomingLabel}</span>

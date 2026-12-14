@@ -1657,6 +1657,11 @@
       "phone_pastel": "パステル",
       "real_lcd": "リアル液晶",
       "real_tape": "リアルテープ"
+    },
+    "phone": {
+      "cover": "ジャケット",
+      "coverReplace": "ディスクの代わりに表示",
+      "coverLabel": "ディスクのレーベルに表示"
     }
   },
   "separationSetup": {

@@ -1657,6 +1657,11 @@
       "phone_pastel": "粉彩",
       "real_lcd": "真实液晶",
       "real_tape": "真实磁带"
+    },
+    "phone": {
+      "cover": "封面",
+      "coverReplace": "替换唱片",
+      "coverLabel": "放在唱片标签上"
     }
   },
   "separationSetup": {

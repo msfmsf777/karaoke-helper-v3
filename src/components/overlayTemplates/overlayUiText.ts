@@ -332,3 +332,23 @@ const FIELD_LABELS: Record<string, string> = {
 
 export const hasFieldLabel = (key: string) => key in FIELD_LABELS;
 export const fieldLabel = (t: TFunction, key: string) => (FIELD_LABELS[key] ? overlayUiText(t, FIELD_LABELS[key]) : key);
+
+/** Built-in label and waiting texts are stored as written (often Chinese); show them in the app language. */
+const overlayDefaultTextKeys: Record<string, string> = {
+  '歌唱中': 'overlays.defaults.currentLabel',
+  'Now Singing': 'overlays.defaults.currentLabel',
+  '下一首': 'overlays.defaults.upcomingLabel',
+  'Up Next': 'overlays.defaults.upcomingLabel',
+  '已唱': 'overlays.defaults.historyLabel',
+  'Sung': 'overlays.defaults.historyLabel',
+  '等待下一首': 'overlays.defaults.waitingNext',
+  'Waiting for next song': 'overlays.defaults.waitingNext',
+  '尚未播放': 'overlays.defaults.notPlaying',
+  'Nothing playing': 'overlays.defaults.notPlaying',
+};
+
+export const localizeOverlayDefaultText = (t: TFunction, value?: string) => {
+  if (!value) return value;
+  const key = overlayDefaultTextKeys[value];
+  return key ? t(key) : value;
+};

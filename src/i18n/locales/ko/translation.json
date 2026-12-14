@@ -1657,6 +1657,11 @@
       "phone_pastel": "파스텔",
       "real_lcd": "리얼 LCD",
       "real_tape": "리얼 테이프"
+    },
+    "phone": {
+      "cover": "커버",
+      "coverReplace": "디스크 대신 표시",
+      "coverLabel": "디스크 라벨에 표시"
     }
   },
   "separationSetup": {

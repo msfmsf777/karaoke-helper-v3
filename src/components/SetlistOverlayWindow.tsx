@@ -22,6 +22,9 @@ interface OverlayUpdatePayload {
     currentIndex?: number;
     isStreamWaiting?: boolean;
     playbackMode?: OverlayPlaybackMode;
+    songId?: string;
+    currentTime?: number;
+    isPlaying?: boolean;
 }
 
 const SetlistOverlayWindow: React.FC = () => {
@@ -30,6 +33,7 @@ const SetlistOverlayWindow: React.FC = () => {
     const [songs, setSongs] = useState<Record<string, OverlaySongMetadata>>({});
     const [isStreamWaiting, setIsStreamWaiting] = useState(false);
     const [playbackMode, setPlaybackMode] = useState<OverlayPlaybackMode>('normal');
+    const [playback, setPlayback] = useState<OverlaySetlistState['playback']>(undefined);
     const [design, setDesign] = useState<SetlistOverlayDesign | null>(null);
     const [missingDesignId, setMissingDesignId] = useState<string | null>(null);
 
@@ -81,6 +85,12 @@ const SetlistOverlayWindow: React.FC = () => {
                 return;
             }
 
+            if (payload.type === 'playback') {
+                // Whole seconds are enough for the Phone player's progress line, and keep re-renders to one a second.
+                const next = { songId: payload.songId ?? '', currentTime: Math.floor(payload.currentTime ?? 0), isPlaying: Boolean(payload.isPlaying) };
+                setPlayback((prev) => (prev && prev.songId === next.songId && prev.currentTime === next.currentTime && prev.isPlaying === next.isPlaying ? prev : next));
+                return;
+            }
             if (payload.type && payload.type !== 'setlist') return;
             if (payload.queue) setQueue(payload.queue);
             if (typeof payload.currentIndex === 'number') setCurrentIndex(payload.currentIndex);
@@ -141,7 +151,9 @@ const SetlistOverlayWindow: React.FC = () => {
         songs,
         isStreamWaiting,
         playbackMode,
-    }), [queue, currentIndex, songs, isStreamWaiting, playbackMode]);
+        // Only the Phone player shows progress; other themes skip the once-a-second update.
+        playback: design?.config.templateId === 'phone_player' ? playback : undefined,
+    }), [queue, currentIndex, songs, isStreamWaiting, playbackMode, playback, design?.config.templateId]);
 
     return (
         <div style={{ height: '100vh', width: '100vw', background: 'transparent', overflow: 'hidden' }}>

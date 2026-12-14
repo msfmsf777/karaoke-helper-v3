@@ -1657,6 +1657,11 @@
       "phone_pastel": "Pastel",
       "real_lcd": "LCD Asli",
       "real_tape": "Kaset Asli"
+    },
+    "phone": {
+      "cover": "Sampul",
+      "coverReplace": "Menggantikan piringan",
+      "coverLabel": "Di label piringan"
     }
   },
   "separationSetup": {

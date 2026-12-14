@@ -1657,6 +1657,11 @@
       "phone_pastel": "Pastel",
       "real_lcd": "Real LCD",
       "real_tape": "Real tape"
+    },
+    "phone": {
+      "cover": "Cover",
+      "coverReplace": "Replaces the disc",
+      "coverLabel": "On the disc label"
     }
   },
   "separationSetup": {

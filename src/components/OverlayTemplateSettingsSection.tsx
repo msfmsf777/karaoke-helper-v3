@@ -27,7 +27,7 @@ import {
   TemplatedSetlistOverlay,
 } from './overlayTemplates/OverlayTemplateRenderers';
 import { localPathToFileUrl } from '../utils/localFileUrl';
-import { displayOverlayDesignName, overlayUiText, styleLabel, themeLabel } from './overlayTemplates/overlayUiText';
+import { displayOverlayDesignName, localizeOverlayDefaultText, overlayUiText, styleLabel, themeLabel } from './overlayTemplates/overlayUiText';
 import {
   FluidDesignSnapshot,
   OVERLAY_CANVAS_HEIGHT,
@@ -773,15 +773,20 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     };
   }, [queue, currentIndex, isStreamWaiting, playbackMode, getSongById]);
 
-  const sampleSetlistState = useMemo<OverlaySetlistState>(() => ({
-    ...SAMPLE_SETLIST_STATE,
-    currentIndex: Math.max(0, Math.min(
+  const sampleSetlistState = useMemo<OverlaySetlistState>(() => {
+    const currentIndex = Math.max(0, Math.min(
       setlistPreviewMode === 'stream' ? SAMPLE_SETLIST_STATE.queue.length : SAMPLE_SETLIST_STATE.queue.length - 1,
       setlistPreviewIndex
-    )),
-    playbackMode: setlistPreviewMode === 'stream' ? 'stream' : 'normal',
-    isStreamWaiting: setlistPreviewMode === 'stream' && setlistPreviewWaiting,
-  }), [setlistPreviewIndex, setlistPreviewMode, setlistPreviewWaiting]);
+    ));
+    return {
+      ...SAMPLE_SETLIST_STATE,
+      currentIndex,
+      playbackMode: setlistPreviewMode === 'stream' ? 'stream' : 'normal',
+      isStreamWaiting: setlistPreviewMode === 'stream' && setlistPreviewWaiting,
+      // The sample song is always partway through, so the Phone player's progress line shows.
+      playback: { songId: SAMPLE_SETLIST_STATE.queue[currentIndex] ?? '', currentTime: 72, isPlaying: true },
+    };
+  }, [setlistPreviewIndex, setlistPreviewMode, setlistPreviewWaiting]);
 
   const previewSetlistState = setlistPreviewDataMode === 'current' ? currentSetlistState : sampleSetlistState;
   const compactEditor = editorViewport.width > 0 && editorViewport.width < 1120;
@@ -1494,7 +1499,7 @@ const PHONE_PLAYER_CAPABILITIES = {
   frame: true,
   scrolling: false,
   gridColumns: false,
-  templateOptions: null,
+  templateOptions: 'phone' as const,
 };
 
 const SETLIST_TEMPLATE_CAPABILITIES: Record<SetlistTemplateId, {
@@ -1508,7 +1513,7 @@ const SETLIST_TEMPLATE_CAPABILITIES: Record<SetlistTemplateId, {
   frame: boolean;
   scrolling: boolean;
   gridColumns: boolean;
-  templateOptions: 'pager' | 'cassette' | 'stage' | 'photo' | 'vertical' | 'disk' | 'graphic' | null;
+  templateOptions: 'pager' | 'cassette' | 'stage' | 'photo' | 'vertical' | 'disk' | 'graphic' | 'phone' | null;
 }> = {
   classic_list: {
     currentControl: true,
@@ -1823,6 +1828,15 @@ const SetlistInspector: React.FC<{
             <RangeControl field="templateOptions.dividerOpacity" label="分隔線" min={0} max={1} step={0.05} value={config.templateOptions.dividerOpacity} displayValue={`${Math.round(config.templateOptions.dividerOpacity * 100)}%`} onChange={(dividerOpacity) => updateTemplateOptions({ dividerOpacity })} />
             <RangeControl field="templateOptions.currentFontSize" label="目前字級" min={14} max={54} value={config.templateOptions.currentFontSize} onChange={(currentFontSize) => updateTemplateOptions({ currentFontSize })} />
             <RangeControl field="templateOptions.reserveFontSize" label="待播字級" min={9} max={28} value={config.templateOptions.reserveFontSize} onChange={(reserveFontSize) => updateTemplateOptions({ reserveFontSize })} />
+          </>
+        )}
+        {capabilities.templateOptions === 'phone' && (
+          <>
+            {config.showThumbnails && (
+              <SelectControl field="templateOptions.phoneCover" label="overlays.phone.cover" value={config.templateOptions.phoneCover} onChange={(phoneCover) => updateTemplateOptions({ phoneCover: phoneCover as 'replace' | 'label' })} options={[['replace', 'overlays.phone.coverReplace'], ['label', 'overlays.phone.coverLabel']]} />
+            )}
+            <SelectControl field="templateOptions.diskSpinMode" label="旋轉" value={config.templateOptions.diskSpinMode === 'off' ? 'off' : 'current'} onChange={(diskSpinMode) => updateTemplateOptions({ diskSpinMode: diskSpinMode as 'off' | 'current' })} options={[['off', '關閉'], ['current', '目前歌曲']]} />
+            <RangeControl field="templateOptions.diskSpinSpeed" label="旋轉速度" min={1} max={10} value={config.templateOptions.diskSpinSpeed} onChange={(diskSpinSpeed) => updateTemplateOptions({ diskSpinSpeed })} />
           </>
         )}
         {capabilities.templateOptions === 'disk' && (
@@ -2225,7 +2239,8 @@ const TextControl: React.FC<{ label: string; field?: string; value: string; onCh
   return (
   <label style={controlRowStyle}>
     <span>{overlayUiText(t, label)}</span>
-    <input value={value} onChange={(event) => onChange(event.target.value)} style={fieldStyle} />
+    {/* A built-in default (stored in Chinese) shows in the app language until the person types their own text. */}
+    <input value={localizeOverlayDefaultText(t, value) ?? value} onChange={(event) => onChange(event.target.value)} style={fieldStyle} />
   </label>
   );
 };
