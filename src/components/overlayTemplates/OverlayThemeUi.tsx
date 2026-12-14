@@ -244,6 +244,12 @@ export const DesignSnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDes
   );
 };
 
+/** The picker's large preview: always playing the same short loop the cards play on hover. */
+const PlayingSampleOverlay: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign }> = ({ kind, design }) => {
+  const elapsed = useLoopClock(true, HOVER_LOOP_SECONDS);
+  return <SampleOverlay kind={kind} design={design} lyricsTime={SNAPSHOT_LYRICS_TIME + elapsed} />;
+};
+
 /** Marks a card whose snapshot plays while the pointer is over it (see FluidDesignSnapshot's playOnHover). */
 export const HOVER_PREVIEW_ATTRIBUTE = 'data-hover-preview';
 
@@ -430,7 +436,7 @@ export const ThemePicker: React.FC<{
       <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>
         <div style={{ flex: 1, minHeight: 0, borderRadius: 12, border: '1px solid #444', overflow: 'hidden', padding: 8, ...CHECKER_BACKGROUND }}>
           <FillScaledOverlay canvas={getDesignBox(preview.config)}>
-            <SampleOverlay kind={kind} design={preview} />
+            <PlayingSampleOverlay kind={kind} design={preview} />
           </FillScaledOverlay>
         </div>
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>

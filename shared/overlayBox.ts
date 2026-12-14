@@ -34,7 +34,6 @@ const LAYOUT_BOXES: Record<string, LayoutBoxes> = {
   // Lyrics
   classic_scroll: { landscape: { width: 1200, height: 600 }, portrait: { width: 960, height: 900 }, min: { width: 360, height: 160 } },
   karaoke: { landscape: { width: 1600, height: 260 }, portrait: { width: 1000, height: 300 }, min: { width: 480, height: 140 } },
-  karaoke_one: { landscape: { width: 1600, height: 220 }, portrait: { width: 1000, height: 240 }, min: { width: 480, height: 120 } },
   caption_box: { landscape: { width: 1400, height: 180 }, portrait: { width: 1000, height: 220 }, min: { width: 360, height: 90 } },
   caption_box_tall: { landscape: { width: 220, height: 900 }, portrait: { width: 220, height: 1100 }, min: { width: 100, height: 300 } },
   card_pop: { landscape: { width: 1200, height: 240 }, portrait: { width: 960, height: 260 }, min: { width: 360, height: 120 } },
@@ -71,7 +70,6 @@ export function layoutIdOf(kind: OverlayKind, config: object): string {
     return template === 'compact_strip' && options?.stripArrangement === 'strip' ? 'compact_strip_bar' : template;
   }
   const layout = typeof raw.layoutId === 'string' ? raw.layoutId : 'classic_scroll';
-  if (layout === 'karaoke' && Number(raw.karaokeLines) === 1) return 'karaoke_one';
   if (layout === 'caption_box' && raw.direction === 'vertical') return 'caption_box_tall';
   return layout;
 }

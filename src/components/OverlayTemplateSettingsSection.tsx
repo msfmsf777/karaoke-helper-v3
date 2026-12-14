@@ -60,7 +60,7 @@ import { ExportDialog, ImportResultDialog, Modal, PickerImportArea, ThemeLibrary
 import { applyThemeChoice, currentThemeChoice, customPickerThemes, importedThemeChoice, useThemeDrop } from './overlayTemplates/themeLibraryHelpers';
 import { DesignLookControls } from './overlayTemplates/DesignLookControls';
 import { BoxStage } from './overlayTemplates/BoxStage';
-import { LINE_OFFSET_MAX, LYRICS_ENTRANCES, LYRICS_IDLE_MOTIONS, resolveLyricsEngine } from '../../shared/lyricsEngine';
+import { LINE_OFFSET_MAX, LINE_OFFSET_SLIDER_MAX, LYRICS_ENTRANCES, LYRICS_IDLE_MOTIONS, resolveLyricsEngine } from '../../shared/lyricsEngine';
 import { createLyricsThemeConfig, lyricsHiddenBlocks, lyricsLayoutEngine, lyricsLayoutOf, lyricsStyleOf } from '../../shared/lyricsThemes';
 import { boxAfterShapeChange, defaultBox, getDesignBox, layoutIdOf, minBox, obsLink, obsSourceSize, scaleBox, STAGE_SIZES, withBox, type OverlayBox, type StageOrientation } from '../../shared/overlayBox';
 import {
@@ -1358,14 +1358,11 @@ const LyricsInspector: React.FC<{
 
   return (
     <>
-      {layoutId !== 'classic_scroll' || config.inactiveBlur ? (
+      {layoutId === 'caption_box' || layoutId === 'card_pop' || (layoutId === 'classic_scroll' && config.inactiveBlur) ? (
         <ControlGroup title="overlays.lyricsThemes.options">
-          {layoutId === 'karaoke' && (
-            <SelectControl field="karaokeLines" label="overlays.lyricsThemes.lines" value={String(config.karaokeLines === 1 ? 1 : 2)} onChange={(value) => updateConfig({ karaokeLines: Number(value) })} options={[['1', 'overlays.lyricsThemes.linesOne'], ['2', 'overlays.lyricsThemes.linesTwo']]} />
-          )}
           {(layoutId === 'caption_box' || layoutId === 'card_pop') && (
             <>
-              <ColorControl field="panelColor" label="overlays.lyricsThemes.panelColor" value={config.panelColor ?? '#000000'} onChange={(panelColor) => updateConfig({ panelColor })} />
+              <ColorControl field="panelColor" label="overlays.lyricsThemes.panelColor" value={config.panelColor ?? '#000000'} allowNone onChange={(panelColor) => updateConfig({ panelColor })} />
               <RangeControl field="panelOpacity" label="overlays.lyricsThemes.panelOpacity" min={0} max={1} step={0.05} value={config.panelOpacity ?? 0.7} onChange={(panelOpacity) => updateConfig({ panelOpacity })} />
               <RangeControl field="panelRadius" label="overlays.lyricsThemes.panelRadius" min={0} max={60} value={Math.min(60, config.panelRadius ?? 12)} onChange={(panelRadius) => updateConfig({ panelRadius })} />
               <CheckboxControl field="panelBlur" label="overlays.lyricsThemes.panelBlur" checked={config.panelBlur === true} onChange={(panelBlur) => updateConfig({ panelBlur })} />
@@ -1391,7 +1388,7 @@ const LyricsInspector: React.FC<{
           <SelectControl field="pageReveal" label="overlays.lyricsEngine.pageReveal" value={engine.pageReveal} onChange={(value) => updateConfig({ pageReveal: value as typeof engine.pageReveal })} options={[['follow', 'overlays.lyricsEngine.revealFollow'], ['together', 'overlays.lyricsEngine.revealTogether']]} />
         )}
         {shows('direction') && <SelectControl field="direction" label="overlays.lyricsEngine.direction" value={engine.direction} onChange={(value) => updateConfig({ direction: value as typeof engine.direction })} options={[['horizontal', 'overlays.lyricsEngine.horizontal'], ['vertical', 'overlays.lyricsEngine.vertical']]} />}
-        {(layoutId !== 'karaoke' || config.karaokeLines === 1) && <SelectControl
+        {layoutId !== 'karaoke' && <SelectControl
           field="textAlign"
           label="overlays.lyricsEngine.align"
           value={engine.textAlign}
@@ -1400,7 +1397,7 @@ const LyricsInspector: React.FC<{
             ? [['start', 'overlays.lyricsEngine.alignTop'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignBottom']]
             : [['start', 'overlays.lyricsEngine.alignLeft'], ['center', 'overlays.lyricsEngine.alignCenter'], ['end', 'overlays.lyricsEngine.alignRight']]}
         />}
-        {shows('lineOffset') && <RangeControl field="lineOffset" label="overlays.lyricsEngine.lineOffset" min={0} max={LINE_OFFSET_MAX} value={engine.lineOffset} onChange={(lineOffset) => updateConfig({ lineOffset })} />}
+        {shows('lineOffset') && <RangeControl field="lineOffset" label="overlays.lyricsEngine.lineOffset" min={0} max={LINE_OFFSET_SLIDER_MAX} typedMax={LINE_OFFSET_MAX} value={engine.lineOffset} onChange={(lineOffset) => updateConfig({ lineOffset })} />}
         <SelectControl
           field="longLines"
           label="overlays.lyricsEngine.longLines"
@@ -1465,9 +1462,9 @@ const LyricsInspector: React.FC<{
         <ColorControl field="activeColor" label="高亮色" value={config.activeColor} onChange={(activeColor) => updateConfig({ activeColor })} />
         <ColorControl field="inactiveColor" label="一般色" value={config.inactiveColor} onChange={(inactiveColor) => updateConfig({ inactiveColor })} />
         <ColorControl field="passedColor" label="已唱色" value={config.passedColor} onChange={(passedColor) => updateConfig({ passedColor })} />
-        <ColorControl field="strokeColor" label="描邊色" value={config.strokeColor} onChange={(strokeColor) => updateConfig({ strokeColor })} />
+        <ColorControl field="strokeColor" label="描邊色" value={config.strokeColor} allowNone onChange={(strokeColor) => updateConfig({ strokeColor })} />
         <RangeControl field="strokeWidth" label="描邊粗細" min={0} max={8} value={config.strokeWidth} onChange={(strokeWidth) => updateConfig({ strokeWidth })} />
-        <ColorControl field="glowColor" label="發光色" value={config.glowColor.startsWith('#') ? config.glowColor : '#ff4444'} onChange={(glowColor) => updateConfig({ glowColor })} />
+        <ColorControl field="glowColor" label="發光色" value={config.glowColor === 'transparent' || config.glowColor.startsWith('#') ? config.glowColor : '#ff4444'} allowNone onChange={(glowColor) => updateConfig({ glowColor })} />
         <RangeControl field="glowStrength" label="發光強度" min={0} max={1} step={0.05} value={config.glowStrength} onChange={(glowStrength) => updateConfig({ glowStrength })} />
       </ControlGroup>
 
@@ -1825,7 +1822,7 @@ const SetlistInspector: React.FC<{
             <RangeControl field="templateOptions.decorationIntensity" label="卡片角度" min={0} max={1} step={0.05} value={config.templateOptions.decorationIntensity} displayValue={`${Math.round(config.templateOptions.decorationIntensity * 100)}%`} onChange={(decorationIntensity) => updateTemplateOptions({ decorationIntensity })} />
             <SelectControl field="templateOptions.cardTransition" label="滑卡動畫" value={config.templateOptions.cardTransition} onChange={(cardTransition) => updateTemplateOptions({ cardTransition: cardTransition as any })} options={[['slide', '開啟'], ['none', '關閉']]} />
             <RangeControl field="templateOptions.currentGlow" label="目前發光" min={0} max={1} step={0.05} value={config.templateOptions.currentGlow} displayValue={`${Math.round(config.templateOptions.currentGlow * 100)}%`} onChange={(currentGlow) => updateTemplateOptions({ currentGlow })} />
-            <ColorControl field="templateOptions.noteColor" label="音符色" value={config.templateOptions.noteColor} onChange={(noteColor) => updateTemplateOptions({ noteColor })} />
+            <ColorControl allowNone field="templateOptions.noteColor" label="音符色" value={config.templateOptions.noteColor} onChange={(noteColor) => updateTemplateOptions({ noteColor })} />
           </>
         )}
         {capabilities.templateOptions === 'vertical' && (
@@ -2285,28 +2282,66 @@ const NumberControl: React.FC<{ label: string; field?: string; min: number; max:
   );
 };
 
-const RangeControl: React.FC<{ label: string; field?: string; min: number; max: number; value: number; step?: number; displayValue?: string; onChange: (value: number) => void }> = ({ label, field, min: baseMin, max: baseMax, value, step = 1, displayValue, onChange }) => {
+/** A slider. With `typedMax`, the value beside it is a small number box that accepts values past the slider's end, up to typedMax. */
+const RangeControl: React.FC<{ label: string; field?: string; min: number; max: number; typedMax?: number; value: number; step?: number; displayValue?: string; onChange: (value: number) => void }> = ({ label, field, min: baseMin, max: baseMax, typedMax, value, step = 1, displayValue, onChange }) => {
   const { t } = useTranslation();
   const rule = useFieldRule(field);
   if (rule.hidden) return null;
   const { min, max } = ruleRange(rule, baseMin, baseMax);
   return (
   <label style={{ display: 'flex', flexDirection: 'column', gap: 5, color: '#aaa', fontSize: 12, minWidth: 0 }}>
-    <span style={{ display: 'flex', justifyContent: 'space-between' }}><span>{overlayUiText(t, label)}</span><span>{displayValue ?? value}</span></span>
+    <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <span>{overlayUiText(t, label)}</span>
+      {typedMax !== undefined ? (
+        <input
+          type="number"
+          data-testid={field ? `typed-${field}` : undefined}
+          min={min}
+          max={typedMax}
+          step={step}
+          value={value}
+          onChange={(event) => {
+            const next = Number(event.target.value);
+            if (Number.isFinite(next)) onChange(Math.max(min, Math.min(typedMax, next)));
+          }}
+          style={{ width: 56, padding: '2px 4px', borderRadius: 6, border: '1px solid #444', background: '#1b1b1b', color: '#ddd', fontSize: 12, textAlign: 'right' }}
+        />
+      ) : <span>{displayValue ?? value}</span>}
+    </span>
     <input type="range" min={min} max={max} step={step} value={value} onChange={(event) => onChange(Number(event.target.value))} style={{ accentColor: 'var(--accent-color)', width: '100%', minWidth: 0 }} />
   </label>
   );
 };
 
-const ColorControl: React.FC<{ label: string; field?: string; value: string; onChange: (value: string) => void }> = ({ label, field, value, onChange }) => {
+/** A color. With `allowNone` (colors that are not the text itself), a "None" box hides it by saving 'transparent'. */
+const ColorControl: React.FC<{ label: string; field?: string; value: string; allowNone?: boolean; onChange: (value: string) => void }> = ({ label, field, value, allowNone = false, onChange }) => {
   const { t } = useTranslation();
   const { hidden } = useFieldRule(field);
+  // The last real color, so unticking "None" brings it back.
+  const lastColor = useRef(value.startsWith('#') ? value : '#000000');
+  if (value.startsWith('#')) lastColor.current = value;
   if (hidden) return null;
+  const none = value === 'transparent';
+  const picker = <input type="color" value={value.startsWith('#') ? value : lastColor.current} disabled={none} onChange={(event) => onChange(event.target.value)} style={{ width: 44, height: 30, border: 'none', background: 'transparent', cursor: none ? 'default' : 'pointer', justifySelf: 'end', opacity: none ? 0.3 : 1 }} />;
+  if (!allowNone) {
+    return (
+      <label style={controlRowStyle}>
+        <span>{overlayUiText(t, label)}</span>
+        {picker}
+      </label>
+    );
+  }
   return (
-  <label style={controlRowStyle}>
+  <div style={controlRowStyle}>
     <span>{overlayUiText(t, label)}</span>
-    <input type="color" value={value.startsWith('#') ? value : '#ffffff'} onChange={(event) => onChange(event.target.value)} style={{ width: 44, height: 30, border: 'none', background: 'transparent', cursor: 'pointer', justifySelf: 'end' }} />
-  </label>
+    <span style={{ display: 'flex', alignItems: 'center', gap: 8, justifySelf: 'end' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#999', fontSize: 12, cursor: 'pointer' }}>
+        <input type="checkbox" data-testid={field ? `none-${field}` : undefined} checked={none} onChange={(event) => onChange(event.target.checked ? 'transparent' : lastColor.current)} style={{ accentColor: 'var(--accent-color)' }} />
+        {t('overlays.ui.colorNone')}
+      </label>
+      {picker}
+    </span>
+  </div>
   );
 };
 

@@ -3,7 +3,7 @@
  * building blocks (lyricsEngine.ts) plus a few options of its own:
  *
  * - Classic scroll: the original lyrics overlay. Its Focus style enlarges the active line and blurs the rest.
- * - Karaoke: lines fill from grey to colour; One line (the next one small beneath) or Two (KTV rows).
+ * - Karaoke: lines fill from gray to color, in two KTV rows.
  * - Caption box: lines on a translucent panel, like subtitles.
  * - Card pop: each line arrives on its own card and the old card leaves.
  *
@@ -60,8 +60,9 @@ const KARAOKE_DEFAULTS: Values = {
   longLines: 'shrink',
   countdownDots: true,
   karaokeLines: 2,
+  // Both rows are full lines in KTV, so the waiting row is as large as the one being sung.
   activeFontSize: 60,
-  inactiveFontSize: 52,
+  inactiveFontSize: 60,
   lineGap: 14,
   strokeWidth: 3,
   glowStrength: 0,
@@ -204,13 +205,14 @@ export function normalizeLyricsThemeFields(config: Record<string, unknown>): Rec
   number('panelOpacity', 0, 1);
   number('panelRadius', 0, 999);
   number('inactiveBlur', 0, 8);
-  if (next.panelColor !== undefined && (typeof next.panelColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(next.panelColor))) delete next.panelColor;
+  if (next.panelColor !== undefined && (typeof next.panelColor !== 'string' || !(/^#[0-9a-f]{6}$/i.test(next.panelColor) || next.panelColor === 'transparent'))) delete next.panelColor;
   if (next.panelBlur !== undefined) next.panelBlur = next.panelBlur === true;
   return next;
 }
 
 /** The panel behind Caption box text or a Card pop line. */
 export function panelBackground(config: LyricsThemeFields): string {
+  if (config.panelColor === 'transparent') return 'transparent';
   const hex = /^#[0-9a-f]{6}$/i.test(config.panelColor ?? '') ? config.panelColor! : '#000000';
   const alpha = Math.max(0, Math.min(1, Number(config.panelOpacity ?? 0.7)));
   const value = parseInt(hex.slice(1), 16);

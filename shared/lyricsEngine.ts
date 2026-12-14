@@ -72,7 +72,9 @@ export const LYRICS_ENGINE_DEFAULTS: LyricsEngine = {
   idleScope: 'active',
 };
 
-export const LINE_OFFSET_MAX = 80;
+/** The line offset slider goes to LINE_OFFSET_SLIDER_MAX; a typed value can go up to LINE_OFFSET_MAX. */
+export const LINE_OFFSET_SLIDER_MAX = 200;
+export const LINE_OFFSET_MAX = 600;
 /** A gap this long or longer before a line gets countdown dots, and lets Pages clear the screen. */
 export const LONG_GAP_SECONDS = 5;
 /** How long before singing resumes a page comes back after a long gap, and the dots count down. */
@@ -247,6 +249,20 @@ export const LETTER_ENTRANCES: readonly LyricsEntrance[] = ['typewriter', 'wave'
  * When each letter starts, for letter-by-letter motion: spread evenly over most of the entrance time,
  * so a long line takes no longer than a short one.
  */
+/**
+ * How long an entrance takes, shortened when lines come quickly: the entrance and its reversed exit together
+ * take at most 70% of the time the line is on screen, so a quick line is never cut off mid-motion.
+ * Letter-by-letter entrances run longer than their base time (the letters start one after another), so their
+ * base time is shortened more.
+ */
+export function motionMsFor(engine: Pick<LyricsEngine, 'motionSpeed' | 'entrance'>, onScreenSeconds?: number): number {
+  const base = MOTION_MS[engine.motionSpeed];
+  if (onScreenSeconds === undefined || !Number.isFinite(onScreenSeconds) || onScreenSeconds <= 0) return base;
+  const stretch = engine.entrance === 'typewriter' ? 1.2 : LETTER_ENTRANCES.includes(engine.entrance) ? 1.4 : 1;
+  const budget = (onScreenSeconds * 1000 * 0.35) / stretch;
+  return Math.round(Math.max(80, Math.min(base, budget)));
+}
+
 export function letterDelayMs(index: number, count: number, totalMs: number): number {
   if (count <= 1) return 0;
   return Math.round((index / (count - 1)) * totalMs * 0.8);

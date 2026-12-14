@@ -12,6 +12,7 @@ import {
   resolvePageState,
   karaokeState,
   MOTION_MS,
+  motionMsFor,
   type LyricsEngine,
 } from '../../../shared/lyricsEngine';
 
@@ -81,15 +82,17 @@ export interface LyricLineBodyProps {
   leaving?: boolean;
   /** Off for lines that are not on screen, so hidden lines never animate. */
   onScreen?: boolean;
+  /** The entrance time, shortened for quick lines (see motionMsFor). */
+  motionMs?: number;
 }
 
 /** One lyric line's content: the countdown, the text with its readings, and the estimated fill over it. */
 export const LyricLineBody: React.FC<LyricLineBodyProps> = ({
-  line, index, lines, enriched, config, engine, showFurigana, showRomaji, isActive, currentTime, balanced, countdownDots, fontSize, baseColor, entering = false, leaving = false, onScreen = true,
+  line, index, lines, enriched, config, engine, showFurigana, showRomaji, isActive, currentTime, balanced, countdownDots, fontSize, baseColor, entering = false, leaving = false, onScreen = true, motionMs,
 }) => {
   const vertical = engine.direction === 'vertical';
   const idle = onScreen && !leaving && hasIdle(engine, isActive);
-  const letterStyle = motionLetterStyle(engine, { entering, leaving, idle });
+  const letterStyle = motionLetterStyle(engine, { entering, leaving, idle, ms: motionMs });
   const content = renderLyricContent(line, enriched, showFurigana, showRomaji, config, engine, letterStyle);
   const filling = engine.estimatedFill && isActive;
   const progress = filling ? lineFillProgress(lines, index, currentTime) : 0;
@@ -215,7 +218,17 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
       const pageIndex = pageForLine(pages, textOnlyLine);
       return { pageIndex, shown: pageIndex >= 0 ? pages[pageIndex].lines : [] };
     })();
-  const leaving = useLeavingPage(state.pageIndex, state.shown, engine.entrance === 'none' ? 0 : MOTION_MS[engine.motionSpeed]);
+  // The page clears when the line after its last one starts (the next page, or a gap). The motion fits the
+  // shortest time any of its lines is on screen; the outgoing page's exit uses the same time.
+  const motionMs = (() => {
+    const page = state.pageIndex >= 0 ? pages[state.pageIndex] : null;
+    if (status !== 'synced' || !page) return MOTION_MS[engine.motionSpeed];
+    const clearsAt = lines[page.lines[page.lines.length - 1] + 1]?.timeSeconds;
+    const starts = page.lines.map((index) => lines[index].timeSeconds);
+    if (typeof clearsAt !== 'number' || starts.some((start) => typeof start !== 'number')) return MOTION_MS[engine.motionSpeed];
+    return motionMsFor(engine, Math.min(...starts.map((start) => clearsAt - (start as number))));
+  })();
+  const leaving = useLeavingPage(state.pageIndex, state.shown, engine.entrance === 'none' ? 0 : motionMs);
   const countdown = status === 'synced' && engine.countdownDots ? countdownState(lines, currentTime) : null;
   const lineHeight = showFurigana ? 1.58 : 1.22;
 
@@ -254,6 +267,7 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
               baseColor={config.inactiveColor}
               entering={shown && !isLeaving}
               leaving={isLeaving}
+              motionMs={motionMs}
             />
           );
           return (
@@ -276,7 +290,7 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
                 transition: 'color 180ms ease, opacity 220ms ease',
                 overflowWrap: 'anywhere',
                 letterSpacing: config.letterSpacing,
-                ...(shown ? entranceLineStyle(engine, isLeaving) : undefined),
+                ...(shown ? entranceLineStyle(engine, isLeaving, motionMs) : undefined),
               }}
             >
               {lineFrame ? <div className="kh-lyric-card" style={{ display: 'inline-block', maxWidth: '100%', boxSizing: 'border-box', ...lineFrame, ...cardIdle }}>{body}</div> : body}
@@ -297,7 +311,7 @@ export const LyricsPagesView: React.FC<EngineViewProps> = ({
 };
 
 /**
- * Scroll in vertical writing: columns run right to left and the active column is kept at the centre.
+ * Scroll in vertical writing: columns run right to left and the active column is kept at the center.
  * The track is moved with a transform, since scroll positions in right-to-left flow differ between browsers.
  */
 export const VerticalScrollView: React.FC<EngineViewProps> = ({
@@ -393,14 +407,14 @@ export const VerticalScrollView: React.FC<EngineViewProps> = ({
 };
 
 /**
- * Karaoke: the line being sung fills from its unsung colour to its sung colour.
- * One line: the line, with the next one small beneath. Two lines (KTV): rows alternate, the first row from
- * the start and the second from the end, and the row not being sung shows the next line.
+ * Karaoke (KTV): the line being sung fills from its unsung color to its sung color. Two rows alternate,
+ * the first from the start and the second from the end, and the row not being sung shows the next line.
+ * (Designs saved with the earlier One-line choice keep that value, and show as two rows too.)
  */
 export const KaraokeView: React.FC<EngineViewProps> = ({
   config, engine, status, lines, currentTime, enrichedLines, showFurigana, showRomaji, textOnlyLine,
 }) => {
-  const rowCount = config.karaokeLines === 1 ? 1 : 2;
+  const rowCount = 2;
   const state = status === 'synced'
     ? karaokeState(lines, currentTime, rowCount)
     : (() => {
@@ -419,9 +433,12 @@ export const KaraokeView: React.FC<EngineViewProps> = ({
       {rows.map((index, row) => {
         const isFocus = state !== null && index === state.focus;
         const isActive = isFocus && state!.focusActive;
-        // One line: the next line is a small preview. Two lines: both rows are full lines.
-        const fontSize = isFocus ? config.activeFontSize : rowCount === 1 ? Math.round(config.inactiveFontSize * 0.7) : config.inactiveFontSize;
-        const align = rowCount === 2 ? (row === 0 ? 'start' : 'end') : engine.textAlign;
+        const fontSize = isFocus ? config.activeFontSize : config.inactiveFontSize;
+        const align = row === 0 ? 'start' : 'end';
+        // A row's line stays until the line after it starts; its entrance fits that time.
+        const start = index !== null ? lines[index].timeSeconds : null;
+        const nextStart = index !== null ? lines[index + 1]?.timeSeconds : null;
+        const lineMs = status === 'synced' && typeof start === 'number' && typeof nextStart === 'number' ? motionMsFor(engine, nextStart - start) : MOTION_MS[engine.motionSpeed];
         return (
           <div
             key={index === null ? `empty-${row}` : `${index}`}
@@ -438,11 +455,11 @@ export const KaraokeView: React.FC<EngineViewProps> = ({
               marginBlockEnd: row === 0 ? config.lineGap : 0,
               visibility: index === null ? 'hidden' : 'visible',
               minBlockSize: Math.ceil(fontSize * lineHeight),
-              opacity: isFocus || rowCount === 2 ? 1 : 0.78,
+              opacity: 1,
               textShadow: lyricTextShadow(config, isActive),
               overflowWrap: 'anywhere',
               letterSpacing: config.letterSpacing,
-              ...(index !== null ? entranceLineStyle(engine, false) : undefined),
+              ...(index !== null ? entranceLineStyle(engine, false, lineMs) : undefined),
             }}
           >
             {index !== null && (
@@ -462,6 +479,7 @@ export const KaraokeView: React.FC<EngineViewProps> = ({
                 fontSize={fontSize}
                 baseColor={config.inactiveColor}
                 entering
+                motionMs={lineMs}
               />
             )}
           </div>

@@ -93,18 +93,24 @@ describe('lyrics themes', () => {
 });
 
 describe('theme shapes and boxes', () => {
-  it('Karaoke one line and a vertical Caption box have their own box sizes', () => {
-    expect(layoutIdOf('lyrics', { layoutId: 'karaoke', karaokeLines: 1 })).toBe('karaoke_one');
+  it('Karaoke is always two rows (an old One-line value is kept but ignored); a vertical Caption box has its own box size', () => {
+    expect(layoutIdOf('lyrics', { layoutId: 'karaoke', karaokeLines: 1 })).toBe('karaoke');
+    expect(normalizeLyricsThemeFields({ karaokeLines: 1 })).toEqual({ karaokeLines: 1 });
     expect(layoutIdOf('lyrics', { layoutId: 'caption_box', direction: 'vertical' })).toBe('caption_box_tall');
     expect(defaultBox('caption_box_tall')).toEqual({ width: 220, height: 900 });
   });
 
   it('a box at the default size follows a shape change; a sized box stays', () => {
-    const two = { ...createLyricsThemeConfig('karaoke'), box: defaultBox('karaoke') };
-    expect(boxAfterShapeChange('lyrics', two, { ...two, karaokeLines: 1 })).toEqual(defaultBox('karaoke_one'));
-    const sized = { ...two, box: { width: 1500, height: 300 } };
-    expect(boxAfterShapeChange('lyrics', sized, { ...sized, karaokeLines: 1 })).toEqual({ width: 1500, height: 300 });
-    expect(boxAfterShapeChange('lyrics', createDefaultLyricsConfig(), { karaokeLines: 1 })).toBeNull();
+    const wide = { ...createLyricsThemeConfig('caption_box'), box: defaultBox('caption_box') };
+    expect(boxAfterShapeChange('lyrics', wide, { ...wide, direction: 'vertical' })).toEqual(defaultBox('caption_box_tall'));
+    const sized = { ...wide, box: { width: 1500, height: 300 } };
+    expect(boxAfterShapeChange('lyrics', sized, { ...sized, direction: 'vertical' })).toEqual({ width: 1500, height: 300 });
+    expect(boxAfterShapeChange('lyrics', createDefaultLyricsConfig(), { direction: 'vertical' })).toBeNull();
+  });
+
+  it('new Karaoke designs use one size for both rows', () => {
+    const config = createLyricsThemeConfig('karaoke');
+    expect(config.inactiveFontSize).toBe(config.activeFontSize);
   });
 });
 

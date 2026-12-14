@@ -5,6 +5,7 @@ import {
   countdownState,
   lineEndTime,
   letterDelayMs,
+  motionMsFor,
   lineFillProgress,
   pageForLine,
   resolveLyricsEngine,
@@ -33,10 +34,10 @@ describe('lyrics engine settings', () => {
   });
 
   it('repairs values it cannot use', () => {
-    const engine = resolveLyricsEngine({ displayMode: 'grid', pageLines: 7, lineOffset: 500, longLines: 'x', estimatedFill: 'yes' });
+    const engine = resolveLyricsEngine({ displayMode: 'grid', pageLines: 7, lineOffset: 900, longLines: 'x', estimatedFill: 'yes' });
     expect(engine.displayMode).toBe('scroll');
     expect(engine.pageLines).toBe(2);
-    expect(engine.lineOffset).toBe(80);
+    expect(engine.lineOffset).toBe(600);
     expect(engine.longLines).toBe('wrap');
     expect(engine.estimatedFill).toBe(false);
   });
@@ -122,6 +123,15 @@ describe('motion settings', () => {
     expect(resolveLyricsEngine({})).toMatchObject({ entrance: 'none', idleMotion: 'none', motionSpeed: 'normal', idleStrength: 'subtle', idleScope: 'active' });
     expect(resolveLyricsEngine({ entrance: 'explode', idleMotion: 'spin' })).toMatchObject({ entrance: 'none', idleMotion: 'none' });
     expect(resolveLyricsEngine({ entrance: 'wave', idleMotion: 'float', idleScope: 'all' })).toMatchObject({ entrance: 'wave', idleMotion: 'float', idleScope: 'all' });
+  });
+
+  it('motion fits quick lines and keeps its base time otherwise', () => {
+    const engine = { motionSpeed: 'slow' as const, entrance: 'rise' as const };
+    expect(motionMsFor(engine)).toBe(900);
+    expect(motionMsFor(engine, 10)).toBe(900);
+    expect(motionMsFor(engine, 1)).toBe(350); // 35% of the second it is on screen, for the entrance (the exit takes as long)
+    expect(motionMsFor({ motionSpeed: 'slow', entrance: 'typewriter' }, 1)).toBe(292); // letters run 1.2× the base time
+    expect(motionMsFor(engine, 0.1)).toBe(80);
   });
 
   it('letters are spread over the same time however long the line is', () => {

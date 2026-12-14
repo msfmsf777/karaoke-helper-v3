@@ -1347,7 +1347,8 @@
       "savedObs": "保存された OBS テンプレート",
       "obsLinkDescription": "OBS リンクでは、選択したデザインとアプリ言語が使用されます。",
       "emptyStateDescription": "未再生またはライブモード待機中に、OBS セットリストオーバーレイで待機テキストを表示するか内容を隠すかを設定します。",
-      "saveFailed": "変更を保存できませんでした。OBS にはまだ反映されません。"
+      "saveFailed": "変更を保存できませんでした。OBS にはまだ反映されません。",
+      "colorNone": "なし"
     },
     "layouts": {
       "classic_scroll": "クラシックスクロール",

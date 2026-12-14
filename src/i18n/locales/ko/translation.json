@@ -1347,7 +1347,8 @@
       "savedObs": "저장된 OBS 템플릿",
       "obsLinkDescription": "OBS 링크는 선택한 디자인과 앱 언어를 사용합니다.",
       "emptyStateDescription": "OBS 세트리스트 오버레이가 대기 텍스트를 표시할지, 아무것도 재생되지 않거나 라이브 모드가 대기 중일 때 콘텐츠를 숨길지 여부를 제어합니다.",
-      "saveFailed": "변경 사항을 저장하지 못해 OBS에 아직 반영되지 않습니다."
+      "saveFailed": "변경 사항을 저장하지 못해 OBS에 아직 반영되지 않습니다.",
+      "colorNone": "없음"
     },
     "layouts": {
       "classic_scroll": "클래식 스크롤",

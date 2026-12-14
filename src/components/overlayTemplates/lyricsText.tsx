@@ -163,17 +163,17 @@ export const idleLineStyle = (engine: LyricsEngine, isActive: boolean): React.CS
 };
 
 /** The entrance (or, reversed, exit) for a whole line. */
-export const entranceLineStyle = (engine: LyricsEngine, leaving: boolean): React.CSSProperties | undefined => {
+export const entranceLineStyle = (engine: LyricsEngine, leaving: boolean, ms = MOTION_MS[engine.motionSpeed]): React.CSSProperties | undefined => {
   if (engine.entrance === 'none' || LETTER_ENTRANCES.includes(engine.entrance)) return undefined;
-  return { animation: `kh-in-${engine.entrance} ${MOTION_MS[engine.motionSpeed]}ms ease ${leaving ? 'reverse' : 'normal'} both` };
+  return { animation: `kh-in-${engine.entrance} ${ms}ms ease ${leaving ? 'reverse' : 'normal'} both` };
 };
 
 /** Letter-by-letter motion for a line, or null when nothing moves by letter. */
-export const motionLetterStyle = (engine: LyricsEngine, options: { entering: boolean; leaving: boolean; idle: boolean }): LetterStyle => {
+export const motionLetterStyle = (engine: LyricsEngine, options: { entering: boolean; leaving: boolean; idle: boolean; ms?: number }): LetterStyle => {
   const letterEntrance = (options.entering || options.leaving) && LETTER_ENTRANCES.includes(engine.entrance);
   const shimmer = options.idle && engine.idleMotion === 'shimmer';
   if (!letterEntrance && !shimmer) return null;
-  const total = MOTION_MS[engine.motionSpeed];
+  const total = options.ms ?? MOTION_MS[engine.motionSpeed];
   const strength = engine.idleStrength === 'normal' ? 1 : 0.5;
   return (index, count) => {
     const animations: string[] = [];

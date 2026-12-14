@@ -1928,7 +1928,7 @@ const PhonePlayerSetlist: React.FC<{
       }}>
         <div style={{ height: '100%', boxSizing: 'border-box', padding: '8cqw 8cqw 7cqw', display: 'flex', flexDirection: 'column', gap: '5cqw' }}>
           <div className="kh-label" style={{ color: config.accentColor, fontSize: '4cqw', fontWeight: 900, letterSpacing: '0.14em', textAlign: 'center' }}>{current.label}</div>
-          {/* Its own size container, so the cover or disc is as large as the smaller of width and height, and centred. */}
+          {/* Its own size container, so the cover or disc is as large as the smaller of width and height, and centered. */}
           <div key={getSetlistCurrentAnimationKey(state, current)} style={{ flex: '1 1 auto', minHeight: 0, containerType: 'size', display: 'grid', placeItems: 'center', animation: getSetlistChangeAnimation(config) }}>
             {coverUrl && !coverOnLabel ? (
               <img className="kh-song-thumb" data-part="cover" src={coverUrl} alt="" style={{ width: 'min(100cqw, 100cqh)', aspectRatio: '1', objectFit: 'cover', borderRadius: config.innerRadius, boxShadow: '0 14px 34px rgba(0,0,0,0.3)' }} />
@@ -1946,7 +1946,7 @@ const PhonePlayerSetlist: React.FC<{
                 animation: spinAnimation,
               }}>
                 {coverOnLabel && (
-                  // The cover is the disc's label: it turns with the disc, with no centre hole.
+                  // The cover is the disc's label: it turns with the disc, with no center hole.
                   <img className="kh-song-thumb" data-part="disc-label" src={coverUrl} alt="" style={{ position: 'absolute', inset: '20%', width: '60%', height: '60%', objectFit: 'cover', borderRadius: '50%' }} />
                 )}
               </div>
