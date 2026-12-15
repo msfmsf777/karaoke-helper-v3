@@ -10,6 +10,12 @@
   !define EM_SETREADONLY 0x00CF
 !endif
 
+; Draw the installer and uninstaller at the screen's real DPI, so text stays sharp on scaled displays.
+ManifestDPIAware true
+
+; KHELPER_RUNTIME_ID and KHELPER_RUNTIME_PACK, written by scripts/runtime-pack.mjs (electron-builder afterPack).
+!include "${PROJECT_DIR}\node_modules\.cache\khelper-runtime-pack\runtime-pack.nsh"
+
 
 ; -------------------------------------------------------------
 ; Multi-Language Strings (1033=en, 1028=zh_TW, 2052=zh_CN, 1041=ja, 1042=ko, 1057=id, 1054=th)
@@ -239,6 +245,52 @@ FunctionEnd
   !insertmacro MUI_PAGE_FINISH
 !macroend
 
+; The Python runtime and tools (resources\python-runtime, resources\bin) come as their own archive. A normal install
+; always unpacks it (so reinstalling repairs it); an in-app update keeps the installed copy when its id still matches.
+!macro KHelperInstallRuntime NEED_VC
+  StrCpy $R5 "1"
+  ${If} ${isUpdated}
+  ${AndIf} ${NEED_VC} != "1"
+  ${AndIf} ${FileExists} "$INSTDIR\resources\python-runtime\python.exe"
+  ${AndIf} ${FileExists} "$INSTDIR\resources\bin\ffmpeg.exe"
+    ClearErrors
+    FileOpen $R6 "$INSTDIR\resources\python-runtime\.khelper-runtime-id" r
+    ${IfNot} ${Errors}
+      FileRead $R6 $R7
+      FileClose $R6
+      ${If} $R7 == "${KHELPER_RUNTIME_ID}"
+        StrCpy $R5 "0"
+      ${EndIf}
+    ${EndIf}
+  ${EndIf}
+
+  ${If} $R5 == "1"
+    DetailPrint "$(KHelperInstallingExtractingText)"
+    RMDir /r "$INSTDIR\resources\python-runtime"
+    RMDir /r "$INSTDIR\resources\bin"
+    !ifdef COMPRESS
+      SetCompress off
+    !endif
+    File /oname=$PLUGINSDIR\khelper-runtime.7z "${KHELPER_RUNTIME_PACK}"
+    !ifdef COMPRESS
+      SetCompress "${COMPRESS}"
+    !endif
+    Push $OUTDIR
+    SetOutPath "$INSTDIR\resources"
+    Nsis7z::Extract "$PLUGINSDIR\khelper-runtime.7z"
+    Pop $R6
+    SetOutPath $R6
+    Delete "$PLUGINSDIR\khelper-runtime.7z"
+    ${If} ${FileExists} "$INSTDIR\resources\python-runtime\python.exe"
+      FileOpen $R6 "$INSTDIR\resources\python-runtime\.khelper-runtime-id" w
+      FileWrite $R6 "${KHELPER_RUNTIME_ID}"
+      FileClose $R6
+    ${Else}
+      MessageBox MB_OK|MB_ICONEXCLAMATION "$(decompressionFailed)" /SD IDOK
+    ${EndIf}
+  ${EndIf}
+!macroend
+
 !macro customInstall
   SetRegView 64
   ClearErrors
@@ -247,9 +299,17 @@ FunctionEnd
   ReadRegDWORD $1 HKLM "SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" "Bld"
 
   ; Install if missing or build is older than bundled runtime (14.44.35211)
+  StrCpy $R8 "0"
   ${If} ${Errors}
   ${OrIf} $0 != 1
   ${OrIf} $1 < 35211
+    StrCpy $R8 "1"
+  ${EndIf}
+
+  ; The VC installer is in resources\bin, so a needed VC runtime also unpacks the runtime archive.
+  !insertmacro KHelperInstallRuntime $R8
+
+  ${If} $R8 == "1"
     FindWindow $2 "#32770" "" $HWNDPARENT
     ${If} $2 != 0
       GetDlgItem $3 $2 1006
@@ -301,6 +361,49 @@ FunctionEnd
 !ifdef BUILD_UNINSTALLER
 
 !define NSD_CreateTextMultiline "nsDialogs::CreateControl EDIT ${DEFAULT_STYLES}|${WS_TABSTOP}|${WS_VSCROLL}|${ES_MULTILINE}|${ES_AUTOVSCROLL}|${ES_READONLY} ${WS_EX_WINDOWEDGE}|${WS_EX_CLIENTEDGE}"
+
+; In-app updates keep the Python runtime and tools: they wait beside the install folder while the old version's
+; files are removed (as electron-builder does by default), then go back. If they cannot be moved (a file in use),
+; they are removed with the rest and the new installer unpacks them again.
+!macro customRemoveFiles
+  ; Not $R9: ${isUpdated} overwrites it.
+  Var /GLOBAL khRuntimeKeep
+  StrCpy $khRuntimeKeep "$INSTDIR-runtime-keep"
+  ${if} ${isUpdated}
+    RMDir /r "$khRuntimeKeep"
+    CreateDirectory "$khRuntimeKeep"
+    ClearErrors
+    Rename "$INSTDIR\resources\python-runtime" "$khRuntimeKeep\python-runtime"
+    Rename "$INSTDIR\resources\bin" "$khRuntimeKeep\bin"
+
+    CreateDirectory "$PLUGINSDIR\old-install"
+    Push ""
+    Call un.atomicRMDir
+    Pop $R0
+    ${if} $R0 != 0
+      DetailPrint "File is busy, aborting: $R0"
+      Push ""
+      Call un.restoreFiles
+      Pop $R0
+      CreateDirectory "$INSTDIR\resources"
+      Rename "$khRuntimeKeep\python-runtime" "$INSTDIR\resources\python-runtime"
+      Rename "$khRuntimeKeep\bin" "$INSTDIR\resources\bin"
+      RMDir /r "$khRuntimeKeep"
+      Abort `Can't rename "$INSTDIR" to "$PLUGINSDIR\old-install".`
+    ${endif}
+  ${endif}
+
+  ; Move out of $INSTDIR so it can be removed
+  SetOutPath $TEMP
+  RMDir /r $INSTDIR
+
+  ${if} ${isUpdated}
+    CreateDirectory "$INSTDIR\resources"
+    Rename "$khRuntimeKeep\python-runtime" "$INSTDIR\resources\python-runtime"
+    Rename "$khRuntimeKeep\bin" "$INSTDIR\resources\bin"
+    RMDir /r "$khRuntimeKeep"
+  ${endif}
+!macroend
 
 ; Global state variables for uninstaller data selection
 Var unDeleteSongs

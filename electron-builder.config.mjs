@@ -37,17 +37,10 @@ export default {
     output: 'release/${version}',
   },
   files: ['dist', 'dist-electron', 'package.json'],
+  // resources/python-runtime and resources/bin ship as their own archive (scripts/runtime-pack.mjs), which the
+  // installer keeps across in-app updates; see build/installer.nsh.
+  afterPack: './scripts/runtime-pack.mjs',
   extraResources: [
-    {
-      from: 'resources/python-runtime',
-      to: 'python-runtime',
-      filter: ['**/*'],
-    },
-    {
-      from: 'resources/bin',
-      to: 'bin',
-      filter: ['**/*'],
-    },
     {
       from: 'src/assets/icons',
       to: 'icons',
