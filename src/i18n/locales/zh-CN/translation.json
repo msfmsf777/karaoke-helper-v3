@@ -1390,7 +1390,9 @@
       "star": "加星标（排在最前）",
       "unstar": "取消星标",
       "designersLook": "设计师原貌",
-      "deselect": "取消选择"
+      "deselect": "取消选择",
+      "rename": "重命名",
+      "renameHint": "双击重命名"
     },
     "import": {
       "button": "导入主题…",

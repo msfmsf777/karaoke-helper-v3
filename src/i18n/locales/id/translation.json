@@ -1390,7 +1390,9 @@
       "star": "Beri bintang (tampil pertama)",
       "unstar": "Hapus bintang",
       "designersLook": "Tampilan desainer",
-      "deselect": "Batalkan pilihan"
+      "deselect": "Batalkan pilihan",
+      "rename": "Ganti nama",
+      "renameHint": "Klik dua kali untuk mengganti nama"
     },
     "import": {
       "button": "Impor tema…",

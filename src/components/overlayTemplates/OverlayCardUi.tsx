@@ -8,6 +8,7 @@ import StarFilledIcon from '../../assets/icons/star_filled.svg';
 import ChevronLeftIcon from '../../assets/icons/chevron_left.svg';
 import ChevronRightIcon from '../../assets/icons/chevron_right.svg';
 import CloseIcon from '../../assets/icons/cancel.svg';
+import RenameIcon from '../../assets/icons/rename.svg';
 
 /**
  * Building blocks shared by the overlay designs overview and the theme library:
@@ -451,9 +452,25 @@ export const OverlayCard: React.FC<{
   openTitle?: string;
   /** The card's menu: opened by right-click and by a ⋯ button after the actions. */
   menuItems?: CardMenuItem[];
-}> = ({ testId, data, snapshot, title, subtitle, meta, badges, extra, actions, starred, onStar, onSelect, selected = false, selecting = false, onOpen, openTitle, menuItems }) => {
+  /** Lets the name be renamed in place: double-click it, or Rename in the menu (added after its first item). */
+  onRename?: (name: string) => void;
+}> = ({ testId, data, snapshot, title, subtitle, meta, badges, extra, actions, starred, onStar, onSelect, selected = false, selecting = false, onOpen, openTitle, menuItems: baseMenuItems, onRename }) => {
   const { t } = useTranslation();
   const [hovered, setHovered] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  // Enter or Esc ends the rename once; the blur that follows as the box goes away must not save again.
+  const renameOpen = useRef(false);
+  const startRename = () => { renameOpen.current = true; setRenaming(true); };
+  const finishRename = (value: string | null) => {
+    if (!renameOpen.current) return;
+    renameOpen.current = false;
+    setRenaming(false);
+    const name = value?.trim();
+    if (onRename && name && name !== title) onRename(name);
+  };
+  const menuItems = baseMenuItems && onRename
+    ? [baseMenuItems[0], { key: 'rename', label: t('overlays.cards.rename'), icon: RenameIcon, onClick: startRename }, ...baseMenuItems.slice(1)]
+    : baseMenuItems;
   const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
   const closeMenu = useCallback(() => setMenuAt(null), []);
   const dataProps = Object.fromEntries(Object.entries(data ?? {}).map(([key, value]) => [`data-${key}`, value]));
@@ -517,7 +534,30 @@ export const OverlayCard: React.FC<{
       </div>
       {extra}
       <div style={{ minWidth: 0, padding: '0 2px' }}>
-        <div style={{ color: '#fff', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{title}</div>
+        {renaming ? (
+          <input
+            data-testid="card-rename"
+            defaultValue={title}
+            autoFocus
+            aria-label={t('overlays.cards.rename')}
+            onFocus={(event) => event.currentTarget.select()}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') finishRename(event.currentTarget.value);
+              if (event.key === 'Escape') finishRename(null);
+            }}
+            onBlur={(event) => finishRename(event.currentTarget.value)}
+            style={{ width: '100%', boxSizing: 'border-box', margin: '-3px 0', padding: '2px 6px', borderRadius: 6, border: '1px solid var(--accent-color)', background: '#1b1b1b', color: '#fff', fontSize: 14, fontWeight: 800, outline: 'none' }}
+          />
+        ) : (
+          <div
+            data-testid="card-title"
+            title={onRename ? t('overlays.cards.renameHint') : undefined}
+            onDoubleClick={onRename ? startRename : undefined}
+            style={{ color: '#fff', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: onRename ? 'text' : undefined }}
+          >
+            {title}
+          </div>
+        )}
         {subtitle && <div style={{ color: '#aaa', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtitle}</div>}
         {meta && <div style={{ color: '#888', fontSize: 11, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</div>}
         {badges && <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>{badges}</div>}

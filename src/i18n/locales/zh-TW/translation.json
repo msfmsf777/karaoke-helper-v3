@@ -1390,7 +1390,9 @@
       "star": "加星號（排在最前）",
       "unstar": "取消星號",
       "designersLook": "設計師原貌",
-      "deselect": "取消選取"
+      "deselect": "取消選取",
+      "rename": "重新命名",
+      "renameHint": "按兩下重新命名"
     },
     "import": {
       "button": "匯入主題…",

@@ -1390,7 +1390,9 @@
       "star": "スターを付ける（先頭に表示）",
       "unstar": "スターを外す",
       "designersLook": "デザイナーの見た目",
-      "deselect": "選択を解除"
+      "deselect": "選択を解除",
+      "rename": "名前を変更",
+      "renameHint": "ダブルクリックで名前を変更"
     },
     "import": {
       "button": "テーマを読み込む…",

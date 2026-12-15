@@ -1390,7 +1390,9 @@
       "star": "별표 (맨 앞에 표시)",
       "unstar": "별표 해제",
       "designersLook": "디자이너의 모습",
-      "deselect": "선택 해제"
+      "deselect": "선택 해제",
+      "rename": "이름 바꾸기",
+      "renameHint": "두 번 클릭해 이름 바꾸기"
     },
     "import": {
       "button": "테마 가져오기…",

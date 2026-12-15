@@ -1390,7 +1390,9 @@
       "star": "Star (shows first)",
       "unstar": "Remove star",
       "designersLook": "Designer’s look",
-      "deselect": "Deselect"
+      "deselect": "Deselect",
+      "rename": "Rename",
+      "renameHint": "Double-click to rename"
     },
     "import": {
       "button": "Import theme…",

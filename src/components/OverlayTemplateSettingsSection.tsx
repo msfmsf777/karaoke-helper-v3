@@ -95,6 +95,7 @@ import ImportIcon from '../assets/icons/file_import.svg';
 import ExportIcon from '../assets/icons/file_export.svg';
 import CopyIcon from '../assets/icons/copy.svg';
 import LinkIcon from '../assets/icons/link.svg';
+import UnlinkIcon from '../assets/icons/unlink.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
 import SelectAllIcon from '../assets/icons/multi_select.svg';
 import SaveIcon from '../assets/icons/save_lrc.svg';
@@ -208,6 +209,13 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
     updateConfig(next);
   };
 
+  /** Renames a design in place. Its id, which OBS links use, stays the same. */
+  const renameDesign = (kind: OverlayKind, designId: string, name: string) => {
+    updateConfig(kind === 'lyrics'
+      ? { ...overlayTemplates, lyricsDesigns: overlayTemplates.lyricsDesigns.map(design => design.id === designId ? { ...design, name } : design) }
+      : { ...overlayTemplates, setlistDesigns: overlayTemplates.setlistDesigns.map(design => design.id === designId ? { ...design, name } : design) });
+  };
+
   const deleteDesigns = (items: SelectionKey[]) => {
     const deletable = items.filter(item => item.id !== DEFAULT_OVERLAY_DESIGN_ID);
     const skippedDefault = deletable.length < items.length;
@@ -268,6 +276,7 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
     onAdd: () => onOpenEditor(kind, undefined, 'new'),
     onEdit: (id: string) => onOpenEditor(kind, id, 'edit'),
     onDuplicate: (id: string) => duplicateDesigns([{ kind, id }]),
+    onRename: (id: string, name: string) => renameDesign(kind, id, name),
     onCopy: (id: string) => copyLink(kind, id),
     onDelete: (id: string) => deleteDesigns([{ kind, id }]),
     onExport: (id: string) => setExportItems([{ kind, design: designFor(kind, id) }]),
@@ -423,6 +432,7 @@ interface OverviewGroupProps {
   onAdd: () => void;
   onEdit: (id: string) => void;
   onDuplicate: (id: string) => void;
+  onRename: (id: string, name: string) => void;
   onCopy: (id: string) => void;
   onDelete: (id: string) => void;
   onExport: (id: string) => void;
@@ -459,7 +469,7 @@ const OverviewGroup: React.FC<OverviewGroupProps> = (props) => {
   );
 };
 
-const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order: string[] }> = ({ kind, design, order, selection, selecting, stars, onEdit, onDuplicate, onCopy, onDelete, onExport, onUpdateTheme, themeLibrary }) => {
+const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order: string[] }> = ({ kind, design, order, selection, selecting, stars, onEdit, onDuplicate, onRename, onCopy, onDelete, onExport, onUpdateTheme, themeLibrary }) => {
   const { t } = useTranslation();
   const themeStatus = designThemeStatus(themeLibrary, design.config);
   const key = selectionKey(kind, design.id);
@@ -504,6 +514,7 @@ const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order:
       onOpen={() => onEdit(design.id)}
       openTitle={t('common.edit')}
       menuItems={menuItems}
+      onRename={(name) => onRename(design.id, name)}
       actions={(
         <>
           <OverlayIconButton icon={EditIcon} title={t('common.edit')} onClick={() => onEdit(design.id)} testId="design-edit" />
@@ -2036,7 +2047,7 @@ const SizeControls: React.FC<{
           />
           {sizeField('width')}
           <OverlayIconButton
-            icon={LinkIcon}
+            icon={keepRatio ? LinkIcon : UnlinkIcon}
             title={t(keepRatio ? 'overlays.box.ratioLocked' : 'overlays.box.ratioFree')}
             active={keepRatio}
             size={14}

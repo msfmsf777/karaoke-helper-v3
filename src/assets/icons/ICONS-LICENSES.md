@@ -28,6 +28,7 @@ Tabler Icons is under the MIT License, Copyright (c) 2020-2024 Paweł Kuna.
 | `file_export.svg` | file-export |
 | `copy.svg` | copy |
 | `overlays.svg` | stack-2 |
+| `rename.svg` | cursor-text |
 
 ## MIT License
 
