@@ -249,16 +249,20 @@ $window.Add_Loaded({
 })
 
 $startTime = [DateTime]::UtcNow
+$startLocal = [DateTime]::Now
 $dotStep = 1
 $newAppSeenTicks = 0
 $installerGoneTicks = 0
 $relaunchTriggered = $false
+$lastInstallerSeen = [DateTime]::UtcNow
 
 $mode = if ($config.mode) { [string]$config.mode } else { "real" }
 $durationMs = if ($config.durationMs) { [int]$config.durationMs } else { 4000 }
 $parentPid = if ($config.parentPid) { [int]$config.parentPid } else { 0 }
 $appExe = if ($config.appExe) { [string]$config.appExe } else { "" }
 $timeoutSec = if ($config.timeoutSec) { [int]$config.timeoutSec } else { 180 }
+# The app's process name, from its exe (KHelperV3). Electron runs helper processes under the same name.
+$appName = if ($appExe) { [System.IO.Path]::GetFileNameWithoutExtension($appExe) } else { "KHelperV3" }
 
 $timer = New-Object System.Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(400)
@@ -279,12 +283,18 @@ $timer.Add_Tick({
         return
     }
 
-    # Real update watchdog mode
-    $khelperProcs = @(Get-Process -Name "KHelperV3" -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $parentPid })
+    # Real update watchdog mode. Only processes started after the splash count as the new app: the old app's
+    # helper processes share its name and linger while it quits, and must not close the splash early.
+    $khelperProcs = @(Get-Process -Name $appName -ErrorAction SilentlyContinue | Where-Object {
+        $started = $null
+        try { $started = $_.StartTime } catch {}
+        $_.Id -ne $parentPid -and $null -ne $started -and $started -ge $startLocal
+    })
     if ($khelperProcs.Count -gt 0) {
         $script:newAppSeenTicks += 1
         $hasWindow = ($khelperProcs | Where-Object { $_.MainWindowHandle -ne 0 }).Count -gt 0
-        if ($hasWindow -or $script:newAppSeenTicks -ge 3) {
+        # Its window closes the splash; an app that starts without a window (to the tray) does after 10 s.
+        if ($hasWindow -or $script:newAppSeenTicks -ge 25) {
             $timer.Stop()
             $window.Close()
             return
@@ -303,9 +313,12 @@ $timer.Add_Tick({
 
     if (-not $parentAlive -and $elapsedSec -ge 4.5) {
         $installerProcs = @(Get-Process -ErrorAction SilentlyContinue | Where-Object {
-            $_.ProcessName -like "KHelperV3-Setup*" -or $_.ProcessName -like "*KHelper*Setup*"
+            $_.ProcessName -like "$appName-Setup*" -or $_.ProcessName -like "*KHelper*Setup*"
         })
 
+        if ($installerProcs.Count -gt 0) {
+            $script:lastInstallerSeen = [DateTime]::UtcNow
+        }
         if ($installerProcs.Count -eq 0 -and $khelperProcs.Count -eq 0) {
             $script:installerGoneTicks += 1
             if ($script:installerGoneTicks -ge 4 -and -not $script:relaunchTriggered) {
@@ -324,7 +337,9 @@ $timer.Add_Tick({
         }
     }
 
-    if ($elapsedSec -ge $timeoutSec) {
+    # Give up timeoutSec after the installer was last seen, and after 15 minutes at most.
+    $idleSec = ([DateTime]::UtcNow - $script:lastInstallerSeen).TotalSeconds
+    if (($elapsedSec -ge $timeoutSec -and $idleSec -ge $timeoutSec) -or $elapsedSec -ge 900) {
         if (-not $script:relaunchTriggered -and $appExe -and (Test-Path $appExe)) {
             $script:relaunchTriggered = $true
             Start-Process -FilePath $appExe
@@ -337,6 +352,13 @@ $timer.Add_Tick({
 $timer.Start()
 [void]$window.ShowDialog()
 `;
+
+// Runs the splash script hidden: arguments are the script path and the config path.
+const LAUNCHER_VBS = [
+    'Set shell = CreateObject("WScript.Shell")',
+    'shell.Run "powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -Sta -File """ & WScript.Arguments(0) & """ -ConfigPath """ & WScript.Arguments(1) & """", 0, False',
+    '',
+].join('\r\n');
 
 export function launchUpdateSplash(options: LaunchUpdateSplashOptions): ChildProcess | null {
     if (process.platform !== 'win32') {
@@ -384,28 +406,35 @@ export function launchUpdateSplash(options: LaunchUpdateSplashOptions): ChildPro
         fs.writeFileSync(configPath, configBuf);
 
         const isDetached = options.mode === 'real';
-        const child = spawn(
-            'powershell.exe',
-            [
-                '-NoProfile',
-                '-NonInteractive',
-                '-ExecutionPolicy',
-                'Bypass',
-                '-WindowStyle',
-                'Hidden',
-                '-Sta',
-                '-File',
-                scriptPath,
-                '-ConfigPath',
-                configPath,
-            ],
-            {
-                cwd: splashDir,
-                detached: isDetached,
-                stdio: 'ignore',
-                windowsHide: true,
-            }
-        );
+        const powershellArgs = [
+            '-NoProfile',
+            '-NonInteractive',
+            '-ExecutionPolicy',
+            'Bypass',
+            '-WindowStyle',
+            'Hidden',
+            '-Sta',
+            '-File',
+            scriptPath,
+            '-ConfigPath',
+            configPath,
+        ];
+        let command = 'powershell.exe';
+        let args = powershellArgs;
+        if (isDetached) {
+            // PowerShell started detached has no console and exits before running the script. The real
+            // splash must outlive the app, so wscript (which needs no console) starts it with a hidden window.
+            const launcherPath = path.join(splashDir, 'launch-splash.vbs');
+            fs.writeFileSync(launcherPath, LAUNCHER_VBS, 'ascii');
+            command = 'wscript.exe';
+            args = ['//B', '//Nologo', launcherPath, scriptPath, configPath];
+        }
+        const child = spawn(command, args, {
+            cwd: splashDir,
+            detached: isDetached,
+            stdio: 'ignore',
+            windowsHide: true,
+        });
 
         if (isDetached) {
             child.unref();
