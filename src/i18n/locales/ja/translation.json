@@ -373,7 +373,7 @@
       "downloading": "更新をダウンロードしています...",
       "installing": "更新をインストールしています..."
     },
-    "liveSessionWarning": "再起動すると、再生とオーバーレイが約 15 秒間止まります。",
+    "liveSessionWarning": "再起動すると、再生とオーバーレイが一時的に止まります。",
     "restartAnyway": "このまま再起動"
   },
   "tasks": {
