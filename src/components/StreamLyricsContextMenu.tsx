@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { LyricLanguage } from '../../shared/lyricsLanguage';
 import { useUserData } from '../contexts/UserDataContext';
-import { DEFAULT_OVERLAY_DESIGN_ID, type SetlistTemplateId } from '../../shared/overlayTemplates';
+import type { LyricsOverlayDesign, SetlistOverlayDesign } from '../../shared/overlayTemplates';
+import { trackObsLink } from '../utils/obsLinkAnalytics';
 
 export interface StreamLyricsContextMenuProps {
     isOpen: boolean;
@@ -27,7 +28,7 @@ export interface StreamLyricsContextMenuProps {
 interface ObsTemplateItem {
     id: string;
     name: string;
-    templateId?: SetlistTemplateId;
+    config: LyricsOverlayDesign['config'] | SetlistOverlayDesign['config'];
 }
 
 interface MenuItemButtonProps {
@@ -240,33 +241,13 @@ const StreamLyricsContextMenu: React.FC<StreamLyricsContextMenuProps> = ({
     const copyDesignLink = (kind: 'lyrics' | 'setlist', design: ObsTemplateItem) => {
         const url = `http://localhost:10001/obs/${kind}?design=${encodeURIComponent(design.id)}`;
         void navigator.clipboard.writeText(url);
-        void window.khelper?.analytics.track(
-            kind === 'setlist'
-                ? {
-                    type: 'Feature.ObsLinkCopied',
-                    kind,
-                    designClass: 'built_in',
-                    builtInTemplateId: design.templateId!,
-                }
-                : {
-                    type: 'Feature.ObsLinkCopied',
-                    kind,
-                    designClass: design.id === DEFAULT_OVERLAY_DESIGN_ID ? 'built_in' : 'custom',
-                },
-        );
+        trackObsLink(kind, design, 'copy', 'stream_mode');
         onCopyToast(t(kind === 'lyrics' ? 'lyrics.stream.copiedLyricsObs' : 'lyrics.stream.copiedSetlistObs', { name: design.name }));
         onClose();
     };
 
-    const lyricsDesigns: ObsTemplateItem[] = overlayTemplates.lyricsDesigns.map((d) => ({
-        id: d.id,
-        name: d.name,
-    }));
-    const setlistDesigns: ObsTemplateItem[] = overlayTemplates.setlistDesigns.map((d) => ({
-        id: d.id,
-        name: d.name,
-        templateId: d.config.templateId,
-    }));
+    const lyricsDesigns: ObsTemplateItem[] = overlayTemplates.lyricsDesigns;
+    const setlistDesigns: ObsTemplateItem[] = overlayTemplates.setlistDesigns;
 
     const showCjkSection = detectedLang !== 'none';
 

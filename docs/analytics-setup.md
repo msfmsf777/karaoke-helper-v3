@@ -30,8 +30,9 @@ If unexpected payload fields appear, update the notice before production or repl
 
 ## Intended Dashboard Views
 
-- Active installations by app version, interface language, and launch configuration flags (`separationEngine`, `smartLyricsEngine`, `bgmMode`, `loudnessEnabled`, `vocalRangeConfigured`, `vocalRangeAutoShow`, `customStorageUsed`).
-- Stream Mode, Intermission BGM, Vocal Range, Song Trim, and OBS-link feature adoption.
+- Active installations by app version, interface language, and launch configuration flags (`separationEngine`, `smartLyricsEngine`, `bgmMode`, `loudnessEnabled`, `vocalRangeConfigured`, `vocalRangeAutoShow`, `customStorageUsed`, `skin`, `motion`, and in season `christmasLookOn` / `christmasOverlayEffectsOn`).
+- Stream Mode, Intermission BGM, Vocal Range, Song Trim, and OBS-link feature adoption (OBS links by `method` copy / drag, `source` Overlays page / Stream Mode, setlist template or lyrics layout).
+- Overlay theme sharing: `.ktheme` export and import results.
 - Search, download (including BGM), separation (`gpu` vs `cpu` and fallback rate), and Smart Lyrics setup/alignment outcomes.
 - Lyrics-action categories (including `pronunciation_edit`, `waveform_used`, and `multi_select`).
 - Update, setup, and settings-recovery reliability.

@@ -2,7 +2,8 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import ObsLinkIcon from '../assets/icons/obs_link.svg';
 import { useUserData } from '../contexts/UserDataContext';
-import { DEFAULT_OVERLAY_DESIGN_ID, type SetlistTemplateId } from '../../shared/overlayTemplates';
+import type { LyricsOverlayDesign, SetlistOverlayDesign } from '../../shared/overlayTemplates';
+import { trackObsLink } from '../utils/obsLinkAnalytics';
 
 interface StreamControlDropdownProps {
     onCopy: (label: string) => void;
@@ -44,21 +45,19 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
         }, 300);
     };
 
-    const copyDesignLink = (kind: 'lyrics' | 'setlist', designId: string, designName: string, templateId?: SetlistTemplateId) => {
-        const url = `http://localhost:10001/obs/${kind}?design=${encodeURIComponent(designId)}`;
+    const copyDesignLink = (kind: 'lyrics' | 'setlist', design: LyricsOverlayDesign | SetlistOverlayDesign) => {
+        const url = `http://localhost:10001/obs/${kind}?design=${encodeURIComponent(design.id)}`;
         navigator.clipboard.writeText(url);
-        void window.khelper?.analytics.track(kind === 'setlist'
-            ? { type: 'Feature.ObsLinkCopied', kind, designClass: 'built_in', builtInTemplateId: templateId! }
-            : { type: 'Feature.ObsLinkCopied', kind, designClass: designId === DEFAULT_OVERLAY_DESIGN_ID ? 'built_in' : 'custom' });
-        onCopy(t(kind === 'lyrics' ? 'lyrics.stream.copiedLyricsObs' : 'lyrics.stream.copiedSetlistObs', { name: designName }));
+        trackObsLink(kind, design, 'copy', 'stream_mode');
+        onCopy(t(kind === 'lyrics' ? 'lyrics.stream.copiedLyricsObs' : 'lyrics.stream.copiedSetlistObs', { name: design.name }));
         setIsOpen(false);
         setActiveSubmenu(null);
     };
 
     const renderDesignSubmenu = (kind: 'lyrics' | 'setlist') => {
-        const designs = kind === 'lyrics'
-            ? overlayTemplates.lyricsDesigns.map((design) => ({ design, templateId: undefined }))
-            : overlayTemplates.setlistDesigns.map((design) => ({ design, templateId: design.config.templateId }));
+        const designs: (LyricsOverlayDesign | SetlistOverlayDesign)[] = kind === 'lyrics'
+            ? overlayTemplates.lyricsDesigns
+            : overlayTemplates.setlistDesigns;
 
         return (
             <div
@@ -79,10 +78,10 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     gap: '2px',
                 }}
             >
-                {designs.map(({ design, templateId }) => (
+                {designs.map((design) => (
                     <button
                         key={design.id}
-                        onClick={() => copyDesignLink(kind, design.id, design.name, templateId)}
+                        onClick={() => copyDesignLink(kind, design)}
                         style={{
                             ...menuButtonStyle,
                             overflow: 'hidden',

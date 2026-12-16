@@ -82,7 +82,7 @@ export const OverlayIconButton: React.FC<{
  * "Drag to OBS": a pill with a grip, so it reads as something to drag. Dropping it on OBS adds the design as a
  * browser source; clicking copies the link instead.
  */
-export const ObsDragPill: React.FC<{ icon: string; title: string; dragUrl: string; onClick: () => void; testId?: string }> = ({ icon, title, dragUrl, onClick, testId }) => {
+export const ObsDragPill: React.FC<{ icon: string; title: string; dragUrl: string; onClick: () => void; onDragOut?: () => void; testId?: string }> = ({ icon, title, dragUrl, onClick, onDragOut, testId }) => {
   const { t } = useTranslation();
   const [hovered, setHovered] = useState(false);
   return (
@@ -97,6 +97,7 @@ export const ObsDragPill: React.FC<{ icon: string; title: string; dragUrl: strin
         event.dataTransfer.effectAllowed = 'copy';
         event.dataTransfer.setData('text/uri-list', dragUrl);
         event.dataTransfer.setData('text/plain', dragUrl);
+        onDragOut?.();
       }}
       onClick={(event) => { event.stopPropagation(); onClick(); }}
       onMouseEnter={() => setHovered(true)}

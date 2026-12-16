@@ -107,6 +107,7 @@ import InfoIcon from '../assets/icons/about.svg';
 import ResetIcon from '../assets/icons/reset_times.svg';
 import BackIcon from '../assets/icons/arrow_left.svg';
 import { appConfirm } from './AppDialog';
+import { trackObsLink } from '../utils/obsLinkAnalytics';
 
 const CONTROL_BG = 'var(--n-2a2a2a)';
 const BORDER = '1px solid var(--n-3a3a3a)';
@@ -403,6 +404,7 @@ interface ObsCopied { message: string; width: number; height: number }
 /** Copies a design's OBS link; the toast then says what size to give the browser source. */
 const copyObsLink = async (t: TFunction, kind: OverlayKind, design: OverviewDesign): Promise<ObsCopied> => {
   await navigator.clipboard.writeText(obsLink(kind, design.id));
+  trackObsLink(kind, design, 'copy', 'overlays_page');
   const size = obsSourceSize(design.config);
   return { message: t('overlays.obs.linkCopied'), ...size };
 };
@@ -520,7 +522,7 @@ const DesignCard: React.FC<OverviewGroupProps & { design: OverviewDesign; order:
       actions={(
         <>
           <OverlayIconButton icon={EditIcon} title={t('common.edit')} onClick={() => onEdit(design.id)} testId="design-edit" />
-          <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" dragUrl={obsDragLink(t, kind, design)} />
+          <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void onCopy(design.id); }} testId="design-copy-link" dragUrl={obsDragLink(t, kind, design)} onDragOut={() => trackObsLink(kind, design, 'drag', 'overlays_page')} />
         </>
       )}
     />
@@ -1054,7 +1056,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
           {copied && <span style={{ color: 'var(--accent-color)', fontSize: 12 }}>{copied}</span>}
           {!picker && (
             <>
-              <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void copyLink(); }} testId="editor-copy-link" dragUrl={obsDragLink(t, kind, selectedDesign)} />
+              <ObsDragPill icon={ObsLinkIcon} title={t('overlays.obs.dragHint')} onClick={() => { void copyLink(); }} testId="editor-copy-link" dragUrl={obsDragLink(t, kind, selectedDesign)} onDragOut={() => trackObsLink(kind, selectedDesign, 'drag', 'overlays_page')} />
               <OverlayIconButton icon={UndoIcon} title={t('overlays.editor.undo')} disabled={!canUndo} onClick={undo} testId="editor-undo" />
               <OverlayIconButton icon={RedoIcon} title={t('overlays.editor.redo')} disabled={!canRedo} onClick={redo} testId="editor-redo" />
               <OverlayIconButton icon={ResetIcon} title={t('overlays.editor.resetToDesigner')} onClick={resetDesign} testId="editor-reset" />

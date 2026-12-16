@@ -21,6 +21,9 @@ export type AnalyticsWindowsVersion = '10' | '11' | 'other';
 export type AnalyticsEngineStatus = 'gpu' | 'cpu' | 'not_installed';
 export type AnalyticsComputeDevice = 'gpu' | 'cpu';
 export type AnalyticsBgmMode = 'auto' | 'manual' | 'disabled';
+export type AnalyticsSkin = 'classic' | 'midnight' | 'sakura' | 'graphite' | 'custom';
+export type AnalyticsMotion = 'system' | 'full' | 'reduced' | 'off';
+export type AnalyticsLyricsLayout = 'classic_scroll' | 'karaoke' | 'caption_box' | 'card_pop';
 export type AnalyticsSmartLyricsOutcome = 'written' | 'review' | 'mismatch' | 'needs-lyrics' | 'found';
 export type AnalyticsVocalRangeAction =
   | 'hud_opened'
@@ -58,6 +61,12 @@ export type AnalyticsEvent =
       vocalRangeConfigured?: boolean;
       vocalRangeAutoShow?: boolean;
       customStorageUsed?: boolean;
+      skin?: AnalyticsSkin;
+      motion?: AnalyticsMotion;
+      /** Sent only during the Christmas season: whether the app's Christmas look is on. */
+      christmasLookOn?: boolean;
+      /** Sent only during the Christmas season: whether Christmas effects are on for overlays. */
+      christmasOverlayEffectsOn?: boolean;
     }
   | { type: 'Privacy.AnalyticsEnabled'; noticeVersion: number }
   | { type: 'Feature.StreamModeEntered' }
@@ -123,7 +132,13 @@ export type AnalyticsEvent =
       kind: 'lyrics' | 'setlist';
       designClass: 'built_in' | 'custom';
       builtInTemplateId?: SetlistTemplateId;
+      /** Lyrics only: the built-in layout of the design. */
+      lyricsLayoutId?: AnalyticsLyricsLayout;
+      /** Copied with the button, or dragged onto OBS. */
+      method?: 'copy' | 'drag';
+      source?: 'overlays_page' | 'stream_mode';
     }
+  | { type: 'Feature.OverlayThemeShared'; action: 'export' | 'import'; result: AnalyticsResult }
   | { type: 'Audio.OutputSafetyTriggered'; reason: 'overlapping_devices' }
   | { type: 'Reliability.SettingsRecovery'; result: 'restored_backup' | 'defaulted_after_corruption' }
   | { type: 'Reliability.OverlayTransportFallback'; from: 'websocket'; to: 'sse' }
@@ -140,6 +155,9 @@ const DURATIONS = new Set<DurationBucket>(['under_10s', '10s_to_1m', '1m_to_5m',
 const ENGINE_STATUSES = new Set<AnalyticsEngineStatus>(['gpu', 'cpu', 'not_installed']);
 const COMPUTE_DEVICES = new Set<AnalyticsComputeDevice>(['gpu', 'cpu']);
 const BGM_MODES = new Set<AnalyticsBgmMode>(['auto', 'manual', 'disabled']);
+const SKINS = new Set<AnalyticsSkin>(['classic', 'midnight', 'sakura', 'graphite', 'custom']);
+const MOTIONS = new Set<AnalyticsMotion>(['system', 'full', 'reduced', 'off']);
+const LYRICS_LAYOUTS = new Set<AnalyticsLyricsLayout>(['classic_scroll', 'karaoke', 'caption_box', 'card_pop']);
 const SMART_LYRICS_OUTCOMES = new Set<AnalyticsSmartLyricsOutcome>([
   'written',
   'review',
@@ -259,6 +277,10 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
         'vocalRangeConfigured',
         'vocalRangeAutoShow',
         'customStorageUsed',
+        'skin',
+        'motion',
+        'christmasLookOn',
+        'christmasOverlayEffectsOn',
       ])
         && (value.separationEngine === undefined || ENGINE_STATUSES.has(value.separationEngine as AnalyticsEngineStatus))
         && (value.smartLyricsEngine === undefined || ENGINE_STATUSES.has(value.smartLyricsEngine as AnalyticsEngineStatus))
@@ -266,7 +288,11 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
         && isOptionalBoolean(value.loudnessEnabled)
         && isOptionalBoolean(value.vocalRangeConfigured)
         && isOptionalBoolean(value.vocalRangeAutoShow)
-        && isOptionalBoolean(value.customStorageUsed);
+        && isOptionalBoolean(value.customStorageUsed)
+        && (value.skin === undefined || SKINS.has(value.skin as AnalyticsSkin))
+        && (value.motion === undefined || MOTIONS.has(value.motion as AnalyticsMotion))
+        && isOptionalBoolean(value.christmasLookOn)
+        && isOptionalBoolean(value.christmasOverlayEffectsOn);
     case 'Feature.StreamModeEntered':
     case 'Feature.OnlineSearchUsed':
     case 'Feature.OnlinePlaybackStarted':
@@ -316,15 +342,23 @@ export function isAnalyticsEvent(value: unknown): value is AnalyticsEvent {
       return hasExactKeys(value, ['type', 'action'])
         && LYRICS_ACTIONS.has(String(value.action));
     case 'Feature.ObsLinkCopied': {
-      const exactKeys = value.designClass === 'built_in' && value.kind === 'setlist'
+      const requiredKeys = value.designClass === 'built_in' && value.kind === 'setlist'
         ? ['type', 'kind', 'designClass', 'builtInTemplateId']
         : ['type', 'kind', 'designClass'];
-      return hasExactKeys(value, exactKeys)
+      const optionalKeys = value.kind === 'lyrics' ? ['lyricsLayoutId', 'method', 'source'] : ['method', 'source'];
+      return hasRequiredKeysAndAllowed(value, requiredKeys, optionalKeys)
         && ['lyrics', 'setlist'].includes(String(value.kind))
         && ['built_in', 'custom'].includes(String(value.designClass))
         && (value.kind !== 'setlist' || value.designClass !== 'built_in'
-          || SETLIST_TEMPLATE_IDS.has(value.builtInTemplateId as SetlistTemplateId));
+          || SETLIST_TEMPLATE_IDS.has(value.builtInTemplateId as SetlistTemplateId))
+        && (value.lyricsLayoutId === undefined || LYRICS_LAYOUTS.has(value.lyricsLayoutId as AnalyticsLyricsLayout))
+        && (value.method === undefined || ['copy', 'drag'].includes(String(value.method)))
+        && (value.source === undefined || ['overlays_page', 'stream_mode'].includes(String(value.source)));
     }
+    case 'Feature.OverlayThemeShared':
+      return hasExactKeys(value, ['type', 'action', 'result'])
+        && ['export', 'import'].includes(String(value.action))
+        && RESULTS.has(value.result as AnalyticsResult);
     case 'Audio.OutputSafetyTriggered':
       return hasExactKeys(value, ['type', 'reason']) && value.reason === 'overlapping_devices';
     case 'Reliability.SettingsRecovery':

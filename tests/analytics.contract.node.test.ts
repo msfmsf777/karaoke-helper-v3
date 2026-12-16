@@ -126,6 +126,73 @@ describe('analytics event allowlist', () => {
     }), true);
   });
 
+  it('accepts the v3.6 appearance, overlay link and theme sharing categories', () => {
+    assert.equal(isAnalyticsEvent({
+      type: 'App.Launched',
+      skin: 'sakura',
+      motion: 'reduced',
+      christmasLookOn: true,
+      christmasOverlayEffectsOn: false,
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'lyrics',
+      designClass: 'custom',
+      lyricsLayoutId: 'karaoke',
+      method: 'drag',
+      source: 'overlays_page',
+    }), true);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'setlist',
+      designClass: 'built_in',
+      builtInTemplateId: 'phone_player',
+      method: 'copy',
+      source: 'stream_mode',
+    }), true);
+    for (const action of ['export', 'import'] as const) {
+      assert.equal(isAnalyticsEvent({ type: 'Feature.OverlayThemeShared', action, result: 'success' }), true);
+    }
+  });
+
+  it('rejects free-form values in the v3.6 categories', () => {
+    assert.equal(isAnalyticsEvent({ type: 'App.Launched', skin: '#ff00aa' }), false);
+    assert.equal(isAnalyticsEvent({ type: 'App.Launched', motion: 'fast' }), false);
+    assert.equal(isAnalyticsEvent({ type: 'App.Launched', christmasLookOn: 'yes' }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'lyrics',
+      designClass: 'custom',
+      lyricsLayoutId: 'my-private-layout',
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'setlist',
+      designClass: 'built_in',
+      builtInTemplateId: 'classic_list',
+      lyricsLayoutId: 'karaoke',
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'lyrics',
+      designClass: 'built_in',
+      method: 'email',
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.ObsLinkCopied',
+      kind: 'lyrics',
+      designClass: 'built_in',
+      url: 'http://localhost:10001/obs/lyrics?design=private',
+    }), false);
+    assert.equal(isAnalyticsEvent({
+      type: 'Feature.OverlayThemeShared',
+      action: 'export',
+      result: 'success',
+      themeName: 'My private theme',
+    }), false);
+    assert.equal(isAnalyticsEvent({ type: 'Feature.OverlayThemeShared', action: 'delete', result: 'success' }), false);
+  });
+
   it('rejects content-bearing or arbitrary event properties', () => {
     assert.equal(isAnalyticsEvent({
       type: 'App.Launched',

@@ -18,8 +18,8 @@ KHelper 會在應用程式內詢問您是否允許傳送隱私保護使用統計
 ### 允許後可能傳送的資料
 
 - 隨機產生的安裝識別碼。識別碼只會在您允許後建立，停用統計時會從本機刪除。
-- 事件類別，例如啟動應用程式、進入實況模式、串場 BGM 啟播、使用線上搜尋／歌詞工具／智慧歌詞（Beta）、儲存非破壞性歌曲修剪、使用音域輔助（含自動彈出開關狀態）、完成引擎安裝／下載或人聲分離、複製 OBS 疊圖連結、更新結果與設定復原結果。
-- 固定分類屬性：KHelper 版本、發行頻道、介面語言、Windows 版本類別、功能啟用／設定狀態旗標（如音量平衡、BGM 模式、自訂儲存路徑、音域已設定或自動彈出開關等布林與列舉值）、運算引擎類別（GPU / CPU）與是否自動降級、操作結果、品質預設、時間區間與整理後的失敗類別。
+- 事件類別，例如啟動應用程式、進入實況模式、串場 BGM 啟播、使用線上搜尋／歌詞工具／智慧歌詞（Beta）、儲存非破壞性歌曲修剪、使用音域輔助（含自動彈出開關狀態）、完成引擎安裝／下載或人聲分離、複製或拖曳 OBS 疊圖連結、匯出／匯入疊圖主題（.ktheme）、更新結果與設定復原結果。
+- 固定分類屬性：KHelper 版本、發行頻道、介面語言、Windows 版本類別、功能啟用／設定狀態旗標（如音量平衡、BGM 模式、自訂儲存路徑、音域已設定或自動彈出開關、應用程式外觀與動畫設定、季節外觀與疊圖季節特效是否開啟等布林與列舉值）、內建疊圖版型類別、運算引擎類別（GPU / CPU）與是否自動降級、操作結果、品質預設、時間區間與整理後的失敗類別。
 - TelemetryDeck SDK 依其文件處理的匿名化識別碼、四捨五入至小時的事件時間，以及基本技術裝置或 SDK 中繼資料。
 
 TelemetryDeck 表示其 SDK 會在裝置端匿名化識別碼，且不會在伺服器儲存 IP 位址。詳情請見 [TelemetryDeck Privacy FAQ](https://telemetrydeck.com/docs/guides/privacy-faq/) 與 [Anonymization documentation](https://telemetrydeck.com/docs/articles/anonymization-how-it-works/)。
@@ -30,7 +30,7 @@ TelemetryDeck 表示其 SDK 會在裝置端匿名化識別碼，且不會在伺�
 - 本機檔名、路徑、歌曲修剪起訖時間戳記、歌詞內容、LRC 時間軸、智慧歌詞對齊輸出或日文／CJK 歌詞輔助輸出。
 - 我的最愛、播放歷史、佇列內容、BGM 曲目／歌單名稱或一般歌單名稱。
 - 個人音域數值（最高音、最低音、MIDI 音高或音域類型預設），僅在有授權時記錄「是否已設定」或「是否使用／開關自動彈出」之匿名狀態。
-- 自訂 OBS 範本名稱、文字、顏色、ID 或複製的 OBS 網址。
+- 自訂 OBS 範本或主題的名稱、文字、顏色、圖片、ID、主題檔內容，或複製的 OBS 網址；自訂外觀的顏色。
 - 音訊裝置 ID 或名稱、同步偏移、音量與快捷鍵設定。
 - 原始錯誤、堆疊追蹤、主控台日誌、螢幕畫面、工作階段重播或剪貼簿內容。
 
@@ -69,8 +69,8 @@ If allowed, KHelper uses [TelemetryDeck](https://telemetrydeck.com/privacy/) as 
 ### Data That May Be Sent After You Allow
 
 - A randomly generated installation identifier, created only after permission and deleted locally when statistics are disabled.
-- Event categories such as app launch, Stream Mode entry, Intermission BGM playback start, online search / lyrics tools / Smart Lyrics (Beta) use, non-destructive song trim saves, vocal range HUD or auto-display usage, separation/Smart Lyrics setup and execution, completed downloads, copied OBS overlay links, update results, and settings recovery results.
-- Fixed-category properties: KHelper version, release channel, interface language, Windows version category, feature enabled/configured flags (boolean or enum states such as loudness normalization, BGM mode, custom storage enabled, and vocal range configured / auto-display toggle), compute device (`GPU / CPU`) and fallback flag, operation result, quality preset, duration bucket, and sanitized failure category.
+- Event categories such as app launch, Stream Mode entry, Intermission BGM playback start, online search / lyrics tools / Smart Lyrics (Beta) use, non-destructive song trim saves, vocal range HUD or auto-display usage, separation/Smart Lyrics setup and execution, completed downloads, copied or dragged OBS overlay links, overlay theme (.ktheme) export / import, update results, and settings recovery results.
+- Fixed-category properties: KHelper version, release channel, interface language, Windows version category, feature enabled/configured flags (boolean or enum states such as loudness normalization, BGM mode, custom storage enabled, vocal range configured / auto-display toggle, app skin and animation setting, and whether a seasonal look or seasonal overlay effects are on), built-in overlay layout category, compute device (`GPU / CPU`) and fallback flag, operation result, quality preset, duration bucket, and sanitized failure category.
 - Metadata processed by the TelemetryDeck SDK according to its documentation, including an anonymized identifier, an event timestamp rounded to the nearest hour, and basic technical device or SDK metadata.
 
 TelemetryDeck states that its SDK anonymizes identifiers on device and that IP addresses are not stored on its servers. See the [TelemetryDeck Privacy FAQ](https://telemetrydeck.com/docs/guides/privacy-faq/) and [Anonymization documentation](https://telemetrydeck.com/docs/articles/anonymization-how-it-works/).
@@ -81,7 +81,7 @@ TelemetryDeck states that its SDK anonymizes identifiers on device and that IP a
 - Local filenames, folder paths, song trim start/end timestamps, lyrics text, LRC timings, Smart Lyrics alignment output, or Japanese/CJK lyrics-assist output.
 - Favorites, playback history, queue contents, BGM track/list names, or playlist names.
 - Personal vocal range values (lowest/highest notes, MIDI numbers, or voice preset type) — only whether a range is configured and how often vocal range features or auto-display toggles are used.
-- Custom OBS template names, text, colors, IDs, or copied OBS URLs.
+- Custom OBS template or theme names, text, colors, images, IDs, theme file contents, or copied OBS URLs; custom skin colors.
 - Audio device IDs or names, sync offsets, volume values, or hotkey bindings.
 - Raw errors, stack traces, console logs, screenshots, session replay, or clipboard contents.
 

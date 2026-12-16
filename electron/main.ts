@@ -56,6 +56,9 @@ import {
   parseLrc,
 } from '../shared/lyrics'
 import { detectLyricLanguage, type LyricLanguage } from '../shared/lyricsLanguage'
+import { christmasSeason, seasonLookOn } from '../shared/season'
+import { normalizeOverlaySeason } from '../shared/overlaySeason'
+import { normalizeAppearance } from '../src/theme/skins'
 import type { TextOnlyLyricScrollPayload } from '../shared/lyricsScrollSync'
 import { getElectronLanguage, setElectronLanguage, tElectron } from './i18n'
 import { OverlayTransport, OverlayTransportPayload } from './overlayTransport'
@@ -1006,6 +1009,22 @@ app.on('open-file', (event, filePath) => {
 
 const normalizeThemeType = (value: unknown) => (value === 'lyrics' || value === 'setlist' ? value : undefined)
 
+// Statistics (only if allowed): one count per theme file imported or export saved, with whether it worked. Never names or contents.
+const trackThemeImports = <T extends { ok: boolean }>(results: T[]): T[] => {
+  for (const result of results) void trackAnalytics({ type: 'Feature.OverlayThemeShared', action: 'import', result: result.ok ? 'success' : 'failure' })
+  return results
+}
+const trackThemeExport = async (write: Promise<string[]>): Promise<string[]> => {
+  try {
+    const saved = await write
+    void trackAnalytics({ type: 'Feature.OverlayThemeShared', action: 'export', result: 'success' })
+    return saved
+  } catch (err) {
+    void trackAnalytics({ type: 'Feature.OverlayThemeShared', action: 'export', result: 'failure' })
+    throw err
+  }
+}
+
 ipcMain.handle('overlay-themes:list', async () => getOverlayThemeStore().list())
 
 ipcMain.handle('overlay-themes:get-version', async (_event, id: string, version: string) => getOverlayThemeStore().getVersion(id, version))
@@ -1019,14 +1038,14 @@ ipcMain.handle('overlay-themes:pick-and-import', async (_event, expectedType?: '
   const result = browserWindow ? await dialog.showOpenDialog(browserWindow, options) : await dialog.showOpenDialog(options)
   if (result.canceled || !result.filePaths.length) return null
   const store = getOverlayThemeStore()
-  return Promise.all(result.filePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType))))
+  return trackThemeImports(await Promise.all(result.filePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType)))))
 })
 
 ipcMain.handle('overlay-themes:import-paths', async (_event, paths: unknown, expectedType?: 'lyrics' | 'setlist') => {
   if (!Array.isArray(paths)) return []
   const store = getOverlayThemeStore()
   const themePaths = findThemePathsInArgs(paths.filter((item): item is string => typeof item === 'string'))
-  return Promise.all(themePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType))))
+  return trackThemeImports(await Promise.all(themePaths.map((filePath) => store.importFile(filePath, normalizeThemeType(expectedType)))))
 })
 
 ipcMain.handle('overlay-themes:remove', async (_event, id: string) => getOverlayThemeStore().remove(id))
@@ -1041,12 +1060,12 @@ ipcMain.handle('overlay-themes:export', async (_event, requests: ThemeExportRequ
     }
     const result = browserWindow ? await dialog.showSaveDialog(browserWindow, options) : await dialog.showSaveDialog(options)
     if (result.canceled || !result.filePath) return null
-    return getOverlayThemeStore().writeExports(requests, null, result.filePath)
+    return trackThemeExport(getOverlayThemeStore().writeExports(requests, null, result.filePath))
   }
   const options = { properties: ['openDirectory', 'createDirectory'] as ('openDirectory' | 'createDirectory')[] }
   const result = browserWindow ? await dialog.showOpenDialog(browserWindow, options) : await dialog.showOpenDialog(options)
   if (result.canceled || !result.filePaths.length) return null
-  return getOverlayThemeStore().writeExports(requests, result.filePaths[0], null)
+  return trackThemeExport(getOverlayThemeStore().writeExports(requests, result.filePaths[0], null))
 })
 
 ipcMain.handle('overlay-themes:take-pending-opens', () => pendingThemeOpens.splice(0))
@@ -1525,6 +1544,8 @@ if (!gotTheLock) {
     const separationEngine = settings.separationEngine?.installedAt
       ? settings.separationEngine.mode
       : 'not_installed' as const
+    const appearance = normalizeAppearance((settings as { appearance?: unknown }).appearance)
+    const launchedAt = new Date()
     await trackAnalytics({
       type: 'App.Launched',
       separationEngine,
@@ -1542,6 +1563,13 @@ if (!gotTheLock) {
         || settings.separationEngine?.customRuntimePath
         || settings.customRuntimePath
       ),
+      skin: appearance.skin,
+      motion: appearance.motion,
+      // Christmas flags only during the season, so off-season launches don't count as "off".
+      ...(christmasSeason(launchedAt) ? {
+        christmasLookOn: seasonLookOn(launchedAt, appearance.seasonOff)?.id === 'christmas',
+        christmasOverlayEffectsOn: normalizeOverlaySeason(settings.overlaySeason).christmas?.on === true,
+      } : {}),
     })
 
     startOverlayServer()
