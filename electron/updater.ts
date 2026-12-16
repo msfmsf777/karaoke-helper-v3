@@ -182,6 +182,11 @@ async function checkSufficientDiskSpace(info: UpdateInfo | null): Promise<{ ok: 
     return { ok: true, freeBytes: minFreeBytes, requiredBytes };
 }
 
+// Automatic checks (at start and every few hours) fail quietly when offline; only a manual check shows the error.
+function isSilentCheckFailure(error: unknown): boolean {
+    return !lastCheckWasManual && !isDiskFullError(error);
+}
+
 function trackUpdateFailure(stage: 'check' | 'download' | 'install', error: unknown) {
     const now = Date.now();
     if (lastFailureSignal?.stage === stage && now - lastFailureSignal.at < 1000) return;
@@ -398,6 +403,12 @@ function setupAutoUpdaterEvents() {
     autoUpdater.on('error', (err) => {
         const stage = isDownloading ? 'download' : currentState.status === 'installing' ? 'install' : 'check';
         console.error('[Updater] Error:', err);
+        if (stage === 'check' && isSilentCheckFailure(err)) {
+            setState({ status: 'idle', error: null, errorCode: null });
+            trackUpdateFailure(stage, err);
+            isChecking = false;
+            return;
+        }
         const errorCode: UpdaterErrorCode = isDiskFullError(err)
             ? 'disk_full'
             : stage === 'install'
@@ -480,8 +491,12 @@ async function checkForUpdates({ manual }: { manual: boolean }) {
         void trackAnalytics({ type: 'Update.Result', stage: 'check', result: 'success' });
     } catch (e: unknown) {
         console.error('[Updater] Failed to check:', e);
-        const errorCode: UpdaterErrorCode = isDiskFullError(e) ? 'disk_full' : 'network';
-        setState({ status: 'error', error: getErrorMessage(e), errorCode, lastCheckTime: Date.now() });
+        if (isSilentCheckFailure(e)) {
+            setState({ status: 'idle', error: null, errorCode: null });
+        } else {
+            const errorCode: UpdaterErrorCode = isDiskFullError(e) ? 'disk_full' : 'network';
+            setState({ status: 'error', error: getErrorMessage(e), errorCode, lastCheckTime: Date.now() });
+        }
         trackUpdateFailure('check', e);
     } finally {
         isChecking = false;
