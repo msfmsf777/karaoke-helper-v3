@@ -1,0 +1,187 @@
+{
+  "version": "3.6.0",
+  "locales": {
+    "zh-TW": {
+      "title": "🔥K歌小幫手 v3.6.0 更新內容🔥",
+      "summary": "KHelper v3.6.0 全面改版直播畫面（Overlay）頁面並加入多款全新歌詞與歌單主題，新增應用程式外觀主題與動畫設定、限時聖誕節外觀，並讓程式內更新更加安全可靠。",
+      "sections": [
+        {
+          "title": "🩵新功能🩵",
+          "items": [
+            "✨全新直播畫面頁面：設計以即時預覽卡片呈現，每個主題內含多種樣式；可選擇版面與主題、為橫式或直式場景調整框架大小，並直接將設計拖曳到 OBS。",
+            "✨全新歌詞與歌單主題：新增卡拉 OK、字幕框與卡片彈出歌詞主題、經典捲動的聚焦樣式、逐行與逐字動態效果、更精簡的精簡橫條，以及含玻璃、深色、粉彩、LCD 與錄音帶樣式的手機播放器歌單。",
+            "✨分享你的直播畫面風格：可將主題匯出／匯入為 .ktheme 檔案，並保存在主題庫中。",
+            "✨應用程式外觀與動畫：可選擇經典、午夜、櫻花、石墨或自訂配色，並將動畫設為完整、減少、關閉或跟隨 Windows；迷你播放器也會跟隨外觀。",
+            "🎄聖誕節外觀（12/1 – 1/6）：閃爍燈串、飄雪、小聖誕樹與遍布全程式的節慶點綴，直播畫面亦可選擇加入聖誕特效；隨時可在設定中關閉。"
+          ]
+        },
+        {
+          "title": "🩵其他使用體驗優化 / Bug 修復🩵",
+          "items": [
+            "🌟設定頁改版為分組側邊選單，並改用更清楚的程式內確認對話框與一致的按鈕樣式。",
+            "🛡️更安全的更新：更新時保留 Python 執行環境與工具；播放歌曲中或直播畫面連線中時會先詢問再安裝，並自動清除殘留的安裝檔。",
+            "🛡️直播畫面伺服器現在只接受本機與區域網路連線。",
+            "🛠️修復安裝更新時更新畫面未顯示的問題，自動檢查更新失敗時也不再跳出錯誤。",
+            "🛠️其他多項介面細節優化與輕微問題修復。"
+          ]
+        }
+      ]
+    },
+    "en": {
+      "title": "🔥KHelper v3.6.0 Update🔥",
+      "summary": "KHelper v3.6.0 rebuilds the Overlays page around themes with many new lyrics and setlist looks, adds app skins with an Animations setting and a limited-time Christmas look, and makes in-app updates safer.",
+      "sections": [
+        {
+          "title": "🩵New Features🩵",
+          "items": [
+            "✨All-New Overlays Page: Designs show as live preview cards, and each theme holds several styles. Pick a layout and theme, resize boxes for landscape or portrait scenes, and drag a design straight into OBS.",
+            "✨New Lyrics & Setlist Themes: Karaoke, Caption box and Card pop lyrics, a Focus style for Classic scroll, line and letter motion, a slimmer Compact strip, and a Phone player setlist with Glass, Dark, Pastel, LCD and tape styles.",
+            "✨Share Your Overlay Looks: Export and import themes as .ktheme files and keep them in your Theme library.",
+            "✨App Skins & Animations: Choose Classic, Midnight, Sakura, Graphite or your own colors, and set animations to Full, Reduced, Off or Follow Windows. The mini player follows your skin.",
+            "🎄Christmas Look (Dec 1 – Jan 6): Twinkling lights, falling snow, a little tree and festive touches across the app, with optional Christmas effects for your overlays. Turn it off anytime in Settings."
+          ]
+        },
+        {
+          "title": "🩵UX Improvements / Bug Fixes🩵",
+          "items": [
+            "🌟Redesigned Settings with a grouped side menu, plus clearer in-app confirmation dialogs and one consistent button style.",
+            "🛡️Safer Updates: Your Python runtime and tools are kept across updates, the app asks before installing while a song is playing or overlays are connected, and leftover installers are cleaned up.",
+            "🛡️The overlay server now accepts only local and LAN connections.",
+            "🛠️Fixed the update screen not showing during installs, and automatic update checks no longer show errors.",
+            "🛠️Additional polish, usability improvements, and minor bug fixes."
+          ]
+        }
+      ]
+    },
+    "zh-CN": {
+      "title": "🔥KHelper v3.6.0 更新内容🔥",
+      "summary": "KHelper v3.6.0 全面改版直播画面（Overlay）页面并加入多款全新歌词与歌单主题，新增应用外观主题与动画设置、限时圣诞节外观，并让应用内更新更加安全可靠。",
+      "sections": [
+        {
+          "title": "🩵新功能🩵",
+          "items": [
+            "✨全新直播画面页面：设计以实时预览卡片呈现，每个主题内含多种样式；可选择版面与主题、为横屏或竖屏场景调整框架大小，并直接将设计拖拽到 OBS。",
+            "✨全新歌词与歌单主题：新增卡拉 OK、字幕框与卡片弹出歌词主题、经典滚动的聚焦样式、逐行与逐字动态效果、更精简的精简横条，以及含玻璃、深色、粉彩、LCD 与磁带样式的手机播放器歌单。",
+            "✨分享你的直播画面风格：可将主题导出／导入为 .ktheme 文件，并保存在主题库中。",
+            "✨应用外观与动画：可选择经典、午夜、樱花、石墨或自定义配色，并将动画设为完整、减少、关闭或跟随 Windows；迷你播放器也会跟随外观。",
+            "🎄圣诞节外观（12/1 – 1/6）：闪烁灯串、飘雪、小圣诞树与遍布全应用的节庆点缀，直播画面也可选择加入圣诞特效；随时可在设置中关闭。"
+          ]
+        },
+        {
+          "title": "🩵其他使用体验优化 / Bug 修复🩵",
+          "items": [
+            "🌟设置页改版为分组侧边菜单，并改用更清晰的应用内确认对话框与统一的按钮样式。",
+            "🛡️更安全的更新：更新时保留 Python 运行环境与工具；播放歌曲中或直播画面连接中时会先询问再安装，并自动清除残留的安装包。",
+            "🛡️直播画面服务器现在只接受本机与局域网连接。",
+            "🛠️修复安装更新时更新画面未显示的问题，自动检查更新失败时也不再弹出错误。",
+            "🛠️其他多项界面细节优化与轻微问题修复。"
+          ]
+        }
+      ]
+    },
+    "ja": {
+      "title": "🔥KHelper v3.6.0 アップデート内容🔥",
+      "summary": "KHelper v3.6.0 では、オーバーレイページをテーマ中心に一新して歌詞・セットリストの新しい見た目を多数追加し、アプリのスキンとアニメーション設定、期間限定のクリスマスルックを追加、アプリ内アップデートもより安全になりました。",
+      "sections": [
+        {
+          "title": "🩵新機能🩵",
+          "items": [
+            "✨オーバーレイページを一新：デザインはライブプレビュー付きのカードで表示され、各テーマに複数のスタイルがあります。レイアウトとテーマを選び、横・縦のシーンに合わせてボックスをリサイズし、デザインをそのまま OBS にドラッグできます。",
+            "✨新しい歌詞・セットリストテーマ：カラオケ、字幕ボックス、カードポップの歌詞テーマ、クラシックスクロールのフォーカススタイル、行・文字単位のモーション、よりスリムなコンパクトストリップ、そしてガラス・ダーク・パステル・LCD・カセットのスタイルを持つスマホプレイヤーのセットリストを追加しました。",
+            "✨オーバーレイの見た目を共有：テーマを .ktheme ファイルとして書き出し・読み込みでき、テーマライブラリに保存できます。",
+            "✨アプリのスキンとアニメーション：クラシック、ミッドナイト、サクラ、グラファイト、または自分の色を選び、アニメーションをフル・控えめ・オフ・Windows に合わせるから設定できます。ミニプレイヤーもスキンに合わせて変わります。",
+            "🎄クリスマスルック（12/1 – 1/6）：きらめくライト、降る雪、小さなツリーなど、アプリ全体に季節の飾りが加わり、オーバーレイにもクリスマスエフェクトを追加できます。設定からいつでもオフにできます。"
+          ]
+        },
+        {
+          "title": "🩵使いやすさの改善 / 不具合修正🩵",
+          "items": [
+            "🌟設定画面をグループ分けしたサイドメニューに刷新し、わかりやすいアプリ内確認ダイアログと統一されたボタンスタイルにしました。",
+            "🛡️より安全なアップデート：Python ランタイムとツールはアップデート後も保持され、曲の再生中やオーバーレイ接続中はインストール前に確認し、残ったインストーラーは自動で削除されます。",
+            "🛡️オーバーレイサーバーはローカルと LAN からの接続のみを受け付けるようになりました。",
+            "🛠️インストール中にアップデート画面が表示されない問題を修正し、自動アップデート確認の失敗でエラーが表示されないようにしました。",
+            "🛠️その他、細かな改善と軽微な不具合修正。"
+          ]
+        }
+      ]
+    },
+    "ko": {
+      "title": "🔥KHelper v3.6.0 업데이트 내용🔥",
+      "summary": "KHelper v3.6.0은 오버레이 페이지를 테마 중심으로 새롭게 만들고 다양한 가사·세트리스트 디자인을 추가했으며, 앱 스킨과 애니메이션 설정, 기간 한정 크리스마스 룩을 더하고 앱 내 업데이트를 더 안전하게 만들었습니다.",
+      "sections": [
+        {
+          "title": "🩵새 기능🩵",
+          "items": [
+            "✨완전히 새로워진 오버레이 페이지: 디자인이 실시간 미리보기 카드로 표시되고 테마마다 여러 스타일이 있습니다. 레이아웃과 테마를 고르고, 가로·세로 장면에 맞게 박스 크기를 조절하고, 디자인을 OBS로 바로 드래그할 수 있습니다.",
+            "✨새로운 가사·세트리스트 테마: 가라오케, 자막 박스, 카드 팝 가사 테마, 클래식 스크롤의 포커스 스타일, 줄·글자 단위 모션, 더 슬림한 컴팩트 스트립, 그리고 글래스·다크·파스텔·LCD·카세트 스타일의 폰 플레이어 세트리스트를 추가했습니다.",
+            "✨오버레이 디자인 공유: 테마를 .ktheme 파일로 내보내고 가져올 수 있으며 테마 라이브러리에 보관할 수 있습니다.",
+            "✨앱 스킨과 애니메이션: 클래식, 미드나이트, 사쿠라, 그래파이트 또는 원하는 색을 고르고, 애니메이션을 전체·줄이기·끄기·Windows 설정 따르기로 정할 수 있습니다. 미니 플레이어도 스킨을 따라갑니다.",
+            "🎄크리스마스 룩(12/1 – 1/6): 반짝이는 전구, 내리는 눈, 작은 트리 등 앱 곳곳에 축제 분위기를 더하고, 오버레이에도 크리스마스 효과를 선택해 넣을 수 있습니다. 설정에서 언제든 끌 수 있습니다."
+          ]
+        },
+        {
+          "title": "🩵사용성 개선 / 버그 수정🩵",
+          "items": [
+            "🌟설정 화면을 그룹별 사이드 메뉴로 새로 구성하고, 더 명확한 앱 내 확인 대화상자와 통일된 버튼 스타일을 적용했습니다.",
+            "🛡️더 안전한 업데이트: 업데이트 후에도 Python 런타임과 도구가 유지되며, 곡 재생 중이거나 오버레이가 연결된 동안에는 설치 전에 먼저 묻고, 남은 설치 파일은 자동으로 정리됩니다.",
+            "🛡️오버레이 서버가 이제 로컬과 LAN 연결만 허용합니다.",
+            "🛠️설치 중 업데이트 화면이 표시되지 않던 문제를 수정했고, 자동 업데이트 확인 실패 시 더 이상 오류가 표시되지 않습니다.",
+            "🛠️기타 다양한 편의성 개선 및 사소한 버그 수정."
+          ]
+        }
+      ]
+    },
+    "id": {
+      "title": "🔥Pembaruan KHelper v3.6.0🔥",
+      "summary": "KHelper v3.6.0 merombak halaman Overlay berbasis tema dengan banyak tampilan lirik dan setlist baru, menambahkan skin aplikasi dengan pengaturan Animasi serta tampilan Natal edisi terbatas, dan membuat pembaruan di dalam aplikasi lebih aman.",
+      "sections": [
+        {
+          "title": "🩵Fitur baru🩵",
+          "items": [
+            "✨Halaman Overlay yang serba baru: Desain tampil sebagai kartu dengan pratinjau langsung, dan setiap tema memiliki beberapa gaya. Pilih tata letak dan tema, ubah ukuran kotak untuk adegan lanskap atau potret, lalu seret desain langsung ke OBS.",
+            "✨Tema lirik & setlist baru: Lirik Karaoke, Kotak teks, dan Card pop, gaya Fokus untuk Classic scroll, gerakan per baris dan per huruf, Compact strip yang lebih ramping, serta setlist Pemutar ponsel dengan gaya Kaca, Gelap, Pastel, LCD, dan kaset.",
+            "✨Bagikan tampilan overlay Anda: Ekspor dan impor tema sebagai file .ktheme dan simpan di Pustaka tema.",
+            "✨Skin aplikasi & Animasi: Pilih Classic, Midnight, Sakura, Graphite, atau warna Anda sendiri, dan atur animasi ke Penuh, Dikurangi, Mati, atau Ikuti Windows. Pemutar mini ikut menyesuaikan skin Anda.",
+            "🎄Tampilan Natal (1 Des – 6 Jan): Lampu berkelip, salju turun, pohon kecil, dan sentuhan meriah di seluruh aplikasi, dengan efek Natal opsional untuk overlay Anda. Matikan kapan saja di Pengaturan."
+          ]
+        },
+        {
+          "title": "🩵Peningkatan UX / Perbaikan bug🩵",
+          "items": [
+            "🌟Pengaturan didesain ulang dengan menu samping yang dikelompokkan, plus dialog konfirmasi dalam aplikasi yang lebih jelas dan satu gaya tombol yang seragam.",
+            "🛡️Pembaruan lebih aman: Runtime Python dan alat Anda tetap tersimpan setelah pembaruan, aplikasi bertanya dulu sebelum memasang saat lagu sedang diputar atau overlay terhubung, dan sisa file installer dibersihkan.",
+            "🛡️Server overlay kini hanya menerima koneksi lokal dan LAN.",
+            "🛠️Memperbaiki layar pembaruan yang tidak muncul saat pemasangan, dan pemeriksaan pembaruan otomatis tidak lagi menampilkan galat.",
+            "🛠️Berbagai penyempurnaan, peningkatan kegunaan, dan perbaikan bug kecil lainnya."
+          ]
+        }
+      ]
+    },
+    "th": {
+      "title": "🔥อัปเดต KHelper v3.6.0🔥",
+      "summary": "KHelper v3.6.0 ปรับโฉมหน้า Overlay ใหม่โดยใช้ธีมเป็นหลัก พร้อมหน้าตาเนื้อเพลงและเซ็ตลิสต์ใหม่มากมาย เพิ่มสกินของแอปพร้อมการตั้งค่าแอนิเมชันและลุคคริสต์มาสแบบจำกัดเวลา และทำให้การอัปเดตในแอปปลอดภัยยิ่งขึ้น",
+      "sections": [
+        {
+          "title": "🩵ฟีเจอร์ใหม่🩵",
+          "items": [
+            "✨หน้า Overlay โฉมใหม่: ดีไซน์แสดงเป็นการ์ดพร้อมพรีวิวสด และแต่ละธีมมีหลายสไตล์ เลือกเลย์เอาต์และธีม ปรับขนาดกล่องสำหรับฉากแนวนอนหรือแนวตั้ง แล้วลากดีไซน์ไปวางใน OBS ได้ทันที",
+            "✨ธีมเนื้อเพลงและเซ็ตลิสต์ใหม่: เนื้อเพลงแบบคาราโอเกะ กล่องซับไตเติล และการ์ดป๊อป สไตล์โฟกัสสำหรับ Classic scroll เอฟเฟกต์เคลื่อนไหวทีละบรรทัดและทีละตัวอักษร Compact strip ที่บางลง และเซ็ตลิสต์แบบเครื่องเล่นในโทรศัพท์พร้อมสไตล์กระจก มืด พาสเทล LCD และเทปคาสเซ็ต",
+            "✨แชร์ลุค Overlay ของคุณ: ส่งออกและนำเข้าธีมเป็นไฟล์ .ktheme และเก็บไว้ในคลังธีม",
+            "✨สกินแอปและแอนิเมชัน: เลือก Classic, Midnight, Sakura, Graphite หรือสีของคุณเอง และตั้งค่าแอนิเมชันเป็นเต็ม ลดลง ปิด หรือตาม Windows มินิเพลเยอร์ก็เปลี่ยนตามสกินด้วย",
+            "🎄ลุคคริสต์มาส (1 ธ.ค. – 6 ม.ค.): ไฟกะพริบ หิมะตก ต้นคริสต์มาสเล็ก ๆ และของตกแต่งเทศกาลทั่วทั้งแอป พร้อมเอฟเฟกต์คริสต์มาสสำหรับ Overlay ที่เลือกใส่ได้ ปิดได้ทุกเมื่อในการตั้งค่า"
+          ]
+        },
+        {
+          "title": "🩵ปรับปรุง UX / แก้ไขบั๊ก🩵",
+          "items": [
+            "🌟ออกแบบหน้าการตั้งค่าใหม่ด้วยเมนูด้านข้างแบบจัดกลุ่ม พร้อมกล่องยืนยันในแอปที่ชัดเจนขึ้นและปุ่มสไตล์เดียวกันทั้งแอป",
+            "🛡️อัปเดตปลอดภัยขึ้น: Python runtime และเครื่องมือจะยังอยู่หลังอัปเดต แอปจะถามก่อนติดตั้งขณะกำลังเล่นเพลงหรือมี Overlay เชื่อมต่ออยู่ และล้างไฟล์ติดตั้งที่ค้างอยู่ให้อัตโนมัติ",
+            "🛡️เซิร์ฟเวอร์ Overlay รับเฉพาะการเชื่อมต่อจากเครื่องนี้และ LAN เท่านั้น",
+            "🛠️แก้ไขปัญหาหน้าจออัปเดตไม่แสดงระหว่างติดตั้ง และการตรวจหาอัปเดตอัตโนมัติจะไม่แสดงข้อผิดพลาดอีกต่อไป",
+            "🛠️ปรับปรุงรายละเอียดและแก้ไขบั๊กเล็กน้อยอื่น ๆ"
+          ]
+        }
+      ]
+    }
+  }
+}

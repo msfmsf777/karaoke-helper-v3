@@ -85,7 +85,11 @@
 
 -  **觀衆體驗++**：提供透明背景瀏覽器來源 (Browser Source) 連結，輕鬆將動態歌詞、歌曲資訊美觀地整合至 OBS 直播畫面。
 
+-  **直播畫面主題 (Overlays)**：獨立的直播畫面頁面，以即時預覽卡片管理歌詞與歌單設計；內建卡拉 OK、字幕框、卡片彈出、精簡橫條、手機播放器等多款主題與樣式，支援逐行／逐字動態、橫式與直式場景、直接拖曳到 OBS，並可匯出／匯入 `.ktheme` 主題檔。
+
 -  **高度客製化字幕**：字幕大小、顏色、邊框皆可即時調整。
+
+-  **外觀主題 (Skins)**：經典、午夜、櫻花、石墨或自訂配色，並可調整動畫強度；節慶期間（如聖誕節）會自動套用限時外觀，可隨時關閉。
 
 -  **快捷鍵支援**：可自訂本機快捷鍵與全域快捷鍵，快速控制播放與常用功能。
 
@@ -259,6 +263,7 @@
     -   **Electron Builder** (Windows NSIS packaging)
     -   **React Virtuoso** (Virtualized song lists)
     -   **i18next** (7-language localization)
+    -   **fflate** (`.ktheme` overlay theme packages)
         
 -   **Backend / Runtime**
     -   **Node.js** (Electron Main Process)
