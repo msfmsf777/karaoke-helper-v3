@@ -372,7 +372,9 @@
     "status": {
       "downloading": "Downloading update...",
       "installing": "Installing update..."
-    }
+    },
+    "liveSessionWarning": "Restarting will stop playback and your overlays for about 15 seconds.",
+    "restartAnyway": "Restart anyway"
   },
   "tasks": {
     "title": "Active Tasks",

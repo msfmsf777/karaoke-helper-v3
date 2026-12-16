@@ -372,7 +372,9 @@
     "status": {
       "downloading": "正在下载更新...",
       "installing": "正在安装更新..."
-    }
+    },
+    "liveSessionWarning": "重新启动会让播放和你的叠加画面中断约 15 秒。",
+    "restartAnyway": "仍要重新启动"
   },
   "tasks": {
     "title": "活动任务",

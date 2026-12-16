@@ -372,7 +372,9 @@
     "status": {
       "downloading": "Mengunduh pembaruan...",
       "installing": "Memasang pembaruan..."
-    }
+    },
+    "liveSessionWarning": "Memulai ulang akan menghentikan pemutaran dan overlay Anda selama sekitar 15 detik.",
+    "restartAnyway": "Tetap mulai ulang"
   },
   "tasks": {
     "title": "Tugas Aktif",

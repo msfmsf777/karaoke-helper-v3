@@ -107,6 +107,8 @@ contextBridge.exposeInMainWorld('khelper', {
   overlayAssets: {
     pick: (kinds: ('image' | 'video' | 'font')[]) => ipcRenderer.invoke('overlay-assets:pick', kinds),
   },
+  // Overlay pages (OBS, phone) connected to the overlay server right now.
+  overlayClientCount: (): Promise<number> => ipcRenderer.invoke('overlay:client-count'),
   overlayThemes: {
     list: () => ipcRenderer.invoke('overlay-themes:list'),
     getVersion: (id: string, version: string) => ipcRenderer.invoke('overlay-themes:get-version', id, version),

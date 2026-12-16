@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUpdater } from '../contexts/UpdaterContext';
+import audioEngine from '../audio/AudioEngine';
+import { bgmController } from '../audio/bgmController';
 import {
     ResolvedReleaseNotes,
     isReleaseNotesCatalog,
@@ -28,6 +30,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
         ignoreVersion,
     } = useUpdater();
     const [isClosing, setIsClosing] = useState(false);
+    const [confirmLiveRestart, setConfirmLiveRestart] = useState(false);
     const [localizedNotes, setLocalizedNotes] = useState<ResolvedReleaseNotes | null>(null);
 
     const isReadOnlyChangelog = Boolean(releaseNotesOnly);
@@ -88,7 +91,15 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
         }
 
         if (status === 'downloaded') {
-            installUpdate();
+            if (confirmLiveRestart) {
+                installUpdate();
+                return;
+            }
+            // Ask first when the restart would cut a live session: a song or BGM playing, or overlays connected.
+            void isLiveSession().then((live) => {
+                if (live) setConfirmLiveRestart(true);
+                else installUpdate();
+            });
             return;
         }
 
@@ -113,7 +124,9 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
     const primaryDisabled = !isReadOnlyChangelog && (status === 'checking' || status === 'downloading' || status === 'installing');
     const primaryLabel = isReadOnlyChangelog
         ? t('common.close')
-        : getPrimaryLabel(status, Boolean(updateInfo), t);
+        : confirmLiveRestart && status === 'downloaded'
+            ? t('updatesPopup.restartAnyway')
+            : getPrimaryLabel(status, Boolean(updateInfo), t);
 
     const errorMessage = errorCode === 'disk_full'
         ? t('updatesPopup.diskFullError')
@@ -218,7 +231,22 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                         </div>
                     )}
 
-                    {!isReadOnlyChangelog && (status === 'downloaded' || status === 'installing') && (
+                    {!isReadOnlyChangelog && confirmLiveRestart && status === 'downloaded' && (
+                        <div data-testid="update-live-warning" style={{
+                            marginTop: '16px',
+                            padding: '10px 14px',
+                            borderRadius: '8px',
+                            backgroundColor: 'rgba(245, 158, 11, 0.12)',
+                            border: '1px solid rgba(245, 158, 11, 0.5)',
+                            color: '#fcd34d',
+                            fontSize: '13px',
+                            lineHeight: 1.5,
+                        }}>
+                            {t('updatesPopup.liveSessionWarning')}
+                        </div>
+                    )}
+
+                    {!isReadOnlyChangelog && !(confirmLiveRestart && status === 'downloaded') && (status === 'downloaded' || status === 'installing') && (
                         <div style={{
                             marginTop: '16px',
                             padding: '10px 14px',
@@ -389,6 +417,15 @@ function normalizeFallbackReleaseNotes(releaseNotes: unknown): string | null {
 
 function stripHtml(value: string): string {
     return value.replace(/<[^>]*>/g, '');
+}
+
+async function isLiveSession(): Promise<boolean> {
+    if (audioEngine.isPlaying() || bgmController.getSnapshot().isPlaying) return true;
+    try {
+        return ((await window.khelper?.overlayClientCount?.()) ?? 0) > 0;
+    } catch {
+        return false;
+    }
 }
 
 function getPrimaryLabel(status: string, hasUpdateInfo: boolean, t: (key: string) => string): string {

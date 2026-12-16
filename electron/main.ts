@@ -1579,6 +1579,10 @@ const getCachedOverlayPayloads = (): OverlayTransportPayload[] => [
 ].filter((payload): payload is OverlayTransportPayload => Boolean(payload))
 
 const overlayTransport = new OverlayTransport(getCachedOverlayPayloads)
+ipcMain.handle('overlay:client-count', () => {
+  const counts = overlayTransport.getClientCounts()
+  return counts.sse + counts.websocket
+})
 
 const OVERLAY_PORT = 10001
 

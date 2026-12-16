@@ -36,6 +36,7 @@ interface Window {
         | null
       >;
     };
+    overlayClientCount: () => Promise<number>;
     overlayThemes: {
       list: () => Promise<import('../shared/overlayThemeApi').StoredThemeInfo[]>;
       getVersion: (id: string, version: string) => Promise<import('../shared/ktheme').KthemeManifest | null>;
