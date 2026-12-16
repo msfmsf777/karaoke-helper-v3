@@ -323,8 +323,8 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
               }}
             >
               {t(item === 'designs' ? 'overlays.library.myDesigns' : 'overlays.library.title')}
-              {/* Every theme counts: the imported ones, the lyrics theme and one per setlist layout. */}
-              {item === 'library' && <span style={{ color: 'var(--n-888888)', marginLeft: 6 }}>{themeLibrary.length + 1 + listOverlayLayouts('setlist').length}</span>}
+              {/* Every theme counts: the imported ones and one per lyrics and setlist layout, as in the built-in row. */}
+              {item === 'library' && <span style={{ color: 'var(--n-888888)', marginLeft: 6 }}>{themeLibrary.length + listOverlayLayouts('lyrics').length + listOverlayLayouts('setlist').length}</span>}
             </button>
           ))}
         </div>
