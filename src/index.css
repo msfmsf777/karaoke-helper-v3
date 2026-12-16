@@ -285,6 +285,35 @@ input[type='range']:focus-visible {
 .kh-btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
 .kh-btn-secondary { background-color: var(--n-333333); color: var(--n-ffffff); border-color: var(--n-444444); }
 .kh-btn-secondary:hover:not(:disabled) { background-color: var(--n-3d3d3d); border-color: var(--n-555555); }
+
+/* Settings > Hotkeys table. When the card is too narrow for five columns (small windows, long translations),
+   Status moves under the function name (684px is what the five columns need). */
+.kh-hotkeys { container-type: inline-size; }
+.kh-hotkey-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 128px 190px 128px 40px;
+  grid-template-areas: 'fn local global status clear';
+  gap: 12px;
+}
+@container (max-width: 683px) {
+  .kh-hotkey-grid {
+    grid-template-columns: minmax(0, 1fr) 112px 180px 32px;
+    grid-template-areas: 'fn local global clear' 'status local global clear';
+    column-gap: 10px;
+    row-gap: 2px;
+  }
+  .kh-hotkey-status { align-self: start; }
+  .kh-hotkey-status-head { display: none; }
+}
+
+/* Settings Back arrow: like the top bar icons, no box; the arrow itself brightens on hover. */
+.kh-settings-back { background: none; border: none; padding: 0; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.8; transition: opacity 0.2s; }
+.kh-settings-back:hover { opacity: 1; }
+.kh-settings-back img { width: 22px; height: 22px; display: block; }
+/* Hotkeys: set a global hotkey back to its media key. Same quiet icon hover as the Back arrow. */
+.kh-hotkey-reset { background: none; border: none; padding: 0; width: 28px; height: 28px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; opacity: 0.7; transition: opacity 0.2s; }
+.kh-hotkey-reset:hover { opacity: 1; }
+.kh-hotkey-reset img { width: 18px; height: 18px; display: block; }
 .kh-btn-quiet { background-color: transparent; color: var(--n-ffffff); }
 .kh-btn-quiet:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.08); }
 .kh-btn-danger { background-color: var(--danger); color: #ffffff; }

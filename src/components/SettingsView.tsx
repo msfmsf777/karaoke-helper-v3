@@ -7,6 +7,7 @@ import CalibrationModal from './CalibrationModal';
 import { getAudioOffset, loadOutputDevicePreferences, saveStreamEnabledPreference } from '../settings/devicePreferences';
 import HotkeysSettingsSection from './HotkeysSettingsSection';
 import OverlaysIcon from '../assets/icons/overlays.svg';
+import BackIcon from '../assets/icons/arrow_left.svg';
 import WebIcon from '../assets/icons/web.svg';
 import VolumeHighIcon from '../assets/icons/volume_high.svg';
 import HeadphoneIcon from '../assets/icons/headphone.svg';
@@ -394,36 +395,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                 flexShrink: 0
             }}>
                 <button
+                    type="button"
                     onClick={handleBackClick}
-                    style={{
-                        background: 'none',
-                        border: '1px solid transparent',
-                        color: 'var(--n-f2f2f2)',
-                        cursor: 'pointer',
-                        fontSize: '28px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '36px',
-                        height: '36px',
-                        borderRadius: '50%',
-                        transition: 'background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease',
-                        padding: 0,
-                        lineHeight: 1,
-                        fontWeight: 700
-                    }}
-                    onMouseEnter={e => {
-                        e.currentTarget.style.backgroundColor = 'rgba(255,255,255,0.08)';
-                        e.currentTarget.style.borderColor = 'rgba(255,255,255,0.12)';
-                        e.currentTarget.style.transform = 'translateX(-1px)';
-                    }}
-                    onMouseLeave={e => {
-                        e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.borderColor = 'transparent';
-                        e.currentTarget.style.transform = 'translateX(0)';
-                    }}
+                    className="kh-settings-back"
+                    title={t('common.back')}
+                    aria-label={t('common.back')}
                 >
-                    ‹
+                    <img src={BackIcon} alt="" />
                 </button>
                 <h1 style={{ margin: 0, fontSize: '22px', lineHeight: 1.15, fontWeight: 'bold' }}>{t('common.settings')}</h1>
             </div>
@@ -602,7 +580,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             backgroundColor: 'var(--n-383838)',
                                             padding: '2px 8px',
                                             borderRadius: '12px',
-                                            border: '1px solid var(--n-555555)'
+                                            border: '1px solid var(--n-555555)',
+                                            whiteSpace: 'nowrap',
+                                            flexShrink: 0
                                         }}>
                                             {streamSampleRate} Hz
                                         </div>
@@ -652,7 +632,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             backgroundColor: 'var(--n-383838)',
                                             padding: '2px 8px',
                                             borderRadius: '12px',
-                                            border: '1px solid var(--n-555555)'
+                                            border: '1px solid var(--n-555555)',
+                                            whiteSpace: 'nowrap',
+                                            flexShrink: 0
                                         }}>
                                             {headphoneSampleRate} Hz
                                         </div>
@@ -1137,7 +1119,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 return (
                                     <>
                                         {/* Row 1: Trigger Mode & Between-Song Resume Behavior */}
-                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+                                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                                             <div>
                                                 <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '8px' }}>
                                                     {t('settings.bgm.modeLabel')}

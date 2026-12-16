@@ -456,9 +456,9 @@ export const SeparationSettingsSection: React.FC = () => {
               gap: '10px',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 8px', marginBottom: '6px' }}>
                   <span style={{ fontSize: '12px', color: 'var(--n-888888)' }}>
                     {t('settings.separationEngine.storageLocationTitle', '分離引擎儲存位置')}:
                   </span>
@@ -470,6 +470,7 @@ export const SeparationSettingsSection: React.FC = () => {
                       backgroundColor: storageInfo.isDefault ? 'var(--n-333333)' : 'rgba(99, 102, 241, 0.15)',
                       color: storageInfo.isDefault ? 'var(--n-aaaaaa)' : '#818cf8',
                       fontWeight: 600,
+                      whiteSpace: 'nowrap',
                     }}
                   >
                     {storageInfo.isDefault

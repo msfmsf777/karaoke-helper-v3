@@ -165,7 +165,7 @@
       "recordingHint": "Tekan pintasan, Esc untuk membatalkan, Backspace untuk menghapus",
       "recordHint": "Klik, lalu tekan pintasan",
       "recording": "Tekan pintasan...",
-      "mediaKey": "Kunci Media",
+      "resetToMediaKey": "Kembalikan ke tombol media",
       "clearShortcut": "Hapus tombol pintas ini",
       "status": {
         "title": "Status",

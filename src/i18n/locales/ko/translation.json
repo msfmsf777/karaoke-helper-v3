@@ -165,7 +165,7 @@
       "recordingHint": "단축키를 누르고, 취소하려면 Esc를 누르고, 지우려면 백스페이스를 누르세요.",
       "recordHint": "클릭한 후 바로가기를 누르세요.",
       "recording": "단축키를 누르세요...",
-      "mediaKey": "미디어 키",
+      "resetToMediaKey": "미디어 키로 재설정",
       "clearShortcut": "이 단축키 지우기",
       "status": {
         "title": "상태",

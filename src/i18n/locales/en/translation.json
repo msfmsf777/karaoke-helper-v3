@@ -218,7 +218,7 @@
       "recordingHint": "Press a shortcut, Esc to cancel, Backspace to clear",
       "recordHint": "Click, then press a shortcut",
       "recording": "Press shortcut...",
-      "mediaKey": "Media Key",
+      "resetToMediaKey": "Reset to the media key",
       "clearShortcut": "Clear this hotkey",
       "status": {
         "title": "Status",

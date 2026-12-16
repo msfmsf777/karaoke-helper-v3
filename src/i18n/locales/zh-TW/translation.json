@@ -218,7 +218,7 @@
       "recordingHint": "按下快捷鍵，Esc 取消，Backspace 清除",
       "recordHint": "點擊後輸入快捷鍵",
       "recording": "請按快捷鍵...",
-      "mediaKey": "媒體鍵",
+      "resetToMediaKey": "重設為媒體鍵",
       "clearShortcut": "清除這個快捷鍵設定",
       "status": {
         "title": "狀態",

@@ -218,7 +218,7 @@
       "recordingHint": "ショートカットを押します。キャンセルするには Esc、クリアするには Backspace を押します。",
       "recordHint": "クリックしてショートカットを押します",
       "recording": "ショートカットを押してください...",
-      "mediaKey": "メディアキー",
+      "resetToMediaKey": "メディアキーに戻す",
       "clearShortcut": "このホットキーをクリアします",
       "status": {
         "title": "ステータス",

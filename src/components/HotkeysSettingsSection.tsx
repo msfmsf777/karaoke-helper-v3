@@ -14,6 +14,7 @@ import {
 } from '../../shared/hotkeys';
 import RemoveIcon from '../assets/icons/remove.svg';
 import KeyboardIcon from '../assets/icons/keyboard.svg';
+import ResetIcon from '../assets/icons/reset_times.svg';
 import {
     getHotkeyActionDescription,
     getHotkeyActionLabel,
@@ -158,6 +159,7 @@ const HotkeysSettingsSection: React.FC = () => {
                 onClick={() => setRecording({ action, scope })}
                 style={{
                     minWidth: '112px',
+                    maxWidth: '100%',
                     height: '32px',
                     padding: '0 10px',
                     borderRadius: '6px',
@@ -167,6 +169,9 @@ const HotkeysSettingsSection: React.FC = () => {
                     fontSize: '12px',
                     cursor: 'pointer',
                     textAlign: 'center',
+                    whiteSpace: 'nowrap',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
                 }}
                 title={isRecording ? t('settings.hotkeys.recordingHint') : t('settings.hotkeys.recordHint')}
             >
@@ -178,43 +183,33 @@ const HotkeysSettingsSection: React.FC = () => {
     const renderActionRow = (action: HotkeyAction, label: string, description: string) => (
         <div
             key={action}
+            className="kh-hotkey-grid"
             style={{
-                display: 'grid',
-                gridTemplateColumns: 'minmax(150px, 1fr) 128px 190px 128px 40px',
                 alignItems: 'center',
-                gap: '12px',
                 padding: '10px 0',
                 borderTop: '1px solid rgba(255,255,255,0.06)',
             }}
         >
-            <div style={{ minWidth: 0 }}>
+            <div style={{ minWidth: 0, gridArea: 'fn' }}>
                 <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 700 }}>{label}</div>
                 <div style={{ color: 'var(--n-999999)', fontSize: '12px', marginTop: '2px' }}>{description}</div>
             </div>
-            {renderShortcutButton(action, 'local')}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+            <div style={{ gridArea: 'local', minWidth: 0, display: 'grid' }}>{renderShortcutButton(action, 'local')}</div>
+            <div style={{ gridArea: 'global', display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
                 {renderShortcutButton(action, 'global')}
                 {MEDIA_PRESETS[action] && (
                     <button
                         type="button"
+                        className="kh-hotkey-reset"
                         onClick={() => updateBinding(action, 'global', MEDIA_PRESETS[action] || '')}
-                        style={{
-                            height: '28px',
-                            padding: '0 8px',
-                            borderRadius: '5px',
-                            border: '1px solid var(--n-444444)',
-                            background: 'var(--n-2b2b2b)',
-                            color: 'var(--n-bbbbbb)',
-                            fontSize: '11px',
-                            cursor: 'pointer',
-                            whiteSpace: 'nowrap',
-                        }}
+                        title={t('settings.hotkeys.resetToMediaKey')}
+                        aria-label={t('settings.hotkeys.resetToMediaKey')}
                     >
-                        {t('settings.hotkeys.mediaKey')}
+                        <img src={ResetIcon} alt="" />
                     </button>
                 )}
             </div>
-            <div style={{ fontSize: '12px' }}>{renderStatus(action)}</div>
+            <div className="kh-hotkey-status" style={{ gridArea: 'status', fontSize: '12px', minWidth: 0 }}>{renderStatus(action)}</div>
             <button
                 type="button"
                 title={t('settings.hotkeys.clearShortcut')}
@@ -239,6 +234,7 @@ const HotkeysSettingsSection: React.FC = () => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     justifySelf: 'center',
+                    gridArea: 'clear',
                     padding: 0,
                     fontSize: 0,
                 }}
@@ -250,7 +246,7 @@ const HotkeysSettingsSection: React.FC = () => {
 
     return (
         <section id="settings-hotkeys" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '10px 16px', marginBottom: '16px' }}>
                 <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--n-ffffff)', borderLeft: '4px solid var(--accent-color)', paddingLeft: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <img
                         src={KeyboardIcon}
@@ -275,8 +271,8 @@ const HotkeysSettingsSection: React.FC = () => {
                 </button>
             </div>
 
-            <div style={{ background: 'var(--n-2a2a2a)', padding: '20px 24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', cursor: 'pointer', color: 'var(--n-dddddd)', fontSize: '14px' }}>
+            <div className="kh-hotkeys" style={{ background: 'var(--n-2a2a2a)', padding: '20px 24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                <label style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 10px', marginBottom: '18px', cursor: 'pointer', color: 'var(--n-dddddd)', fontSize: '14px' }}>
                     <input
                         type="checkbox"
                         checked={hotkeys.globalHotkeysEnabled}
@@ -288,21 +284,18 @@ const HotkeysSettingsSection: React.FC = () => {
                 </label>
 
                 <div
+                    className="kh-hotkey-grid"
                     style={{
-                        display: 'grid',
-                        gridTemplateColumns: 'minmax(150px, 1fr) 128px 190px 128px 40px',
-                        gap: '12px',
                         color: 'var(--n-888888)',
                         fontSize: '12px',
                         fontWeight: 700,
                         paddingBottom: '8px',
                     }}
                 >
-                    <div>{t('settings.hotkeys.function')}</div>
-                    <div>{t('settings.hotkeys.local')}</div>
-                    <div>{t('settings.hotkeys.global')}</div>
-                    <div>{t('settings.hotkeys.status.title')}</div>
-                    <div />
+                    <div style={{ gridArea: 'fn' }}>{t('settings.hotkeys.function')}</div>
+                    <div style={{ gridArea: 'local' }}>{t('settings.hotkeys.local')}</div>
+                    <div style={{ gridArea: 'global' }}>{t('settings.hotkeys.global')}</div>
+                    <div className="kh-hotkey-status-head" style={{ gridArea: 'status' }}>{t('settings.hotkeys.status.title')}</div>
                 </div>
 
                 {(['playback', 'custom'] as const).map((group) => (

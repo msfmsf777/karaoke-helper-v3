@@ -165,7 +165,7 @@
       "recordingHint": "กดทางลัด, Esc เพื่อยกเลิก, Backspace เพื่อล้าง",
       "recordHint": "คลิก จากนั้นกดทางลัด",
       "recording": "กดทางลัด...",
-      "mediaKey": "มีเดียคีย์",
+      "resetToMediaKey": "รีเซ็ตเป็นปุ่มมีเดีย",
       "clearShortcut": "ล้างปุ่มลัดนี้",
       "status": {
         "title": "สถานะ",
