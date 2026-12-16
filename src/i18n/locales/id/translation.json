@@ -361,7 +361,10 @@
         "skinNote": "Skin Anda tampil lagi saat Tampilan Natal dimatikan atau musimnya berakhir.",
         "notice": "Tampilan Natal aktif hingga {{date}}. Setelah itu skin Anda kembali.",
         "keep": "Pertahankan",
-        "turnOff": "Matikan"
+        "turnOff": "Matikan",
+        "greetingTitle": "Selamat Natal",
+        "greetingBody": "Terima kasih sudah bernyanyi bersama KHelper tahun ini. Semoga liburan Anda hangat dan penuh musik.",
+        "greetingClose": "Terima kasih"
       }
     }
   },

@@ -7,7 +7,8 @@
  * hierarchy stay as designed and text stays readable.
  */
 import { NEUTRAL_STEPS } from './neutrals';
-import { christmasLookOn } from '../../shared/season';
+import { seasonDay, seasonLookOn } from '../../shared/season';
+import { SEASON_LOOKS } from './seasons';
 
 export const SKIN_IDS = ['classic', 'midnight', 'sakura', 'graphite', 'custom'] as const;
 export type SkinId = typeof SKIN_IDS[number];
@@ -43,8 +44,8 @@ export const SKIN_PRESETS: Record<Exclude<SkinId, 'classic' | 'custom'>, SkinCol
     graphite: { hue: 250, tint: 0.18, accent: '#93a6c0' },
 };
 
-/** The Christmas look: dark pine with a warm gold accent. Crimson is used only for decorations, never for buttons. */
-export const CHRISTMAS_COLORS: SkinColors = { hue: 155, tint: 0.6, accent: '#e8b84a' };
+/** The Christmas look's colors (src/theme/seasons.ts). */
+export const CHRISTMAS_COLORS: SkinColors = SEASON_LOOKS.christmas.colors;
 
 const CLASSIC_ACCENT = '#1db954';
 
@@ -68,9 +69,16 @@ export function normalizeAppearance(value: unknown): AppearanceSettings {
     return out;
 }
 
-/** The colors shown: the Christmas look during its season (unless turned off), otherwise the user's own skin. */
+/** The season whose look this window shows, or null: in its window and not turned off, and with a look defined. */
+function shownSeasonAt(appearance: AppearanceSettings, now: Date): string | null {
+    const season = seasonLookOn(now, appearance.seasonOff);
+    return season && SEASON_LOOKS[season.id] ? season.id : null;
+}
+
+/** The colors shown: a season's look during its window (unless turned off), otherwise the user's own skin. */
 export function skinColors(appearance: AppearanceSettings, now: Date = new Date()): SkinColors | null {
-    if (christmasLookOn(now, appearance.seasonOff)) return CHRISTMAS_COLORS;
+    const season = shownSeasonAt(appearance, now);
+    if (season) return SEASON_LOOKS[season].colors;
     if (appearance.skin === 'classic') return null;
     if (appearance.skin === 'custom') return appearance.custom ?? DEFAULT_CUSTOM_COLORS;
     return SKIN_PRESETS[appearance.skin];
@@ -177,7 +185,7 @@ let lastApplied: AppearanceSettings | null = null;
 let watchingSeason = false;
 const SEASON_EVENT = 'khelper-season-change';
 
-/** The seasonal look shown in this window right now ("christmas"), or null. */
+/** The seasonal look shown in this window right now (a season id such as "christmas"), or null. */
 export const shownSeason = (): string | null => (typeof document === 'undefined' ? null : document.documentElement.dataset.season ?? null);
 
 /** Calls back when the seasonal look starts or stops showing; returns the unsubscribe. */
@@ -186,25 +194,46 @@ export function onSeasonChange(callback: () => void): () => void {
     return () => window.removeEventListener(SEASON_EVENT, callback);
 }
 
-/** Seasons start and end while the app may be open: look again every few minutes. */
+/** The special day of the shown season (html[data-season-day], e.g. "christmasday"), or null. */
+export const shownSeasonDay = (): string | null => (typeof document === 'undefined' ? null : document.documentElement.dataset.seasonDay ?? null);
+
+/** Sets html[data-season] and html[data-season-day]; tells listeners when either changes. */
+function showSeason(appearance: AppearanceSettings, now: Date): void {
+    const root = document.documentElement;
+    const season = shownSeasonAt(appearance, now);
+    const day = season ? seasonDay(now) : null;
+    if ((root.dataset.season ?? null) === season && (root.dataset.seasonDay ?? null) === day) return;
+    if (season) root.dataset.season = season;
+    else delete root.dataset.season;
+    if (day) root.dataset.seasonDay = day;
+    else delete root.dataset.seasonDay;
+    window.dispatchEvent(new Event(SEASON_EVENT));
+}
+
+/** Seasons and their special days start and end while the app may be open: look again every few minutes. */
 function watchSeason(): void {
     if (watchingSeason || typeof window === 'undefined') return;
     watchingSeason = true;
     window.setInterval(() => {
-        if (lastApplied && christmasLookOn(new Date(), lastApplied.seasonOff) !== (shownSeason() === 'christmas')) applyAppearance(lastApplied);
+        if (!lastApplied) return;
+        const before = shownSeason();
+        showSeason(lastApplied, new Date());
+        if (shownSeason() !== before) applyAppearance(lastApplied, { remember: lastRemember });
     }, 5 * 60 * 1000);
 }
 
-/** Applies a skin and the animation setting to this window, and remembers them so the next start opens in them. */
-export function applyAppearance(appearance: AppearanceSettings): void {
+let lastRemember = true;
+
+/**
+ * Applies a skin and the animation setting to this window. The main window also remembers them so the next start
+ * opens in them; other windows (the mini player) pass remember: false and follow the main window instead.
+ */
+export function applyAppearance(appearance: AppearanceSettings, { remember = true }: { remember?: boolean } = {}): void {
     lastApplied = appearance;
-    const root = document.documentElement;
-    const season = christmasLookOn(new Date(), appearance.seasonOff) ? 'christmas' : null;
-    if ((root.dataset.season ?? null) !== season) {
-        if (season) root.dataset.season = season;
-        else delete root.dataset.season;
-        window.dispatchEvent(new Event(SEASON_EVENT));
-    }
+    lastRemember = remember;
+    showSeason(appearance, new Date());
+    // The look shown: a season's, else the user's skin. Lets CSS restyle fixed colors only away from Classic.
+    document.documentElement.dataset.skin = shownSeason() ?? appearance.skin;
     watchSeason();
     let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
     const css = skinCss(appearance);
@@ -217,6 +246,7 @@ export function applyAppearance(appearance: AppearanceSettings): void {
     motionPref = appearance.motion;
     document.documentElement.dataset.motion = effectiveMotion(appearance.motion);
     watchSystemMotion();
+    if (!remember) return;
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appearance));
     } catch {
@@ -225,11 +255,22 @@ export function applyAppearance(appearance: AppearanceSettings): void {
 }
 
 /** At start-up, before settings load: the last applied appearance, so the window doesn't flash Classic first. */
-export function applyCachedAppearance(): void {
+export function applyCachedAppearance(options?: { remember?: boolean }): void {
     try {
         const cached = localStorage.getItem(STORAGE_KEY);
-        if (cached) applyAppearance(normalizeAppearance(JSON.parse(cached)));
+        if (cached) applyAppearance(normalizeAppearance(JSON.parse(cached)), options);
     } catch {
         // Ignore a broken cache; settings.json is applied once it loads.
     }
+}
+
+/**
+ * For windows without settings of their own (the mini player): open in the main window's last appearance and follow
+ * its changes live. Both windows share localStorage, and a write there reaches the other window as a storage event.
+ */
+export function followMainWindowAppearance(): void {
+    applyCachedAppearance({ remember: false });
+    window.addEventListener('storage', (event) => {
+        if (event.key === STORAGE_KEY) applyCachedAppearance({ remember: false });
+    });
 }

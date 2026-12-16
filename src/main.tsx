@@ -5,7 +5,7 @@ import App from './App.tsx'
 import OverlayWindow from './components/OverlayWindow.tsx'
 import './index.css'
 import i18n from './i18n'
-import { applyCachedAppearance } from './theme/skins'
+import { applyCachedAppearance, followMainWindowAppearance } from './theme/skins'
 
 import SetlistOverlayWindow from './components/SetlistOverlayWindow.tsx'
 
@@ -38,8 +38,10 @@ if (isOverlay || isMiniPlayer) {
 }
 
 let ComponentToRender: React.ComponentType = App;
-// The main window opens in the last used skin; overlays and the mini player keep their own look.
+// The main window opens in the last used skin.
 if (!isOverlay && !isMiniPlayer) applyCachedAppearance();
+// The mini player follows the main window's skin and season live; overlays never take the app's look.
+if (isMiniPlayer) followMainWindowAppearance();
 if (isSetlist) ComponentToRender = SetlistOverlayWindow;
 else if (isOverlay) ComponentToRender = OverlayWindow;
 else if (isMiniPlayer) {

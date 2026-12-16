@@ -361,7 +361,10 @@
         "skinNote": "關閉聖誕外觀或活動結束後，會重新顯示你選擇的主題外觀。",
         "notice": "聖誕外觀已開啟，持續到 {{date}}。之後會恢復你原本的主題外觀。",
         "keep": "保留",
-        "turnOff": "關閉"
+        "turnOff": "關閉",
+        "greetingTitle": "聖誕快樂",
+        "greetingBody": "謝謝你今年一直用 KHelper 唱歌。祝你度過一個溫暖、充滿音樂的假期。",
+        "greetingClose": "謝謝"
       }
     }
   },

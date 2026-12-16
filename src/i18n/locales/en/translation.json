@@ -361,7 +361,10 @@
         "skinNote": "Your skin shows again when the Christmas look is off or the season ends.",
         "notice": "The Christmas look is on until {{date}}. Your own skin comes back after that.",
         "keep": "Keep it",
-        "turnOff": "Turn off"
+        "turnOff": "Turn off",
+        "greetingTitle": "Merry Christmas",
+        "greetingBody": "Thank you for singing with KHelper this year. Wishing you a warm holiday full of music.",
+        "greetingClose": "Thank you"
       }
     }
   },

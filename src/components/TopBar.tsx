@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../contexts/UserDataContext';
-import { TopBarLights } from './ChristmasDecor';
+import { SeasonSlot } from './SeasonSlot';
 import { SongMeta } from '../../shared/songTypes';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
@@ -979,7 +979,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
           onClose={() => setAddToPlaylistMenu(null)}
         />
       )}
-      <TopBarLights />
+      <SeasonSlot slot="topBar" />
     </div >
   );
 };

@@ -15,6 +15,8 @@ import ScrollingText from '../ScrollingText';
 import FitText from '../FitText';
 import CloseIcon from '../../assets/icons/cancel.svg';
 import { localPathToFileUrl } from '../../utils/localFileUrl';
+import { SeasonSlot } from '../SeasonSlot';
+import { useSeasonDecor } from '../../theme/seasonDecor';
 
 interface ControlButtonProps {
     icon: string;
@@ -187,7 +189,7 @@ const MergedVolumeControl: React.FC<{
                     pointerEvents: show ? 'auto' : 'none',
                     opacity: show ? 1 : 0,
                     zIndex: 200,
-                    backgroundColor: 'rgba(34, 34, 34, 0.95)',
+                    backgroundColor: 'color-mix(in srgb, var(--n-222222) 95%, transparent)',
                     backdropFilter: 'blur(8px)',
                     padding: '12px 10px 4px 10px',
                     borderRadius: '8px',
@@ -209,7 +211,7 @@ const MergedVolumeControl: React.FC<{
                         />
                         <div style={{ height: '70px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', width: '20px' }}>
                             <input
-                                type="range" min="0" max="1" step="0.01"
+                                type="range" className="kh-mini-accent" min="0" max="1" step="0.01"
                                 value={sliderInstVal}
                                 onInput={(e) => handleInstChange(parseFloat((e.target as HTMLInputElement).value))}
                                 style={{
@@ -251,7 +253,7 @@ const MergedVolumeControl: React.FC<{
                         />
                         <div style={{ height: '70px', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', width: '20px' }}>
                             <input
-                                type="range" min="0" max="1" step="0.01"
+                                type="range" className="kh-mini-accent" min="0" max="1" step="0.01"
                                 value={sliderVocalVal}
                                 onInput={(e) => handleVocalChange(parseFloat((e.target as HTMLInputElement).value))}
                                 style={{
@@ -553,6 +555,7 @@ export default function MiniPlayerWindow() {
     const [showPitch, setShowPitch] = useState(false);
     const [showQueue, setShowQueue] = useState(false);
     const [thumbnailFailed, setThumbnailFailed] = useState(false);
+    const SeasonArtwork = useSeasonDecor('artwork');
     const containerRef = useRef<HTMLDivElement>(null);
     const speedContainerRef = useRef<HTMLDivElement>(null);
     const pitchContainerRef = useRef<HTMLDivElement>(null);
@@ -747,7 +750,7 @@ export default function MiniPlayerWindow() {
                         height: `${circleSize}px`,
                         flexShrink: 0,
                         borderRadius: '50%',
-                        backgroundColor: 'rgba(20,20,20,0.95)',
+                        backgroundColor: 'color-mix(in srgb, var(--n-141414) 95%, transparent)',
                         boxShadow: '4px 0 20px rgba(0,0,0,0.6)',
                         display: 'flex',
                         alignItems: 'center',
@@ -766,7 +769,7 @@ export default function MiniPlayerWindow() {
                         <circle cx={center} cy={center} r={radius} stroke="rgba(255,255,255,0.1)" strokeWidth={strokeWidth} fill="none" />
                         {/* Progress */}
                         <circle
-                            cx={center} cy={center} r={radius} stroke="var(--primary-color, #00A3FF)" strokeWidth={strokeWidth} fill="none"
+                            className="kh-mini-ring" cx={center} cy={center} r={radius} stroke="var(--primary-color, #00A3FF)" strokeWidth={strokeWidth} fill="none"
                             strokeDasharray={circumference}
                             strokeDashoffset={strokeDashoffset}
                             strokeLinecap="round"
@@ -811,8 +814,10 @@ export default function MiniPlayerWindow() {
                             </>
                         ) : hovered ? (
                             <img src={LogoIcon} alt="Logo" style={{ width: '40px', height: '40px', opacity: 0.8 }} />
+                        ) : SeasonArtwork ? (
+                            <SeasonArtwork size={44} />
                         ) : (
-                            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--primary-color, #00A3FF)' }}>
+                            <svg className="kh-mini-note" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--primary-color, #00A3FF)' }}>
                                 <path d="M9 18V5l12-2v13" />
                                 <circle cx="6" cy="18" r="3" />
                                 <circle cx="18" cy="16" r="3" />
@@ -839,7 +844,7 @@ export default function MiniPlayerWindow() {
                         paddingRight: '20px',
                         minWidth: '320px',
                         width: '320px',
-                        backgroundColor: 'rgba(20, 20, 20, 0.95)',
+                        backgroundColor: 'color-mix(in srgb, var(--n-141414) 95%, transparent)',
                         borderRadius: showQueue ? '30px 30px 16px 16px' : '30px',
                         boxShadow: '0 4px 20px rgba(0,0,0,0.6)',
                         backdropFilter: 'blur(10px)',
@@ -852,6 +857,7 @@ export default function MiniPlayerWindow() {
                         WebkitAppRegion: 'no-drag',
                         transition: 'border-radius 0.2s'
                     }}>
+                    <SeasonSlot slot="miniPlayer" />
                     <div
                         style={{
                             position: 'absolute',

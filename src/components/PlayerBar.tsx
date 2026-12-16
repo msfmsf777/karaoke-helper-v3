@@ -15,6 +15,7 @@ import BgmHoverPopup from './BgmHoverPopup';
 import { bgmController, useBgmControllerState } from '../audio/bgmController';
 import ModeSelector from './ModeSelector';
 import ArtworkTile from './ArtworkTile';
+import { useSeasonDecor } from '../theme/seasonDecor';
 import { useEnsureYoutubeThumbnail } from '../hooks/useEnsureYoutubeThumbnail';
 import { localPathToFileUrl } from '../utils/localFileUrl';
 
@@ -108,6 +109,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
   const [showBgmPopup, setShowBgmPopup] = useState(false);
   const [failedBgmThumbPath, setFailedBgmThumbPath] = useState<string | null>(null);
   const bgmHoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Season decorations (null outside a season): album art for songs without any, and effects on the seek bar.
+  const SeasonArtwork = useSeasonDecor('artwork');
+  const SeasonSeek = useSeasonDecor('seek');
+  const [seekInput, setSeekInput] = useState<HTMLInputElement | null>(null);
 
   const openBgmPopup = useCallback(() => {
     if (bgmHoverTimeoutRef.current) {
@@ -422,7 +427,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               LIVE
             </span>
           ) : null}
-          placeholder={currentView === 'stream' && !isHovered ? <span>LIVE</span> : undefined}
+          placeholder={currentView === 'stream' && !isHovered ? <span>LIVE</span> : SeasonArtwork ? <SeasonArtwork size={34} /> : undefined}
           style={{
             marginRight: '12px',
             backgroundColor: currentView === 'stream' ? '#330000' : 'var(--n-333333)',
@@ -839,14 +844,17 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             {formatTime(progressValue)}
           </span>
           <input
+            ref={setSeekInput}
             type="range"
+            className="kh-seek"
             min={0}
             max={progressMax}
             value={progressValue}
             step={0.1}
             onChange={handleSeekChange}
-            style={{ flex: 1, accentColor: 'var(--accent-color)' }}
+            style={{ flex: 1, accentColor: 'var(--accent-color)', '--kh-seek-pct': `${progressMax > 0 ? Math.min(100, (progressValue / progressMax) * 100) : 0}%` } as React.CSSProperties}
           />
+          {SeasonSeek && <SeasonSeek input={seekInput} playing={isPlaying} />}
           <span style={{ fontSize: '11px', color: 'var(--n-b3b3b3)', minWidth: '42px' }}>
             {formatTime(duration)}
           </span>
