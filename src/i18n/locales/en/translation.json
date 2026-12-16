@@ -353,6 +353,15 @@
         "full": "All animations and transitions.",
         "reduced": "Keeps quick fades but stops sliding, pulsing and spinning animations. Loading indicators still move.",
         "off": "No animations or transitions. Loading indicators still move. Overlay previews always show their animations."
+      },
+      "christmas": {
+        "title": "Christmas look",
+        "until": "Until {{date}}",
+        "help": "A limited-time look over your skin: pine and gold colors, lights, and snow on the player bar. Your own skin comes back when you turn it off or the season ends. Overlays don't change.",
+        "skinNote": "Your skin shows again when the Christmas look is off or the season ends.",
+        "notice": "The Christmas look is on until {{date}}. Your own skin comes back after that.",
+        "keep": "Keep it",
+        "turnOff": "Turn off"
       }
     }
   },
@@ -1708,6 +1717,35 @@
       "cover": "Cover",
       "coverReplace": "Replaces the disc",
       "coverLabel": "On the disc label"
+    },
+    "christmas": {
+      "title": "Christmas effects",
+      "toggle": "Add Christmas effects to my overlays",
+      "help": "Snow, a festive highlight on the current song or line, and a small tree or lights, on every design. Your designs don't change, and the effects end by themselves after {{date}}. Your audience sees them.",
+      "snow": "Snow",
+      "fill": "Highlight",
+      "fills": {
+        "gold": "Gold foil",
+        "candy": "Candy cane",
+        "frost": "Frost",
+        "none": "None"
+      },
+      "decoration": "Decoration",
+      "decorations": {
+        "tree": "Tree",
+        "lights": "Lights",
+        "none": "None"
+      },
+      "previewHint": "Open a design to preview the effects. Lyrics show lights instead of a tree."
+    },
+    "whatsNew": {
+      "title": "What's new in Overlays",
+      "layouts": "Each design is a layout plus a theme. Pick both in the editor.",
+      "import": "Import and share themes as .ktheme files.",
+      "drag": "Drag a design straight into an OBS scene.",
+      "box": "Size each design's box to fit your scene.",
+      "christmas": "Christmas effects for every design, until {{date}}.",
+      "dismiss": "Got it"
     }
   },
   "separationSetup": {

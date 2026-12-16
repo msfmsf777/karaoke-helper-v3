@@ -1313,7 +1313,7 @@ ipcMain.handle('userData:save-settings', async (_event, settings: any) => {
   applyHotkeysFromSettings(settings?.hotkeys)
   if (settings?.overlayTemplates) {
     const overlayTemplates = mergeOverlayTemplatesConfig(settings.overlayTemplates, settings.lyricStyles)
-    const payload = { type: 'overlay-template-config', overlayTemplates, language: getElectronLanguage() }
+    const payload = { type: 'overlay-template-config', overlayTemplates, overlaySeason: settings.overlaySeason, language: getElectronLanguage() }
     lastOverlayTemplateConfig = payload
     overlayTransport.broadcast(payload)
   }
@@ -1713,6 +1713,7 @@ const server = http.createServer((req, res) => {
       res.end(JSON.stringify({
         type: 'overlay-template-config',
         ...resolution,
+        overlaySeason: settings.overlaySeason,
         language: settings.language,
       }))
     }).catch((err) => {

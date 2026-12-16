@@ -13,6 +13,7 @@ import {
 } from '../library/lyrics';
 import { DEFAULT_OVERLAY_DESIGN_ID, findLyricsOverlayDesign, getLyricsOverlayDesignById, LyricsOverlayDesign, OverlayTemplatesConfig } from '../../shared/overlayTemplates';
 import { TemplatedLyricsOverlay } from './overlayTemplates/OverlayTemplateRenderers';
+import { OverlaySeasonContext } from './overlayTemplates/christmasOverlay';
 import MissingOverlayTemplateNotice from './MissingOverlayTemplateNotice';
 import i18n from '../i18n';
 import { subscribeOverlayServerUpdates } from '../utils/overlayUpdateTransport';
@@ -23,6 +24,7 @@ interface LyricsOverlayUpdatePayload {
     status?: 'ok' | 'missing';
     language?: string;
     overlayTemplates?: OverlayTemplatesConfig;
+    overlaySeason?: unknown;
     kind?: 'lyrics' | 'setlist';
     requestedDesignId?: string;
     designId?: string;
@@ -44,6 +46,8 @@ const OverlayWindow: React.FC = () => {
     const [lines, setLines] = useState<EditableLyricLine[]>([]);
     const [lyricsStatus, setLyricsStatus] = useState<SongMeta['lyrics_status']>('none');
     const [design, setDesign] = useState<LyricsOverlayDesign | null>(null);
+    // Christmas effects (settings.overlaySeason); null when none are set.
+    const [overlaySeason, setOverlaySeason] = useState<unknown>(null);
 
     // Japanese Enrichment
     const [enrichedLines, setEnrichedLines] = useState<AlignedEnrichedLyricLine[] | null>(null);
@@ -90,6 +94,7 @@ const OverlayWindow: React.FC = () => {
                 const response = await fetch(`${baseUrl}/overlay-config?kind=lyrics${designId ? `&design=${encodeURIComponent(designId)}` : ''}`);
                 if (!response.ok) throw new Error('Failed to fetch overlay config');
                 const payload = await response.json();
+                setOverlaySeason(payload.overlaySeason ?? null);
                 if (payload.language) void i18n.changeLanguage(payload.language);
                 if (payload.status === 'missing') {
                     setMissingDesignId(payload.requestedDesignId ?? designId);
@@ -114,6 +119,7 @@ const OverlayWindow: React.FC = () => {
             // Listen for updates from the main window via IPC
             const removeListener = window.api.subscribeOverlayUpdates((payload) => {
                 if (payload.type === 'overlay-template-config') {
+                    setOverlaySeason(payload.overlaySeason ?? null);
                     if (payload.language) void i18n.changeLanguage(payload.language);
                     if (payload.overlayTemplates) {
                         if (designId) {
@@ -175,6 +181,7 @@ const OverlayWindow: React.FC = () => {
             }
 
             if (payload.type === 'overlay-template-config') {
+                    setOverlaySeason(payload.overlaySeason ?? null);
                 if (payload.language) void i18n.changeLanguage(payload.language);
                 if (payload.overlayTemplates) {
                     if (designId) {
@@ -335,6 +342,7 @@ const OverlayWindow: React.FC = () => {
             {missingDesignId ? (
                 <MissingOverlayTemplateNotice requestedDesignId={missingDesignId} />
             ) : design && (
+                <OverlaySeasonContext.Provider value={overlaySeason}>
                 <TemplatedLyricsOverlay
                     design={design}
                     status={lyricsStatus}
@@ -346,6 +354,7 @@ const OverlayWindow: React.FC = () => {
                     externalScrollTop={externalScrollTop}
                     externalScrollAnchor={externalScrollAnchor}
                 />
+                </OverlaySeasonContext.Provider>
             )}
         </div>
     );

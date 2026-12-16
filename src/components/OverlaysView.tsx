@@ -4,6 +4,7 @@ import { useUserData } from '../contexts/UserDataContext';
 import type { OverlayKind } from '../../shared/overlayTemplates';
 import OverlayTemplateSettingsSection, { OverlayTemplateEditor, type OverlayEditorOpenOptions } from './OverlayTemplateSettingsSection';
 import { OverlayIconButton } from './overlayTemplates/OverlayCardUi';
+import { OverlaysChristmasPanel, OverlaysWhatsNew } from './OverlaysChristmasPanel';
 import OverlaysIcon from '../assets/icons/overlays.svg';
 import BackIcon from '../assets/icons/arrow_left.svg';
 
@@ -66,6 +67,8 @@ const OverlaysView: React.FC<OverlaysViewProps> = ({ onBackToStream, onDirtyChan
         </h1>
         <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>{t('overlays.nav.description')}</div>
       </div>
+      <OverlaysWhatsNew />
+      <OverlaysChristmasPanel />
       <OverlayTemplateSettingsSection
         onOpenEditor={(kind, designId, mode, options) => setEditor({ kind, designId: designId ?? activeDesignId(kind), mode, options })}
       />

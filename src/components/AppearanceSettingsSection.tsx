@@ -12,6 +12,8 @@ import {
     tintNeutral,
     usableAccent,
 } from '../theme/skins';
+import { christmasSeason, seasonLastDayLabel, withSeasonOff } from '../../shared/season';
+import { useShownSeason } from '../theme/useShownSeason';
 import PaletteIcon from '../assets/icons/palette.svg';
 
 const headingStyle: React.CSSProperties = {
@@ -63,14 +65,24 @@ const SkinPreview: React.FC<{ id: SkinId; custom: SkinColors }> = ({ id, custom 
 };
 
 const AppearanceSettingsSection: React.FC = () => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const { appearance, setAppearance } = useUserData();
+    const season = christmasSeason(new Date());
+    const christmasOn = useShownSeason() === 'christmas';
     const custom = appearance.custom ?? DEFAULT_CUSTOM_COLORS;
     const accentAdjusted = usableAccent(custom.accent) !== custom.accent.toLowerCase();
 
     const pickSkin = (skin: SkinId) => setAppearance({ ...appearance, skin, ...(skin === 'custom' ? { custom } : {}) });
     const setCustom = (patch: Partial<SkinColors>) => setAppearance({ ...appearance, skin: 'custom', custom: { ...custom, ...patch } });
     const setMotion = (motion: MotionPref) => setAppearance({ ...appearance, motion });
+    const setChristmas = (on: boolean) => {
+        if (!season) return;
+        const next = { ...appearance };
+        const seasonOff = withSeasonOff(appearance.seasonOff, season.key, !on);
+        if (seasonOff) next.seasonOff = seasonOff;
+        else delete next.seasonOff;
+        setAppearance(next);
+    };
 
     return (
         <section id="settings-appearance" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
@@ -79,8 +91,27 @@ const AppearanceSettingsSection: React.FC = () => {
                 <span>{t('settings.appearance.title')}</span>
             </h2>
 
+            {season && (
+                <div data-testid="christmas-card" style={{ ...cardStyle, marginBottom: '16px' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '10px', cursor: 'pointer', margin: 0 }}>
+                        <input
+                            type="checkbox"
+                            checked={christmasOn}
+                            onChange={(e) => setChristmas(e.target.checked)}
+                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
+                        />
+                        <span style={{ fontSize: '15px', color: 'var(--n-ffffff)', fontWeight: 'bold' }}>{t('settings.appearance.christmas.title')}</span>
+                        <span style={{ fontSize: '12px', color: '#f2c14e', border: '1px solid rgba(242, 193, 78, 0.45)', borderRadius: '999px', padding: '1px 8px' }}>
+                            {t('settings.appearance.christmas.until', { date: seasonLastDayLabel(season, i18n.language) })}
+                        </span>
+                    </label>
+                    <p style={{ ...noteStyle, marginTop: '6px', marginLeft: '28px' }}>{t('settings.appearance.christmas.help')}</p>
+                </div>
+            )}
+
             <div style={{ ...cardStyle, marginBottom: '16px' }}>
                 <span style={labelStyle}>{t('settings.appearance.skin')}</span>
+                {christmasOn && <p style={{ ...noteStyle, marginBottom: '12px' }}>{t('settings.appearance.christmas.skinNote')}</p>}
                 <div role="radiogroup" aria-label={t('settings.appearance.skin')} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: '12px', marginBottom: '16px' }}>
                     {SKIN_IDS.map((id) => {
                         const selected = appearance.skin === id;

@@ -26,6 +26,7 @@ import {
   TemplatedLyricsOverlay,
   TemplatedSetlistOverlay,
 } from './overlayTemplates/OverlayTemplateRenderers';
+import { OverlaySeasonContext } from './overlayTemplates/christmasOverlay';
 import { localPathToFileUrl } from '../utils/localFileUrl';
 import { displayOverlayDesignName, localizeOverlayDefaultText, overlayUiText, styleLabel, themeLabel } from './overlayTemplates/overlayUiText';
 import {
@@ -592,7 +593,7 @@ const withThemeApplied = (config: OverlayTemplatesConfig, kind: OverlayKind, des
 
 export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ initialKind, initialDesignId, initialMode = 'edit', initialChoice, initialApplyThemeId, onClose, onDirtyChange, pendingLeave = false, onConfirmLeave, onCancelLeave, onSwitchEditor }) => {
   const { t, i18n } = useTranslation();
-  const { overlayTemplates, setOverlayTemplates, settingsSaveFailed } = useUserData();
+  const { overlayTemplates, setOverlayTemplates, settingsSaveFailed, overlaySeason } = useUserData();
   const { themes: themeLibrary } = useThemeLibrary();
   const { queue, currentIndex, isStreamWaiting, playbackMode } = useQueue();
   const { getSongById } = useLibrary();
@@ -1149,6 +1150,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               placeItems: 'center',
               overflow: 'hidden',
             }}>
+              <OverlaySeasonContext.Provider value={overlaySeason}>
               {designBox ? (
                 <BoxStage
                   orientation={stageOrientation}
@@ -1189,6 +1191,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                 )}
               </PreviewStage>
               )}
+              </OverlaySeasonContext.Provider>
             </div>
             <div data-testid="stage-bar" style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 10, flexShrink: 0, flexWrap: 'wrap' }}>
               <SegmentedControl
@@ -2221,7 +2224,7 @@ const UnsavedChangesDialog: React.FC<{ onCancel: () => void; onLeave: (save: boo
   );
 };
 
-const SegmentedControl: React.FC<{ value: string; options: [string, string][]; onChange: (value: string) => void }> = ({ value, options, onChange }) => {
+export const SegmentedControl: React.FC<{ value: string; options: [string, string][]; onChange: (value: string) => void }> = ({ value, options, onChange }) => {
   const { t } = useTranslation();
   return (
   <div style={{ display: 'flex', flexWrap: 'wrap', background: 'var(--n-202020)', borderRadius: 999, padding: 3, border: BORDER, minWidth: 0 }}>

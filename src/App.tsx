@@ -1,6 +1,7 @@
 import { useEffect, useState, useRef, useMemo, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import Sidebar from './components/Sidebar';
+import { ChristmasNotice, PlayerBarSnow } from './components/ChristmasDecor';
 import PlayerBar from './components/PlayerBar';
 import LibraryView from './components/LibraryView';
 import TopBar from './components/TopBar';
@@ -719,6 +720,8 @@ function AppContent() {
         }
         onToggleQueue={() => setShowQueuePanel((prev) => !prev)}
       />
+      {!isStreamMode && <PlayerBarSnow />}
+      {!isStreamMode && <ChristmasNotice />}
 
       {/* Global Modals & Intermission BGM Coordinator */}
       <BgmOrchestrator outputDevices={outputDevices} />

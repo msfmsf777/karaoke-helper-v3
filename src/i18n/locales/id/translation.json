@@ -353,6 +353,15 @@
         "full": "Semua animasi dan transisi.",
         "reduced": "Tetap memakai pudar singkat, tetapi menghentikan animasi geser, berdenyut, dan berputar. Indikator memuat tetap bergerak.",
         "off": "Tanpa animasi dan transisi. Indikator memuat tetap bergerak. Pratinjau overlay selalu menampilkan animasinya."
+      },
+      "christmas": {
+        "title": "Tampilan Natal",
+        "until": "Hingga {{date}}",
+        "help": "Tampilan terbatas di atas skin Anda: warna pinus dan emas, lampu hias, dan salju di bilah pemutar. Skin Anda kembali saat Anda mematikannya atau musimnya berakhir. Overlay tidak berubah.",
+        "skinNote": "Skin Anda tampil lagi saat Tampilan Natal dimatikan atau musimnya berakhir.",
+        "notice": "Tampilan Natal aktif hingga {{date}}. Setelah itu skin Anda kembali.",
+        "keep": "Pertahankan",
+        "turnOff": "Matikan"
       }
     }
   },
@@ -1708,6 +1717,35 @@
       "cover": "Sampul",
       "coverReplace": "Menggantikan piringan",
       "coverLabel": "Di label piringan"
+    },
+    "christmas": {
+      "title": "Efek Natal",
+      "toggle": "Tambahkan efek Natal ke overlay saya",
+      "help": "Salju, sorotan meriah pada lagu atau baris saat ini, serta pohon kecil atau lampu hias, di setiap desain. Desain Anda tidak berubah, dan efeknya berakhir sendiri setelah {{date}}. Penonton Anda akan melihatnya.",
+      "snow": "Salju",
+      "fill": "Sorotan",
+      "fills": {
+        "gold": "Foil emas",
+        "candy": "Permen tongkat",
+        "frost": "Es",
+        "none": "Tidak ada"
+      },
+      "decoration": "Hiasan",
+      "decorations": {
+        "tree": "Pohon",
+        "lights": "Lampu",
+        "none": "Tidak ada"
+      },
+      "previewHint": "Buka sebuah desain untuk melihat pratinjau efeknya. Lirik menampilkan lampu, bukan pohon."
+    },
+    "whatsNew": {
+      "title": "Yang baru di Overlay",
+      "layouts": "Setiap desain adalah tata letak ditambah tema. Pilih keduanya di editor.",
+      "import": "Impor dan bagikan tema sebagai file .ktheme.",
+      "drag": "Seret desain langsung ke scene OBS.",
+      "box": "Atur ukuran kotak setiap desain agar pas dengan scene Anda.",
+      "christmas": "Efek Natal untuk setiap desain, hingga {{date}}.",
+      "dismiss": "Mengerti"
     }
   },
   "separationSetup": {

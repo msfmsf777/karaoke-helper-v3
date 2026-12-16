@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useUserData } from '../contexts/UserDataContext';
+import { TopBarLights } from './ChristmasDecor';
 import { SongMeta } from '../../shared/songTypes';
 import { useLibrary } from '../contexts/LibraryContext';
 import { useQueue } from '../contexts/QueueContext';
@@ -449,6 +450,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
     <div
       style={{
         height: '64px',
+        position: 'relative',
         backgroundColor: 'var(--bg-sidebar)',
         borderBottom: '1px solid var(--border-color)',
         display: 'flex',
@@ -977,6 +979,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
           onClose={() => setAddToPlaylistMenu(null)}
         />
       )}
+      <TopBarLights />
     </div >
   );
 };

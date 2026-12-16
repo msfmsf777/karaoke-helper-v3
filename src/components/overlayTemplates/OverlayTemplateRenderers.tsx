@@ -23,6 +23,8 @@ import {
 } from '../../../shared/lyricsScrollSync';
 import i18nInstance from '../../i18n';
 import { useOverlayExtras } from './OverlayExtrasLayer';
+import { ChristmasOverlayLayer } from './ChristmasOverlayLayer';
+import { christmasRootProps, useChristmasOverlay } from './christmasOverlay';
 import { getDesignBox } from '../../../shared/overlayBox';
 import { countdownState, resolveLyricsEngine } from '../../../shared/lyricsEngine';
 import { KaraokeView, LyricLineBody, LyricsPagesView, VerticalScrollView } from './LyricsEngineViews';
@@ -323,6 +325,7 @@ export const TemplatedLyricsOverlay: React.FC<{
 }> = ({ design, status, lines, currentTime, enrichedLines, furiganaEnabled, romajiEnabled, externalScrollTop, externalScrollAnchor }) => {
   const config = design.config;
   const extras = useOverlayExtras(design.config, config.fontFamily);
+  const xmas = useChristmasOverlay();
   const activeLineRef = useRef<HTMLDivElement | null>(null);
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
@@ -450,6 +453,7 @@ export const TemplatedLyricsOverlay: React.FC<{
       data-display={engine.displayMode}
       data-direction={engine.direction}
       {...extras?.rootProps}
+      {...christmasRootProps(xmas)}
       style={{
         width: '100%',
         height: '100%',
@@ -458,11 +462,14 @@ export const TemplatedLyricsOverlay: React.FC<{
         fontFamily: config.fontFamily,
         color: config.inactiveColor,
         background: 'transparent',
+        // Keeps the Christmas snow, drawn behind the lyrics, inside this box.
+        ...(xmas ? { isolation: 'isolate' as const } : null),
         ...extras?.rootStyle,
       }}
     >
       {extras?.before}
       {extras?.after}
+      {xmas && <ChristmasOverlayLayer effects={xmas} kind="lyrics" boxed={Boolean(getDesignBox(config))} />}
       {!engineView && engine.idleMotion !== 'none' && <style>{LYRICS_MOTION_CSS}</style>}
       <style>{`
         @keyframes khelperObsLyricFade { from { opacity: 0; } to { opacity: 1; } }
@@ -971,6 +978,7 @@ export const TemplatedSetlistOverlay: React.FC<{
   const { t } = useTranslation();
   const config = useMemo(() => localizeSetlistConfig(t, design.config), [design.config, t]);
   const extras = useOverlayExtras(design.config, config.fontFamily);
+  const xmas = useChristmasOverlay();
   const currentSong = !state.isStreamWaiting && state.queue[state.currentIndex]
     ? state.songs[state.queue[state.currentIndex]]
     : null;
@@ -997,17 +1005,21 @@ export const TemplatedSetlistOverlay: React.FC<{
       data-layout={config.templateId}
       data-waiting={state.isStreamWaiting ? 'true' : undefined}
       {...extras?.rootProps}
+      {...christmasRootProps(xmas)}
       style={{
         width: '100%',
         height: '100%',
         background: 'transparent',
         overflow: 'hidden',
         ...extras?.rootStyle,
+        // The Christmas layer fills this box.
+        ...(xmas ? { position: 'relative' as const } : null),
       }}
     >
       {extras?.before}
       {content}
       {extras?.after}
+      {xmas && <ChristmasOverlayLayer effects={xmas} kind="setlist" boxed={Boolean(getDesignBox(design.config))} />}
     </div>
   );
 

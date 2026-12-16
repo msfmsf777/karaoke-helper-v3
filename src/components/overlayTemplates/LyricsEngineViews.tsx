@@ -103,7 +103,7 @@ export const LyricLineBody: React.FC<LyricLineBodyProps> = ({
     ? {}
     : { maxWidth: vertical ? undefined : '100%', maxHeight: vertical ? '100%' : undefined, ...(balanced ? { textWrap: 'balance', wordBreak: 'auto-phrase' } as React.CSSProperties : {}) };
   const text = (
-    <div style={{ position: 'relative', display: 'inline-block', color: filling ? baseColor : undefined, ...wrapStyle, ...(idle ? idleLineStyle(engine, isActive) : undefined) }}>
+    <div data-filling={filling ? '' : undefined} style={{ position: 'relative', display: 'inline-block', color: filling ? baseColor : undefined, ...wrapStyle, ...(idle ? idleLineStyle(engine, isActive) : undefined) }}>
       {content}
       {filling && (
         <div

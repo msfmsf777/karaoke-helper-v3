@@ -7,6 +7,7 @@
  * hierarchy stay as designed and text stays readable.
  */
 import { NEUTRAL_STEPS } from './neutrals';
+import { christmasLookOn } from '../../shared/season';
 
 export const SKIN_IDS = ['classic', 'midnight', 'sakura', 'graphite', 'custom'] as const;
 export type SkinId = typeof SKIN_IDS[number];
@@ -29,6 +30,8 @@ export interface AppearanceSettings {
     /** Colors of the Custom skin; kept when another skin is picked, so switching back restores them. */
     custom?: SkinColors;
     motion: MotionPref;
+    /** Seasons whose look the user turned off, e.g. "christmas-2026". Missing: every seasonal look shows in its season. */
+    seasonOff?: string[];
 }
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = { skin: 'classic', motion: 'system' };
@@ -39,6 +42,9 @@ export const SKIN_PRESETS: Record<Exclude<SkinId, 'classic' | 'custom'>, SkinCol
     sakura: { hue: 352, tint: 0.5, accent: '#f5a3c7', lift: 0.15 },
     graphite: { hue: 250, tint: 0.18, accent: '#93a6c0' },
 };
+
+/** The Christmas look: dark pine with a warm gold accent. Crimson is used only for decorations, never for buttons. */
+export const CHRISTMAS_COLORS: SkinColors = { hue: 155, tint: 0.6, accent: '#e8b84a' };
 
 const CLASSIC_ACCENT = '#1db954';
 
@@ -55,10 +61,16 @@ export function normalizeAppearance(value: unknown): AppearanceSettings {
     if (c && typeof c === 'object' && typeof c.hue === 'number' && typeof c.tint === 'number' && isHex(c.accent)) {
         out.custom = { hue: ((c.hue % 360) + 360) % 360, tint: clamp(c.tint, 0, 1), accent: c.accent.toLowerCase() };
     }
+    if (Array.isArray(raw.seasonOff)) {
+        const keys = raw.seasonOff.filter((k): k is string => typeof k === 'string' && /^[a-z]+-\d{4}$/.test(k));
+        if (keys.length) out.seasonOff = [...new Set(keys)].slice(-20);
+    }
     return out;
 }
 
-export function skinColors(appearance: AppearanceSettings): SkinColors | null {
+/** The colors shown: the Christmas look during its season (unless turned off), otherwise the user's own skin. */
+export function skinColors(appearance: AppearanceSettings, now: Date = new Date()): SkinColors | null {
+    if (christmasLookOn(now, appearance.seasonOff)) return CHRISTMAS_COLORS;
     if (appearance.skin === 'classic') return null;
     if (appearance.skin === 'custom') return appearance.custom ?? DEFAULT_CUSTOM_COLORS;
     return SKIN_PRESETS[appearance.skin];
@@ -120,8 +132,8 @@ function mixWithWhite(hex: string, amount: number): string {
 }
 
 /** The CSS variables a skin overrides, as one :root rule. Classic: an empty string. */
-export function skinCss(appearance: AppearanceSettings): string {
-    const colors = skinColors(appearance);
+export function skinCss(appearance: AppearanceSettings, now: Date = new Date()): string {
+    const colors = skinColors(appearance, now);
     if (!colors) return '';
     const accent = usableAccent(colors.accent);
     const decls = NEUTRAL_STEPS.map((step) => `--n-${step}:${tintNeutral(`#${step}`, colors)};`);
@@ -161,8 +173,39 @@ function watchSystemMotion(): void {
     });
 }
 
+let lastApplied: AppearanceSettings | null = null;
+let watchingSeason = false;
+const SEASON_EVENT = 'khelper-season-change';
+
+/** The seasonal look shown in this window right now ("christmas"), or null. */
+export const shownSeason = (): string | null => (typeof document === 'undefined' ? null : document.documentElement.dataset.season ?? null);
+
+/** Calls back when the seasonal look starts or stops showing; returns the unsubscribe. */
+export function onSeasonChange(callback: () => void): () => void {
+    window.addEventListener(SEASON_EVENT, callback);
+    return () => window.removeEventListener(SEASON_EVENT, callback);
+}
+
+/** Seasons start and end while the app may be open: look again every few minutes. */
+function watchSeason(): void {
+    if (watchingSeason || typeof window === 'undefined') return;
+    watchingSeason = true;
+    window.setInterval(() => {
+        if (lastApplied && christmasLookOn(new Date(), lastApplied.seasonOff) !== (shownSeason() === 'christmas')) applyAppearance(lastApplied);
+    }, 5 * 60 * 1000);
+}
+
 /** Applies a skin and the animation setting to this window, and remembers them so the next start opens in them. */
 export function applyAppearance(appearance: AppearanceSettings): void {
+    lastApplied = appearance;
+    const root = document.documentElement;
+    const season = christmasLookOn(new Date(), appearance.seasonOff) ? 'christmas' : null;
+    if ((root.dataset.season ?? null) !== season) {
+        if (season) root.dataset.season = season;
+        else delete root.dataset.season;
+        window.dispatchEvent(new Event(SEASON_EVENT));
+    }
+    watchSeason();
     let style = document.getElementById(STYLE_ID) as HTMLStyleElement | null;
     const css = skinCss(appearance);
     if (css && !style) {

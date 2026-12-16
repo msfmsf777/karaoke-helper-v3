@@ -5,6 +5,7 @@ import { SongListViewConfig, SongListViewConfigs, mergeSongListViewConfig, merge
 import { OverlayTemplatesConfig, mergeOverlayTemplatesConfig } from '../../shared/overlayTemplates';
 import { SupportedLanguage, normalizeLanguage } from '../../shared/i18n';
 import { AppearanceSettings, DEFAULT_APPEARANCE, applyAppearance, normalizeAppearance } from '../theme/skins';
+import { normalizeOverlaySeason, type OverlaySeasonSettings } from '../../shared/overlaySeason';
 import { AnalyticsSettings, createDefaultAnalyticsSettings } from '../../shared/analytics';
 import type { UserVocalRange } from '../../shared/vocalRange';
 import type { LoudnessPreset } from '../audio/loudness';
@@ -110,6 +111,9 @@ interface UserDataContextType {
     settingsLoaded: boolean;
     appearance: AppearanceSettings;
     setAppearance: (appearance: AppearanceSettings) => void;
+    /** Limited-time overlay effects (Christmas), kept beside the designs, not in them. */
+    overlaySeason: OverlaySeasonSettings;
+    setOverlaySeason: (overlaySeason: OverlaySeasonSettings) => void;
 }
 
 type LoadedSettings = {
@@ -128,6 +132,7 @@ type LoadedSettings = {
     targetLoudnessCustom?: number;
     bgm?: BgmSettings;
     appearance?: unknown;
+    overlaySeason?: unknown;
 };
 
 type SettingsLoadResult = {
@@ -171,6 +176,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [bgmSettings, setBgmSettings] = useState<BgmSettings>(DEFAULT_BGM_SETTINGS);
     const [settingsLoaded, setSettingsLoaded] = useState(false);
     const [appearance, setAppearance] = useState<AppearanceSettings>(DEFAULT_APPEARANCE);
+    const [overlaySeason, setOverlaySeason] = useState<OverlaySeasonSettings>({});
 
     const createSettingsPayload = useCallback(() => ({
         separationQuality,
@@ -188,7 +194,9 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         targetLoudnessCustom,
         bgm: bgmSettings,
         appearance,
-    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom, bgmSettings, appearance]);
+        // Written only once the streamer has touched the switch, so settings files stay as they were until then.
+        ...(overlaySeason.christmas ? { overlaySeason } : {}),
+    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom, bgmSettings, appearance, overlaySeason]);
 
     // Load data on startup
     useEffect(() => {
@@ -235,6 +243,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 const nextTargetLoudnessCustom = typeof settings.targetLoudnessCustom === 'number' ? settings.targetLoudnessCustom : -14;
                 const nextBgm = normalizeBgmSettings(settings.bgm);
                 const nextAppearance = normalizeAppearance(settings.appearance);
+                const nextOverlaySeason = normalizeOverlaySeason(settings.overlaySeason);
                 loadedSettingsSnapshot.current = JSON.stringify({
                     separationQuality: nextSeparationQuality,
                     language: nextLanguage,
@@ -251,6 +260,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     targetLoudnessCustom: nextTargetLoudnessCustom,
                     bgm: nextBgm,
                     appearance: nextAppearance,
+                    ...(nextOverlaySeason.christmas ? { overlaySeason: nextOverlaySeason } : {}),
                 });
                 unsafeSettingsLoad.current = settingsResult.unsafeToAutoPersist;
                 if (settingsResult.status === 'restored-from-backup') {
@@ -294,6 +304,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 setTargetLoudnessCustom(nextTargetLoudnessCustom);
                 setBgmSettings(nextBgm);
                 setAppearance(nextAppearance);
+                setOverlaySeason(nextOverlaySeason);
 
                 audioEngine.setNormalizationConfig({
                     enabled: nextVolumeNormalization,
@@ -734,6 +745,8 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             settingsLoaded,
             appearance,
             setAppearance,
+            overlaySeason,
+            setOverlaySeason,
         }}>
             {children}
         </UserDataContext.Provider>

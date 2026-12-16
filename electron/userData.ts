@@ -547,6 +547,8 @@ export interface UserSettings {
     targetLoudnessPreset?: 'standard' | 'voice_priority' | 'gentle' | 'custom';
     targetLoudnessCustom?: number;
     bgm?: BgmSettings;
+    /** Limited-time overlay effects (shared/overlaySeason.ts); sent to the overlay pages as is. */
+    overlaySeason?: unknown;
     /** Lyrics auto-align (Smart Lyrics, Beta). */
     lyricsAlign?: { device?: LyricsAlignDevice };
     pendingUpdateTargetVersion?: string;

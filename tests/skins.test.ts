@@ -26,13 +26,16 @@ describe('palette', () => {
     });
 });
 
+// Outside the Christmas season, so the user's own skin shows.
+const OUT_OF_SEASON = new Date(2026, 2, 1);
+
 describe('skins', () => {
     it('Classic writes no overrides', () => {
-        expect(skinCss(DEFAULT_APPEARANCE)).toBe('');
+        expect(skinCss(DEFAULT_APPEARANCE, OUT_OF_SEASON)).toBe('');
     });
 
     it('a skin overrides every neutral step and the accent', () => {
-        const css = skinCss({ skin: 'midnight', motion: 'system' });
+        const css = skinCss({ skin: 'midnight', motion: 'system' }, OUT_OF_SEASON);
         for (const step of NEUTRAL_STEPS) expect(css).toContain(`--n-${step}:#`);
         expect(css).toContain('--accent-color:#');
         expect(css).toMatch(/--accent-color-rgb:\d+, \d+, \d+;/);

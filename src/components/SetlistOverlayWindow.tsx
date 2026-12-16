@@ -6,6 +6,7 @@ import {
     TemplatedSetlistOverlay,
 } from './overlayTemplates/OverlayTemplateRenderers';
 import MissingOverlayTemplateNotice from './MissingOverlayTemplateNotice';
+import { OverlaySeasonContext } from './overlayTemplates/christmasOverlay';
 import i18n from '../i18n';
 import { subscribeOverlayServerUpdates } from '../utils/overlayUpdateTransport';
 
@@ -14,6 +15,7 @@ interface OverlayUpdatePayload {
     status?: 'ok' | 'missing';
     language?: string;
     overlayTemplates?: OverlayTemplatesConfig;
+    overlaySeason?: unknown;
     kind?: 'lyrics' | 'setlist';
     requestedDesignId?: string;
     designId?: string;
@@ -35,6 +37,8 @@ const SetlistOverlayWindow: React.FC = () => {
     const [playbackMode, setPlaybackMode] = useState<OverlayPlaybackMode>('normal');
     const [playback, setPlayback] = useState<OverlaySetlistState['playback']>(undefined);
     const [design, setDesign] = useState<SetlistOverlayDesign | null>(null);
+    // Christmas effects (settings.overlaySeason); null when none are set.
+    const [overlaySeason, setOverlaySeason] = useState<unknown>(null);
     const [missingDesignId, setMissingDesignId] = useState<string | null>(null);
 
     const isElectron = !!window.api;
@@ -47,6 +51,7 @@ const SetlistOverlayWindow: React.FC = () => {
                 const response = await fetch(`${baseUrl}/overlay-config?kind=setlist${designId ? `&design=${encodeURIComponent(designId)}` : ''}`);
                 if (!response.ok) throw new Error('Failed to fetch overlay config');
                 const payload = await response.json();
+                setOverlaySeason(payload.overlaySeason ?? null);
                 if (payload.language) void i18n.changeLanguage(payload.language);
                 if (payload.status === 'missing') {
                     setMissingDesignId(payload.requestedDesignId ?? designId);
@@ -65,6 +70,7 @@ const SetlistOverlayWindow: React.FC = () => {
     useEffect(() => {
         const handleUpdate = (payload: OverlayUpdatePayload) => {
             if (payload.type === 'overlay-template-config') {
+                setOverlaySeason(payload.overlaySeason ?? null);
                 if (payload.language) void i18n.changeLanguage(payload.language);
                 if (payload.overlayTemplates) {
                     if (designId) {
@@ -160,7 +166,9 @@ const SetlistOverlayWindow: React.FC = () => {
             {missingDesignId ? (
                 <MissingOverlayTemplateNotice requestedDesignId={missingDesignId} />
             ) : design && (
-                <TemplatedSetlistOverlay design={design} state={state} />
+                <OverlaySeasonContext.Provider value={overlaySeason}>
+                    <TemplatedSetlistOverlay design={design} state={state} />
+                </OverlaySeasonContext.Provider>
             )}
         </div>
     );

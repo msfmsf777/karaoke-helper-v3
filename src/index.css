@@ -289,3 +289,22 @@ input[type='range']:focus-visible {
 .kh-btn-quiet:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.08); }
 .kh-btn-danger { background-color: var(--danger); color: #ffffff; }
 .kh-btn-danger:hover:not(:disabled) { background-color: #ec5d62; }
+
+/* Christmas look (only while html[data-season='christmas']): gold main buttons look like glass ornaments, with one
+   glint on hover. Lights and baubles twinkle slowly. Reduced and Off animations stop all of it (rules above). */
+@keyframes kh-xmas-twinkle { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes kh-xmas-glint { from { background-position: 160% 0, 0 0; } to { background-position: -60% 0, 0 0; } }
+.kh-xmas-glow { animation: kh-xmas-twinkle 3.2s ease-in-out infinite; }
+.kh-xmas-baubles circle { animation: kh-xmas-twinkle 2.8s ease-in-out infinite; }
+.kh-xmas-baubles circle:nth-child(2n) { animation-delay: -1.4s; }
+.kh-xmas-baubles circle:nth-child(3n) { animation-delay: -0.7s; }
+:root[data-season='christmas'] .kh-btn-primary {
+  background-image:
+    linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.5) 50%, transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0.08) 48%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.14) 100%);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 160% 0, 0 0;
+  background-repeat: no-repeat;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+:root[data-season='christmas'] .kh-btn-primary:hover:not(:disabled) { animation: kh-xmas-glint 700ms ease-out 1 both; }
