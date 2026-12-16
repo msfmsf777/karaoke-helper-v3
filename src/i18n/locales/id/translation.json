@@ -1724,7 +1724,7 @@
     "christmas": {
       "title": "Efek Natal",
       "toggle": "Tambahkan efek Natal ke overlay saya",
-      "help": "Salju, sorotan meriah pada lagu atau baris saat ini, serta pohon kecil atau lampu hias, di setiap desain. Desain Anda tidak berubah, dan efeknya berakhir sendiri setelah {{date}}. Penonton Anda akan melihatnya.",
+      "help": "Salju serta pohon kecil atau lampu hias pada setlist, dan sorotan meriah pada lagu atau baris lirik saat ini. Desain Anda tidak berubah, dan efeknya berakhir sendiri setelah {{date}}. Penonton Anda akan melihatnya.",
       "snow": "Salju",
       "fill": "Sorotan",
       "fills": {
@@ -1739,7 +1739,7 @@
         "lights": "Lampu",
         "none": "Tidak ada"
       },
-      "previewHint": "Buka sebuah desain untuk melihat pratinjau efeknya. Lirik menampilkan lampu, bukan pohon."
+      "previewHint": "Buka sebuah desain untuk melihat pratinjau efeknya. Lirik hanya mendapat sorotan, jadi tidak ada yang menutupi kata-katanya."
     },
     "whatsNew": {
       "title": "Yang baru di Overlay",

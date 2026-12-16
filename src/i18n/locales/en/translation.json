@@ -1724,7 +1724,7 @@
     "christmas": {
       "title": "Christmas effects",
       "toggle": "Add Christmas effects to my overlays",
-      "help": "Snow, a festive highlight on the current song or line, and a small tree or lights, on every design. Your designs don't change, and the effects end by themselves after {{date}}. Your audience sees them.",
+      "help": "Snow and a small tree or lights on setlists, and a festive highlight on the current song or lyric line. Your designs don't change, and the effects end by themselves after {{date}}. Your audience sees them.",
       "snow": "Snow",
       "fill": "Highlight",
       "fills": {
@@ -1739,7 +1739,7 @@
         "lights": "Lights",
         "none": "None"
       },
-      "previewHint": "Open a design to preview the effects. Lyrics show lights instead of a tree."
+      "previewHint": "Open a design to preview the effects. Lyrics get only the highlight, so nothing covers the words."
     },
     "whatsNew": {
       "title": "What's new in Overlays",

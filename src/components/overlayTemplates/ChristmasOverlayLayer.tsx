@@ -4,8 +4,8 @@ import { ChristmasTreeArt } from '../ChristmasArt';
 import { GLOW_TILE, LIGHTS_TILE, TREE_SIZE } from '../christmasTiles';
 
 /**
- * Christmas effects drawn on top of any overlay design: snow, a Christmas fill on the current song or lyric line,
- * and a small tree or lights. The design itself is never changed. Without a provider (theme gallery, older pages)
+ * Christmas effects drawn on top of any overlay design: a Christmas fill on the current song or lyric line, and on
+ * setlists snow and a small tree or lights. The design itself is never changed. Without a provider (theme gallery, older pages)
  * nothing extra is drawn, so every design looks exactly as before.
  */
 
@@ -67,7 +67,7 @@ const ensureStyle = () => {
 interface Flake { x: number; y: number; r: number; speed: number; phase: number; sway: number }
 
 /** Light snow over the whole box, at about 30 frames a second; pauses while the page is hidden. */
-const OverlaySnow: React.FC<{ behind: boolean }> = ({ behind }) => {
+const OverlaySnow: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -128,7 +128,7 @@ const OverlaySnow: React.FC<{ behind: boolean }> = ({ behind }) => {
     document.addEventListener('visibilitychange', onVisibility);
     return () => { stop(); observer.disconnect(); document.removeEventListener('visibilitychange', onVisibility); };
   }, []);
-  return <canvas ref={canvasRef} data-testid="xmas-overlay-snow" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: behind ? -1 : 5 }} />;
+  return <canvas ref={canvasRef} data-testid="xmas-overlay-snow" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 5 }} />;
 };
 
 const TEXT_SELECTOR = '.kh-song-title, .kh-song-artist, .kh-label, .kh-count, .kh-section-header, .kh-footer-label, .kh-song-number, .kh-song-duration, .kh-ticker, .kh-waiting, .kh-empty';
@@ -270,13 +270,14 @@ function useEffectsRegion(boxed: boolean) {
 export const ChristmasOverlayLayer: React.FC<{ effects: ChristmasOverlayEffects; kind: 'lyrics' | 'setlist'; boxed: boolean }> = ({ effects, kind, boxed }) => {
   ensureStyle();
   const { ref, region } = useEffectsRegion(boxed);
-  const decoration = kind === 'lyrics' && effects.decoration === 'tree' ? 'lights' : effects.decoration;
+  // Lyrics get only the highlight (set on the overlay root): snow and lights there sat over or behind the words.
+  if (kind === 'lyrics') return null;
   const place: React.CSSProperties = region ? { left: region.left, top: region.top, width: region.width, height: region.height } : { inset: 0 };
   return (
-    <div ref={ref} className="kh-xmas-layer" aria-hidden="true" style={{ position: 'absolute', ...place, pointerEvents: 'none', zIndex: kind === 'lyrics' ? -1 : undefined }}>
-      {effects.snow && <OverlaySnow behind={kind === 'lyrics'} />}
-      {decoration === 'tree' && <CornerTree />}
-      {decoration === 'lights' && <TopLights />}
+    <div ref={ref} className="kh-xmas-layer" aria-hidden="true" style={{ position: 'absolute', ...place, pointerEvents: 'none' }}>
+      {effects.snow && <OverlaySnow />}
+      {effects.decoration === 'tree' && <CornerTree />}
+      {effects.decoration === 'lights' && <TopLights />}
     </div>
   );
 };

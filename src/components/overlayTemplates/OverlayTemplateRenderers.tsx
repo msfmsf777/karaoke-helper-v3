@@ -462,8 +462,6 @@ export const TemplatedLyricsOverlay: React.FC<{
         fontFamily: config.fontFamily,
         color: config.inactiveColor,
         background: 'transparent',
-        // Keeps the Christmas snow, drawn behind the lyrics, inside this box.
-        ...(xmas ? { isolation: 'isolate' as const } : null),
         ...extras?.rootStyle,
       }}
     >

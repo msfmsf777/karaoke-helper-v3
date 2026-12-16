@@ -13,11 +13,11 @@ export type ChristmasDecoration = typeof CHRISTMAS_DECORATIONS[number];
 
 export interface ChristmasOverlayEffects {
   on: boolean;
-  /** Light snow: over the setlist card, behind the lyrics. */
+  /** Light snow over the setlist card. Lyrics get only the fill, so nothing covers the words. */
   snow: boolean;
   /** The fill of the current song's title and the active lyric line. */
   fill: ChristmasFill;
-  /** A small tree on a free corner of the setlist, or lights along its top edge. Lyrics show lights for either. */
+  /** A small tree on a free corner of the setlist, or lights along its top edge. Setlists only. */
   decoration: ChristmasDecoration;
 }
 
