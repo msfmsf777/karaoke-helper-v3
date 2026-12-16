@@ -7,6 +7,7 @@ import { loadSettings, saveSettings } from './userData';
 import { trackAnalytics } from './analytics';
 import { categorizeAnalyticsFailure } from '../shared/analytics';
 import { launchUpdateSplash } from './updateSplash';
+import { isStalePendingInstaller } from '../shared/updaterPending';
 
 // Configure AutoUpdater
 autoUpdater.autoDownload = false;
@@ -45,6 +46,8 @@ let currentState: UpdaterState = {
     errorCode: null,
     lastCheckTime: null,
 };
+
+const UPDATE_RECHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
 // Internal Guards
 let isChecking = false;
@@ -95,7 +98,14 @@ export async function cleanupPartialUpdateDownloads(options?: { removeAll?: bool
             }
         }
 
-        // 2. Validate update-info.json if present; if corrupt or missing its target binary, clean up
+        // 2. Delete installers that are already installed or older (left when an update was installed another way)
+        for (const name of entries) {
+            if (isStalePendingInstaller(name, app.getVersion())) {
+                await fsp.rm(path.join(pendingDir, name), { force: true }).catch(() => {});
+            }
+        }
+
+        // 3. Validate update-info.json if present; if corrupt or missing its target binary, clean up
         const updateInfoPath = path.join(pendingDir, 'update-info.json');
         if (fs.existsSync(updateInfoPath)) {
             try {
@@ -265,6 +275,10 @@ export async function initUpdater() {
         setTimeout(() => {
             void checkForUpdates({ manual: false });
         }, 3000);
+        // The app often stays open for days (streams), so look again every few hours.
+        setInterval(() => {
+            void checkForUpdates({ manual: false });
+        }, UPDATE_RECHECK_INTERVAL_MS);
     }
 }
 
