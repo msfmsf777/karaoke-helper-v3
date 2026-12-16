@@ -204,7 +204,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
     const clamp = (v: number) => Math.max(-500, Math.min(500, v));
 
     return (
-        <div
+        <div className="kh-backdrop"
             onClick={handleCancel}
             style={{
                 position: 'fixed',
@@ -216,7 +216,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 zIndex: 9999
             }}
         >
-            <div
+            <div className="kh-dialog"
                 onClick={(e) => e.stopPropagation()}
                 style={{
                     width: '600px',

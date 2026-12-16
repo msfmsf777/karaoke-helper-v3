@@ -113,7 +113,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
     : 0;
 
   return (
-    <div
+    <div className="kh-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -130,7 +130,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
         }
       }}
     >
-      <div
+      <div className="kh-dialog"
         style={{
           background: 'var(--n-1a1a20)',
           border: '1px solid var(--n-333333)',

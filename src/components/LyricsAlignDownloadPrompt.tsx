@@ -20,8 +20,8 @@ const LyricsAlignDownloadPrompt: React.FC<Props> = ({ bytes, onDownload, onCance
     }, [onCancel]);
 
     return createPortal(
-        <div onClick={onCancel} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <div
+        <div className="kh-backdrop" onClick={onCancel} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div className="kh-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="lyrics-align-download-title"

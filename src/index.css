@@ -233,3 +233,32 @@ input.lyric-editor-time-box.out-of-order:focus {
   transition-delay: 0s !important;
   scroll-behavior: auto !important;
 }
+
+/* Shared pop-up frame (see design notes): every modal's backdrop and panel carry these classes, so they share one
+   backdrop, corner radius, shadow and entrance. !important because each modal still sets these inline. */
+@keyframes kh-backdrop-in { from { opacity: 0; } }
+@keyframes kh-dialog-in { from { opacity: 0; transform: scale(0.96); } }
+.kh-backdrop {
+  background: rgba(0, 0, 0, 0.6) !important;
+  backdrop-filter: blur(4px) !important;
+  animation: kh-backdrop-in 160ms ease-out;
+}
+.kh-dialog {
+  border-radius: 16px !important;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5) !important;
+  animation: kh-dialog-in 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Keyboard focus: one accent ring with a small gap, only for keyboard focus (text fields keep their own glow). */
+button:focus-visible,
+select:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+[role='radio']:focus-visible,
+[role='tab']:focus-visible,
+input[type='checkbox']:focus-visible,
+input[type='radio']:focus-visible,
+input[type='range']:focus-visible {
+  outline: 2px solid var(--accent-color);
+  outline-offset: 2px;
+}

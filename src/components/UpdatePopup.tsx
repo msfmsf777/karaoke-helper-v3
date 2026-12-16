@@ -135,7 +135,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
             : t('updatesPopup.error');
 
     return (
-        <div style={{
+        <div className="kh-backdrop" style={{
             position: 'fixed',
             top: 0,
             left: 0,
@@ -150,7 +150,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
             transition: 'opacity 0.2s',
             WebkitAppRegion: 'no-drag'
         } as React.CSSProperties}>
-            <div style={{
+            <div className="kh-dialog" style={{
                 backgroundColor: 'var(--n-252525)',
                 borderRadius: '12px',
                 width: '450px',

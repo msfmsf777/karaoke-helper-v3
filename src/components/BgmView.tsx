@@ -1127,7 +1127,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
 
             {/* LyricEditor-styled Stream Intermission Switch Confirmation Modal */}
             {pendingActivatePlaylistId && createPortal(
-                <div
+                <div className="kh-backdrop"
                     onClick={() => setPendingActivatePlaylistId(null)}
                     style={{
                         position: 'fixed',
@@ -1142,7 +1142,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         justifyContent: 'center',
                     }}
                 >
-                    <div
+                    <div className="kh-dialog"
                         onClick={(e) => e.stopPropagation()}
                         style={{
                             background: 'var(--n-2a2a2a)',

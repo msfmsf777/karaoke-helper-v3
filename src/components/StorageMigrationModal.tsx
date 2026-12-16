@@ -146,7 +146,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
   };
 
   return (
-    <div style={{
+    <div className="kh-backdrop" style={{
       position: 'fixed',
       top: 0,
       left: 0,
@@ -159,7 +159,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
       zIndex: 10000,
       backdropFilter: 'blur(4px)',
     }}>
-      <div style={{
+      <div className="kh-dialog" style={{
         background: 'var(--n-1e1e1e)',
         border: '1px solid var(--n-333333)',
         borderRadius: '12px',

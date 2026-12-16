@@ -129,7 +129,7 @@ export const VocalRangeSetupModal: React.FC<VocalRangeSetupModalProps> = ({ onCl
   const totalWidth = whiteCount * whiteKeyWidth;
 
   return (
-    <div
+    <div className="kh-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -142,7 +142,7 @@ export const VocalRangeSetupModal: React.FC<VocalRangeSetupModalProps> = ({ onCl
       }}
       onClick={onClose}
     >
-      <div
+      <div className="kh-dialog"
         style={{
           backgroundColor: 'var(--n-202022)',
           borderRadius: '12px',

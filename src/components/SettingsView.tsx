@@ -109,6 +109,7 @@ const NAV_GROUPS: { labelKey: string; items: { id: string; labelKey: string }[] 
         ],
     },
 ];
+const NAV_ITEMS = NAV_GROUPS.flatMap((group) => group.items);
 
 const SettingsView: React.FC<SettingsViewProps> = ({
     onBack,
@@ -201,11 +202,74 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     // Navigation State
     const [activeSection, setActiveSection] = useState<string>('settings-language');
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+    const isClickScrollingRef = useRef(false);
+    const scrollTimeoutRef = useRef<number | null>(null);
+    const scrollTargetRef = useRef<string | null>(null);
 
-    const showSection = (id: string) => {
+    const scrollToSection = (id: string) => {
+        const container = scrollContainerRef.current;
+        const el = document.getElementById(id);
+        if (!container || !el) return;
+
         setActiveSection(id);
-        scrollContainerRef.current?.scrollTo({ top: 0 });
+        isClickScrollingRef.current = true;
+        if (scrollTimeoutRef.current) {
+            window.clearTimeout(scrollTimeoutRef.current);
+        }
+        scrollTimeoutRef.current = window.setTimeout(() => {
+            isClickScrollingRef.current = false;
+        }, 850);
+
+        const targetTop = () => Math.max(0, container.scrollTop + (el.getBoundingClientRect().top - container.getBoundingClientRect().top) - 20);
+        // Sections above can still grow while the scroll runs (lazy parts loading), so land again on the section at the end.
+        scrollTargetRef.current = id;
+        container.addEventListener('scrollend', () => {
+            if (scrollTargetRef.current === id && Math.abs(targetTop() - container.scrollTop) > 2) container.scrollTo({ top: targetTop() });
+        }, { once: true });
+        container.scrollTo({
+            top: targetTop(),
+            behavior: ['reduced', 'off'].includes(document.documentElement.dataset.motion ?? '') ? 'auto' : 'smooth',
+        });
     };
+
+    useEffect(() => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        // The last sections are short and never reach the spy line: at the bottom, mark the last one.
+        const atBottom = () => container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+        const observer = new IntersectionObserver(
+            (entries) => {
+                if (isClickScrollingRef.current || atBottom()) return;
+                const visible = entries.find((e) => e.isIntersecting);
+                if (visible?.target?.id) {
+                    setActiveSection(visible.target.id);
+                }
+            },
+            {
+                root: container,
+                rootMargin: '-10% 0px -70% 0px',
+                threshold: 0,
+            }
+        );
+
+        NAV_ITEMS.forEach((item) => {
+            const el = document.getElementById(item.id);
+            if (el) observer.observe(el);
+        });
+        const onScroll = () => {
+            if (!isClickScrollingRef.current && atBottom()) setActiveSection(NAV_ITEMS[NAV_ITEMS.length - 1].id);
+        };
+        container.addEventListener('scroll', onScroll);
+
+        return () => {
+            observer.disconnect();
+            container.removeEventListener('scroll', onScroll);
+            if (scrollTimeoutRef.current) {
+                window.clearTimeout(scrollTimeoutRef.current);
+            }
+        };
+    }, []);
 
     const refreshDevices = async (showLoading = true) => {
         if (showLoading) setLoading(true);
@@ -237,9 +301,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
     useEffect(() => {
         if (focusRequest?.section === 'overlayTemplates') {
-            showSection('overlay-template-settings-section');
+            window.setTimeout(() => {
+                document.getElementById('overlay-template-settings-section')?.scrollIntoView({ block: 'start' });
+            }, 0);
         } else if (focusRequest?.section === 'bgm') {
-            showSection('settings-bgm');
+            window.setTimeout(() => {
+                document.getElementById('settings-bgm')?.scrollIntoView({ block: 'start' });
+            }, 0);
         }
     }, [focusRequest?.token, focusRequest?.section]);
 
@@ -392,7 +460,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         key={item.id}
                                         type="button"
                                         aria-current={isActive ? 'page' : undefined}
-                                        onClick={() => showSection(item.id)}
+                                        onClick={() => scrollToSection(item.id)}
                                         style={{
                                             display: 'block',
                                             width: '100%',
@@ -439,8 +507,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     }}
                 >
                 {/* Centered Content Wrapper */}
-                <style>{`.settings-content > section:not([id="${activeSection}"]) { display: none; }`}</style>
-                <div className="settings-content" style={{
+                <div style={{
                     padding: '32px',
                     maxWidth: '800px',
                     margin: '0 auto',
@@ -470,6 +537,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     </section>
 
                     <AppearanceSettingsSection />
+
+                    <HotkeysSettingsSection />
 
                     {/* Section: Audio Devices */}
                     <section id="settings-audio" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
@@ -906,6 +975,82 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
                                     </div>
                                 </label>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Section: Vocal Separation */}
+                    <section id="settings-separation" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
+                        <h2 style={sectionHeadingStyle}>
+                            <img
+                                src={SeparateIcon}
+                                alt=""
+                                aria-hidden="true"
+                                style={headingIconStyle}
+                            />
+                            <span>{t('settings.separation.title')}</span>
+                        </h2>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                            <SeparationSettingsSection />
+                            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--n-383838)' }}>
+                                <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 600, marginBottom: '12px' }}>
+                                    {t('settings.separation.qualitySubtitle', '預設分離品質')}
+                                </div>
+                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
+                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="separationQuality"
+                                            value="fast"
+                                            checked={separationQuality === 'fast'}
+                                            onChange={() => setSeparationQuality('fast')}
+                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
+                                        />
+                                        <div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.fast')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.fastDescription')}</div>
+                                        </div>
+                                    </label>
+
+                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
+                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="separationQuality"
+                                            value="normal"
+                                            checked={separationQuality === 'normal'}
+                                            onChange={() => setSeparationQuality('normal')}
+                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
+                                        />
+                                        <div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.normal')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.normalDescription')}</div>
+                                        </div>
+                                    </label>
+
+                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
+                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="separationQuality"
+                                            value="high"
+                                            checked={separationQuality === 'high'}
+                                            onChange={() => setSeparationQuality('high')}
+                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
+                                        />
+                                        <div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.high')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.highDescription')}</div>
+                                        </div>
+                                    </label>
+                                </div>
                             </div>
                         </div>
                     </section>
@@ -1487,84 +1632,6 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     </>
                                 );
                             })()}
-                        </div>
-                    </section>
-
-                    <HotkeysSettingsSection />
-
-                    {/* Section: Vocal Separation */}
-                    <section id="settings-separation" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
-                        <h2 style={sectionHeadingStyle}>
-                            <img
-                                src={SeparateIcon}
-                                alt=""
-                                aria-hidden="true"
-                                style={headingIconStyle}
-                            />
-                            <span>{t('settings.separation.title')}</span>
-                        </h2>
-                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
-                            <SeparationSettingsSection />
-                            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--n-383838)' }}>
-                                <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 600, marginBottom: '12px' }}>
-                                    {t('settings.separation.qualitySubtitle', '預設分離品質')}
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
-                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="separationQuality"
-                                            value="fast"
-                                            checked={separationQuality === 'fast'}
-                                            onChange={() => setSeparationQuality('fast')}
-                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
-                                        />
-                                        <div>
-                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.fast')}</div>
-                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.fastDescription')}</div>
-                                        </div>
-                                    </label>
-
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
-                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="separationQuality"
-                                            value="normal"
-                                            checked={separationQuality === 'normal'}
-                                            onChange={() => setSeparationQuality('normal')}
-                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
-                                        />
-                                        <div>
-                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.normal')}</div>
-                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.normalDescription')}</div>
-                                        </div>
-                                    </label>
-
-                                    <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
-                                        onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="separationQuality"
-                                            value="high"
-                                            checked={separationQuality === 'high'}
-                                            onChange={() => setSeparationQuality('high')}
-                                            style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
-                                        />
-                                        <div>
-                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.high')}</div>
-                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.highDescription')}</div>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
                         </div>
                     </section>
 

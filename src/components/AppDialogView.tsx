@@ -48,7 +48,7 @@ const AppDialogView: React.FC<{ request: DialogRequest; onDone: (ok: boolean) =>
     };
 
     return (
-        <div
+        <div className="kh-backdrop"
             onClick={() => onDone(kind === 'alert')}
             style={{
                 position: 'fixed',
@@ -60,7 +60,7 @@ const AppDialogView: React.FC<{ request: DialogRequest; onDone: (ok: boolean) =>
                 justifyContent: 'center',
             }}
         >
-            <div
+            <div className="kh-dialog"
                 role={kind === 'alert' ? 'alertdialog' : 'dialog'}
                 aria-modal="true"
                 aria-describedby="app-dialog-message"

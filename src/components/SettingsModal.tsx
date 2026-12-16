@@ -57,7 +57,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
   if (!open) return null;
 
   return (
-    <div
+    <div className="kh-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -69,7 +69,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
       }}
       onClick={onClose}
     >
-      <div
+      <div className="kh-dialog"
         style={{
           width: '520px',
           background: 'var(--n-1f1f1f)',

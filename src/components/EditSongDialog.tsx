@@ -324,7 +324,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
     };
 
     return createPortal(
-        <div style={{
+        <div className="kh-backdrop" style={{
             position: 'fixed',
             inset: 0,
             backgroundColor: 'rgba(0, 0, 0, 0.75)',
@@ -334,7 +334,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
             zIndex: 10000,
             backdropFilter: 'blur(3px)',
         }}>
-            <div style={{
+            <div className="kh-dialog" style={{
                 backgroundColor: 'var(--n-232323)',
                 padding: '24px',
                 borderRadius: '12px',

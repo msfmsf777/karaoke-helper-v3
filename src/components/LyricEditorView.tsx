@@ -2325,14 +2325,14 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
             {/* Unsaved Changes Modal */}
             {(pendingView || pendingSongId || pendingContinue) && (
-                <div
+                <div className="kh-backdrop"
                     onClick={cancelPendingAction} // Click outside to cancel
                     style={{
                         position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh',
                         background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center'
                     }}
                 >
-                    <div
+                    <div className="kh-dialog"
                         onClick={(e) => e.stopPropagation()} // Prevent closing when clicking content
                         style={{
                             background: 'var(--n-2a2a2a)', padding: '20px', borderRadius: '12px',

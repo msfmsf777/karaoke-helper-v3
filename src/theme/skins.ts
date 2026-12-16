@@ -20,6 +20,8 @@ export interface SkinColors {
     tint: number;
     /** Accent color, #rrggbb. */
     accent: string;
+    /** Lifts the dark steps towards a lighter, softer look, 0 (none) to 1. Presets only. */
+    lift?: number;
 }
 
 export interface AppearanceSettings {
@@ -34,7 +36,7 @@ export const DEFAULT_CUSTOM_COLORS: SkinColors = { hue: 200, tint: 0.5, accent: 
 
 export const SKIN_PRESETS: Record<Exclude<SkinId, 'classic' | 'custom'>, SkinColors> = {
     midnight: { hue: 275, tint: 0.85, accent: '#8187f7' },
-    sakura: { hue: 350, tint: 0.55, accent: '#f07fb0' },
+    sakura: { hue: 352, tint: 0.5, accent: '#f5a3c7', lift: 0.15 },
     graphite: { hue: 250, tint: 0.18, accent: '#93a6c0' },
 };
 
@@ -93,8 +95,11 @@ function hexOfOklab(L: number, a: number, b: number): string {
 
 /** A neutral step recolored: same lightness, tinted with the skin hue (fading out towards white). */
 export function tintNeutral(hex: string, colors: SkinColors): string {
-    const [L] = oklabOf(hex);
-    const chroma = colors.tint * 0.06 * clamp((1 - L) / 0.85, 0, 1);
+    const [L0] = oklabOf(hex);
+    const darkness = clamp((1 - L0) / 0.85, 0, 1);
+    // Lift raises dark steps most and leaves text greys and white almost where they are.
+    const L = L0 + (colors.lift ?? 0) * (1 - L0) * darkness;
+    const chroma = colors.tint * 0.06 * darkness;
     const h = (colors.hue * Math.PI) / 180;
     return hexOfOklab(L, chroma * Math.cos(h), chroma * Math.sin(h));
 }
@@ -144,6 +149,17 @@ export function effectiveMotion(pref: MotionPref): 'full' | 'reduced' | 'off' {
 
 const STORAGE_KEY = 'khelper_appearance';
 const STYLE_ID = 'khelper-skin';
+let motionPref: MotionPref = 'system';
+let watchingSystemMotion = false;
+
+/** Under "system", follow Windows' animation setting live, without a restart. */
+function watchSystemMotion(): void {
+    if (watchingSystemMotion || typeof window === 'undefined' || !window.matchMedia) return;
+    watchingSystemMotion = true;
+    window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => {
+        if (motionPref === 'system') document.documentElement.dataset.motion = effectiveMotion('system');
+    });
+}
 
 /** Applies a skin and the animation setting to this window, and remembers them so the next start opens in them. */
 export function applyAppearance(appearance: AppearanceSettings): void {
@@ -155,7 +171,9 @@ export function applyAppearance(appearance: AppearanceSettings): void {
         document.head.appendChild(style);
     }
     if (style) style.textContent = css;
+    motionPref = appearance.motion;
     document.documentElement.dataset.motion = effectiveMotion(appearance.motion);
+    watchSystemMotion();
     try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appearance));
     } catch {

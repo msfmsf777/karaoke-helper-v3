@@ -119,7 +119,7 @@ export const SeparationSetupModal: React.FC = () => {
   const isError = installProgress?.stage === 'error';
 
   return (
-    <div
+    <div className="kh-backdrop"
       style={{
         position: 'fixed',
         inset: 0,
@@ -138,7 +138,7 @@ export const SeparationSetupModal: React.FC = () => {
         }
       }}
     >
-      <div
+      <div className="kh-dialog"
         style={{
           width: '100%',
           maxWidth: '560px',

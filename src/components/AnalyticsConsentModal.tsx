@@ -28,7 +28,7 @@ const AnalyticsConsentModal = () => {
   };
 
   return (
-    <div
+    <div className="kh-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="analytics-consent-title"
@@ -43,7 +43,7 @@ const AnalyticsConsentModal = () => {
         background: 'rgba(0, 0, 0, 0.72)',
       }}
     >
-      <div style={{
+      <div className="kh-dialog" style={{
         position: 'relative',
         width: 'min(560px, 100%)',
         background: 'var(--n-242424)',

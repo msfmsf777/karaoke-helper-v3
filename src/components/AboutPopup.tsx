@@ -116,7 +116,7 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
             }}
         >
             {/* Backdrop */}
-            <div
+            <div className="kh-backdrop"
                 style={{
                     position: 'absolute',
                     inset: 0,
@@ -127,7 +127,7 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
             />
 
             {/* Popup Content */}
-            <div
+            <div className="kh-dialog"
                 style={{
                     position: 'relative',
                     width: '420px',

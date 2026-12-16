@@ -76,7 +76,7 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
         : t('songList.queueSwitchConfirm.confirmPlay');
 
     return createPortal(
-        <div
+        <div className="kh-backdrop"
             onClick={onCancel}
             style={{
                 position: 'fixed',
@@ -91,7 +91,7 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                 justifyContent: 'center',
             }}
         >
-            <div
+            <div className="kh-dialog"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="queue-switch-confirm-title"

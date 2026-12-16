@@ -2189,11 +2189,11 @@ const UnsavedChangesDialog: React.FC<{ onCancel: () => void; onLeave: (save: boo
   const { t } = useTranslation();
   const buttonStyle: React.CSSProperties = { padding: '6px 12px', border: 'none', borderRadius: 6, cursor: 'pointer', fontSize: 13 };
   return (
-    <div
+    <div className="kh-backdrop"
       onClick={onCancel}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center' }}
     >
-      <div
+      <div className="kh-dialog"
         role="dialog"
         aria-modal="true"
         data-testid="unsaved-dialog"

@@ -82,12 +82,12 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   return (
-    <div
+    <div className="kh-backdrop"
       role="presentation"
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
     >
-      <div role="dialog" aria-label={title} data-testid={testId} style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column', background: 'var(--n-1f1f1f)', border: BORDER, borderRadius: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}>
+      <div className="kh-dialog" role="dialog" aria-label={title} data-testid={testId} style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column', background: 'var(--n-1f1f1f)', border: BORDER, borderRadius: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}>
         <div style={{ padding: headerExtra ? '8px 10px 8px 16px' : '14px 16px', borderBottom: BORDER, color: 'var(--n-ffffff)', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ marginRight: 'auto' }}>{title}</span>
           {headerExtra}
