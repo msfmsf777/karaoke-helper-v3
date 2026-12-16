@@ -243,7 +243,7 @@ const UpdateIndicator: React.FC = () => {
                 width: '13px',
                 height: '13px',
                 borderRadius: '50%',
-                backgroundColor: '#f59e0b',
+                backgroundColor: 'var(--warning)',
                 border: '2px solid var(--n-111111)',
                 color: 'var(--n-111111)',
                 display: 'flex',
@@ -846,7 +846,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                   minWidth: '12px',
                   height: '12px',
                   borderRadius: '6px',
-                  background: hasFailures ? '#ff5555' : showCompletionCheck ? '#8be28b' : '#e0a040',
+                  background: hasFailures ? 'var(--danger)' : showCompletionCheck ? '#8be28b' : 'var(--warning)',
                   color: 'var(--n-ffffff)',
                   fontSize: '8px',
                   fontWeight: 700,
@@ -864,7 +864,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
               </>
             )}
             {!(totalBadge > 0 || showCompletionCheck) && needsReview && (
-              <span data-testid="task-review-dot" style={{ position: 'absolute', top: '6px', right: '5px', width: '8px', height: '8px', borderRadius: '50%', background: '#e0a040', pointerEvents: 'none' }} />
+              <span data-testid="task-review-dot" style={{ position: 'absolute', top: '6px', right: '5px', width: '8px', height: '8px', borderRadius: '50%', background: 'var(--warning)', pointerEvents: 'none' }} />
             )}
           </button>
           {showTaskPane && (

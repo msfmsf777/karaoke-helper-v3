@@ -145,7 +145,7 @@ const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({
                 }}
                 style={{
                     ...baseItemStyle,
-                    color: danger ? '#ff8080' : 'var(--n-ffffff)',
+                    color: danger ? 'var(--danger-text)' : 'var(--n-ffffff)',
                     opacity: disabled ? 0.4 : 1,
                     cursor: disabled ? 'not-allowed' : 'pointer',
                 }}

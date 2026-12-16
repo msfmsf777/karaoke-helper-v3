@@ -100,7 +100,7 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
                     alignItems: 'center',
                     justifyContent: 'center',
                     background: warning ? 'rgba(255, 107, 107, 0.18)' : 'rgba(var(--accent-color-rgb), 0.18)',
-                    color: warning ? '#ff6b6b' : 'var(--accent-color)',
+                    color: warning ? 'var(--danger-text)' : 'var(--accent-color)',
                     fontWeight: 800,
                     fontSize: '13px',
                 }}

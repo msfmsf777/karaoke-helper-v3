@@ -29,7 +29,7 @@ const ReviewPill: React.FC<ReviewPillProps> = ({ direction, count, onClick }) =>
                 onClick={onClick}
                 style={{
                     height: '22px', padding: '0 10px', borderRadius: '11px', transform: up ? undefined : 'translateY(-100%)',
-                    background: '#2a2312', border: '1px solid #e0a040', color: '#e0a040', fontSize: '11px', fontWeight: 700,
+                    background: 'var(--warning-tint)', border: '1px solid var(--warning)', color: 'var(--warning-text)', fontSize: '11px', fontWeight: 700,
                     cursor: 'pointer', boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)', whiteSpace: 'nowrap',
                 }}
             >

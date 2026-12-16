@@ -305,7 +305,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                 }}
                 title={confirmReset ? t('lyrics.stream.confirmResetTitle') : t('lyrics.stream.resetProgressTitle')}
                 style={{
-                  background: confirmReset ? '#ff4444' : 'transparent',
+                  background: confirmReset ? 'var(--danger)' : 'transparent',
                   border: '1px solid var(--n-444444)',
                   borderRadius: '4px',
                   color: confirmReset ? 'var(--n-ffffff)' : 'var(--n-666666)',

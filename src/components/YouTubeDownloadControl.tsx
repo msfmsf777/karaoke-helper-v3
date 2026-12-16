@@ -141,7 +141,7 @@ export const YouTubeDownloadControl: React.FC<YouTubeDownloadControlProps> = ({
                         text={t('domain.downloadStatus.failed')}
                         baseFontSize={12}
                         minFontSize={9}
-                        style={{ color: '#ff8b8b', lineHeight: 1.1, textAlign: 'center', width: '22px' }}
+                        style={{ color: 'var(--danger-text)', lineHeight: 1.1, textAlign: 'center', width: '22px' }}
                     />
                 ) : (
                     <img

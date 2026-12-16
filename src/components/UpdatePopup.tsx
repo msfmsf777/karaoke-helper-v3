@@ -238,7 +238,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                             borderRadius: '8px',
                             backgroundColor: 'rgba(245, 158, 11, 0.12)',
                             border: '1px solid rgba(245, 158, 11, 0.5)',
-                            color: '#fcd34d',
+                            color: 'var(--warning-text)',
                             fontSize: '13px',
                             lineHeight: 1.5,
                         }}>
@@ -277,9 +277,9 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                                 : 'rgba(255, 68, 68, 0.1)',
                             border: errorCode === 'disk_full'
                                 ? '1px solid rgba(245, 158, 11, 0.5)'
-                                : '1px solid #ff4444',
+                                : '1px solid var(--danger)',
                             borderRadius: '8px',
-                            color: errorCode === 'disk_full' ? '#fcd34d' : '#ff6b6b',
+                            color: errorCode === 'disk_full' ? 'var(--warning-text)' : 'var(--danger-text)',
                             fontSize: '13px',
                             lineHeight: 1.5,
                         }}>

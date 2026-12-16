@@ -10,6 +10,14 @@
   /* Placeholder green, can be changed to a more "QQ" teal/pink */
   --accent-color-rgb: 29, 185, 84;
   --accent-hover: #1ed760;
+  /* Status colors: one red and one amber for errors and warnings, the same in every skin. */
+  --danger: #e5484d;
+  --danger-text: #ff8b8b;
+  --danger-tint: #3a1a1a;
+  --danger-edge: #663333;
+  --warning: #e0a040;
+  --warning-text: #e0a040;
+  --warning-tint: #2a2312;
   --border-color: #282828;
   --font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
 }
@@ -279,5 +287,5 @@ input[type='range']:focus-visible {
 .kh-btn-secondary:hover:not(:disabled) { background-color: var(--n-3d3d3d); border-color: var(--n-555555); }
 .kh-btn-quiet { background-color: transparent; color: var(--n-ffffff); }
 .kh-btn-quiet:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.08); }
-.kh-btn-danger { background-color: #e5484d; color: #ffffff; }
+.kh-btn-danger { background-color: var(--danger); color: #ffffff; }
 .kh-btn-danger:hover:not(:disabled) { background-color: #ec5d62; }

@@ -371,7 +371,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                                 padding: '12px 40px',
                                 borderRadius: '30px',
                                 border: 'none',
-                                backgroundColor: isPlaying ? '#cc3333' : 'var(--accent-color)',
+                                backgroundColor: isPlaying ? 'var(--danger)' : 'var(--accent-color)',
                                 color: 'var(--n-ffffff)',
                                 fontSize: '16px',
                                 fontWeight: 'bold',

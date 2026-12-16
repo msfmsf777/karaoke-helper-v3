@@ -141,8 +141,8 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                 {/* Failed Downloads Section */}
                 {failedJobs.length > 0 && (
                     <section style={{ marginBottom: '24px' }}>
-                        <h2 style={{ fontSize: '18px', color: '#ff6b6b', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            {t('songManagement.download.failed')} <span style={{ fontSize: '12px', color: 'var(--n-ffffff)', background: '#ff3b3b', padding: '2px 8px', borderRadius: '12px' }}>{failedJobs.length}</span>
+                        <h2 style={{ fontSize: '18px', color: 'var(--danger-text)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                            {t('songManagement.download.failed')} <span style={{ fontSize: '12px', color: 'var(--n-ffffff)', background: 'var(--danger)', padding: '2px 8px', borderRadius: '12px' }}>{failedJobs.length}</span>
                         </h2>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto', paddingRight: '8px' }}>
                             {failedJobs.map(job => (
@@ -164,7 +164,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                                             title={job.error}
                                             style={{
                                                 fontSize: '12px',
-                                                color: '#ff8888',
+                                                color: 'var(--danger-text)',
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
@@ -192,7 +192,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                                         </button>
                                         <button
                                             onClick={() => handleDeleteJob(job.id)}
-                                            style={{ background: '#442222', border: '1px solid #663333', color: '#ff6b6b', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                            style={{ background: 'var(--danger-tint)', border: '1px solid var(--danger-edge)', color: 'var(--danger-text)', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                                         >
                                             {t('songManagement.download.remove')}
                                         </button>

@@ -183,7 +183,7 @@ export const SeparationSettingsSection: React.FC = () => {
                     borderRadius: '6px',
                     backgroundColor: 'transparent',
                     border: '1px solid rgba(239, 68, 68, 0.4)',
-                    color: '#f87171',
+                    color: 'var(--danger-text)',
                     fontSize: '12px',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -215,8 +215,8 @@ export const SeparationSettingsSection: React.FC = () => {
                     padding: '6px 14px',
                     borderRadius: '6px',
                     backgroundColor: 'transparent',
-                    border: '1px solid #ef4444',
-                    color: '#f87171',
+                    border: '1px solid var(--danger)',
+                    color: 'var(--danger-text)',
                     fontSize: '12px',
                     cursor: 'pointer',
                   }}
@@ -322,9 +322,9 @@ export const SeparationSettingsSection: React.FC = () => {
               gap: '12px',
             }}
           >
-            <div style={{ fontSize: '12px', color: '#fde68a', lineHeight: 1.4 }}>
+            <div style={{ fontSize: '12px', color: 'var(--warning-text)', lineHeight: 1.4 }}>
               ⚠️ <strong>{t('settings.separationEngine.driverOutdatedTitle', '顯卡驅動程式需更新')}</strong>
-              <div style={{ marginTop: '2px', color: '#fcd34d' }}>
+              <div style={{ marginTop: '2px', color: 'var(--warning-text)' }}>
                 {t(
                   'settings.separationEngine.driverOutdatedDesc',
                   '偵測到 NVIDIA 顯卡驅動版本較舊，建議更新驅動程式以獲得完整的 GPU 加速與相容性支援。'
@@ -337,7 +337,7 @@ export const SeparationSettingsSection: React.FC = () => {
                 style={{
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  backgroundColor: '#d97706',
+                  backgroundColor: 'var(--warning)',
                   border: 'none',
                   color: 'var(--n-ffffff)',
                   fontSize: '12px',
@@ -368,7 +368,7 @@ export const SeparationSettingsSection: React.FC = () => {
           >
             <div style={{ fontSize: '12px', color: '#fca5a5', lineHeight: 1.4 }}>
               ⚠️ <strong>{t('settings.separationEngine.errorTitle', '分離引擎狀態異常')}</strong>
-              {envStatus.errorMessage && <div style={{ marginTop: '2px', color: '#f87171' }}>{envStatus.errorMessage}</div>}
+              {envStatus.errorMessage && <div style={{ marginTop: '2px', color: 'var(--danger-text)' }}>{envStatus.errorMessage}</div>}
             </div>
             <div style={{ display: 'flex', gap: '8px' }}>
               <button
@@ -391,7 +391,7 @@ export const SeparationSettingsSection: React.FC = () => {
                 style={{
                   padding: '5px 12px',
                   borderRadius: '6px',
-                  backgroundColor: '#ef4444',
+                  backgroundColor: 'var(--danger)',
                   border: 'none',
                   color: 'var(--n-ffffff)',
                   fontSize: '12px',

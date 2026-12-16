@@ -445,7 +445,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {entries.filter(e => e.sourceType === source).map((entry) => (
                             <div key={entry.id} style={{
-                                backgroundColor: 'var(--n-252525)', border: entry.status === 'error' ? '1px solid #ff4444' : '1px solid var(--n-333333)',
+                                backgroundColor: 'var(--n-252525)', border: entry.status === 'error' ? '1px solid var(--danger)' : '1px solid var(--n-333333)',
                                 borderRadius: '8px', padding: '12px', position: 'relative'
                             }}>
                                 {/* Top Bar: Path & Controls */}
@@ -548,7 +548,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                 </div>
 
                                 {entry.status === 'error' && (
-                                    <div style={{ fontSize: '11px', color: '#ff4444', marginTop: '6px' }}>
+                                    <div style={{ fontSize: '11px', color: 'var(--danger-text)', marginTop: '6px' }}>
                                         {entry.errorMsg}
                                     </div>
                                 )}

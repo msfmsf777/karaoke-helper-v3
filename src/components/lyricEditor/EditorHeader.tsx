@@ -72,7 +72,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                             data-testid="review-count"
                             title={t('lyrics.editor.review.next')}
                             onClick={onReview}
-                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: '#e0a040', cursor: 'pointer' }}
+                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', fontWeight: 600, color: 'var(--warning-text)', cursor: 'pointer' }}
                         >
                             {t('lyrics.editor.review.count', { count: toReview })}
                         </button>

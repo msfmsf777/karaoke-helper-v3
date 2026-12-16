@@ -690,7 +690,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     borderRadius: '8px',
                                     border: '1px solid rgba(255, 190, 80, 0.45)',
                                     background: 'rgba(255, 190, 80, 0.1)',
-                                    color: '#f5d28a',
+                                    color: 'var(--warning-text)',
                                     fontSize: '13px',
                                     lineHeight: '1.5',
                                 }}
@@ -870,7 +870,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             )}
                         </div>
 
-                        {error && <div style={{ color: '#ff6666', marginTop: '12px', fontSize: '14px' }}>{error}</div>}
+                        {error && <div style={{ color: 'var(--danger-text)', marginTop: '12px', fontSize: '14px' }}>{error}</div>}
                     </section>
 
                     {/* Section: Singing & Vocal Range */}
@@ -1678,7 +1678,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 {t('settings.privacy.notCollected')}
                             </p>
                             {analyticsError && (
-                                <div role="alert" style={{ color: '#ff8e8e', fontSize: '13px', marginBottom: '16px' }}>
+                                <div role="alert" style={{ color: 'var(--danger-text)', fontSize: '13px', marginBottom: '16px' }}>
                                     {t('settings.privacy.saveError')}
                                 </div>
                             )}
@@ -1754,10 +1754,10 @@ const LastCheckedText: React.FC = () => {
         return <div style={{ color: '#76d394', fontSize: '13px' }}>{t('updatesPopup.readyToRestart')}</div>;
     }
     if (status === 'error' && errorCode === 'disk_full') {
-        return <div style={{ color: '#fcd34d', fontSize: '13px' }}>{t('updatesPopup.diskFullError')}</div>;
+        return <div style={{ color: 'var(--warning-text)', fontSize: '13px' }}>{t('updatesPopup.diskFullError')}</div>;
     }
     if (status === 'error' && errorCode === 'install_failed') {
-        return <div style={{ color: '#ff8e8e', fontSize: '13px' }}>{t('updatesPopup.installFailedError')}</div>;
+        return <div style={{ color: 'var(--danger-text)', fontSize: '13px' }}>{t('updatesPopup.installFailedError')}</div>;
     }
 
     if (!lastCheckTime) return <div style={{ color: 'var(--n-aaaaaa)', fontSize: '13px' }}>{t('settings.updates.neverChecked')}</div>;

@@ -1340,7 +1340,7 @@ const FontControl: React.FC<{
         </select>
       </label>
       {missing && (
-        <div data-testid="font-missing" style={{ color: '#ffcf7a', fontSize: 11, lineHeight: 1.5 }}>
+        <div data-testid="font-missing" style={{ color: 'var(--warning-text)', fontSize: 11, lineHeight: 1.5 }}>
           {t('overlays.font.notInstalled', { name: recommendedName })}
         </div>
       )}
@@ -2209,7 +2209,7 @@ const UnsavedChangesDialog: React.FC<{ onCancel: () => void; onLeave: (save: boo
           <button type="button" onClick={onCancel} style={{ ...buttonStyle, background: 'transparent', border: '1px solid var(--n-555555)', color: 'var(--n-cccccc)', marginRight: 'auto' }}>
             {t('common.cancel')}
           </button>
-          <button type="button" data-testid="unsaved-discard" onClick={() => onLeave(false)} style={{ ...buttonStyle, background: '#d32f2f', color: 'var(--n-ffffff)' }}>
+          <button type="button" data-testid="unsaved-discard" onClick={() => onLeave(false)} style={{ ...buttonStyle, background: 'var(--danger)', color: 'var(--n-ffffff)' }}>
             {t('lyrics.editor.unsaved.discard')}
           </button>
           <button type="button" data-testid="unsaved-save" onClick={() => onLeave(true)} style={{ ...buttonStyle, background: 'var(--accent-color)', color: 'var(--n-000000)', fontWeight: 600 }}>

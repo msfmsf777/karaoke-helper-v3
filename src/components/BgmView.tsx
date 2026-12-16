@@ -820,7 +820,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         padding: '3px 9px',
                                         borderRadius: '999px',
                                         background: isStreamMode ? 'rgba(229, 57, 53, 0.2)' : 'rgba(255, 68, 68, 0.14)',
-                                        color: '#ff6b6b',
+                                        color: 'var(--danger-text)',
                                         border: '1px solid rgba(255, 82, 82, 0.35)',
                                     }}
                                 >
@@ -1107,7 +1107,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         setContextMenu(null);
                                         handleDeletePlaylist(target.id, target.name);
                                     }}
-                                    style={{ ...ctxItemStyle, color: '#ff8080' }}
+                                    style={{ ...ctxItemStyle, color: 'var(--danger-text)' }}
                                     onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                 >

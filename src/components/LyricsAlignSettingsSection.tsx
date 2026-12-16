@@ -68,9 +68,9 @@ export const LyricsAlignSettingsSection: React.FC = () => {
                                 <div style={{ width: `${progress?.stage === 'downloading' ? progress.percent ?? 0 : 100}%`, height: '100%', background: 'var(--accent-color)', transition: 'width 0.3s ease' }} />
                             </div>
                         )}
-                        {failure && <div role="alert" style={{ fontSize: '12px', color: '#ff8080', marginTop: '6px' }}>{t(`settings.lyricsAlign.failed.${failure}`)}</div>}
+                        {failure && <div role="alert" style={{ fontSize: '12px', color: 'var(--danger-text)', marginTop: '6px' }}>{t(`settings.lyricsAlign.failed.${failure}`)}</div>}
                     </div>
-                    {status?.state === 'ready' && <button type="button" onClick={() => void remove()} style={{ ...buttonStyle, color: '#ff8080' }}>{t('settings.lyricsAlign.remove')}</button>}
+                    {status?.state === 'ready' && <button type="button" onClick={() => void remove()} style={{ ...buttonStyle, color: 'var(--danger-text)' }}>{t('settings.lyricsAlign.remove')}</button>}
                     {status?.state === 'not-installed' && <button type="button" onClick={() => void install()} style={buttonStyle}>{t('settings.lyricsAlign.download')}</button>}
                     {installing && <button type="button" onClick={() => void window.khelper?.lyricsAlign.cancelInstall()} style={buttonStyle}>{t('common.cancel')}</button>}
                 </div>

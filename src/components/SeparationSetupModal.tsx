@@ -228,7 +228,7 @@ export const SeparationSetupModal: React.FC = () => {
                   style={{
                     fontSize: '13px',
                     fontWeight: 600,
-                    color: isGpuSupported ? (isDriverOutdated ? '#fde68a' : '#86efac') : 'var(--n-e2e8f0)',
+                    color: isGpuSupported ? (isDriverOutdated ? 'var(--warning-text)' : '#86efac') : 'var(--n-e2e8f0)',
                   }}
                 >
                   {gpuInfo?.modelName || '硬體檢測中...'}
@@ -270,9 +270,9 @@ export const SeparationSetupModal: React.FC = () => {
                 gap: '12px',
               }}
             >
-              <div style={{ fontSize: '12px', color: '#fde68a', lineHeight: 1.4 }}>
+              <div style={{ fontSize: '12px', color: 'var(--warning-text)', lineHeight: 1.4 }}>
                 ⚠️ <strong>{t('separationSetup.driverOutdatedTitle', '顯卡驅動程式需更新')}</strong>
-                <div style={{ marginTop: '2px', color: '#fcd34d' }}>
+                <div style={{ marginTop: '2px', color: 'var(--warning-text)' }}>
                   {t(
                     'separationSetup.driverOutdatedDesc',
                     `偵測到您的 ${gpuInfo.modelName} 驅動程式版本較舊，建議更新至版本 ${gpuInfo.minRequiredDriver || '528.33'} 或以上以完整支援 GPU 核心加速與避免運算錯誤。`
@@ -286,7 +286,7 @@ export const SeparationSetupModal: React.FC = () => {
                   style={{
                     padding: '6px 14px',
                     borderRadius: '6px',
-                    backgroundColor: '#d97706',
+                    backgroundColor: 'var(--warning)',
                     border: 'none',
                     color: 'var(--n-ffffff)',
                     fontSize: '12px',
@@ -505,7 +505,7 @@ export const SeparationSetupModal: React.FC = () => {
                   </div>
 
                   {folderError && (
-                    <div style={{ color: '#ef4444', fontSize: '12px' }}>
+                    <div style={{ color: 'var(--danger-text)', fontSize: '12px' }}>
                       ❌ {folderError}
                     </div>
                   )}
@@ -548,7 +548,7 @@ export const SeparationSetupModal: React.FC = () => {
                   style={{
                     height: '100%',
                     width: `${Math.min(progressPercent, 100)}%`,
-                    backgroundColor: isError ? '#ef4444' : '#6366f1',
+                    backgroundColor: isError ? 'var(--danger)' : '#6366f1',
                     borderRadius: '4px',
                     transition: 'width 0.3s ease',
                   }}
@@ -571,7 +571,7 @@ export const SeparationSetupModal: React.FC = () => {
               )}
 
               {isError && (
-                <div style={{ color: '#f87171', fontSize: '12px', marginTop: '4px' }}>
+                <div style={{ color: 'var(--danger-text)', fontSize: '12px', marginTop: '4px' }}>
                   ❌ {installProgress?.error || t('separationSetup.errorOccurred', '安裝發生錯誤')}
                 </div>
               )}
@@ -673,7 +673,7 @@ export const SeparationSetupModal: React.FC = () => {
                   borderRadius: '8px',
                   backgroundColor: 'transparent',
                   border: '1px solid rgba(239, 68, 68, 0.4)',
-                  color: '#f87171',
+                  color: 'var(--danger-text)',
                   fontSize: '13px',
                   fontWeight: 500,
                   cursor: 'pointer',

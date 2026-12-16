@@ -416,7 +416,7 @@ export const CardMenu: React.FC<{ position: { x: number; y: number }; items: Car
             }}
             onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'; }}
             onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
-            style={{ width: '100%', border: 'none', background: 'transparent', color: item.danger ? '#ff8080' : 'var(--n-ffffff)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, textAlign: 'left', opacity: item.disabled ? 0.4 : 1, cursor: item.disabled ? 'not-allowed' : 'pointer' }}
+            style={{ width: '100%', border: 'none', background: 'transparent', color: item.danger ? 'var(--danger-text)' : 'var(--n-ffffff)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, textAlign: 'left', opacity: item.disabled ? 0.4 : 1, cursor: item.disabled ? 'not-allowed' : 'pointer' }}
           >
             <img src={item.icon} alt="" style={{ width: 18, height: 18, filter: item.danger ? 'sepia(1) saturate(5) hue-rotate(-50deg)' : ICON_FILTER, opacity: 0.85, flexShrink: 0 }} />
             <span>{item.label}</span>

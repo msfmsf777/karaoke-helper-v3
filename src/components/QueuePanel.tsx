@@ -132,7 +132,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                         style={{
                             background: 'none',
                             border: 'none',
-                            color: confirmClear ? '#ff4444' : 'var(--n-888888)',
+                            color: confirmClear ? 'var(--danger-text)' : 'var(--n-888888)',
                             cursor: 'pointer',
                             fontSize: '13px',
                             padding: '4px 8px',

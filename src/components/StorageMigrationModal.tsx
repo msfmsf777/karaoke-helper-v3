@@ -254,7 +254,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
 
             {/* Preflight Results */}
             {preflight && !preflight.valid && (
-              <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid #ff5555', borderRadius: '8px', padding: '12px', color: '#ff9999', fontSize: '13px' }}>
+              <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid var(--danger)', borderRadius: '8px', padding: '12px', color: 'var(--danger-text)', fontSize: '13px' }}>
                 ⚠️ {preflight.error}
               </div>
             )}
@@ -273,7 +273,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 {/* Option switch if existing songs detected */}
                 {preflight.canDirectSwitch && (
                   <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--n-333333)' }}>
-                    <div style={{ color: '#e0a040', marginBottom: '8px', fontWeight: 600 }}>
+                    <div style={{ color: 'var(--warning-text)', marginBottom: '8px', fontWeight: 600 }}>
                       ℹ️ {t('settings.storage.existingSongsDetected', 'Existing KHelper library detected in this folder ({{count}} songs)', { count: preflight.existingSongCountInTarget })}
                     </div>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginBottom: '6px' }}>
@@ -303,7 +303,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
 
             {/* Error starting migration/switch */}
             {startError && (
-              <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid #ff5555', borderRadius: '8px', padding: '12px', color: '#ff9999', fontSize: '13px' }}>
+              <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid var(--danger)', borderRadius: '8px', padding: '12px', color: 'var(--danger-text)', fontSize: '13px' }}>
                 ⚠️ {startError}
               </div>
             )}
@@ -317,7 +317,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
               <span style={{ fontSize: '15px', fontWeight: 600 }}>
                 {migration.status === 'verifying' ? t('tasks.migration.verifying', 'Verifying files...') : t('tasks.migration.moving', 'Migrating Songs...')}
               </span>
-              <span style={{ fontSize: '14px', color: '#e0a040', fontWeight: 600 }}>{migration.percent}%</span>
+              <span style={{ fontSize: '14px', color: 'var(--warning-text)', fontWeight: 600 }}>{migration.percent}%</span>
             </div>
 
             <div style={{ width: '100%', height: '8px', background: 'var(--n-333333)', borderRadius: '4px', overflow: 'hidden' }}>
@@ -339,7 +339,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
 
         {/* Failed state */}
         {isFailed && migration && (
-          <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid #ff5555', borderRadius: '8px', padding: '14px', color: '#ff9999', fontSize: '13px' }}>
+          <div style={{ background: 'rgba(255, 80, 80, 0.1)', border: '1px solid var(--danger)', borderRadius: '8px', padding: '14px', color: 'var(--danger-text)', fontSize: '13px' }}>
             <div style={{ fontWeight: 600, marginBottom: '6px' }}>❌ {t('tasks.migration.failed', 'Migration Failed')}</div>
             <div>{migration.error || 'Unknown error'}</div>
           </div>

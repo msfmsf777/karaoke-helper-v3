@@ -99,7 +99,7 @@ const AnalyticsConsentModal = () => {
           {t('analyticsConsent.privacyNotice')}
         </button>
         {error && (
-          <div role="alert" style={{ marginBottom: '16px', color: '#ff8e8e', fontSize: '13px' }}>
+          <div role="alert" style={{ marginBottom: '16px', color: 'var(--danger-text)', fontSize: '13px' }}>
             {t('analyticsConsent.error')}
           </div>
         )}

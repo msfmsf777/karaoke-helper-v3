@@ -929,7 +929,7 @@ const menuButtonStyle = (danger: boolean, disabled: boolean): React.CSSPropertie
     width: '100%',
     border: 'none',
     background: 'transparent',
-    color: disabled ? 'var(--n-666666)' : danger ? '#ff8b8b' : 'var(--n-dddddd)',
+    color: disabled ? 'var(--n-666666)' : danger ? 'var(--danger-text)' : 'var(--n-dddddd)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     textAlign: 'left',
     borderRadius: '5px',

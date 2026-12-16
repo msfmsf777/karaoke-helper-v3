@@ -184,14 +184,14 @@ export const StorageSettingsSection: React.FC = () => {
                 gap: '8px',
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <div style={{ fontSize: '13px', fontWeight: 600, color: '#e0a040', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--warning-text)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <span>📦</span>
                     <span>{t('settings.storage.migrationActive', 'Migration in Progress')}</span>
                   </div>
-                  <span style={{ fontSize: '13px', fontWeight: 600, color: '#e0a040' }}>{migration.percent}%</span>
+                  <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--warning-text)' }}>{migration.percent}%</span>
                 </div>
                 <div style={{ width: '100%', height: '6px', background: 'var(--n-333333)', borderRadius: '3px', overflow: 'hidden' }}>
-                  <div style={{ width: `${migration.percent}%`, height: '100%', background: '#e0a040', transition: 'width 0.3s ease' }} />
+                  <div style={{ width: `${migration.percent}%`, height: '100%', background: 'var(--warning)', transition: 'width 0.3s ease' }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span style={{ fontSize: '12px', color: 'var(--n-aaaaaa)' }}>

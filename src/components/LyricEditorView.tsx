@@ -1852,7 +1852,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                         height: '17px',
                                                         padding: '0 7px 0 3px',
                                                         borderRadius: '9px',
-                                                        background: '#2a2312',
+                                                        background: 'var(--warning-tint)',
                                                         border: `1px solid ${TAP_TARGET_COLOR}`,
                                                         color: TAP_TARGET_COLOR,
                                                         fontSize: '10px',
@@ -1880,7 +1880,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                             )}
                                             <div
                                                 data-testid={smartMarks[line.id]?.kind === 'needs' ? 'needs-timing' : undefined}
-                                                style={{ display: 'flex', alignItems: 'center', borderRadius: '5px', outline: smartMarks[line.id]?.kind === 'needs' ? '1px dashed #e0a040' : undefined }}
+                                                style={{ display: 'flex', alignItems: 'center', borderRadius: '5px', outline: smartMarks[line.id]?.kind === 'needs' ? '1px dashed var(--warning)' : undefined }}
                                             >
                                                 <LineTimeBox
                                                     time={line.timeSeconds}
@@ -2323,7 +2323,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     />
                     </div>
 
-                    {errorMessage && <div style={{ color: '#ff8b8b', fontSize: '13px' }}>{errorMessage}</div>}
+                    {errorMessage && <div style={{ color: 'var(--danger-text)', fontSize: '13px' }}>{errorMessage}</div>}
                 </div>
             )}
 

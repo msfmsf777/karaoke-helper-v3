@@ -94,7 +94,7 @@ const ErrorBlock: React.FC<{ message: string; defaultExpanded?: boolean }> = ({ 
         onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
         style={{
           fontSize: '11px',
-          color: '#ff8888',
+          color: 'var(--danger-text)',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
@@ -120,7 +120,7 @@ const ErrorBlock: React.FC<{ message: string; defaultExpanded?: boolean }> = ({ 
           <div style={{
             flex: 1,
             fontSize: '11px',
-            color: '#ff9999',
+            color: 'var(--danger-text)',
             fontFamily: 'Consolas, monospace',
             lineHeight: '1.4',
             wordBreak: 'break-all',
@@ -160,7 +160,7 @@ const EngineBadge: React.FC<{ job: SeparationJob }> = ({ job }) => {
           gap: '3px',
           fontSize: '10px',
           fontWeight: 600,
-          color: '#fbbf24',
+          color: 'var(--warning-text)',
           background: 'rgba(245, 158, 11, 0.15)',
           border: '1px solid rgba(245, 158, 11, 0.35)',
           borderRadius: '4px',
@@ -302,7 +302,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
       {(job.status === 'running' || job.status === 'setup') && <ProgressBar value={percent} />}
       {error && (
         <>
-          <div style={{ fontSize: '11px', color: '#ff9999', marginTop: '4px' }}>{t(alignErrorKey(job.error))}</div>
+          <div style={{ fontSize: '11px', color: 'var(--danger-text)', marginTop: '4px' }}>{t(alignErrorKey(job.error))}</div>
           <ErrorBlock message={error} />
         </>
       )}
@@ -550,7 +550,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 <span>⚡</span>
                 <span>{t('tasks.separationEnv.title', 'AI 分離引擎配置')}</span>
               </div>
-              <div style={{ fontSize: '11px', color: installProgress?.stage === 'error' ? '#ff8b8b' : '#a5b4fc', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: installProgress?.stage === 'error' ? 'var(--danger-text)' : '#a5b4fc', fontWeight: 600 }}>
                 {installProgress?.stage === 'error' ? `✗ ${t('tasks.failed')}` : `${installProgress?.percent ?? 0}%`}
               </div>
             </div>
@@ -613,7 +613,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 <span>📦</span>
                 <span>{t('tasks.migration.title', 'Library Migration')}</span>
               </div>
-              <div style={{ fontSize: '11px', color: migration.status === 'failed' ? '#ff8b8b' : migration.status === 'completed' ? '#8be28b' : '#e0a040' }}>
+              <div style={{ fontSize: '11px', color: migration.status === 'failed' ? 'var(--danger-text)' : migration.status === 'completed' ? '#8be28b' : 'var(--warning-text)' }}>
                 {migration.status === 'running' && `${migration.percent}%`}
                 {migration.status === 'verifying' && t('tasks.migration.verifying', 'Verifying...')}
                 {migration.status === 'completed' && `✓ ${t('tasks.migration.completed', 'Completed')}`}
@@ -679,7 +679,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 <span>🚚</span>
                 <span>{t('tasks.sepMigration.title', 'AI 分離引擎搬移')}</span>
               </div>
-              <div style={{ fontSize: '11px', color: sepMigration.status === 'failed' ? '#ff8b8b' : sepMigration.status === 'completed' ? '#8be28b' : '#a5b4fc', fontWeight: 600 }}>
+              <div style={{ fontSize: '11px', color: sepMigration.status === 'failed' ? 'var(--danger-text)' : sepMigration.status === 'completed' ? '#8be28b' : '#a5b4fc', fontWeight: 600 }}>
                 {sepMigration.status === 'copying' && `${sepMigration.totalBytes > 0 ? Math.round((sepMigration.transferredBytes / sepMigration.totalBytes) * 100) : 0}%`}
                 {sepMigration.status === 'preparing' && t('common.loading', '準備中...')}
                 {sepMigration.status === 'verifying' && t('tasks.migration.verifying', '校驗中...')}
@@ -833,14 +833,14 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                   </div>
                   <div style={{
                     fontSize: '11px',
-                    color: '#ff8b8b',
+                    color: 'var(--danger-text)',
                     marginLeft: '8px',
                     flexShrink: 0,
                     display: 'flex',
                     alignItems: 'center',
                     gap: '4px',
                   }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#ff8b8b', display: 'inline-block' }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: 'var(--danger)', display: 'inline-block' }} />
                     {t('tasks.failed')}
                   </div>
                 </div>
@@ -993,7 +993,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#ff8888',
+                          color: 'var(--danger-text)',
                           cursor: 'pointer',
                           fontSize: '11px',
                           padding: '1px 6px',
@@ -1011,7 +1011,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#e0a040',
+                          color: 'var(--warning-text)',
                           cursor: 'pointer',
                           fontSize: '11px',
                           padding: '1px 6px',

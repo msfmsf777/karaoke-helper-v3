@@ -143,7 +143,7 @@ export const SmartMarkBadge: React.FC<SmartMarkBadgeProps> = ({ mark, onClick })
             onClick={onClick}
             style={{
                 position: 'absolute', top: '-9px', right: '12px', height: '17px', padding: '0 7px', borderRadius: '9px',
-                background: '#2a2312', border: `1px ${mark.kind === 'needs' ? 'dashed' : 'solid'} #e0a040`, color: '#e0a040',
+                background: 'var(--warning-tint)', border: `1px ${mark.kind === 'needs' ? 'dashed' : 'solid'} #e0a040`, color: 'var(--warning-text)',
                 fontSize: '10px', fontWeight: 700, whiteSpace: 'nowrap', zIndex: 1, cursor: 'pointer',
             }}
         >

@@ -110,7 +110,7 @@ export const Button: React.FC<{ children: React.ReactNode; onClick: () => void; 
     style={{
       border: primary ? 'none' : BORDER,
       background: primary ? undefined : PANEL_BG,
-      color: primary ? undefined : danger ? '#ff8b8b' : 'var(--n-dddddd)',
+      color: primary ? undefined : danger ? 'var(--danger-text)' : 'var(--n-dddddd)',
       borderRadius: 8,
       padding: '7px 12px',
       fontWeight: primary ? 800 : 600,
@@ -371,7 +371,7 @@ export const ExportDialog: React.FC<{ items: ExportItem[]; onClose: () => void; 
             onChange={(event) => setNames((prev) => prev.map((value, i) => (i === index ? event.target.value : value)))}
             style={{ ...inputStyle, opacity: blocked[index] ? 0.5 : 1 }}
           />
-          {blocked[index] && <span style={{ color: '#ffcf7a', fontSize: 12 }}>{t('overlays.export.blocked')}</span>}
+          {blocked[index] && <span style={{ color: 'var(--warning-text)', fontSize: 12 }}>{t('overlays.export.blocked')}</span>}
         </label>
       ))}
       <label style={labelStyle}>

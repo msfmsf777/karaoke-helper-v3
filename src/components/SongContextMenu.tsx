@@ -478,7 +478,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 <span>{t('songManagement.openFolder')}</span>
             </div>
             <div
-                style={{ ...itemStyle, color: '#ff8080', ...(deleteDisabled ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
+                style={{ ...itemStyle, color: 'var(--danger-text)', ...(deleteDisabled ? { opacity: 0.4, cursor: 'not-allowed' } : {}) }}
                 title={deleteDisabled ? t('songManagement.deleteBlockedInEditor') : undefined}
                 aria-disabled={deleteDisabled}
                 onClick={deleteDisabled ? undefined : handleDeleteSong}

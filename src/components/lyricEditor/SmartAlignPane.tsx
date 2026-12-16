@@ -85,7 +85,7 @@ const Card: React.FC<{ title: string; desc: string; note?: string; recommended?:
                 {recommended && <Pill green testid="smart-lyrics-recommended">{t('lyrics.editor.smartLyrics.recommended')}</Pill>}
             </div>
             <div style={{ fontSize: '12px', color: disabled ? 'var(--n-777777)' : 'var(--n-b3b3b3)', marginTop: '3px', lineHeight: 1.4 }}>{desc}</div>
-            {note && <div style={{ fontSize: '12px', color: '#f0c36b', marginTop: '3px', lineHeight: 1.4 }}>{note}</div>}
+            {note && <div style={{ fontSize: '12px', color: 'var(--warning-text)', marginTop: '3px', lineHeight: 1.4 }}>{note}</div>}
         </button>
     );
 };
@@ -222,14 +222,14 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
                     <span style={{ fontWeight: 600 }}>{name}</span>
                     {job.find !== 'only' && <AiBadge />}
-                    <span style={{ marginLeft: 'auto', color: '#e0a040', fontSize: '12px', textAlign: 'right' }}>{status}</span>
+                    <span style={{ marginLeft: 'auto', color: 'var(--warning-text)', fontSize: '12px', textAlign: 'right' }}>{status}</span>
                 </div>
                 <div style={{ height: '3px', background: 'var(--n-333333)', borderRadius: '2px', overflow: 'hidden', marginTop: '8px' }}>
                     <div style={{ width: `${job.status === 'running' || job.status === 'setup' ? percent : 0}%`, height: '100%', background: 'var(--accent-color)', transition: 'width 0.3s ease' }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '8px', gap: '8px' }}>
                     <span style={{ fontSize: '12px', color: 'var(--n-888888)' }}>{k('runningNote')}</span>
-                    <button type="button" onClick={() => onCancelJob(job.id)} style={{ background: 'none', border: 'none', color: '#ff8888', cursor: 'pointer', fontSize: '12px' }}>{t('common.cancel')}</button>
+                    <button type="button" onClick={() => onCancelJob(job.id)} style={{ background: 'none', border: 'none', color: 'var(--danger-text)', cursor: 'pointer', fontSize: '12px' }}>{t('common.cancel')}</button>
                 </div>
             </div>
         );
@@ -280,7 +280,7 @@ const SmartAlignPane: React.FC<SmartAlignPaneProps> = ({
                 {song.type === '原曲' && song.audio_status !== 'separated' && (separating
                     ? <div style={{ fontSize: '12px', color: 'var(--n-b3b3b3)', padding: '0 2px 2px' }}>{k('noteSeparating')}</div>
                     : <QualityLine quality={quality} onChange={setQuality} defaultQuality={defaultQuality} />)}
-                {dirty && hasLyrics && <div style={{ fontSize: '12px', color: '#f0c36b', padding: '0 2px' }}>{k('savedFirst')}</div>}
+                {dirty && hasLyrics && <div style={{ fontSize: '12px', color: 'var(--warning-text)', padding: '0 2px' }}>{k('savedFirst')}</div>}
                 {cards}
             </>
         );

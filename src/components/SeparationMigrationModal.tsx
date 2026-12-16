@@ -238,7 +238,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                       </span>
                     </div>
                   ) : (
-                    <div style={{ color: '#ef4444' }}>
+                    <div style={{ color: 'var(--danger-text)' }}>
                       ❌ {preflight.error}
                     </div>
                   )}
@@ -247,7 +247,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
             </div>
 
             {startError && (
-              <div style={{ color: '#ef4444', fontSize: '12px' }}>
+              <div style={{ color: 'var(--danger-text)', fontSize: '12px' }}>
                 ❌ {startError}
               </div>
             )}
@@ -347,7 +347,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                   background: 'transparent',
                   border: '1px solid rgba(239, 68, 68, 0.4)',
                   borderRadius: '8px',
-                  color: '#f87171',
+                  color: 'var(--danger-text)',
                   fontSize: '13px',
                   cursor: 'pointer',
                 }}

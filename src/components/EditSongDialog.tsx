@@ -369,7 +369,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                 {error && (
                     <div style={{
                         backgroundColor: 'rgba(255, 82, 82, 0.1)',
-                        color: '#ff5252',
+                        color: 'var(--danger-text)',
                         padding: '8px 12px',
                         borderRadius: '6px',
                         marginBottom: '16px',
@@ -384,7 +384,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
                     <div>
                         <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: 'var(--n-aaaaaa)' }}>
-                            {t('songManagement.editDialog.titleLabel', { defaultValue: 'Song Title' })} <span style={{ color: '#ff5252' }}>*</span>
+                            {t('songManagement.editDialog.titleLabel', { defaultValue: 'Song Title' })} <span style={{ color: 'var(--danger-text)' }}>*</span>
                         </label>
                         <input
                             type="text"
@@ -735,7 +735,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             maxWidth: '440px',
                             textAlign: 'center',
                         }}>
-                            <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '10px', color: '#ffb74d' }}>
+                            <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '10px', color: 'var(--warning-text)' }}>
                                 ⚠️ {t('songManagement.editDialog.conflictTitle', { defaultValue: 'Lyrics Conflict Detected' })}
                             </div>
                             <p style={{ fontSize: '13px', color: 'var(--n-cccccc)', lineHeight: 1.5, marginBottom: '16px' }}>
@@ -753,9 +753,9 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                     style={{
                                         padding: '10px',
                                         backgroundColor: '#3b2525',
-                                        border: '1px solid #6b3b3b',
+                                        border: '1px solid var(--danger-edge)',
                                         borderRadius: '6px',
-                                        color: '#ff8b8b',
+                                        color: 'var(--danger-text)',
                                         fontSize: '12px',
                                         cursor: 'pointer',
                                         fontWeight: 600,

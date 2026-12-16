@@ -132,14 +132,14 @@ const HotkeysSettingsSection: React.FC = () => {
     };
 
     const renderStatus = (action: HotkeyAction) => {
-        if (globalDuplicates.has(action)) return <span style={{ color: '#ff7777' }}>{t('settings.hotkeys.status.duplicateGlobal')}</span>;
+        if (globalDuplicates.has(action)) return <span style={{ color: 'var(--danger-text)' }}>{t('settings.hotkeys.status.duplicateGlobal')}</span>;
         const globalAccelerator = hotkeys.bindings[action].global;
         if (globalAccelerator && isPlainGlobalAccelerator(globalAccelerator)) {
-            return <span style={{ color: '#ff7777' }}>{t('domain.hotkeys.failures.plainGlobal')}</span>;
+            return <span style={{ color: 'var(--danger-text)' }}>{t('domain.hotkeys.failures.plainGlobal')}</span>;
         }
-        if (localDuplicates.has(action)) return <span style={{ color: '#ffb86c' }}>{t('settings.hotkeys.status.duplicateLocal')}</span>;
+        if (localDuplicates.has(action)) return <span style={{ color: 'var(--warning-text)' }}>{t('settings.hotkeys.status.duplicateLocal')}</span>;
         if (!hotkeys.globalHotkeysEnabled && globalAccelerator) return <span style={{ color: 'var(--n-888888)' }}>{t('settings.hotkeys.status.globalDisabled')}</span>;
-        if (status?.failed[action]) return <span style={{ color: '#ff7777' }}>{getHotkeyFailureLabel(t, status.failed[action])}</span>;
+        if (status?.failed[action]) return <span style={{ color: 'var(--danger-text)' }}>{getHotkeyFailureLabel(t, status.failed[action])}</span>;
         if (hotkeys.globalHotkeysEnabled && globalAccelerator && status?.registered[action]) {
             return <span style={{ color: '#8be28b' }}>{t('settings.hotkeys.status.applied')}</span>;
         }
