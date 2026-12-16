@@ -160,20 +160,20 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
       backdropFilter: 'blur(4px)',
     }}>
       <div style={{
-        background: '#1e1e1e',
-        border: '1px solid #333',
+        background: 'var(--n-1e1e1e)',
+        border: '1px solid var(--n-333333)',
         borderRadius: '12px',
         width: '560px',
         maxWidth: '92vw',
         padding: '24px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         boxShadow: '0 16px 40px rgba(0, 0, 0, 0.6)',
         display: 'flex',
         flexDirection: 'column',
         gap: '20px',
       }}>
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #2a2a2a', paddingBottom: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--n-2a2a2a)', paddingBottom: '14px' }}>
           <div style={{ fontSize: '18px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>📦</span>
             <span>{t('settings.storage.modalTitle', 'Change Song Storage Location')}</span>
@@ -184,7 +184,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
               style={{
                 background: 'none',
                 border: 'none',
-                color: '#888',
+                color: 'var(--n-888888)',
                 fontSize: '20px',
                 cursor: 'pointer',
                 lineHeight: 1,
@@ -199,12 +199,12 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
         {!isRunning && !isCompleted && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Current Path Card */}
-            <div style={{ background: '#252525', padding: '12px 16px', borderRadius: '8px', fontSize: '13px' }}>
-              <div style={{ color: '#888', marginBottom: '4px' }}>{t('settings.storage.currentLocation', 'Current Location')}:</div>
-              <div style={{ fontFamily: 'Consolas, monospace', color: '#ccc', wordBreak: 'break-all' }}>
+            <div style={{ background: 'var(--n-252525)', padding: '12px 16px', borderRadius: '8px', fontSize: '13px' }}>
+              <div style={{ color: 'var(--n-888888)', marginBottom: '4px' }}>{t('settings.storage.currentLocation', 'Current Location')}:</div>
+              <div style={{ fontFamily: 'Consolas, monospace', color: 'var(--n-cccccc)', wordBreak: 'break-all' }}>
                 {currentStorage.currentPath}
               </div>
-              <div style={{ color: '#aaa', marginTop: '6px', fontSize: '12px' }}>
+              <div style={{ color: 'var(--n-aaaaaa)', marginTop: '6px', fontSize: '12px' }}>
                 {currentStorage.totalSongs} {t('settings.storage.songsCount', 'songs')} · {formatBytes(currentStorage.totalBytes)}
               </div>
             </div>
@@ -222,11 +222,11 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                   placeholder={t('settings.storage.placeholder', 'Click browse to select a folder...')}
                   style={{
                     flex: 1,
-                    background: '#151515',
-                    border: '1px solid #3a3a3a',
+                    background: 'var(--n-151515)',
+                    border: '1px solid var(--n-3a3a3a)',
                     borderRadius: '6px',
                     padding: '8px 12px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '13px',
                     fontFamily: 'Consolas, monospace',
                   }}
@@ -239,7 +239,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                     background: 'var(--accent-color, #ff5577)',
                     border: 'none',
                     borderRadius: '6px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     padding: '8px 16px',
                     fontSize: '13px',
                     fontWeight: 600,
@@ -260,19 +260,19 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
             )}
 
             {preflight && preflight.valid && (
-              <div style={{ background: '#252525', border: '1px solid #383838', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#ccc' }}>
+              <div style={{ background: 'var(--n-252525)', border: '1px solid var(--n-383838)', borderRadius: '8px', padding: '14px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--n-cccccc)' }}>
                   <span>{t('settings.storage.driveFree', 'Destination Drive Free Space')}:</span>
                   <span style={{ fontWeight: 600, color: '#8be28b' }}>{formatBytes(preflight.targetFreeBytes)}</span>
                 </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#ccc' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--n-cccccc)' }}>
                   <span>{t('settings.storage.spaceRequired', 'Space Required to Move')}:</span>
                   <span style={{ fontWeight: 600 }}>{formatBytes(preflight.totalBytes)}</span>
                 </div>
 
                 {/* Option switch if existing songs detected */}
                 {preflight.canDirectSwitch && (
-                  <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid #333' }}>
+                  <div style={{ marginTop: '8px', paddingTop: '10px', borderTop: '1px solid var(--n-333333)' }}>
                     <div style={{ color: '#e0a040', marginBottom: '8px', fontWeight: 600 }}>
                       ℹ️ {t('settings.storage.existingSongsDetected', 'Existing KHelper library detected in this folder ({{count}} songs)', { count: preflight.existingSongCountInTarget })}
                     </div>
@@ -320,18 +320,18 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
               <span style={{ fontSize: '14px', color: '#e0a040', fontWeight: 600 }}>{migration.percent}%</span>
             </div>
 
-            <div style={{ width: '100%', height: '8px', background: '#333', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ width: '100%', height: '8px', background: 'var(--n-333333)', borderRadius: '4px', overflow: 'hidden' }}>
               <div style={{ width: `${migration.percent}%`, height: '100%', background: 'var(--accent-color, #ff5577)', transition: 'width 0.3s ease' }} />
             </div>
 
-            <div style={{ fontSize: '13px', color: '#aaa', display: 'flex', justifyContent: 'space-between' }}>
+            <div style={{ fontSize: '13px', color: 'var(--n-aaaaaa)', display: 'flex', justifyContent: 'space-between' }}>
               <span>
                 {migration.currentSongTitle ? `[${migration.copiedSongs}/${migration.totalSongs}] ${migration.currentSongTitle}` : `${migration.copiedSongs}/${migration.totalSongs}`}
               </span>
               <span>{formatBytes(migration.copiedBytes)} / {formatBytes(migration.totalBytes)}</span>
             </div>
 
-            <div style={{ fontSize: '12px', color: '#777', fontStyle: 'italic' }}>
+            <div style={{ fontSize: '12px', color: 'var(--n-777777)', fontStyle: 'italic' }}>
               {t('settings.storage.backgroundNote', 'You can safely close this window. The migration will continue running in the background.')}
             </div>
           </div>
@@ -356,7 +356,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                     ? t('settings.storage.completeTitleSwitch', 'Library Switched!')
                     : t('settings.storage.completeTitle', 'Library Successfully Moved!')}
                 </div>
-                <div style={{ fontSize: '13px', color: '#ccc', marginTop: '2px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--n-cccccc)', marginTop: '2px' }}>
                   {switchMode === 'switch'
                     ? t('settings.storage.completeSubtitleSwitch', 'KHelper is now configured to use the selected library.')
                     : t('settings.storage.completeSubtitle', 'Your songs were safely copied to the new location.')}
@@ -365,17 +365,17 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
             </div>
 
             {switchMode === 'switch' ? (
-              <div style={{ background: '#252525', border: '1px solid #383838', borderRadius: '8px', padding: '16px', fontSize: '13px', color: '#aaa', lineHeight: 1.5 }}>
+              <div style={{ background: 'var(--n-252525)', border: '1px solid var(--n-383838)', borderRadius: '8px', padding: '16px', fontSize: '13px', color: 'var(--n-aaaaaa)', lineHeight: 1.5 }}>
                 {t('settings.storage.reloadNoticeSwitch', 'Please reload KHelper to apply the new library path and re-index songs.')}
               </div>
             ) : (
-              <div style={{ background: '#252525', border: '1px solid #383838', borderRadius: '8px', padding: '16px', fontSize: '13px' }}>
+              <div style={{ background: 'var(--n-252525)', border: '1px solid var(--n-383838)', borderRadius: '8px', padding: '16px', fontSize: '13px' }}>
                 <div style={{ fontWeight: 600, marginBottom: '6px' }}>
                   {sourceSnapshot.isDefault
                     ? t('settings.storage.cleanupTitleDefault', 'Free up AppData disk space?')
                     : t('settings.storage.cleanupTitleCustom', 'Free up previous storage folder?')}
                 </div>
-                <div style={{ color: '#aaa', lineHeight: 1.5 }}>
+                <div style={{ color: 'var(--n-aaaaaa)', lineHeight: 1.5 }}>
                   {sourceSnapshot.isDefault
                     ? t('settings.storage.cleanupDescDefault', 'The original song files (~{{size}}) are still stored in your AppData directory. Reloading will safely clean them up to free disk space, or you can keep them as a backup.', { size: formatBytes(sourceSnapshot.totalBytes) })
                     : t('settings.storage.cleanupDescCustom', 'The original song files (~{{size}}) are still stored in {{path}}. Reloading will safely clean them up to free disk space, or you can keep them as a backup.', { path: sourceSnapshot.path, size: formatBytes(sourceSnapshot.totalBytes) })}
@@ -386,7 +386,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
         )}
 
         {/* Footer actions */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid #2a2a2a', paddingTop: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', borderTop: '1px solid var(--n-2a2a2a)', paddingTop: '16px' }}>
           {!isRunning && !isCompleted && (
             <>
               <button
@@ -394,9 +394,9 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 onClick={onClose}
                 style={{
                   background: 'none',
-                  border: '1px solid #444',
+                  border: '1px solid var(--n-444444)',
                   borderRadius: '6px',
-                  color: '#aaa',
+                  color: 'var(--n-aaaaaa)',
                   padding: '8px 16px',
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -410,11 +410,11 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 disabled={startLoading || (!preflight?.valid && !(switchMode === 'switch' && preflight?.canDirectSwitch))}
                 style={{
                   background: (startLoading || (!preflight?.valid && !(switchMode === 'switch' && preflight?.canDirectSwitch)))
-                    ? '#444'
+                    ? 'var(--n-444444)'
                     : 'var(--accent-color, #ff5577)',
                   border: 'none',
                   borderRadius: '6px',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   padding: '8px 20px',
                   fontSize: '13px',
                   fontWeight: 600,
@@ -439,9 +439,9 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 onClick={onClose}
                 style={{
                   background: 'none',
-                  border: '1px solid #444',
+                  border: '1px solid var(--n-444444)',
                   borderRadius: '6px',
-                  color: '#aaa',
+                  color: 'var(--n-aaaaaa)',
                   padding: '8px 16px',
                   fontSize: '13px',
                   cursor: 'pointer',
@@ -456,7 +456,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                   background: '#ff4444',
                   border: 'none',
                   borderRadius: '6px',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   padding: '8px 16px',
                   fontSize: '13px',
                   fontWeight: 600,
@@ -477,7 +477,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 background: 'var(--accent-color, #ff5577)',
                 border: 'none',
                 borderRadius: '6px',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 padding: '8px 20px',
                 fontSize: '13px',
                 fontWeight: 600,
@@ -496,9 +496,9 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                 disabled={reloading}
                 style={{
                   background: 'none',
-                  border: '1px solid #444',
+                  border: '1px solid var(--n-444444)',
                   borderRadius: '6px',
-                  color: '#ccc',
+                  color: 'var(--n-cccccc)',
                   padding: '8px 16px',
                   fontSize: '13px',
                   cursor: reloading ? 'wait' : 'pointer',
@@ -514,7 +514,7 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
                   background: '#338833',
                   border: 'none',
                   borderRadius: '6px',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   padding: '8px 18px',
                   fontSize: '13px',
                   fontWeight: 600,

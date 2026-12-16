@@ -15,7 +15,7 @@ const SmartLyricsPill: React.FC<{ song: SongMeta }> = ({ song }) => {
     if (active) {
         text = t('songList.smartLyrics.aligningShort');
         title = t('songList.smartLyrics.aligning');
-        color = '#b3b3b3';
+        color = 'var(--n-b3b3b3)';
     } else if (summary?.state === 'mismatch') {
         text = t('songList.smartLyrics.mismatchShort');
         title = t('songList.smartLyrics.mismatch');

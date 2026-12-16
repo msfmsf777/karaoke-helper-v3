@@ -37,7 +37,8 @@
       "privacy": "隱私改善",
       "updates": "軟體更新",
       "bgm": "串場 BGM",
-      "lyricsAlign": "歌詞自動對齊"
+      "lyricsAlign": "歌詞自動對齊",
+      "appearance": "外觀"
     },
     "language": {
       "title": "介面語言",
@@ -316,6 +317,42 @@
         "title": "要下載對齊模型嗎？",
         "body": "智慧歌詞需要一次性下載約 {{size}}。檔案會存放在分離引擎旁，可在設定中移除。",
         "download": "下載"
+      }
+    },
+    "navGroups": {
+      "general": "一般",
+      "audio": "音訊",
+      "stream": "直播",
+      "lyrics": "歌詞",
+      "app": "應用程式"
+    },
+    "appearance": {
+      "title": "外觀",
+      "skin": "主題外觀",
+      "skins": {
+        "classic": "經典",
+        "midnight": "午夜",
+        "sakura": "櫻花",
+        "graphite": "石墨",
+        "custom": "自訂"
+      },
+      "customHue": "背景色調",
+      "customTint": "色調強度",
+      "customAccent": "強調色",
+      "accentAdjusted": "已稍微調整，讓上面的文字保持清晰。",
+      "overlayNote": "主題外觀只改變 KHelper 視窗。你的疊加畫面和觀眾看到的內容不會改變。",
+      "motion": "動畫",
+      "motions": {
+        "system": "跟隨 Windows",
+        "full": "完整",
+        "reduced": "減少",
+        "off": "關閉"
+      },
+      "motionHelp": {
+        "system": "依照 Windows 的「動畫效果」設定：開啟時為完整，關閉時為減少。",
+        "full": "顯示所有動畫和轉場。",
+        "reduced": "保留快速淡入淡出，但停止滑動、閃爍和旋轉動畫。載入指示仍會轉動。",
+        "off": "不顯示動畫和轉場。載入指示仍會轉動。疊加畫面預覽一律顯示其動畫。"
       }
     }
   },

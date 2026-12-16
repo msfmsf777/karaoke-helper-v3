@@ -37,7 +37,8 @@
       "privacy": "Privasi",
       "updates": "Pembaruan",
       "bgm": "BGM Jeda",
-      "lyricsAlign": "Sinkron Lirik Otomatis"
+      "lyricsAlign": "Sinkron Lirik Otomatis",
+      "appearance": "Tampilan"
     },
     "language": {
       "title": "Bahasa Antarmuka",
@@ -316,6 +317,42 @@
         "title": "Unduh model sinkron?",
         "body": "Lirik Pintar memerlukan unduhan satu kali sekitar {{size}}. File disimpan di samping mesin pemisahan dan dapat dihapus di Pengaturan.",
         "download": "Unduh"
+      }
+    },
+    "navGroups": {
+      "general": "Umum",
+      "audio": "Audio",
+      "stream": "Streaming",
+      "lyrics": "Lirik",
+      "app": "Aplikasi"
+    },
+    "appearance": {
+      "title": "Tampilan",
+      "skin": "Skin",
+      "skins": {
+        "classic": "Klasik",
+        "midnight": "Midnight",
+        "sakura": "Sakura",
+        "graphite": "Grafit",
+        "custom": "Kustom"
+      },
+      "customHue": "Rona latar",
+      "customTint": "Kekuatan rona",
+      "customAccent": "Warna aksen",
+      "accentAdjusted": "Sedikit disesuaikan agar teks di atasnya tetap terbaca.",
+      "overlayNote": "Skin hanya mengubah jendela KHelper. Overlay Anda dan yang dilihat penonton tidak berubah.",
+      "motion": "Animasi",
+      "motions": {
+        "system": "Ikuti Windows",
+        "full": "Penuh",
+        "reduced": "Dikurangi",
+        "off": "Mati"
+      },
+      "motionHelp": {
+        "system": "Mengikuti pengaturan \"Efek animasi\" Windows: Penuh jika aktif, Dikurangi jika nonaktif.",
+        "full": "Semua animasi dan transisi.",
+        "reduced": "Tetap memakai pudar singkat, tetapi menghentikan animasi geser, berdenyut, dan berputar. Indikator memuat tetap bergerak.",
+        "off": "Tanpa animasi dan transisi. Indikator memuat tetap bergerak. Pratinjau overlay selalu menampilkan animasinya."
       }
     }
   },

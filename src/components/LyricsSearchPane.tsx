@@ -73,10 +73,10 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
 
     const positionStyles: React.CSSProperties = mode === 'sidebar' ? {
         right: '450px', // Sticks to the left of the main sidebar
-        borderRight: '1px solid #333', // Border between panes
+        borderRight: '1px solid var(--n-333333)', // Border between panes
     } : {
         right: 0,
-        borderLeft: '1px solid #333',
+        borderLeft: '1px solid var(--n-333333)',
         zIndex: 1000 // Higher z-index for overlay
     };
 
@@ -86,8 +86,8 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
             top: 0,
             bottom: 0,
             width: '400px',
-            backgroundColor: '#1a1a1a', // Slightly darker to distinguish
-            borderLeft: mode === 'sidebar' ? '1px solid #333' : undefined,
+            backgroundColor: 'var(--n-1a1a1a)', // Slightly darker to distinguish
+            borderLeft: mode === 'sidebar' ? '1px solid var(--n-333333)' : undefined,
             zIndex: 300, // Ensure above sidebar (251)
             boxShadow: '-5px 0 30px rgba(0,0,0,0.5)',
             display: 'flex',
@@ -98,8 +98,8 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
             {/* Header */}
             <div style={{
                 padding: '20px',
-                borderBottom: '1px solid #333',
-                backgroundColor: '#252525',
+                borderBottom: '1px solid var(--n-333333)',
+                backgroundColor: 'var(--n-252525)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '12px',
@@ -110,7 +110,7 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                         onClick={onBack}
                         title={t('common.back')}
                         aria-label={t('common.back')}
-                        style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '18px', padding: '4px', display: 'flex', alignItems: 'center' }}
+                        style={{ background: 'none', border: 'none', color: 'var(--n-aaaaaa)', cursor: 'pointer', fontSize: '18px', padding: '4px', display: 'flex', alignItems: 'center' }}
                     >
                         ←
                     </button>
@@ -125,10 +125,10 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                         style={{
                             width: '100%',
                             padding: '8px 12px',
-                            background: '#1a1a1a',
-                            border: '1px solid #333',
+                            background: 'var(--n-1a1a1a)',
+                            border: '1px solid var(--n-333333)',
                             borderRadius: '6px',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             fontSize: '14px',
                             boxSizing: 'border-box' // Fix padding overflow
                         }}
@@ -140,7 +140,7 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                     style={{
                         padding: '8px 16px',
                         background: 'var(--accent-color)',
-                        color: '#000',
+                        color: 'var(--n-000000)',
                         border: 'none',
                         borderRadius: '6px',
                         cursor: searching ? 'wait' : 'pointer',
@@ -155,7 +155,7 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: '#aaa',
+                        color: 'var(--n-aaaaaa)',
                         cursor: 'pointer',
                         fontSize: '20px',
                         padding: '4px',
@@ -170,28 +170,28 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
 
             {/* Results */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-                {searching && <div style={{ color: '#888', textAlign: 'center', padding: '20px' }}>{t('lyrics.search.searching')}</div>}
-                {!searching && results.length === 0 && <div style={{ color: '#666', textAlign: 'center', padding: '20px' }}>{t('lyrics.search.noResults')}</div>}
+                {searching && <div style={{ color: 'var(--n-888888)', textAlign: 'center', padding: '20px' }}>{t('lyrics.search.searching')}</div>}
+                {!searching && results.length === 0 && <div style={{ color: 'var(--n-666666)', textAlign: 'center', padding: '20px' }}>{t('lyrics.search.noResults')}</div>}
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     {results.map(({ track, bestMatch }, index) => (
                         <div key={track.id} data-testid="lyrics-search-result" style={{
-                            background: '#252525',
+                            background: 'var(--n-252525)',
                             borderRadius: '8px',
                             padding: '12px',
-                            border: index === 0 && bestMatch ? '1px solid var(--accent-color)' : '1px solid #333'
+                            border: index === 0 && bestMatch ? '1px solid var(--accent-color)' : '1px solid var(--n-333333)'
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                                 <div style={{ overflow: 'hidden' }}>
-                                    <div style={{ color: '#fff', fontWeight: 'bold', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    <div style={{ color: 'var(--n-ffffff)', fontWeight: 'bold', fontSize: '14px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                         {track.name}
                                     </div>
-                                    <div style={{ color: '#aaa', fontSize: '12px' }}>
+                                    <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px' }}>
                                         {track.artistName}
                                     </div>
                                 </div>
                                 <div style={{ textAlign: 'right', minWidth: '60px' }}>
-                                    <div style={{ color: '#888', fontSize: '12px' }}>{formatDuration(track.duration)}</div>
+                                    <div style={{ color: 'var(--n-888888)', fontSize: '12px' }}>{formatDuration(track.duration)}</div>
                                 </div>
                             </div>
 
@@ -202,10 +202,10 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                                     </span>
                                 )}
                                 {track.syncedLyrics && (
-                                    <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'var(--accent-color)', color: '#000', fontWeight: 'bold' }}>LRC</span>
+                                    <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'var(--accent-color)', color: 'var(--n-000000)', fontWeight: 'bold' }}>LRC</span>
                                 )}
                                 {track.plainLyrics && !track.syncedLyrics && (
-                                    <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: '#444', color: '#ccc' }}>TXT</span>
+                                    <span style={{ fontSize: '10px', padding: '2px 6px', borderRadius: '4px', background: 'var(--n-444444)', color: 'var(--n-cccccc)' }}>TXT</span>
                                 )}
                             </div>
 
@@ -215,9 +215,9 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                                     style={{
                                         flex: 1,
                                         padding: '6px',
-                                        background: '#333',
-                                        color: '#fff',
-                                        border: '1px solid #444',
+                                        background: 'var(--n-333333)',
+                                        color: 'var(--n-ffffff)',
+                                        border: '1px solid var(--n-444444)',
                                         borderRadius: '4px',
                                         cursor: 'pointer',
                                         fontSize: '12px'
@@ -234,7 +234,7 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                                         flex: 2,
                                         padding: '6px',
                                         background: 'var(--accent-color)', // Highlight primary action
-                                        color: '#000',
+                                        color: 'var(--n-000000)',
                                         border: 'none',
                                         borderRadius: '4px',
                                         cursor: 'pointer',
@@ -249,11 +249,11 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                             {previewId === track.id && (
                                 <div style={{
                                     marginTop: '12px',
-                                    background: '#111',
+                                    background: 'var(--n-111111)',
                                     padding: '8px',
                                     borderRadius: '4px',
                                     fontSize: '12px',
-                                    color: '#ccc',
+                                    color: 'var(--n-cccccc)',
                                     maxHeight: '150px',
                                     overflowY: 'auto',
                                     whiteSpace: 'pre-line',

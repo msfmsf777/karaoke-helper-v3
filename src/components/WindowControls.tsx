@@ -13,8 +13,8 @@ interface WindowControlsProps {
 const WindowControls: React.FC<WindowControlsProps> = ({
     className,
     style,
-    iconColor = '#ccc',
-    hoverColor = '#fff',
+    iconColor = 'var(--n-cccccc)',
+    hoverColor = 'var(--n-ffffff)',
     variant = 'default'
 }) => {
     const { t } = useTranslation();
@@ -46,7 +46,7 @@ const WindowControls: React.FC<WindowControlsProps> = ({
                 backgroundColor: isHovered
                     ? (type === 'close' ? '#e81123' : 'rgba(255, 255, 255, 0.1)')
                     : 'transparent',
-                color: isHovered ? (type === 'close' ? '#fff' : hoverColor) : iconColor,
+                color: isHovered ? (type === 'close' ? 'var(--n-ffffff)' : hoverColor) : iconColor,
             };
         } else {
             // Default variant (Main App)

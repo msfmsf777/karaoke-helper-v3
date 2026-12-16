@@ -40,7 +40,7 @@ interface MenuItemButtonProps {
 }
 
 const MenuSeparator: React.FC = () => (
-    <div style={{ height: '1px', backgroundColor: '#3e3e3e', margin: '4px 6px' }} />
+    <div style={{ height: '1px', backgroundColor: 'var(--n-3e3e3e)', margin: '4px 6px' }} />
 );
 
 const MenuItemButton: React.FC<MenuItemButtonProps> = ({
@@ -71,8 +71,8 @@ const MenuItemButton: React.FC<MenuItemButtonProps> = ({
                 padding: '7px 12px',
                 border: 'none',
                 borderRadius: '5px',
-                backgroundColor: hovered ? '#3e3e3e' : 'transparent',
-                color: '#f0f0f0',
+                backgroundColor: hovered ? 'var(--n-3e3e3e)' : 'transparent',
+                color: 'var(--n-f0f0f0)',
                 fontSize: '13px',
                 textAlign: 'left',
                 cursor: 'pointer',
@@ -88,7 +88,7 @@ const MenuItemButton: React.FC<MenuItemButtonProps> = ({
                         alignItems: 'center',
                         justifyContent: 'center',
                         fontSize: '12px',
-                        color: '#bdbdbd',
+                        color: 'var(--n-bdbdbd)',
                         flexShrink: 0,
                     }}
                 >
@@ -140,8 +140,8 @@ const ObsSubmenuRow: React.FC<ObsSubmenuRowProps> = ({
                     left: openLeft ? undefined : 'calc(100% - 2px)',
                     minWidth: '210px',
                     maxWidth: '280px',
-                    backgroundColor: '#2d2d2d',
-                    border: '1px solid #3a3a3a',
+                    backgroundColor: 'var(--n-2d2d2d)',
+                    border: '1px solid var(--n-3a3a3a)',
                     borderRadius: '8px',
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.55)',
                     padding: '4px',
@@ -280,8 +280,8 @@ const StreamLyricsContextMenu: React.FC<StreamLyricsContextMenuProps> = ({
                 left: coords?.left ?? position.x,
                 top: coords?.top ?? position.y,
                 minWidth: '240px',
-                backgroundColor: '#2d2d2d',
-                border: '1px solid #3a3a3a',
+                backgroundColor: 'var(--n-2d2d2d)',
+                border: '1px solid var(--n-3a3a3a)',
                 borderRadius: '8px',
                 boxShadow: '0 8px 24px rgba(0, 0, 0, 0.55)',
                 padding: '4px',

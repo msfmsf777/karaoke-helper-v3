@@ -1495,8 +1495,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
             <div
                 style={{
                     width: '180px',
-                    borderRight: '1px solid #242424',
-                    background: '#131313',
+                    borderRight: '1px solid var(--n-242424)',
+                    background: 'var(--n-131313)',
                     overflowY: 'auto',
                     padding: '12px',
                     display: 'flex',
@@ -1515,7 +1515,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
             {/* Main Content Area */}
             {!selectedSong ? (
-                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#555', fontSize: '14px' }}>
+                <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--n-555555)', fontSize: '14px' }}>
                     {t('lyrics.editor.selectSong')}
                 </div>
             ) : (
@@ -1555,11 +1555,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     />
 
                     {smartAlignStep > 0 ? (
-                        <div style={{ background: '#1e1e1e', borderRadius: '10px', border: '1px solid var(--accent-color)', padding: '10px 14px', flexShrink: 0 }}>
+                        <div style={{ background: 'var(--n-1e1e1e)', borderRadius: '10px', border: '1px solid var(--accent-color)', padding: '10px 14px', flexShrink: 0 }}>
                             <div style={{ color: 'var(--accent-color)', fontWeight: 700, fontSize: '14px' }}>
                                 {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.startTitle') : t('lyrics.editor.smartAlign.endTitle')}
                             </div>
-                            <div style={{ color: '#ccc', fontSize: '12px', lineHeight: 1.5 }}>
+                            <div style={{ color: 'var(--n-cccccc)', fontSize: '12px', lineHeight: 1.5 }}>
                                 {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.startDescription') : t('lyrics.editor.smartAlign.endDescription')}
                             </div>
                         </div>
@@ -1619,19 +1619,19 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                         onScroll={measureShownRows}
                         style={{
                             flex: 1,
-                            background: '#0f0f0f',
+                            background: 'var(--n-0f0f0f)',
                             borderRadius: '12px',
-                            border: '1px solid #1f1f1f',
+                            border: '1px solid var(--n-1f1f1f)',
                             padding: '12px',
                             overflowY: 'auto',
                         }}
                     >
                         {loadingLyrics ? (
-                            <div style={{ color: '#b3b3b3' }}>{t('lyrics.editor.loadingLyrics')}</div>
+                            <div style={{ color: 'var(--n-b3b3b3)' }}>{t('lyrics.editor.loadingLyrics')}</div>
                         ) : isEmptySong && !rawPaneOpen ? (
                             // No lyrics yet: every action opens the raw text pane (or the search).
-                            <div data-testid="no-lyrics" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: '#999' }}>
-                                <div style={{ fontSize: '15px', fontWeight: 700, color: '#ddd' }}>{t('lyrics.editor.empty.title')}</div>
+                            <div data-testid="no-lyrics" style={{ height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '12px', color: 'var(--n-999999)' }}>
+                                <div style={{ fontSize: '15px', fontWeight: 700, color: 'var(--n-dddddd)' }}>{t('lyrics.editor.empty.title')}</div>
                                 <div style={{ display: 'flex', gap: '8px' }}>
                                     <IconButton icon={PasteIcon} title={t('lyrics.editor.rawPane.paste')} onClick={() => setRawPaneOpen(true)}>{t('lyrics.editor.rawPane.paste')}</IconButton>
                                     <IconButton icon={ImportIcon} title={t('lyrics.editor.rawPane.importTitle')} onClick={() => setRawPaneOpen(true)}>{t('lyrics.editor.rawPane.import')}</IconButton>
@@ -1649,7 +1649,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                     const isNextTap = idx === tapIndex && tapMode && !multiSelect;
                                     const isSelected = multiSelect && selectedIds.has(line.id);
                                     const toReview = Boolean(smartMarks[line.id]);
-                                    const lyricColor = isNextTap ? TAP_TARGET_COLOR : toReview ? REVIEW_COLOR : isCurrent ? '#ffffff' : '#e4e4e7';
+                                    const lyricColor = isNextTap ? TAP_TARGET_COLOR : toReview ? REVIEW_COLOR : isCurrent ? 'var(--n-ffffff)' : 'var(--n-e4e4e7)';
 
                                     // Smart Align Visibility Logic
                                     let isDimmed = false;
@@ -1686,7 +1686,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     gap: '12px',
                                                     padding: '16px',
                                                     borderRadius: '12px',
-                                                    background: '#2a2a2a',
+                                                    background: 'var(--n-2a2a2a)',
                                                     border: '2px solid var(--accent-color)',
                                                     boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
                                                     alignItems: 'center',
@@ -1703,7 +1703,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     style={{
                                                         width: '48px', height: '48px', borderRadius: '50%',
                                                         background: 'var(--accent-color)', border: 'none',
-                                                        color: '#000', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                        color: 'var(--n-000000)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                         cursor: 'pointer'
                                                     }}
                                                 >
@@ -1712,23 +1712,23 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
 
                                                 {/* Text and Time Controls */}
                                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                                                    <div style={{ color: '#fff', fontSize: '16px', fontWeight: 700 }}>{line.text}</div>
+                                                    <div style={{ color: 'var(--n-ffffff)', fontSize: '16px', fontWeight: 700 }}>{line.text}</div>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                         <button
                                                             onClick={() => adjustLineTime(idx, -0.1)}
-                                                            style={{ padding: '4px 10px', background: '#333', border: '1px solid #444', color: '#fff', borderRadius: '6px', cursor: 'pointer' }}
+                                                            style={{ padding: '4px 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer' }}
                                                         >
                                                             -0.1s
                                                         </button>
                                                         <button
                                                             onClick={() => updateLineTime(idx, currentTime)}
-                                                            style={{ padding: '4px 12px', background: 'var(--accent-color)', border: 'none', color: '#000', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
+                                                            style={{ padding: '4px 12px', background: 'var(--accent-color)', border: 'none', color: 'var(--n-000000)', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
                                                         >
                                                             {t('lyrics.editor.setToCurrentTime')}
                                                         </button>
                                                         <button
                                                             onClick={() => adjustLineTime(idx, 0.1)}
-                                                            style={{ padding: '4px 10px', background: '#333', border: '1px solid #444', color: '#fff', borderRadius: '6px', cursor: 'pointer' }}
+                                                            style={{ padding: '4px 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer' }}
                                                         >
                                                             +0.1s
                                                         </button>
@@ -1736,7 +1736,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 </div>
 
                                                 {/* Time Display */}
-                                                <div style={{ fontSize: '20px', fontFamily: 'monospace', color: '#fff', fontWeight: 700 }}>
+                                                <div style={{ fontSize: '20px', fontFamily: 'monospace', color: 'var(--n-ffffff)', fontWeight: 700 }}>
                                                     {formatLineTime(line.timeSeconds)}
                                                 </div>
                                             </div>
@@ -1823,8 +1823,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                 gap: '8px',
                                                 padding: '6px 12px 6px 6px',
                                                 borderRadius: '10px',
-                                                background: isSelected ? 'rgba(var(--accent-color-rgb), 0.10)' : isNextTap ? 'rgba(240, 195, 107, 0.06)' : isCurrent ? '#1e1e1e' : '#151515',
-                                                border: isSelected ? '1px solid rgba(var(--accent-color-rgb), 0.6)' : isNextTap ? `1px solid ${TAP_TARGET_COLOR}` : isCurrent ? '1px solid var(--accent-color)' : '1px solid #1f1f1f',
+                                                background: isSelected ? 'rgba(var(--accent-color-rgb), 0.10)' : isNextTap ? 'rgba(240, 195, 107, 0.06)' : isCurrent ? 'var(--n-1e1e1e)' : 'var(--n-151515)',
+                                                border: isSelected ? '1px solid rgba(var(--accent-color-rgb), 0.6)' : isNextTap ? `1px solid ${TAP_TARGET_COLOR}` : isCurrent ? '1px solid var(--accent-color)' : '1px solid var(--n-1f1f1f)',
                                                 userSelect: multiSelect ? 'none' : undefined,
                                                 boxShadow: idx === focusIndex ? 'inset 3px 0 0 var(--accent-color)' : undefined,
                                                 cursor: (line.timeSeconds !== null && smartAlignStep === 0) ? 'pointer' : 'default',
@@ -1858,13 +1858,13 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                         zIndex: 1,
                                                     }}
                                                 >
-                                                    <span style={{ minWidth: '12px', height: '12px', borderRadius: '3px', background: TAP_TARGET_COLOR, color: '#1a1a1a', fontSize: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>J</span>
+                                                    <span style={{ minWidth: '12px', height: '12px', borderRadius: '3px', background: TAP_TARGET_COLOR, color: 'var(--n-1a1a1a)', fontSize: '9px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>J</span>
                                                     {t('lyrics.editor.tapBadge')}
                                                 </span>
                                             )}
                                             <div
                                                 data-testid="line-number"
-                                                style={{ alignSelf: 'center', textAlign: 'right', fontFamily: 'monospace', fontSize: '11px', color: idx === focusIndex ? 'var(--accent-color)' : '#5a5a5a', userSelect: 'none' }}
+                                                style={{ alignSelf: 'center', textAlign: 'right', fontFamily: 'monospace', fontSize: '11px', color: idx === focusIndex ? 'var(--accent-color)' : 'var(--n-5a5a5a)', userSelect: 'none' }}
                                             >
                                                 {isSelected ? '✓' : idx + 1}
                                             </div>
@@ -1933,8 +1933,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                             }}
                                                             style={{
                                                                 width: '100%',
-                                                                background: '#101014',
-                                                                color: '#fff',
+                                                                background: 'var(--n-101014)',
+                                                                color: 'var(--n-ffffff)',
                                                                 border: '1px solid var(--accent-color)',
                                                                 borderRadius: '6px',
                                                                 padding: '5px 10px',
@@ -2041,7 +2041,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                                             borderRadius: '4px',
                                                                                             border: '1px solid var(--accent-color)',
                                                                                             background: '#0d1820',
-                                                                                            color: '#fff',
+                                                                                            color: 'var(--n-ffffff)',
                                                                                             outline: 'none',
                                                                                         }}
                                                                                     />
@@ -2081,7 +2081,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                                                 : 'transparent',
                                                                                             color: isTokenOverridden
                                                                                                 ? '#7df9ff'
-                                                                                                : (isChipHovered ? '#ffffff' : '#b4b4be'),
+                                                                                                : (isChipHovered ? 'var(--n-ffffff)' : 'var(--n-b4b4be)'),
                                                                                             cursor: 'pointer',
                                                                                             whiteSpace: 'nowrap',
                                                                                             transition: 'background-color 0.15s, border-color 0.15s, color 0.15s',
@@ -2113,7 +2113,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                         lineHeight: 1.3,
                                                                         color: line.text
                                                                             ? lyricColor
-                                                                            : '#555555',
+                                                                            : 'var(--n-555555)',
                                                                         whiteSpace: 'pre-wrap',
                                                                     }}
                                                                 >
@@ -2161,7 +2161,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                     borderRadius: '4px',
                                                                     border: '1px solid var(--accent-color)',
                                                                     background: '#0d1820',
-                                                                    color: '#fff',
+                                                                    color: 'var(--n-ffffff)',
                                                                     outline: 'none',
                                                                     boxSizing: 'border-box',
                                                                 }}
@@ -2197,8 +2197,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                                     color: lineOverride?.romajiCustom
                                                                         ? '#7df9ff'
                                                                         : hoveredRomajiLineIdx === idx
-                                                                            ? '#ffffff'
-                                                                            : (mergedEnriched?.romaji ? '#a1a1aa' : '#666'),
+                                                                            ? 'var(--n-ffffff)'
+                                                                            : (mergedEnriched?.romaji ? 'var(--n-a1a1aa)' : 'var(--n-666666)'),
                                                                     textDecoration: 'none',
                                                                     cursor: 'pointer',
                                                                     textAlign: 'left',
@@ -2335,8 +2335,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                     <div
                         onClick={(e) => e.stopPropagation()} // Prevent closing when clicking content
                         style={{
-                            background: '#2a2a2a', padding: '20px', borderRadius: '12px',
-                            border: '1px solid #444',
+                            background: 'var(--n-2a2a2a)', padding: '20px', borderRadius: '12px',
+                            border: '1px solid var(--n-444444)',
                             minWidth: '320px', // Reduced width
                             maxWidth: '90vw',
                             boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
@@ -2348,15 +2348,15 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             onClick={cancelPendingAction}
                             style={{
                                 position: 'absolute', top: '12px', right: '12px',
-                                background: 'transparent', border: 'none', color: '#888',
+                                background: 'transparent', border: 'none', color: 'var(--n-888888)',
                                 fontSize: '16px', cursor: 'pointer', padding: '4px'
                             }}
                         >
                             ✕
                         </button>
 
-                        <h3 style={{ margin: '0 0 12px', color: '#fff', fontSize: '16px' }}>{t('lyrics.editor.unsaved.title')}</h3>
-                        <p style={{ color: '#aaa', marginBottom: '20px', fontSize: '13px' }}>
+                        <h3 style={{ margin: '0 0 12px', color: 'var(--n-ffffff)', fontSize: '16px' }}>{t('lyrics.editor.unsaved.title')}</h3>
+                        <p style={{ color: 'var(--n-aaaaaa)', marginBottom: '20px', fontSize: '13px' }}>
                             {pendingContinue?.kind === 'editSong'
                                 ? t('lyrics.editor.unsaved.editSongMessage')
                                 : (pendingSongId || pendingContinue)
@@ -2369,8 +2369,8 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                             <button
                                 onClick={cancelPendingAction}
                                 style={{
-                                    padding: '6px 12px', background: 'transparent', border: '1px solid #555',
-                                    color: '#ccc', borderRadius: '6px', cursor: 'pointer', fontSize: '13px',
+                                    padding: '6px 12px', background: 'transparent', border: '1px solid var(--n-555555)',
+                                    color: 'var(--n-cccccc)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px',
                                     marginRight: 'auto' // Push other buttons to right
                                 }}
                             >
@@ -2396,7 +2396,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 }}
                                 style={{
                                     padding: '6px 12px', background: '#d32f2f', border: 'none',
-                                    color: '#fff', borderRadius: '6px', cursor: 'pointer', fontSize: '13px'
+                                    color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px'
                                 }}
                             >
                                 {t('lyrics.editor.unsaved.discard')}
@@ -2422,7 +2422,7 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                 }}
                                 style={{
                                     padding: '6px 12px', background: 'var(--accent-color)', border: 'none',
-                                    color: '#000', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '13px'
+                                    color: 'var(--n-000000)', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '13px'
                                 }}
                             >
                                 {t('lyrics.editor.unsaved.saveAndContinue')}

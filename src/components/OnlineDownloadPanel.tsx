@@ -18,16 +18,16 @@ const fieldStyle: React.CSSProperties = {
     width: '100%',
     boxSizing: 'border-box',
     padding: '8px',
-    background: '#1a1a1a',
-    border: '1px solid #333',
+    background: 'var(--n-1a1a1a)',
+    border: '1px solid var(--n-333333)',
     borderRadius: '4px',
-    color: '#fff',
+    color: 'var(--n-ffffff)',
     fontSize: '13px',
     outline: 'none',
 };
 
 const labelStyle: React.CSSProperties = {
-    color: '#b3b3b3',
+    color: 'var(--n-b3b3b3)',
     fontSize: '13px',
     marginBottom: '6px',
 };
@@ -125,23 +125,23 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                     right: 0,
                     bottom: 0,
                     width: '450px',
-                    backgroundColor: '#1f1f1f',
-                    borderLeft: '1px solid #333',
+                    backgroundColor: 'var(--n-1f1f1f)',
+                    borderLeft: '1px solid var(--n-333333)',
                     boxShadow: '-5px 0 30px rgba(0,0,0,0.5)',
                     display: 'flex',
                     flexDirection: 'column',
                     zIndex: 301,
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
-                <div style={{ padding: '20px', borderBottom: '1px solid #333', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#252525' }}>
-                    <h2 style={{ margin: 0, fontSize: '18px', color: '#fff' }}>{t('songManagement.onlineDownload.title')}</h2>
-                    <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>×</button>
+                <div style={{ padding: '20px', borderBottom: '1px solid var(--n-333333)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'var(--n-252525)' }}>
+                    <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--n-ffffff)' }}>{t('songManagement.onlineDownload.title')}</h2>
+                    <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--n-aaaaaa)', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>×</button>
                 </div>
 
                 <div style={{ flex: 1, overflowY: 'auto', padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                    <div style={{ background: '#1a1a1a', color: '#777', fontSize: '11px', padding: '6px 8px', borderRadius: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ background: 'var(--n-1a1a1a)', color: 'var(--n-777777)', fontSize: '11px', padding: '6px 8px', borderRadius: '4px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {youtubeIdToUrl(target.youtubeId)}
                     </div>
 
@@ -195,16 +195,16 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                             onChange={(e) => setLyricsText(e.target.value)}
                             placeholder={t('songManagement.onlineDownload.lyricsPlaceholder')}
                             rows={7}
-                            style={{ ...fieldStyle, color: '#aaa', resize: 'vertical', lineHeight: 1.5 }}
+                            style={{ ...fieldStyle, color: 'var(--n-aaaaaa)', resize: 'vertical', lineHeight: 1.5 }}
                         />
                     )}
 
                     {lyricsMode === 'import_search' && (
                         <div style={{ display: 'flex', alignItems: 'stretch', gap: '8px' }}>
-                            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#888', background: '#1a1a1a', padding: '7px 8px', border: '1px solid #333', borderRadius: '4px' }}>
+                            <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--n-888888)', background: 'var(--n-1a1a1a)', padding: '7px 8px', border: '1px solid var(--n-333333)', borderRadius: '4px' }}>
                                 {lyricsFilename ? (
                                     <>
-                                        <span style={{ background: lyricsFormat === 'lrc' ? 'var(--accent-color)' : '#444', color: lyricsFormat === 'lrc' ? '#000' : '#ccc', padding: '1px 4px', borderRadius: '2px', fontSize: '10px' }}>{lyricsFormat?.toUpperCase()}</span>
+                                        <span style={{ background: lyricsFormat === 'lrc' ? 'var(--accent-color)' : 'var(--n-444444)', color: lyricsFormat === 'lrc' ? 'var(--n-000000)' : 'var(--n-cccccc)', padding: '1px 4px', borderRadius: '2px', fontSize: '10px' }}>{lyricsFormat?.toUpperCase()}</span>
                                         <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lyricsFilename}</span>
                                     </>
                                 ) : (
@@ -213,14 +213,14 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                             </div>
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                style={{ padding: '0 10px', background: '#333', border: '1px solid #444', color: '#fff', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                style={{ padding: '0 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                             >
                                 {t('songManagement.onlineDownload.import')}
                             </button>
                             <button
                                 onClick={() => setShowSearchPane(true)}
                                 title={t('songManagement.onlineDownload.searchLyrics')}
-                                style={{ width: '34px', background: '#333', border: showSearchPane ? '1px solid var(--accent-color)' : '1px solid #444', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                                style={{ width: '34px', background: 'var(--n-333333)', border: showSearchPane ? '1px solid var(--accent-color)' : '1px solid var(--n-444444)', borderRadius: '4px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
                             >
                                 <img src={SearchIcon} alt="" style={{ width: '15px', height: '15px', display: 'block' }} />
                             </button>
@@ -228,10 +228,10 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                     )}
                 </div>
 
-                <div style={{ padding: '20px', borderTop: '1px solid #333', backgroundColor: '#202020', display: 'flex', gap: '10px' }}>
+                <div style={{ padding: '20px', borderTop: '1px solid var(--n-333333)', backgroundColor: 'var(--n-202020)', display: 'flex', gap: '10px' }}>
                     <button
                         onClick={onClose}
-                        style={{ flex: 1, padding: '11px', background: '#333', color: '#ddd', border: '1px solid #444', borderRadius: '8px', cursor: 'pointer', fontSize: '14px' }}
+                        style={{ flex: 1, padding: '11px', background: 'var(--n-333333)', color: 'var(--n-dddddd)', border: '1px solid var(--n-444444)', borderRadius: '8px', cursor: 'pointer', fontSize: '14px' }}
                     >
                         {t('common.cancel')}
                     </button>
@@ -241,8 +241,8 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                         style={{
                             flex: 2,
                             padding: '11px',
-                            backgroundColor: !title.trim() ? '#555' : 'var(--accent-color)',
-                            color: !title.trim() ? '#aaa' : '#000',
+                            backgroundColor: !title.trim() ? 'var(--n-555555)' : 'var(--accent-color)',
+                            color: !title.trim() ? 'var(--n-aaaaaa)' : 'var(--n-000000)',
                             border: 'none',
                             borderRadius: '8px',
                             cursor: !title.trim() ? 'not-allowed' : 'pointer',

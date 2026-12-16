@@ -23,7 +23,7 @@ const sepStatusColor = (status: SeparationJob['status']) => {
     case 'failed': return '#ff8b8b';
     case 'running': return '#e0a040';
     case 'waiting_for_engine': return '#a5b4fc';
-    default: return '#b3b3b3';
+    default: return 'var(--n-b3b3b3)';
   }
 };
 
@@ -67,7 +67,7 @@ const CopyErrorButton: React.FC<{ text: string }> = ({ text }) => {
       style={{
         background: 'none',
         border: 'none',
-        color: copied ? '#8be28b' : '#aaa',
+        color: copied ? '#8be28b' : 'var(--n-aaaaaa)',
         cursor: 'pointer',
         fontSize: '11px',
         padding: '2px 6px',
@@ -138,7 +138,7 @@ const ErrorBlock: React.FC<{ message: string; defaultExpanded?: boolean }> = ({ 
 /* ── Progress bar ───────────────────────────────────────────── */
 
 const ProgressBar: React.FC<{ value: number; color?: string }> = ({ value, color = 'var(--accent-color)' }) => (
-  <div style={{ width: '100%', height: '3px', backgroundColor: '#333', borderRadius: '2px', overflow: 'hidden', marginTop: '6px' }}>
+  <div style={{ width: '100%', height: '3px', backgroundColor: 'var(--n-333333)', borderRadius: '2px', overflow: 'hidden', marginTop: '6px' }}>
     <div style={{ width: `${Math.min(value, 100)}%`, height: '100%', backgroundColor: color, transition: 'width 0.3s ease' }} />
   </div>
 );
@@ -251,7 +251,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
   const api = window.khelper?.lyricsAlign;
   const percent = Math.round(job.progress * 100);
   let label: string;
-  let color = '#b3b3b3';
+  let color = 'var(--n-b3b3b3)';
   // Steps: find lyrics → separate → time the lines.
   const paused = job.status === 'done' && job.outcome === 'needs-lyrics' && Boolean(job.find);
   if (job.status === 'queued') label = t('tasks.lyricsAlign.queued');
@@ -269,7 +269,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
       : job.stage === 'aligning' ? t('tasks.lyricsAlign.aligning', { percent }) : t('tasks.lyricsAlign.loading');
     color = AMBER;
   } else if (job.status === 'failed') { label = t('tasks.lyricsAlign.failed'); color = '#ff8b8b'; }
-  else if (job.status === 'cancelled') { label = t('tasks.lyricsAlign.cancelled'); color = '#888'; }
+  else if (job.status === 'cancelled') { label = t('tasks.lyricsAlign.cancelled'); color = 'var(--n-888888)'; }
   else if (job.outcome === 'mismatch') { label = t('tasks.lyricsAlign.mismatch'); color = AMBER; }
   else if (job.outcome === 'review') { label = t('tasks.lyricsAlign.review'); color = AMBER; }
   else if (paused) { label = t('tasks.lyricsAlign.needsLyricsPick'); color = AMBER; }
@@ -288,9 +288,9 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
   const error = job.status === 'failed' ? [t(alignErrorKey(job.error)), job.errorDetail].filter(Boolean).join('\n') : '';
 
   return (
-    <div data-testid="lyrics-align-task" style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+    <div data-testid="lyrics-align-task" style={{ padding: '8px 16px', borderTop: '1px solid var(--n-252525)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-        <div style={{ fontSize: '13px', color: '#e6e6e6', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: '13px', color: 'var(--n-e6e6e6)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1, minWidth: 0 }}>
           {name}
         </div>
         {job.status === 'running' && job.device && <EngineBadge job={{ engineMode: job.device } as SeparationJob} />}
@@ -307,7 +307,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
         </>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-        <div style={{ fontSize: '11px', color: '#666' }}>{modeLabel}</div>
+        <div style={{ fontSize: '11px', color: 'var(--n-666666)' }}>{modeLabel}</div>
         <div style={{ display: 'flex', gap: '4px' }}>
           {active && <button type="button" style={smallButton('#ff8888')} onClick={() => void api?.cancel(job.id)}>{t('common.cancel')}</button>}
           {(job.status === 'failed' || job.status === 'cancelled') && (
@@ -320,7 +320,7 @@ const LyricsAlignRow: React.FC<{ job: LyricsAlignJob; name: string; onOpen?: (so
             <button type="button" style={smallButton('var(--accent-color)')} onClick={open}>{t(paused ? 'tasks.lyricsAlign.pickResult' : 'tasks.lyricsAlign.open')}</button>
           )}
           {!active && (
-            <button type="button" style={smallButton('#888')} onClick={() => void api?.dismiss(job.id)}>{t('tasks.lyricsAlign.dismiss')}</button>
+            <button type="button" style={smallButton('var(--n-888888)')} onClick={() => void api?.dismiss(job.id)}>{t('tasks.lyricsAlign.dismiss')}</button>
           )}
         </div>
       </div>
@@ -494,8 +494,8 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
       right: '0',
       width: '380px',
       maxHeight: '70vh',
-      background: '#1e1e1e',
-      border: '1px solid #2d2d2d',
+      background: 'var(--n-1e1e1e)',
+      border: '1px solid var(--n-2d2d2d)',
       borderRadius: '10px',
       boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
       display: 'flex',
@@ -511,26 +511,26 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
         }
         .task-pane-scroll::-webkit-scrollbar { width: 5px; }
         .task-pane-scroll::-webkit-scrollbar-track { background: transparent; }
-        .task-pane-scroll::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
-        .task-pane-scroll::-webkit-scrollbar-thumb:hover { background: #666; }
+        .task-pane-scroll::-webkit-scrollbar-thumb { background: var(--n-444444); border-radius: 3px; }
+        .task-pane-scroll::-webkit-scrollbar-thumb:hover { background: var(--n-666666); }
       `}</style>
 
       {/* Header */}
       <div style={{
         padding: '12px 16px',
-        borderBottom: '1px solid #2a2a2a',
+        borderBottom: '1px solid var(--n-2a2a2a)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexShrink: 0,
       }}>
-        <div style={{ fontWeight: 600, fontSize: '14px', color: '#fff' }}>{t('tasks.title')}</div>
+        <div style={{ fontWeight: 600, fontSize: '14px', color: 'var(--n-ffffff)' }}>{t('tasks.title')}</div>
         <button
           onClick={onClose}
           style={{
             background: 'none',
             border: 'none',
-            color: '#888',
+            color: 'var(--n-888888)',
             cursor: 'pointer',
             fontSize: '18px',
             padding: '0 4px',
@@ -544,9 +544,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
         {/* ── Separation Engine Setup Section ── */}
         {(isInstalling || (installProgress && installProgress.stage === 'error')) && (
-          <div style={{ borderBottom: '1px solid #2a2a2a', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.05)' }}>
+          <div style={{ borderBottom: '1px solid var(--n-2a2a2a)', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.05)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--n-ffffff)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>⚡</span>
                 <span>{t('tasks.separationEnv.title', 'AI 分離引擎配置')}</span>
               </div>
@@ -555,7 +555,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
               </div>
             </div>
 
-            <div style={{ fontSize: '12px', color: '#ccc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            <div style={{ fontSize: '12px', color: 'var(--n-cccccc)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
               {installProgress?.message || t('tasks.separationEnv.inProgress', '正在安裝分離引擎...')}
             </div>
 
@@ -567,9 +567,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                     onClick={() => void cancelInstall()}
                     style={{
                       background: 'none',
-                      border: '1px solid #444',
+                      border: '1px solid var(--n-444444)',
                       borderRadius: '4px',
-                      color: '#aaa',
+                      color: 'var(--n-aaaaaa)',
                       cursor: 'pointer',
                       fontSize: '11px',
                       padding: '2px 8px'
@@ -591,7 +591,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                       background: '#6366f1',
                       border: 'none',
                       borderRadius: '4px',
-                      color: '#fff',
+                      color: 'var(--n-ffffff)',
                       cursor: 'pointer',
                       fontSize: '11px',
                       padding: '2px 8px'
@@ -607,9 +607,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
         {/* ── Storage Migration Section ── */}
         {hasMigrationSection && migration && (
-          <div style={{ borderBottom: '1px solid #2a2a2a', padding: '12px 16px', background: 'rgba(255, 255, 255, 0.02)' }}>
+          <div style={{ borderBottom: '1px solid var(--n-2a2a2a)', padding: '12px 16px', background: 'rgba(255, 255, 255, 0.02)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--n-ffffff)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>📦</span>
                 <span>{t('tasks.migration.title', 'Library Migration')}</span>
               </div>
@@ -624,7 +624,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {(migration.status === 'running' || migration.status === 'verifying') && (
               <>
-                <div style={{ fontSize: '12px', color: '#ccc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '12px', color: 'var(--n-cccccc)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {migration.currentSongTitle ? `[${migration.copiedSongs}/${migration.totalSongs}] ${migration.currentSongTitle}` : `${migration.copiedSongs}/${migration.totalSongs}`}
                 </div>
                 <ProgressBar value={migration.percent} color="var(--accent-color)" />
@@ -633,9 +633,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                     onClick={() => void window.khelper?.storage.cancelMigration()}
                     style={{
                       background: 'none',
-                      border: '1px solid #444',
+                      border: '1px solid var(--n-444444)',
                       borderRadius: '4px',
-                      color: '#aaa',
+                      color: 'var(--n-aaaaaa)',
                       cursor: 'pointer',
                       fontSize: '11px',
                       padding: '2px 8px'
@@ -658,7 +658,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#888',
+                    color: 'var(--n-888888)',
                     cursor: 'pointer',
                     fontSize: '11px',
                     padding: '2px 6px'
@@ -673,9 +673,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
         {/* ── Separation Runtime Migration Section ── */}
         {hasSepMigrationSection && sepMigration && (
-          <div style={{ borderBottom: '1px solid #2a2a2a', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.04)' }}>
+          <div style={{ borderBottom: '1px solid var(--n-2a2a2a)', padding: '12px 16px', background: 'rgba(99, 102, 241, 0.04)' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-              <div style={{ fontSize: '12px', fontWeight: 600, color: '#fff', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--n-ffffff)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <span>🚚</span>
                 <span>{t('tasks.sepMigration.title', 'AI 分離引擎搬移')}</span>
               </div>
@@ -691,7 +691,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {(sepMigration.status === 'preparing' || sepMigration.status === 'copying' || sepMigration.status === 'verifying') && (
               <>
-                <div style={{ fontSize: '12px', color: '#ccc', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div style={{ fontSize: '12px', color: 'var(--n-cccccc)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {sepMigration.currentFile ? `[${formatBytes(sepMigration.transferredBytes)} / ${formatBytes(sepMigration.totalBytes)}] ${sepMigration.currentFile}` : `${formatBytes(sepMigration.transferredBytes)} / ${formatBytes(sepMigration.totalBytes)}`}
                 </div>
                 <ProgressBar
@@ -703,9 +703,9 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                     onClick={() => void window.khelper?.separationEnv.cancelMigration()}
                     style={{
                       background: 'none',
-                      border: '1px solid #444',
+                      border: '1px solid var(--n-444444)',
                       borderRadius: '4px',
-                      color: '#aaa',
+                      color: 'var(--n-aaaaaa)',
                       cursor: 'pointer',
                       fontSize: '11px',
                       padding: '2px 8px'
@@ -728,7 +728,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                   style={{
                     background: 'none',
                     border: 'none',
-                    color: '#888',
+                    color: 'var(--n-888888)',
                     cursor: 'pointer',
                     fontSize: '11px',
                     padding: '2px 6px'
@@ -743,8 +743,8 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
         {/* ── Lyrics Alignment Section (Beta) ─────────────── */}
         {alignJobs.length > 0 && (
-          <div style={{ borderBottom: '1px solid #2a2a2a' }}>
-            <div style={{ padding: '10px 16px 6px', fontSize: '12px', color: '#aaa', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ borderBottom: '1px solid var(--n-2a2a2a)' }}>
+            <div style={{ padding: '10px 16px 6px', fontSize: '12px', color: 'var(--n-aaaaaa)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
               {t('tasks.lyricsAlign.title')}
               <span style={{ fontSize: '10px', fontWeight: 700, color: 'var(--accent-color)', border: '1px solid var(--accent-color)', borderRadius: '999px', padding: '0 6px' }}>{t('settings.lyricsAlign.beta')}</span>
             </div>
@@ -756,11 +756,11 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
         {/* ── Download Section (hidden when empty) ──────────── */}
         {hasDownloadSection && (
-          <div style={{ borderBottom: '1px solid #2a2a2a' }}>
+          <div style={{ borderBottom: '1px solid var(--n-2a2a2a)' }}>
             <div style={{
               padding: '10px 16px 6px',
               fontSize: '12px',
-              color: '#aaa',
+              color: 'var(--n-aaaaaa)',
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
@@ -770,8 +770,8 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
               {activeDownloads.length > 0 && (
                 <span style={{
                   fontSize: '11px',
-                  color: '#888',
-                  background: '#282828',
+                  color: 'var(--n-888888)',
+                  background: 'var(--n-282828)',
                   padding: '1px 6px',
                   borderRadius: '8px',
                 }}>{activeDownloads.length}</span>
@@ -780,7 +780,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {/* Active downloads */}
             {activeDownloads.map(job => (
-              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid var(--n-252525)' }}>
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -788,7 +788,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 }}>
                   <div style={{
                     fontSize: '13px',
-                    color: '#e6e6e6',
+                    color: 'var(--n-e6e6e6)',
                     fontWeight: 500,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -800,7 +800,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                   </div>
                   <div style={{
                     fontSize: '11px',
-                    color: '#aaa',
+                    color: 'var(--n-aaaaaa)',
                     marginLeft: '8px',
                     flexShrink: 0,
                   }}>
@@ -813,7 +813,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {/* Failed downloads */}
             {failedDownloads.map(job => (
-              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid var(--n-252525)' }}>
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -850,7 +850,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {/* Recently completed downloads */}
             {recentlyCompleted.map(job => (
-              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid var(--n-252525)' }}>
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -858,7 +858,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 }}>
                   <div style={{
                     fontSize: '13px',
-                    color: '#aaa',
+                    color: 'var(--n-aaaaaa)',
                     fontWeight: 500,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -895,7 +895,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 display: 'flex',
                 alignItems: 'center',
                 gap: '4px',
-                borderTop: '1px solid #252525',
+                borderTop: '1px solid var(--n-252525)',
                 transition: 'background 0.15s',
               }}
               onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
@@ -912,7 +912,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
             <div style={{
               padding: '10px 16px 6px',
               fontSize: '12px',
-              color: '#aaa',
+              color: 'var(--n-aaaaaa)',
               fontWeight: 600,
               display: 'flex',
               alignItems: 'center',
@@ -922,8 +922,8 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
               {activeSepJobs.length > 0 && (
                 <span style={{
                   fontSize: '11px',
-                  color: '#888',
-                  background: '#282828',
+                  color: 'var(--n-888888)',
+                  background: 'var(--n-282828)',
                   padding: '1px 6px',
                   borderRadius: '8px',
                 }}>{activeSepJobs.length}</span>
@@ -934,7 +934,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
             {[...activeSepJobs, ...failedSepJobs].map((job, idx) => (
               <div key={job.id} style={{
                 padding: '8px 16px',
-                borderTop: '1px solid #252525',
+                borderTop: '1px solid var(--n-252525)',
               }}>
                 {/* Title + status row */}
                 <div style={{
@@ -944,7 +944,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 }}>
                   <div style={{
                     fontSize: '13px',
-                    color: '#e6e6e6',
+                    color: 'var(--n-e6e6e6)',
                     fontWeight: 500,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -982,7 +982,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
                 {/* Quality badge + action buttons */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '2px' }}>
-                  <div style={{ fontSize: '11px', color: '#666' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--n-666666)' }}>
                     {getQualityLabel(job.quality)}
                   </div>
                   <div style={{ display: 'flex', gap: '4px' }}>
@@ -1029,7 +1029,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#888',
+                          color: 'var(--n-888888)',
                           cursor: 'pointer',
                           fontSize: '11px',
                           padding: '1px 6px',
@@ -1057,7 +1057,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
 
             {/* Recently completed separations */}
             {recentlyCompletedSep.map(job => (
-              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid #252525' }}>
+              <div key={job.id} style={{ padding: '8px 16px', borderTop: '1px solid var(--n-252525)' }}>
                 <div style={{
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -1065,7 +1065,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                 }}>
                   <div style={{
                     fontSize: '13px',
-                    color: '#aaa',
+                    color: 'var(--n-aaaaaa)',
                     fontWeight: 500,
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -1097,7 +1097,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                       style={{
                         background: 'none',
                         border: 'none',
-                        color: '#666',
+                        color: 'var(--n-666666)',
                         cursor: 'pointer',
                         fontSize: '11px',
                         padding: '0 2px',
@@ -1106,7 +1106,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
                     >×</button>
                   </div>
                 </div>
-                <div style={{ fontSize: '11px', color: '#555', marginTop: '2px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--n-555555)', marginTop: '2px' }}>
                   {getQualityLabel(job.quality)}
                 </div>
               </div>
@@ -1119,7 +1119,7 @@ const TaskPaneDropdown: React.FC<TaskPaneDropdownProps> = ({ onClose, onNavigate
           <div style={{
             padding: '32px 16px',
             textAlign: 'center',
-            color: '#666',
+            color: 'var(--n-666666)',
             fontSize: '13px',
           }}>
             {t('tasks.empty')}

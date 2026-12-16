@@ -4,6 +4,7 @@ import { HotkeyConfig, mergeHotkeyConfig } from '../../shared/hotkeys';
 import { SongListViewConfig, SongListViewConfigs, mergeSongListViewConfig, mergeSongListViewConfigs } from '../../shared/songListView';
 import { OverlayTemplatesConfig, mergeOverlayTemplatesConfig } from '../../shared/overlayTemplates';
 import { SupportedLanguage, normalizeLanguage } from '../../shared/i18n';
+import { AppearanceSettings, DEFAULT_APPEARANCE, applyAppearance, normalizeAppearance } from '../theme/skins';
 import { AnalyticsSettings, createDefaultAnalyticsSettings } from '../../shared/analytics';
 import type { UserVocalRange } from '../../shared/vocalRange';
 import type { LoudnessPreset } from '../audio/loudness';
@@ -107,6 +108,8 @@ interface UserDataContextType {
         allBgmIds?: readonly string[],
     ) => void;
     settingsLoaded: boolean;
+    appearance: AppearanceSettings;
+    setAppearance: (appearance: AppearanceSettings) => void;
 }
 
 type LoadedSettings = {
@@ -124,6 +127,7 @@ type LoadedSettings = {
     targetLoudnessPreset?: LoudnessPreset;
     targetLoudnessCustom?: number;
     bgm?: BgmSettings;
+    appearance?: unknown;
 };
 
 type SettingsLoadResult = {
@@ -166,6 +170,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const [targetLoudnessCustom, setTargetLoudnessCustom] = useState<number>(-14);
     const [bgmSettings, setBgmSettings] = useState<BgmSettings>(DEFAULT_BGM_SETTINGS);
     const [settingsLoaded, setSettingsLoaded] = useState(false);
+    const [appearance, setAppearance] = useState<AppearanceSettings>(DEFAULT_APPEARANCE);
 
     const createSettingsPayload = useCallback(() => ({
         separationQuality,
@@ -182,7 +187,8 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         targetLoudnessPreset,
         targetLoudnessCustom,
         bgm: bgmSettings,
-    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom, bgmSettings]);
+        appearance,
+    }), [separationQuality, language, lyricStyles, songPreferences, hotkeys, songListViews, overlayTemplates, analytics, vocalRange, vocalRangeAutoShow, volumeNormalization, targetLoudnessPreset, targetLoudnessCustom, bgmSettings, appearance]);
 
     // Load data on startup
     useEffect(() => {
@@ -228,6 +234,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 const nextTargetLoudnessPreset = settings.targetLoudnessPreset ?? 'standard';
                 const nextTargetLoudnessCustom = typeof settings.targetLoudnessCustom === 'number' ? settings.targetLoudnessCustom : -14;
                 const nextBgm = normalizeBgmSettings(settings.bgm);
+                const nextAppearance = normalizeAppearance(settings.appearance);
                 loadedSettingsSnapshot.current = JSON.stringify({
                     separationQuality: nextSeparationQuality,
                     language: nextLanguage,
@@ -243,6 +250,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                     targetLoudnessPreset: nextTargetLoudnessPreset,
                     targetLoudnessCustom: nextTargetLoudnessCustom,
                     bgm: nextBgm,
+                    appearance: nextAppearance,
                 });
                 unsafeSettingsLoad.current = settingsResult.unsafeToAutoPersist;
                 if (settingsResult.status === 'restored-from-backup') {
@@ -285,6 +293,7 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
                 setTargetLoudnessPreset(nextTargetLoudnessPreset);
                 setTargetLoudnessCustom(nextTargetLoudnessCustom);
                 setBgmSettings(nextBgm);
+                setAppearance(nextAppearance);
 
                 audioEngine.setNormalizationConfig({
                     enabled: nextVolumeNormalization,
@@ -397,6 +406,12 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             },
         );
     }, [createSettingsPayload]);
+
+    // Apply the app skin and animation setting to this window (Classic until settings load, unless cached).
+    useEffect(() => {
+        if (!isInitialized.current) return;
+        applyAppearance(appearance);
+    }, [appearance]);
 
     // Sync volume normalization settings with AudioEngine on change
     useEffect(() => {
@@ -716,7 +731,9 @@ export const UserDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             addSongsToBgmPlaylist,
             removeSongFromBgmPlaylist,
             reorderBgmPlaylistSongs,
-            settingsLoaded
+            settingsLoaded,
+            appearance,
+            setAppearance,
         }}>
             {children}
         </UserDataContext.Provider>

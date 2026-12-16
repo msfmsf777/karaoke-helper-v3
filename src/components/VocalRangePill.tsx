@@ -506,7 +506,7 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
             position: 'relative',
             width: `${pianoWidth}px`,
             height: `${keyHeight}px`,
-            backgroundColor: '#09090b',
+            backgroundColor: 'var(--n-09090b)',
             borderRadius: '4px',
             overflow: 'hidden',
             boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.8)',
@@ -531,7 +531,7 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
                     width: `${whiteKeyWidth}px`,
                     height: `${keyHeight}px`,
                     backgroundColor: bg,
-                    borderRight: '1px solid #71717a',
+                    borderRight: '1px solid var(--n-71717a)',
                     boxSizing: 'border-box',
                     position: 'relative',
                     transition: 'background-color 0.2s',
@@ -688,7 +688,7 @@ export const VocalRangePill: React.FC<VocalRangePillProps> = ({
                 border: recommendation.mode === 'current_ok'
                   ? '1px solid rgba(34, 197, 94, 0.3)'
                   : 'none',
-                color: '#ffffff',
+                color: 'var(--n-ffffff)',
                 fontSize: '11px',
                 fontWeight: 600,
                 padding: '4px 12px',

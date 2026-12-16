@@ -220,10 +220,10 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                 onClick={(e) => e.stopPropagation()}
                 style={{
                     width: '600px',
-                    backgroundColor: '#2a2a2a',
+                    backgroundColor: 'var(--n-2a2a2a)',
                     borderRadius: '12px',
                     padding: '32px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
                     display: 'flex',
                     flexDirection: 'column',
@@ -247,27 +247,27 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
 
                 {/* Instructions */}
                 <div style={{
-                    backgroundColor: '#1f1f1f',
+                    backgroundColor: 'var(--n-1f1f1f)',
                     padding: '16px',
                     borderRadius: '8px',
                     fontSize: '13px',
                     lineHeight: '1.5',
-                    color: '#ccc',
+                    color: 'var(--n-cccccc)',
                     maxHeight: '180px',
                     overflowY: 'auto'
                 }}>
-                    <div style={{ fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{t('settings.calibration.purposeTitle')}</div>
+                    <div style={{ fontWeight: 'bold', color: 'var(--n-ffffff)', marginBottom: '4px' }}>{t('settings.calibration.purposeTitle')}</div>
                     <div style={{ marginBottom: '8px' }}>
                         {t('settings.calibration.purpose')}
                     </div>
 
-                    <div style={{ fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{t('settings.calibration.preparationTitle')}</div>
+                    <div style={{ fontWeight: 'bold', color: 'var(--n-ffffff)', marginBottom: '4px' }}>{t('settings.calibration.preparationTitle')}</div>
                     <ul style={{ margin: '0 0 8px 16px', padding: 0 }}>
                         <li><b>{t('settings.calibration.obsMonitoringTitle')}</b>{t('settings.calibration.obsMonitoring')}</li>
                         <li><b>{t('settings.calibration.sampleRateTitle')}</b>{t('settings.calibration.sampleRate')}</li>
                     </ul>
 
-                    <div style={{ fontWeight: 'bold', color: '#fff', marginBottom: '4px' }}>{t('settings.calibration.operationTitle')}</div>
+                    <div style={{ fontWeight: 'bold', color: 'var(--n-ffffff)', marginBottom: '4px' }}>{t('settings.calibration.operationTitle')}</div>
                     <ul style={{ margin: '0 0 0 16px', padding: 0 }}>
                         <li>{t('settings.calibration.operation')}</li>
                     </ul>
@@ -289,10 +289,10 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                         fontSize: '32px',
                         fontWeight: 'bold',
                         fontVariantNumeric: 'tabular-nums',
-                        color: offset === 0 ? '#fff' : 'var(--accent-color)',
+                        color: offset === 0 ? 'var(--n-ffffff)' : 'var(--accent-color)',
                         textShadow: '0 2px 10px rgba(0,0,0,0.3)'
                     }}>
-                        {offset > 0 ? `+${offset}` : offset} <span style={{ fontSize: '14px', color: '#888' }}>ms</span>
+                        {offset > 0 ? `+${offset}` : offset} <span style={{ fontSize: '14px', color: 'var(--n-888888)' }}>ms</span>
                     </div>
 
                     {/* Slider Row */}
@@ -320,7 +320,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                                 justifyContent: 'space-between',
                                 marginTop: '12px',
                                 fontSize: '12px',
-                                color: '#aaa',
+                                color: 'var(--n-aaaaaa)',
                                 fontWeight: 'bold'
                             }}>
                                 <span>{t('settings.calibration.streamDelay')}</span>
@@ -343,7 +343,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                     alignItems: 'center',
                     width: '100%',
                     marginTop: 'auto',
-                    borderTop: '1px solid #333',
+                    borderTop: '1px solid var(--n-333333)',
                     paddingTop: '24px'
                 }}>
                     {/* Left: Cancel */}
@@ -353,9 +353,9 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                             style={{
                                 padding: '10px 24px',
                                 borderRadius: '6px',
-                                border: '1px solid #444',
+                                border: '1px solid var(--n-444444)',
                                 backgroundColor: 'transparent',
-                                color: '#ddd',
+                                color: 'var(--n-dddddd)',
                                 cursor: 'pointer'
                             }}
                         >
@@ -372,7 +372,7 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                                 borderRadius: '30px',
                                 border: 'none',
                                 backgroundColor: isPlaying ? '#cc3333' : 'var(--accent-color)',
-                                color: '#fff',
+                                color: 'var(--n-ffffff)',
                                 fontSize: '16px',
                                 fontWeight: 'bold',
                                 cursor: 'pointer',
@@ -391,8 +391,8 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
                                 padding: '10px 24px',
                                 borderRadius: '6px',
                                 border: 'none',
-                                backgroundColor: '#fff',
-                                color: '#000',
+                                backgroundColor: 'var(--n-ffffff)',
+                                color: 'var(--n-000000)',
                                 fontWeight: 'bold',
                                 cursor: 'pointer'
                             }}
@@ -408,8 +408,8 @@ const CalibrationModal: React.FC<CalibrationModalProps> = ({
 
 const fineTuneBtn = {
     padding: '8px 12px',
-    backgroundColor: '#333',
-    border: '1px solid #444',
+    backgroundColor: 'var(--n-333333)',
+    border: '1px solid var(--n-444444)',
     borderRadius: '6px',
     color: '#fff',
     cursor: 'pointer',

@@ -133,9 +133,9 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
           width: '100%',
           minHeight: '42px',
           padding: '8px 12px',
-          backgroundColor: '#2a2a2a',
-          color: '#fff',
-          border: '1px solid #444',
+          backgroundColor: 'var(--n-2a2a2a)',
+          color: 'var(--n-ffffff)',
+          border: '1px solid var(--n-444444)',
           borderRadius: '6px',
           display: 'flex',
           alignItems: 'center',
@@ -151,11 +151,11 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
           <span style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {selectedOption?.nativeName ?? value}
           </span>
-          <span style={{ color: '#aaa', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ color: 'var(--n-aaaaaa)', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {selectedLocalizedName}
           </span>
         </span>
-        <span aria-hidden="true" style={{ color: '#aaa', fontSize: '12px' }}>▾</span>
+        <span aria-hidden="true" style={{ color: 'var(--n-aaaaaa)', fontSize: '12px' }}>▾</span>
       </button>
 
       {open && (
@@ -165,8 +165,8 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
             top: 'calc(100% + 6px)',
             left: 0,
             width: '100%',
-            backgroundColor: '#252525',
-            border: '1px solid #444',
+            backgroundColor: 'var(--n-252525)',
+            border: '1px solid var(--n-444444)',
             borderRadius: '8px',
             boxShadow: '0 12px 28px rgba(0,0,0,0.45)',
             zIndex: 2000,
@@ -183,9 +183,9 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
                 width: '100%',
                 boxSizing: 'border-box',
                 padding: '8px 10px',
-                backgroundColor: '#1b1b1b',
-                color: '#fff',
-                border: '1px solid #3a3a3a',
+                backgroundColor: 'var(--n-1b1b1b)',
+                color: 'var(--n-ffffff)',
+                border: '1px solid var(--n-3a3a3a)',
                 borderRadius: '6px',
                 outline: 'none',
                 fontSize: '13px',
@@ -195,7 +195,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
 
           <div role="listbox" aria-label={t('settings.language.label')} style={{ maxHeight: '260px', overflowY: 'auto', padding: '0 4px 4px' }}>
             {displayOptions.length === 0 ? (
-              <div style={{ padding: '12px', color: '#888', fontSize: '13px' }}>
+              <div style={{ padding: '12px', color: 'var(--n-888888)', fontSize: '13px' }}>
                 {t('settings.language.noResults')}
               </div>
             ) : displayOptions.map((option, index) => (
@@ -210,7 +210,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
                   width: '100%',
                   padding: '8px 10px',
                   backgroundColor: option.code === value ? 'rgba(255,255,255,0.12)' : (index === activeIndex ? 'rgba(255,255,255,0.06)' : 'transparent'),
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   border: 'none',
                   borderRadius: '6px',
                   display: 'flex',
@@ -225,7 +225,7 @@ const LanguageSelector: React.FC<LanguageSelectorProps> = ({ value, onChange }) 
                 )}
                 <span style={{ display: 'flex', alignItems: 'baseline', gap: '6px', minWidth: 0, flex: 1 }}>
                   <span style={{ fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{option.nativeName}</span>
-                  <span style={{ color: '#bbb', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{option.localizedName}</span>
+                  <span style={{ color: 'var(--n-bbbbbb)', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{option.localizedName}</span>
                 </span>
                 {option.code === value && (
                   <span

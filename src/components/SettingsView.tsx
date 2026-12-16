@@ -20,6 +20,7 @@ import ModeRandomIcon from '../assets/icons/mode_random.svg';
 import ModeRepeatIcon from '../assets/icons/mode_repeat_one.svg';
 import InfoTooltip from './InfoTooltip';
 import LanguageSelector from './LanguageSelector';
+import AppearanceSettingsSection from './AppearanceSettingsSection';
 import { PRIVACY_NOTICE_URL, TELEMETRYDECK_PRIVACY_URL } from '../constants/privacy';
 
 // Lazy loading DebugUpdaterUI
@@ -55,7 +56,7 @@ const privacyLinkStyle: React.CSSProperties = {
 const sectionHeadingStyle: React.CSSProperties = {
     margin: '0 0 16px',
     fontSize: '18px',
-    color: '#fff',
+    color: 'var(--n-ffffff)',
     borderLeft: '4px solid var(--accent-color)',
     paddingLeft: '12px',
     display: 'flex',
@@ -71,18 +72,42 @@ const headingIconStyle: React.CSSProperties = {
     flexShrink: 0,
 };
 
-const NAV_ITEMS = [
-    { id: 'settings-language', labelKey: 'settings.nav.language' },
-    { id: 'settings-audio', labelKey: 'settings.nav.audio' },
-    { id: 'settings-vocal-range', labelKey: 'settings.nav.vocalRange' },
-    { id: 'overlay-template-settings-section', labelKey: 'settings.nav.overlays' },
-    { id: 'settings-bgm', labelKey: 'settings.nav.bgm' },
-    { id: 'settings-hotkeys', labelKey: 'settings.nav.hotkeys' },
-    { id: 'settings-separation', labelKey: 'settings.nav.separation' },
-    { id: 'settings-lyrics-align', labelKey: 'settings.nav.lyricsAlign' },
-    { id: 'settings-storage', labelKey: 'settings.nav.storage' },
-    { id: 'settings-privacy', labelKey: 'settings.nav.privacy' },
-    { id: 'settings-updates', labelKey: 'settings.nav.updates' },
+const NAV_GROUPS: { labelKey: string; items: { id: string; labelKey: string }[] }[] = [
+    {
+        labelKey: 'settings.navGroups.general',
+        items: [
+            { id: 'settings-language', labelKey: 'settings.nav.language' },
+            { id: 'settings-appearance', labelKey: 'settings.nav.appearance' },
+            { id: 'settings-hotkeys', labelKey: 'settings.nav.hotkeys' },
+        ],
+    },
+    {
+        labelKey: 'settings.navGroups.audio',
+        items: [
+            { id: 'settings-audio', labelKey: 'settings.nav.audio' },
+            { id: 'settings-vocal-range', labelKey: 'settings.nav.vocalRange' },
+            { id: 'settings-separation', labelKey: 'settings.nav.separation' },
+        ],
+    },
+    {
+        labelKey: 'settings.navGroups.stream',
+        items: [
+            { id: 'overlay-template-settings-section', labelKey: 'settings.nav.overlays' },
+            { id: 'settings-bgm', labelKey: 'settings.nav.bgm' },
+        ],
+    },
+    {
+        labelKey: 'settings.navGroups.lyrics',
+        items: [{ id: 'settings-lyrics-align', labelKey: 'settings.nav.lyricsAlign' }],
+    },
+    {
+        labelKey: 'settings.navGroups.app',
+        items: [
+            { id: 'settings-storage', labelKey: 'settings.nav.storage' },
+            { id: 'settings-privacy', labelKey: 'settings.nav.privacy' },
+            { id: 'settings-updates', labelKey: 'settings.nav.updates' },
+        ],
+    },
 ];
 
 const SettingsView: React.FC<SettingsViewProps> = ({
@@ -176,64 +201,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
     // Navigation State
     const [activeSection, setActiveSection] = useState<string>('settings-language');
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-    const isClickScrollingRef = useRef(false);
-    const scrollTimeoutRef = useRef<number | null>(null);
 
-    const scrollToSection = (id: string) => {
-        const container = scrollContainerRef.current;
-        const el = document.getElementById(id);
-        if (!container || !el) return;
-
+    const showSection = (id: string) => {
         setActiveSection(id);
-        isClickScrollingRef.current = true;
-        if (scrollTimeoutRef.current) {
-            window.clearTimeout(scrollTimeoutRef.current);
-        }
-        scrollTimeoutRef.current = window.setTimeout(() => {
-            isClickScrollingRef.current = false;
-        }, 850);
-
-        const containerRect = container.getBoundingClientRect();
-        const elRect = el.getBoundingClientRect();
-        const targetTop = container.scrollTop + (elRect.top - containerRect.top) - 20;
-
-        container.scrollTo({
-            top: Math.max(0, targetTop),
-            behavior: 'smooth',
-        });
+        scrollContainerRef.current?.scrollTo({ top: 0 });
     };
-
-    useEffect(() => {
-        const container = scrollContainerRef.current;
-        if (!container) return;
-
-        const observer = new IntersectionObserver(
-            (entries) => {
-                if (isClickScrollingRef.current) return;
-                const visible = entries.find((e) => e.isIntersecting);
-                if (visible?.target?.id) {
-                    setActiveSection(visible.target.id);
-                }
-            },
-            {
-                root: container,
-                rootMargin: '-10% 0px -70% 0px',
-                threshold: 0,
-            }
-        );
-
-        NAV_ITEMS.forEach((item) => {
-            const el = document.getElementById(item.id);
-            if (el) observer.observe(el);
-        });
-
-        return () => {
-            observer.disconnect();
-            if (scrollTimeoutRef.current) {
-                window.clearTimeout(scrollTimeoutRef.current);
-            }
-        };
-    }, []);
 
     const refreshDevices = async (showLoading = true) => {
         if (showLoading) setLoading(true);
@@ -265,13 +237,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
     useEffect(() => {
         if (focusRequest?.section === 'overlayTemplates') {
-            window.setTimeout(() => {
-                document.getElementById('overlay-template-settings-section')?.scrollIntoView({ block: 'start' });
-            }, 0);
+            showSection('overlay-template-settings-section');
         } else if (focusRequest?.section === 'bgm') {
-            window.setTimeout(() => {
-                document.getElementById('settings-bgm')?.scrollIntoView({ block: 'start' });
-            }, 0);
+            showSection('settings-bgm');
         }
     }, [focusRequest?.token, focusRequest?.section]);
 
@@ -343,18 +311,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({
             display: 'flex',
             flexDirection: 'column',
             height: '100%',
-            backgroundColor: '#1f1f1f',
-            color: '#fff',
+            backgroundColor: 'var(--n-1f1f1f)',
+            color: 'var(--n-ffffff)',
             overflow: 'hidden'
         }}>
             {/* Header */}
             <div style={{
                 padding: '12px 24px',
-                borderBottom: '1px solid #333',
+                borderBottom: '1px solid var(--n-333333)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '14px',
-                backgroundColor: '#252525',
+                backgroundColor: 'var(--n-252525)',
                 flexShrink: 0
             }}>
                 <button
@@ -362,7 +330,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     style={{
                         background: 'none',
                         border: '1px solid transparent',
-                        color: '#f2f2f2',
+                        color: 'var(--n-f2f2f2)',
                         cursor: 'pointer',
                         fontSize: '28px',
                         display: 'flex',
@@ -392,65 +360,73 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                 <h1 style={{ margin: 0, fontSize: '22px', lineHeight: 1.15, fontWeight: 'bold' }}>{t('common.settings')}</h1>
             </div>
 
-            {/* Category Navigation Bar */}
+            <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
                 <nav
                     aria-label={t('common.settings')}
                     style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        padding: '10px 24px',
-                        backgroundColor: '#232323',
-                        borderBottom: '1px solid #333',
-                        overflowX: 'auto',
-                        whiteSpace: 'nowrap',
+                        width: '220px',
                         flexShrink: 0,
-                        scrollbarWidth: 'none',
+                        overflowY: 'auto',
+                        padding: '16px 12px 24px',
+                        boxSizing: 'border-box',
+                        backgroundColor: 'var(--n-1a1a1a)',
+                        borderRight: '1px solid var(--n-2a2a2a)',
                     }}
                 >
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '6px',
-                        margin: '0 auto',
-                    }}>
-                        {NAV_ITEMS.map((item) => {
-                            const isActive = activeSection === item.id;
-                            return (
-                                <button
-                                    key={item.id}
-                                    type="button"
-                                    onClick={() => scrollToSection(item.id)}
-                                    style={{
-                                        padding: '5px 14px',
-                                        borderRadius: '16px',
-                                        border: '1px solid ' + (isActive ? 'var(--accent-color)' : 'transparent'),
-                                        backgroundColor: isActive ? 'rgba(var(--accent-color-rgb), 0.16)' : '#2c2c2c',
-                                        color: isActive ? '#fff' : '#aaa',
-                                        fontSize: '12px',
-                                        fontWeight: isActive ? 600 : 500,
-                                        cursor: 'pointer',
-                                        transition: 'background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease',
-                                        flexShrink: 0,
-                                    }}
-                                    onMouseEnter={(e) => {
-                                        if (!isActive) {
-                                            e.currentTarget.style.backgroundColor = '#383838';
-                                            e.currentTarget.style.color = '#fff';
-                                        }
-                                    }}
-                                    onMouseLeave={(e) => {
-                                        if (!isActive) {
-                                            e.currentTarget.style.backgroundColor = '#2c2c2c';
-                                            e.currentTarget.style.color = '#aaa';
-                                        }
-                                    }}
-                                >
-                                    {t(item.labelKey)}
-                                </button>
-                            );
-                        })}
-                    </div>
+                    {NAV_GROUPS.map((group) => (
+                        <div key={group.labelKey} style={{ marginBottom: '14px' }}>
+                            <div style={{
+                                padding: '0 12px 6px',
+                                fontSize: '11px',
+                                fontWeight: 700,
+                                letterSpacing: '0.06em',
+                                textTransform: 'uppercase',
+                                color: 'var(--n-777777)',
+                            }}>
+                                {t(group.labelKey)}
+                            </div>
+                            {group.items.map((item) => {
+                                const isActive = activeSection === item.id;
+                                return (
+                                    <button
+                                        key={item.id}
+                                        type="button"
+                                        aria-current={isActive ? 'page' : undefined}
+                                        onClick={() => showSection(item.id)}
+                                        style={{
+                                            display: 'block',
+                                            width: '100%',
+                                            textAlign: 'left',
+                                            padding: '7px 12px',
+                                            marginBottom: '2px',
+                                            borderRadius: '8px',
+                                            border: 'none',
+                                            backgroundColor: isActive ? 'rgba(var(--accent-color-rgb), 0.16)' : 'transparent',
+                                            color: isActive ? 'var(--n-ffffff)' : 'var(--n-aaaaaa)',
+                                            fontSize: '13px',
+                                            fontWeight: isActive ? 600 : 500,
+                                            cursor: 'pointer',
+                                            transition: 'background-color 0.12s ease, color 0.12s ease',
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            if (!isActive) {
+                                                e.currentTarget.style.backgroundColor = 'var(--n-2a2a2a)';
+                                                e.currentTarget.style.color = 'var(--n-ffffff)';
+                                            }
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            if (!isActive) {
+                                                e.currentTarget.style.backgroundColor = 'transparent';
+                                                e.currentTarget.style.color = 'var(--n-aaaaaa)';
+                                            }
+                                        }}
+                                    >
+                                        {t(item.labelKey)}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    ))}
                 </nav>
 
             {/* Content Container - Scrollbar lives here */}
@@ -463,7 +439,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                     }}
                 >
                 {/* Centered Content Wrapper */}
-                <div style={{
+                <style>{`.settings-content > section:not([id="${activeSection}"]) { display: none; }`}</style>
+                <div className="settings-content" style={{
                     padding: '32px',
                     maxWidth: '800px',
                     margin: '0 auto',
@@ -481,16 +458,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                             <span>{t('settings.language.title')}</span>
                         </h2>
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
-                            <p style={{ margin: '0 0 16px', color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                            <p style={{ margin: '0 0 16px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: '1.6' }}>
                                 {t('settings.language.description')}
                             </p>
-                            <label style={{ display: 'block', color: '#ddd', fontSize: '14px', fontWeight: 'bold', marginBottom: '8px' }}>
+                            <label style={{ display: 'block', color: 'var(--n-dddddd)', fontSize: '14px', fontWeight: 'bold', marginBottom: '8px' }}>
                                 {t('settings.language.label')}
                             </label>
                             <LanguageSelector value={language} onChange={setLanguage} />
                         </div>
                     </section>
+
+                    <AppearanceSettingsSection />
 
                     {/* Section: Audio Devices */}
                     <section id="settings-audio" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
@@ -509,23 +488,23 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 disabled={loading}
                                 style={{
                                     padding: '6px 14px',
-                                    backgroundColor: '#333',
-                                    color: '#fff',
-                                    border: '1px solid #444',
+                                    backgroundColor: 'var(--n-333333)',
+                                    color: 'var(--n-ffffff)',
+                                    border: '1px solid var(--n-444444)',
                                     borderRadius: '6px',
                                     cursor: loading ? 'not-allowed' : 'pointer',
                                     fontSize: '13px',
                                     opacity: loading ? 0.7 : 1,
                                     transition: 'background-color 0.15s ease',
                                 }}
-                                onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = '#3f3f3f'; }}
-                                onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = '#333'; }}
+                                onMouseEnter={e => { if (!loading) e.currentTarget.style.backgroundColor = 'var(--n-3f3f3f)'; }}
+                                onMouseLeave={e => { if (!loading) e.currentTarget.style.backgroundColor = 'var(--n-333333)'; }}
                             >
                                 {loading ? t('settings.audio.scanning') : t('settings.audio.scan')}
                             </button>
                         </div>
 
-                        <p style={{ margin: '0 0 24px', color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
+                        <p style={{ margin: '0 0 24px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: '1.6' }}>
                             {t('settings.audio.description')}
                             <br />
                             {t('settings.audio.separationDescription')}
@@ -533,7 +512,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
                             {/* Stream Device Block */}
-                            <div style={{ background: '#2a2a2a', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                            <div style={{ background: 'var(--n-2a2a2a)', padding: '20px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
                                 {/* Header with Toggle */}
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' }}>
@@ -543,18 +522,18 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             onChange={(e) => handleToggleStream(e.target.checked)}
                                             style={{ accentColor: 'var(--accent-color)', width: '16px', height: '16px', cursor: 'pointer' }}
                                         />
-                                        <span style={{ color: '#ddd', fontSize: '14px', fontWeight: 'bold' }}>
+                                        <span style={{ color: 'var(--n-dddddd)', fontSize: '14px', fontWeight: 'bold' }}>
                                             {t('settings.audio.streamOutput')}
                                         </span>
                                     </label>
                                     {streamSampleRate > 0 && (
                                         <div style={{
                                             fontSize: '11px',
-                                            color: '#aaa',
-                                            backgroundColor: '#383838',
+                                            color: 'var(--n-aaaaaa)',
+                                            backgroundColor: 'var(--n-383838)',
                                             padding: '2px 8px',
                                             borderRadius: '12px',
-                                            border: '1px solid #555'
+                                            border: '1px solid var(--n-555555)'
                                         }}>
                                             {streamSampleRate} Hz
                                         </div>
@@ -574,9 +553,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         style={{
                                             width: '100%',
                                             padding: '12px',
-                                            background: '#1f1f1f',
-                                            color: '#fff',
-                                            border: '1px solid #444',
+                                            background: 'var(--n-1f1f1f)',
+                                            color: 'var(--n-ffffff)',
+                                            border: '1px solid var(--n-444444)',
                                             borderRadius: '8px',
                                             fontSize: '14px',
                                             outline: 'none',
@@ -592,19 +571,19 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 </div>
                             </div>
 
-                            <div style={{ background: '#2a2a2a', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                            <div style={{ background: 'var(--n-2a2a2a)', padding: '20px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                                    <label style={{ display: 'block', color: '#ddd', fontSize: '14px', fontWeight: 'bold' }}>
+                                    <label style={{ display: 'block', color: 'var(--n-dddddd)', fontSize: '14px', fontWeight: 'bold' }}>
                                         {t('settings.audio.headphoneOutput')}
                                     </label>
                                     {headphoneSampleRate > 0 && (
                                         <div style={{
                                             fontSize: '11px',
-                                            color: '#aaa',
-                                            backgroundColor: '#383838',
+                                            color: 'var(--n-aaaaaa)',
+                                            backgroundColor: 'var(--n-383838)',
                                             padding: '2px 8px',
                                             borderRadius: '12px',
-                                            border: '1px solid #555'
+                                            border: '1px solid var(--n-555555)'
                                         }}>
                                             {headphoneSampleRate} Hz
                                         </div>
@@ -616,9 +595,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     style={{
                                         width: '100%',
                                         padding: '12px',
-                                        background: '#1f1f1f',
-                                        color: '#fff',
-                                        border: '1px solid #444',
+                                        background: 'var(--n-1f1f1f)',
+                                        color: 'var(--n-ffffff)',
+                                        border: '1px solid var(--n-444444)',
                                         borderRadius: '8px',
                                         fontSize: '14px',
                                         outline: 'none'
@@ -653,10 +632,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
                         {/* Calibration Row - Disabled if Stream OFF */}
                         <div style={{
-                            background: '#2a2a2a',
+                            background: 'var(--n-2a2a2a)',
                             padding: '16px 20px',
                             borderRadius: '12px',
-                            border: '1px solid #333',
+                            border: '1px solid var(--n-333333)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'space-between',
@@ -665,10 +644,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             transition: 'opacity 0.2s'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                <div style={{ fontSize: '14px', color: '#ddd', fontWeight: 'bold' }}>{t('settings.audio.syncOffset')}</div>
+                                <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 'bold' }}>{t('settings.audio.syncOffset')}</div>
                                 <div style={{
                                     fontSize: '14px',
-                                    color: currentOffset === 0 ? '#aaa' : 'var(--accent-color)',
+                                    color: currentOffset === 0 ? 'var(--n-aaaaaa)' : 'var(--accent-color)',
                                     fontFamily: 'monospace'
                                 }}>
                                     {currentOffset > 0 ? `+${currentOffset}` : currentOffset} ms
@@ -680,17 +659,17 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 disabled={!calibrationEnabled}
                                 style={{
                                     padding: '7px 16px',
-                                    backgroundColor: '#333',
-                                    color: '#fff',
+                                    backgroundColor: 'var(--n-333333)',
+                                    color: 'var(--n-ffffff)',
                                     borderRadius: '6px',
-                                    border: '1px solid #444',
+                                    border: '1px solid var(--n-444444)',
                                     cursor: !calibrationEnabled ? 'not-allowed' : 'pointer',
                                     fontSize: '13px',
                                     fontWeight: 500,
                                     transition: 'background-color 0.15s ease',
                                 }}
-                                onMouseEnter={e => { if (calibrationEnabled) e.currentTarget.style.backgroundColor = '#3f3f3f'; }}
-                                onMouseLeave={e => { if (calibrationEnabled) e.currentTarget.style.backgroundColor = '#333'; }}
+                                onMouseEnter={e => { if (calibrationEnabled) e.currentTarget.style.backgroundColor = 'var(--n-3f3f3f)'; }}
+                                onMouseLeave={e => { if (calibrationEnabled) e.currentTarget.style.backgroundColor = 'var(--n-333333)'; }}
                             >
                                 {t('settings.audio.calibrate')}
                             </button>
@@ -698,10 +677,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
                         {/* Volume Normalization Card */}
                         <div style={{
-                            background: '#2a2a2a',
+                            background: 'var(--n-2a2a2a)',
                             padding: '20px',
                             borderRadius: '12px',
-                            border: '1px solid #333',
+                            border: '1px solid var(--n-333333)',
                             marginTop: '16px',
                         }}>
                             {/* Header Row: Toggle in front of Title & Description */}
@@ -713,7 +692,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         onChange={(e) => setVolumeNormalization(e.target.checked)}
                                         style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
                                     />
-                                    <span style={{ fontSize: '15px', color: '#fff', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <span style={{ fontSize: '15px', color: 'var(--n-ffffff)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <img
                                             src={VolumeHighIcon}
                                             alt=""
@@ -723,7 +702,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         <span>{t('settings.audio.normalization.title', '音量正規化 (Volume Normalization)')}</span>
                                     </span>
                                 </label>
-                                <div style={{ fontSize: '13px', color: '#aaa', marginLeft: '28px', lineHeight: '1.5' }}>
+                                <div style={{ fontSize: '13px', color: 'var(--n-aaaaaa)', marginLeft: '28px', lineHeight: '1.5' }}>
                                     {t('settings.audio.normalization.description', '自動校準所有歌曲至一致的感知響度 (LUFS)，確保直播與監聽音量平衡，並附帶透明安全防爆音限制器。')}
                                 </div>
                             </div>
@@ -733,13 +712,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 <div style={{
                                     marginTop: '16px',
                                     paddingTop: '16px',
-                                    borderTop: '1px solid #383838',
+                                    borderTop: '1px solid var(--n-383838)',
                                     display: 'flex',
                                     flexDirection: 'column',
                                     gap: '14px',
                                 }}>
                                     <div>
-                                        <label style={{ display: 'block', color: '#ddd', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px' }}>
+                                        <label style={{ display: 'block', color: 'var(--n-dddddd)', fontSize: '13px', fontWeight: 'bold', marginBottom: '8px' }}>
                                             {t('settings.audio.normalization.presetLabel', '目標響度預設 (Target Loudness)')}
                                         </label>
                                         <select
@@ -748,9 +727,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             style={{
                                                 width: '100%',
                                                 padding: '10px 12px',
-                                                background: '#1f1f1f',
-                                                color: '#fff',
-                                                border: '1px solid #444',
+                                                background: 'var(--n-1f1f1f)',
+                                                color: 'var(--n-ffffff)',
+                                                border: '1px solid var(--n-444444)',
                                                 borderRadius: '8px',
                                                 fontSize: '14px',
                                                 outline: 'none',
@@ -775,13 +754,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     {/* Custom Slider (Visible when preset is 'custom') */}
                                     {targetLoudnessPreset === 'custom' && (
                                         <div style={{
-                                            background: '#222',
+                                            background: 'var(--n-222222)',
                                             padding: '14px 16px',
                                             borderRadius: '8px',
-                                            border: '1px solid #333',
+                                            border: '1px solid var(--n-333333)',
                                         }}>
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                                <span style={{ fontSize: '13px', color: '#ddd', fontWeight: 'bold' }}>
+                                                <span style={{ fontSize: '13px', color: 'var(--n-dddddd)', fontWeight: 'bold' }}>
                                                     {t('settings.audio.normalization.customValue', '自訂目標響度')}
                                                 </span>
                                                 <span style={{
@@ -797,7 +776,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                 </span>
                                             </div>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                                                <span style={{ fontSize: '12px', color: '#777', width: '60px' }}>-20.0 LUFS</span>
+                                                <span style={{ fontSize: '12px', color: 'var(--n-777777)', width: '60px' }}>-20.0 LUFS</span>
                                                 <input
                                                     type="range"
                                                     min="-20"
@@ -811,9 +790,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                         cursor: 'pointer',
                                                     }}
                                                 />
-                                                <span style={{ fontSize: '12px', color: '#777', width: '60px', textAlign: 'right' }}>-10.0 LUFS</span>
+                                                <span style={{ fontSize: '12px', color: 'var(--n-777777)', width: '60px', textAlign: 'right' }}>-10.0 LUFS</span>
                                             </div>
-                                            <div style={{ fontSize: '11px', color: '#888', marginTop: '6px' }}>
+                                            <div style={{ fontSize: '11px', color: 'var(--n-888888)', marginTop: '6px' }}>
                                                 {t('settings.audio.normalization.customHint', '數值愈大音量愈響（上限 -10 LUFS 保護動態）；數值愈小音量愈輕柔。')}
                                             </div>
                                         </div>
@@ -836,8 +815,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                             <span>{t('settings.vocalRange.sectionTitle', '演唱與音域')}</span>
                         </h2>
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
-                            <p style={{ margin: '0 0 18px', color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                            <p style={{ margin: '0 0 18px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: '1.6' }}>
                                 {t('settings.vocalRange.sectionDesc', '設定您的個人演唱音域，系統將為伴奏音訊提供專屬智慧轉調建議。')}
                             </p>
 
@@ -846,12 +825,12 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '16px 20px',
-                                backgroundColor: '#222',
+                                backgroundColor: 'var(--n-222222)',
                                 borderRadius: '8px',
-                                border: '1px solid #333',
+                                border: '1px solid var(--n-333333)',
                             }}>
                                 <div>
-                                    <div style={{ fontSize: '14px', color: '#ddd', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                    <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <img
                                             src={MicIcon}
                                             alt=""
@@ -871,7 +850,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     style={{
                                         padding: '8px 16px',
                                         backgroundColor: '#22c55e',
-                                        color: '#fff',
+                                        color: 'var(--n-ffffff)',
                                         borderRadius: '6px',
                                         border: 'none',
                                         cursor: 'pointer',
@@ -892,10 +871,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 alignItems: 'center',
                                 justifyContent: 'space-between',
                                 padding: '14px 20px',
-                                backgroundColor: '#222',
+                                backgroundColor: 'var(--n-222222)',
                                 borderRadius: '8px',
                                 marginTop: '10px',
-                                border: '1px solid #333',
+                                border: '1px solid var(--n-333333)',
                             }}>
                                 <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', margin: 0, flex: 1 }}>
                                     <input
@@ -919,7 +898,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         }}
                                     />
                                     <div>
-                                        <div style={{ fontSize: '13px', color: '#eee', fontWeight: 600 }}>
+                                        <div style={{ fontSize: '13px', color: 'var(--n-eeeeee)', fontWeight: 600 }}>
                                             {t('vocalRange.settings.autoShowTitle', '自動彈出歌曲音域 (Auto-popout Vocal Range)')}
                                         </div>
                                         <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>
@@ -937,15 +916,15 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             <img src={OverlaysIcon} alt="" style={headingIconStyle} />
                             {t('settings.nav.overlays')}
                         </h2>
-                        <div style={{ backgroundColor: '#2a2a2a', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-                            <div style={{ flex: 1, fontSize: '13px', color: '#aaa', lineHeight: 1.6 }}>
+                        <div style={{ backgroundColor: 'var(--n-2a2a2a)', borderRadius: '12px', padding: '16px', display: 'flex', alignItems: 'center', gap: '16px' }}>
+                            <div style={{ flex: 1, fontSize: '13px', color: 'var(--n-aaaaaa)', lineHeight: 1.6 }}>
                                 {t('overlays.nav.settingsHint')}
                             </div>
                             <button
                                 type="button"
                                 data-testid="settings-open-overlays"
                                 onClick={onOpenOverlays}
-                                style={{ border: 'none', borderRadius: '8px', padding: '8px 14px', background: 'var(--accent-color)', color: '#041014', fontWeight: 800, fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                style={{ border: 'none', borderRadius: '8px', padding: '8px 14px', background: 'var(--accent-color)', color: 'var(--n-041014)', fontWeight: 800, fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
                             >
                                 {t('overlays.nav.open')}
                             </button>
@@ -974,11 +953,11 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             <span>{t('settings.bgm.title')}</span>
                         </h2>
 
-                        <p style={{ margin: '0 0 20px', color: '#aaa', fontSize: '14px', lineHeight: '1.6' }}>
+                        <p style={{ margin: '0 0 20px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: '1.6' }}>
                             {t('settings.bgm.description')}
                         </p>
 
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                             {(() => {
                                 const isBgmDisabled = bgmSettings.mode === 'disabled';
                                 const disabledBlockStyle: React.CSSProperties = {
@@ -1014,7 +993,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         {/* Row 1: Trigger Mode & Between-Song Resume Behavior */}
                                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
                                             <div>
-                                                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '8px' }}>
+                                                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '8px' }}>
                                                     {t('settings.bgm.modeLabel')}
                                                 </label>
                                                 <select
@@ -1023,9 +1002,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                     style={{
                                                         width: '100%',
                                                         padding: '10px 12px',
-                                                        background: '#1f1f1f',
-                                                        color: '#fff',
-                                                        border: '1px solid #444',
+                                                        background: 'var(--n-1f1f1f)',
+                                                        color: 'var(--n-ffffff)',
+                                                        border: '1px solid var(--n-444444)',
                                                         borderRadius: '8px',
                                                         fontSize: '13.5px',
                                                         outline: 'none',
@@ -1038,7 +1017,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             </div>
 
                                             <div style={disabledBlockStyle}>
-                                                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '8px' }}>
+                                                <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '8px' }}>
                                                     {t('settings.bgm.resumeLabel')}
                                                 </label>
                                                 <select
@@ -1048,9 +1027,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                     style={{
                                                         width: '100%',
                                                         padding: '10px 12px',
-                                                        background: '#1f1f1f',
-                                                        color: '#fff',
-                                                        border: '1px solid #444',
+                                                        background: 'var(--n-1f1f1f)',
+                                                        color: 'var(--n-ffffff)',
+                                                        border: '1px solid var(--n-444444)',
                                                         borderRadius: '8px',
                                                         fontSize: '13.5px',
                                                         outline: 'none',
@@ -1065,8 +1044,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
 
                                         {/* Row 2: Playback Order (3-way Visual Sliding Selector + Live Impact Description) */}
-                                        <div style={{ borderTop: '1px solid #353535', paddingTop: '18px', ...disabledBlockStyle }}>
-                                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '10px' }}>
+                                        <div style={{ borderTop: '1px solid var(--n-353535)', paddingTop: '18px', ...disabledBlockStyle }}>
+                                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '10px' }}>
                                                 {t('settings.bgm.orderLabel')}
                                             </label>
                                             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
@@ -1079,8 +1058,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                         gridTemplateColumns: 'repeat(3, minmax(106px, 1fr))',
                                                         padding: '3px',
                                                         borderRadius: '10px',
-                                                        backgroundColor: '#181818',
-                                                        border: '1px solid #353535',
+                                                        backgroundColor: 'var(--n-181818)',
+                                                        border: '1px solid var(--n-353535)',
                                                         flexShrink: 0,
                                                     }}
                                                 >
@@ -1093,8 +1072,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                             left: '3px',
                                                             width: 'calc((100% - 6px) / 3)',
                                                             borderRadius: '7px',
-                                                            backgroundColor: 'rgba(29, 185, 84, 0.18)',
-                                                            border: '1px solid rgba(29, 185, 84, 0.55)',
+                                                            backgroundColor: 'rgba(var(--accent-color-rgb), 0.18)',
+                                                            border: '1px solid rgba(var(--accent-color-rgb), 0.55)',
                                                             boxSizing: 'border-box',
                                                             transform: `translateX(${activeOrderIndex * 100}%)`,
                                                             transition: 'transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
@@ -1122,7 +1101,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                                     border: 'none',
                                                                     borderRadius: '7px',
                                                                     background: 'transparent',
-                                                                    color: active ? '#fff' : '#a1a1aa',
+                                                                    color: active ? 'var(--n-ffffff)' : 'var(--n-a1a1aa)',
                                                                     fontSize: '12.5px',
                                                                     fontWeight: active ? 700 : 500,
                                                                     cursor: isBgmDisabled ? 'not-allowed' : 'pointer',
@@ -1153,10 +1132,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                         flex: '1 1 240px',
                                                         padding: '8px 12px',
                                                         borderRadius: '8px',
-                                                        backgroundColor: '#212121',
-                                                        border: '1px solid #323232',
+                                                        backgroundColor: 'var(--n-212121)',
+                                                        border: '1px solid var(--n-323232)',
                                                         fontSize: '12px',
-                                                        color: '#b5bac1',
+                                                        color: 'var(--n-b5bac1)',
                                                         lineHeight: 1.5,
                                                     }}
                                                 >
@@ -1166,8 +1145,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
 
                                         {/* Row 3: Output Route (All 4 options in 1 line w/ info tooltips) */}
-                                        <div style={{ borderTop: '1px solid #353535', paddingTop: '18px', ...disabledBlockStyle }}>
-                                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '10px' }}>
+                                        <div style={{ borderTop: '1px solid var(--n-353535)', paddingTop: '18px', ...disabledBlockStyle }}>
+                                            <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '10px' }}>
                                                 {t('settings.bgm.outputRouteLabel')}
                                             </label>
                                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: '8px' }}>
@@ -1189,9 +1168,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                             style={{
                                                                 padding: '9px 10px',
                                                                 borderRadius: '8px',
-                                                                border: active ? '1px solid var(--accent-color)' : '1px solid #3e3e3e',
-                                                                background: active ? 'rgba(29, 185, 84, 0.14)' : '#1f1f1f',
-                                                                color: active ? '#fff' : '#bbb',
+                                                                border: active ? '1px solid var(--accent-color)' : '1px solid var(--n-3e3e3e)',
+                                                                background: active ? 'rgba(var(--accent-color-rgb), 0.14)' : 'var(--n-1f1f1f)',
+                                                                color: active ? 'var(--n-ffffff)' : 'var(--n-bbbbbb)',
                                                                 fontSize: '12.5px',
                                                                 fontWeight: active ? 600 : 500,
                                                                 cursor: isBgmDisabled ? 'not-allowed' : 'pointer',
@@ -1223,9 +1202,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                         style={{
                                                             width: '100%',
                                                             padding: '10px 12px',
-                                                            background: '#1f1f1f',
-                                                            color: '#fff',
-                                                            border: '1px solid #444',
+                                                            background: 'var(--n-1f1f1f)',
+                                                            color: 'var(--n-ffffff)',
+                                                            border: '1px solid var(--n-444444)',
                                                             borderRadius: '8px',
                                                             fontSize: '13.5px',
                                                             outline: 'none',
@@ -1244,16 +1223,16 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
 
                                         {/* Row 4: Transitions & Silence Buffers */}
-                                        <div style={{ borderTop: '1px solid #353535', paddingTop: '18px', ...disabledBlockStyle }}>
-                                            <div style={{ fontSize: '13px', fontWeight: 700, color: '#ddd', marginBottom: '12px' }}>
+                                        <div style={{ borderTop: '1px solid var(--n-353535)', paddingTop: '18px', ...disabledBlockStyle }}>
+                                            <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--n-dddddd)', marginBottom: '12px' }}>
                                                 {t('settings.bgm.transitionsTitle')}
                                             </div>
                                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
                                                 {/* Song <-> BGM Buffer & Fade (Auto Mode Only) */}
                                                 <div
                                                     style={{
-                                                        background: '#212121',
-                                                        border: '1px solid #353535',
+                                                        background: 'var(--n-212121)',
+                                                        border: '1px solid var(--n-353535)',
                                                         borderRadius: '10px',
                                                         padding: '14px',
                                                         opacity: bgmSettings.mode === 'auto' ? 1 : 0.48,
@@ -1261,7 +1240,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                     }}
                                                 >
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
+                                                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--n-ffffff)' }}>
                                                             {t('settings.bgm.songBgmBufferLabel')}
                                                         </span>
                                                         <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--accent-color)', fontVariantNumeric: 'tabular-nums' }}>
@@ -1295,7 +1274,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                             marginTop: '10px',
                                                             cursor: !isBgmDisabled && bgmSettings.mode === 'auto' ? 'pointer' : 'not-allowed',
                                                             fontSize: '12.5px',
-                                                            color: '#e5e7eb',
+                                                            color: 'var(--n-e5e7eb)',
                                                         }}
                                                     >
                                                         <input
@@ -1312,14 +1291,14 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                 {/* BGM <-> BGM Buffer & Fade */}
                                                 <div
                                                     style={{
-                                                        background: '#212121',
-                                                        border: '1px solid #353535',
+                                                        background: 'var(--n-212121)',
+                                                        border: '1px solid var(--n-353535)',
                                                         borderRadius: '10px',
                                                         padding: '14px',
                                                     }}
                                                 >
                                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-                                                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>
+                                                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--n-ffffff)' }}>
                                                             {t('settings.bgm.bgmBgmBufferLabel')}
                                                         </span>
                                                         <span style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--accent-color)', fontVariantNumeric: 'tabular-nums' }}>
@@ -1347,7 +1326,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                             marginTop: '10px',
                                                             cursor: isBgmDisabled ? 'not-allowed' : 'pointer',
                                                             fontSize: '12.5px',
-                                                            color: '#e5e7eb',
+                                                            color: 'var(--n-e5e7eb)',
                                                         }}
                                                     >
                                                         <input
@@ -1399,10 +1378,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                         </div>
 
                                         {/* Row 5: Volume Ratio (w/ icon + manual numeric input) & Manage Link */}
-                                        <div style={{ borderTop: '1px solid #353535', paddingTop: '18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
+                                        <div style={{ borderTop: '1px solid var(--n-353535)', paddingTop: '18px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px' }}>
                                             <div style={{ flex: '1 1 280px', ...disabledBlockStyle }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '13px', marginBottom: '6px', gap: '10px' }}>
-                                                    <span style={{ fontWeight: 700, color: '#ddd', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+                                                    <span style={{ fontWeight: 700, color: 'var(--n-dddddd)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
                                                         <img
                                                             src={VolumeHighIcon}
                                                             alt=""
@@ -1436,7 +1415,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                                         padding: '1px 6px',
                                                                         borderRadius: '5px',
                                                                         border: '1px solid var(--accent-color)',
-                                                                        background: '#1a1a1a',
+                                                                        background: 'var(--n-1a1a1a)',
                                                                         color: 'var(--accent-color)',
                                                                         fontSize: '12.5px',
                                                                         fontWeight: 700,
@@ -1456,7 +1435,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                                 style={{
                                                                     background: 'transparent',
                                                                     border: 'none',
-                                                                    borderBottom: isBgmDisabled ? '1px dashed transparent' : '1px dashed rgba(29, 185, 84, 0.45)',
+                                                                    borderBottom: isBgmDisabled ? '1px dashed transparent' : '1px dashed rgba(var(--accent-color-rgb), 0.45)',
                                                                     padding: '1px 2px',
                                                                     color: 'var(--accent-color)',
                                                                     fontSize: '13px',
@@ -1492,9 +1471,9 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                                     style={{
                                                         padding: '9px 16px',
                                                         borderRadius: '8px',
-                                                        border: '1px solid #464646',
-                                                        background: '#222',
-                                                        color: '#fff',
+                                                        border: '1px solid var(--n-464646)',
+                                                        background: 'var(--n-222222)',
+                                                        color: 'var(--n-ffffff)',
                                                         fontSize: '13px',
                                                         fontWeight: 600,
                                                         cursor: 'pointer',
@@ -1524,15 +1503,15 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                             <span>{t('settings.separation.title')}</span>
                         </h2>
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
                             <SeparationSettingsSection />
-                            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #383838' }}>
-                                <div style={{ fontSize: '14px', color: '#ddd', fontWeight: 600, marginBottom: '12px' }}>
+                            <div style={{ marginTop: '20px', paddingTop: '16px', borderTop: '1px solid var(--n-383838)' }}>
+                                <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 600, marginBottom: '12px' }}>
                                     {t('settings.separation.qualitySubtitle', '預設分離品質')}
                                 </div>
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333'}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
                                         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                     >
                                         <input
@@ -1544,13 +1523,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
                                         />
                                         <div>
-                                            <div style={{ color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.fast')}</div>
-                                            <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.fastDescription')}</div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.fast')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.fastDescription')}</div>
                                         </div>
                                     </label>
 
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333'}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
                                         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                     >
                                         <input
@@ -1562,13 +1541,13 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
                                         />
                                         <div>
-                                            <div style={{ color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.normal')}</div>
-                                            <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.normalDescription')}</div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.normal')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.normalDescription')}</div>
                                         </div>
                                     </label>
 
                                     <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', padding: '8px 12px', borderRadius: '8px', transition: 'background 0.15s ease' }}
-                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = '#333'}
+                                        onMouseEnter={e => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
                                         onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
                                     >
                                         <input
@@ -1580,8 +1559,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                             style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: 'pointer' }}
                                         />
                                         <div>
-                                            <div style={{ color: '#fff', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.high')}</div>
-                                            <div style={{ color: '#aaa', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.highDescription')}</div>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 'bold' }}>{t('settings.separation.high')}</div>
+                                            <div style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', marginTop: '2px' }}>{t('settings.separation.highDescription')}</div>
                                         </div>
                                     </label>
                                 </div>
@@ -1605,8 +1584,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                             <span>{t('settings.privacy.title')}</span>
                         </h2>
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
-                            <p style={{ margin: '0 0 18px', color: '#aaa', fontSize: '14px', lineHeight: 1.6 }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                            <p style={{ margin: '0 0 18px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: 1.6 }}>
                                 {t('settings.privacy.description')}
                             </p>
                             <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: analyticsSaving ? 'wait' : 'pointer', marginBottom: '12px' }}>
@@ -1617,17 +1596,17 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                     onChange={(event) => void handleAnalyticsChange(event.target.checked)}
                                     style={{ accentColor: 'var(--accent-color)', width: '18px', height: '18px', cursor: analyticsSaving ? 'wait' : 'pointer' }}
                                 />
-                                <span style={{ color: '#fff', fontSize: '15px', fontWeight: 'bold' }}>
+                                <span style={{ color: 'var(--n-ffffff)', fontSize: '15px', fontWeight: 'bold' }}>
                                     {t('settings.privacy.shareUsage')}
                                 </span>
                             </label>
-                            <p style={{ margin: '0 0 18px', color: analytics.consent === 'enabled' ? '#76d394' : '#aaa', fontSize: '13px' }}>
+                            <p style={{ margin: '0 0 18px', color: analytics.consent === 'enabled' ? '#76d394' : 'var(--n-aaaaaa)', fontSize: '13px' }}>
                                 {t(analytics.consent === 'enabled' ? 'settings.privacy.enabled' : 'settings.privacy.disabled')}
                             </p>
-                            <p style={{ margin: '0 0 8px', color: '#c9c9c9', fontSize: '13px', lineHeight: 1.55 }}>
+                            <p style={{ margin: '0 0 8px', color: 'var(--n-c9c9c9)', fontSize: '13px', lineHeight: 1.55 }}>
                                 {t('settings.privacy.collected')}
                             </p>
-                            <p style={{ margin: '0 0 18px', color: '#c9c9c9', fontSize: '13px', lineHeight: 1.55 }}>
+                            <p style={{ margin: '0 0 18px', color: 'var(--n-c9c9c9)', fontSize: '13px', lineHeight: 1.55 }}>
                                 {t('settings.privacy.notCollected')}
                             </p>
                             {analyticsError && (
@@ -1657,10 +1636,10 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                             />
                             <span>{t('settings.updates.title')}</span>
                         </h2>
-                        <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
+                        <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
                             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                                 <div>
-                                    <div style={{ fontSize: '15px', color: '#fff', fontWeight: 'bold', marginBottom: '4px' }}>
+                                    <div style={{ fontSize: '15px', color: 'var(--n-ffffff)', fontWeight: 'bold', marginBottom: '4px' }}>
                                         {t('settings.updates.check')}
                                     </div>
                                     <LastCheckedText />
@@ -1679,6 +1658,7 @@ const SettingsView: React.FC<SettingsViewProps> = ({
 
                 </div>
                 </div>
+            </div>
 
             {showCalibration && (
                 <CalibrationModal
@@ -1712,13 +1692,13 @@ const LastCheckedText: React.FC = () => {
         return <div style={{ color: '#ff8e8e', fontSize: '13px' }}>{t('updatesPopup.installFailedError')}</div>;
     }
 
-    if (!lastCheckTime) return <div style={{ color: '#aaa', fontSize: '13px' }}>{t('settings.updates.neverChecked')}</div>;
+    if (!lastCheckTime) return <div style={{ color: 'var(--n-aaaaaa)', fontSize: '13px' }}>{t('settings.updates.neverChecked')}</div>;
 
     const date = new Date(lastCheckTime);
     const timeString = date.toLocaleString(); // Or simpler formatting
 
     return (
-        <div style={{ color: '#aaa', fontSize: '13px' }}>
+        <div style={{ color: 'var(--n-aaaaaa)', fontSize: '13px' }}>
             <span style={{ color: '#76d394', marginRight: '8px' }}>✓ {t('settings.updates.upToDate')}</span>
             <span>({t('settings.updates.lastChecked', { time: timeString })})</span>
         </div>
@@ -1755,9 +1735,9 @@ const CheckForUpdatesButton: React.FC = () => {
             onClick={handleClick}
             disabled={isBusy}
             style={{
-                background: isPrimary ? 'var(--accent-color)' : '#333',
-                border: '1px solid ' + (isPrimary ? 'var(--accent-color)' : '#444'),
-                color: '#fff',
+                background: isPrimary ? 'var(--accent-color)' : 'var(--n-333333)',
+                border: '1px solid ' + (isPrimary ? 'var(--accent-color)' : 'var(--n-444444)'),
+                color: 'var(--n-ffffff)',
                 borderRadius: '6px',
                 cursor: isBusy ? 'wait' : 'pointer',
                 fontSize: '13px',
@@ -1766,10 +1746,10 @@ const CheckForUpdatesButton: React.FC = () => {
                 transition: 'background-color 0.15s ease, border-color 0.15s ease',
             }}
             onMouseEnter={e => {
-                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = '#3f3f3f';
+                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = 'var(--n-3f3f3f)';
             }}
             onMouseLeave={e => {
-                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = '#333';
+                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = 'var(--n-333333)';
             }}
         >
             {label}

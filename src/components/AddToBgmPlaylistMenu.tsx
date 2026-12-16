@@ -72,14 +72,14 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
         position: 'fixed',
         left: adjustedPosition.x,
         top: adjustedPosition.y,
-        backgroundColor: '#2d2d2d',
-        border: '1px solid #3a3a3a',
+        backgroundColor: 'var(--n-2d2d2d)',
+        border: '1px solid var(--n-3a3a3a)',
         borderRadius: '8px',
         padding: '6px 0',
         zIndex: 10000,
         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
         minWidth: '200px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         fontSize: '14px',
         maxHeight: '300px',
         overflowY: 'auto',
@@ -104,7 +104,7 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
     return (
         <div ref={menuRef} style={style} onClick={(e) => e.stopPropagation()}>
             {bgmSettings.playlists.length === 0 && !isCreating && (
-                <div style={{ padding: '8px 12px', color: '#888', fontSize: '12px' }}>
+                <div style={{ padding: '8px 12px', color: 'var(--n-888888)', fontSize: '12px' }}>
                     {t('bgm.playlists.emptyMenu')}
                 </div>
             )}
@@ -116,7 +116,7 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
                         key={p.id}
                         onClick={() => handleTogglePlaylist(p.id, p.songIds)}
                         style={itemStyle}
-                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                         onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         title={p.name}
                     >
@@ -141,7 +141,7 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
                 );
             })}
 
-            <div style={{ height: '1px', backgroundColor: '#3a3a3a', margin: '4px 0' }} />
+            <div style={{ height: '1px', backgroundColor: 'var(--n-3a3a3a)', margin: '4px 0' }} />
 
             {isCreating ? (
                 <div style={{ padding: '4px 12px', display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -158,9 +158,9 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
                         style={{
                             flex: 1,
                             padding: '4px',
-                            backgroundColor: '#1f1f1f',
-                            border: '1px solid #3a3a3a',
-                            color: '#fff',
+                            backgroundColor: 'var(--n-1f1f1f)',
+                            border: '1px solid var(--n-3a3a3a)',
+                            color: 'var(--n-ffffff)',
                             borderRadius: '4px',
                             fontSize: '12px',
                             minWidth: 0,
@@ -194,7 +194,7 @@ const AddToBgmPlaylistMenu: React.FC<AddToBgmPlaylistMenuProps> = ({ songId, pos
                         setIsCreating(true);
                     }}
                     style={{ ...itemStyle, color: 'var(--accent-color)' }}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={PlaylistAddIcon} alt="" style={{ ...iconStyle, width: '18px', height: '18px' }} />

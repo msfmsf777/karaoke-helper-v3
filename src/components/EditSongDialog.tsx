@@ -335,7 +335,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
             backdropFilter: 'blur(3px)',
         }}>
             <div style={{
-                backgroundColor: '#232323',
+                backgroundColor: 'var(--n-232323)',
                 padding: '24px',
                 borderRadius: '12px',
                 width: '640px',
@@ -343,8 +343,8 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                 maxHeight: '90vh',
                 overflowY: 'auto',
                 boxShadow: '0 8px 32px rgba(0,0,0,0.6)',
-                color: '#fff',
-                border: '1px solid #333',
+                color: 'var(--n-ffffff)',
+                border: '1px solid var(--n-333333)',
                 position: 'relative',
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -356,7 +356,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                         style={{
                             background: 'transparent',
                             border: 'none',
-                            color: '#888',
+                            color: 'var(--n-888888)',
                             fontSize: '20px',
                             cursor: 'pointer',
                             padding: '4px 8px',
@@ -383,7 +383,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                 {/* Section 1: Title & Artist Metadata */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '20px' }}>
                     <div>
-                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: '#aaa' }}>
+                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: 'var(--n-aaaaaa)' }}>
                             {t('songManagement.editDialog.titleLabel', { defaultValue: 'Song Title' })} <span style={{ color: '#ff5252' }}>*</span>
                         </label>
                         <input
@@ -393,10 +393,10 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             style={{
                                 width: '100%',
                                 padding: '8px 10px',
-                                backgroundColor: '#161616',
-                                border: '1px solid #383838',
+                                backgroundColor: 'var(--n-161616)',
+                                border: '1px solid var(--n-383838)',
                                 borderRadius: '6px',
-                                color: '#fff',
+                                color: 'var(--n-ffffff)',
                                 fontSize: '13px',
                                 boxSizing: 'border-box',
                             }}
@@ -405,7 +405,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                     </div>
 
                     <div>
-                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: '#aaa' }}>
+                        <label style={{ display: 'block', marginBottom: '6px', fontSize: '13px', color: 'var(--n-aaaaaa)' }}>
                             {t('songManagement.editDialog.artistLabel', { defaultValue: 'Artist' })}
                         </label>
                         <input
@@ -415,10 +415,10 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             style={{
                                 width: '100%',
                                 padding: '8px 10px',
-                                backgroundColor: '#161616',
-                                border: '1px solid #383838',
+                                backgroundColor: 'var(--n-161616)',
+                                border: '1px solid var(--n-383838)',
                                 borderRadius: '6px',
-                                color: '#fff',
+                                color: 'var(--n-ffffff)',
                                 fontSize: '13px',
                                 boxSizing: 'border-box',
                             }}
@@ -428,24 +428,24 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
 
                 {/* Section 2: Audio Trimming */}
                 <div style={{
-                    backgroundColor: '#1a1a1a',
-                    border: '1px solid #2d2d2d',
+                    backgroundColor: 'var(--n-1a1a1a)',
+                    border: '1px solid var(--n-2d2d2d)',
                     borderRadius: '8px',
                     padding: '16px',
                     marginBottom: '24px',
                 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>✂️ {t('songManagement.editDialog.trimTitle', { defaultValue: 'Audio Trim' })}</span>
-                            <span style={{ fontSize: '11px', color: '#777' }}>({t('songManagement.editDialog.trimSubtitle', { defaultValue: 'Non-destructive, Headphone preview' })})</span>
+                            <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--n-ffffff)' }}>✂️ {t('songManagement.editDialog.trimTitle', { defaultValue: 'Audio Trim' })}</span>
+                            <span style={{ fontSize: '11px', color: 'var(--n-777777)' }}>({t('songManagement.editDialog.trimSubtitle', { defaultValue: 'Non-destructive, Headphone preview' })})</span>
                         </div>
                         <button
                             onClick={handleResetTrim}
                             style={{
                                 background: 'transparent',
-                                border: '1px solid #444',
+                                border: '1px solid var(--n-444444)',
                                 borderRadius: '4px',
-                                color: '#aaa',
+                                color: 'var(--n-aaaaaa)',
                                 fontSize: '11px',
                                 padding: '3px 8px',
                                 cursor: 'pointer',
@@ -474,8 +474,8 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                     {/* Precision Time Controls & Nudge Buttons */}
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '14px' }}>
                         {/* Trim Start Box */}
-                        <div style={{ background: '#222', padding: '10px', borderRadius: '6px', border: '1px solid #333' }}>
-                            <div style={{ fontSize: '12px', color: '#aaa', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ background: 'var(--n-222222)', padding: '10px', borderRadius: '6px', border: '1px solid var(--n-333333)' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--n-aaaaaa)', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <button
                                         onClick={handlePlayIntroStart}
@@ -511,10 +511,10 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                     style={{
                                         width: '80px',
                                         padding: '4px 6px',
-                                        backgroundColor: '#141414',
-                                        border: '1px solid #444',
+                                        backgroundColor: 'var(--n-141414)',
+                                        border: '1px solid var(--n-444444)',
                                         borderRadius: '4px',
-                                        color: '#fff',
+                                        color: 'var(--n-ffffff)',
                                         fontFamily: 'monospace',
                                         fontSize: '13px',
                                         textAlign: 'center',
@@ -528,8 +528,8 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                         </div>
 
                         {/* Trim End Box */}
-                        <div style={{ background: '#222', padding: '10px', borderRadius: '6px', border: '1px solid #333' }}>
-                            <div style={{ fontSize: '12px', color: '#aaa', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ background: 'var(--n-222222)', padding: '10px', borderRadius: '6px', border: '1px solid var(--n-333333)' }}>
+                            <div style={{ fontSize: '12px', color: 'var(--n-aaaaaa)', marginBottom: '6px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <button
                                         onClick={handlePlayOutroEnd}
@@ -565,10 +565,10 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                     style={{
                                         width: '80px',
                                         padding: '4px 6px',
-                                        backgroundColor: '#141414',
-                                        border: '1px solid #444',
+                                        backgroundColor: 'var(--n-141414)',
+                                        border: '1px solid var(--n-444444)',
                                         borderRadius: '4px',
-                                        color: '#fff',
+                                        color: 'var(--n-ffffff)',
                                         fontFamily: 'monospace',
                                         fontSize: '13px',
                                         textAlign: 'center',
@@ -617,7 +617,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                     style={{
                                         background: 'none',
                                         border: 'none',
-                                        color: '#ccc',
+                                        color: 'var(--n-cccccc)',
                                         cursor: 'pointer',
                                         padding: '4px',
                                         display: 'flex',
@@ -654,7 +654,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                         style={{
                                             width: '64px',
                                             height: '4px',
-                                            accentColor: 'var(--accent-color, #1db954)',
+                                            accentColor: 'var(--accent-color, var(--accent-color))',
                                             cursor: 'pointer',
                                         }}
                                     />
@@ -662,14 +662,14 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             </div>
 
                             {/* Current Audition Timecode / Total */}
-                            <span style={{ fontSize: '11px', color: '#888', fontFamily: 'monospace' }}>
+                            <span style={{ fontSize: '11px', color: 'var(--n-888888)', fontFamily: 'monospace' }}>
                                 {formatTimecode(auditionPlayer.currentTime)} / {formatTimecode(totalDuration)}
                             </span>
                         </div>
 
-                        <div style={{ fontSize: '11px', color: '#777' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--n-777777)' }}>
                             {t('songManagement.editDialog.effectiveDuration', { defaultValue: 'Effective duration:' })}{' '}
-                            <span style={{ color: '#fff', fontFamily: 'monospace' }}>{formatTimecode(Math.max(0, trimEnd - trimStart))}</span>
+                            <span style={{ color: 'var(--n-ffffff)', fontFamily: 'monospace' }}>{formatTimecode(Math.max(0, trimEnd - trimStart))}</span>
                         </div>
                     </div>
                 </div>
@@ -682,9 +682,9 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                         style={{
                             padding: '8px 18px',
                             backgroundColor: 'transparent',
-                            border: '1px solid #444',
+                            border: '1px solid var(--n-444444)',
                             borderRadius: '6px',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             cursor: 'pointer',
                             fontSize: '13px',
                         }}
@@ -699,7 +699,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             backgroundColor: 'var(--primary-color)',
                             border: 'none',
                             borderRadius: '6px',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             cursor: 'pointer',
                             fontSize: '13px',
                             fontWeight: 600,
@@ -728,8 +728,8 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                         zIndex: 10,
                     }}>
                         <div style={{
-                            backgroundColor: '#2b2b2b',
-                            border: '1px solid #444',
+                            backgroundColor: 'var(--n-2b2b2b)',
+                            border: '1px solid var(--n-444444)',
                             borderRadius: '10px',
                             padding: '20px',
                             maxWidth: '440px',
@@ -738,13 +738,13 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                             <div style={{ fontSize: '16px', fontWeight: 600, marginBottom: '10px', color: '#ffb74d' }}>
                                 ⚠️ {t('songManagement.editDialog.conflictTitle', { defaultValue: 'Lyrics Conflict Detected' })}
                             </div>
-                            <p style={{ fontSize: '13px', color: '#ccc', lineHeight: 1.5, marginBottom: '16px' }}>
+                            <p style={{ fontSize: '13px', color: 'var(--n-cccccc)', lineHeight: 1.5, marginBottom: '16px' }}>
                                 {t('songManagement.editDialog.conflictMessage', {
                                     count: conflictModalState.conflictCount,
                                     defaultValue: `${conflictModalState.conflictCount} synced lyric line(s) fall inside the trimmed intro section. How would you like to handle their timestamps?`
                                 })}
                                 <br />
-                                <span style={{ fontSize: '11px', color: '#888' }}>{t('songManagement.editDialog.conflictRawPreserved', { defaultValue: '(Raw lyrics text is preserved in all cases)' })}</span>
+                                <span style={{ fontSize: '11px', color: 'var(--n-888888)' }}>{t('songManagement.editDialog.conflictRawPreserved', { defaultValue: '(Raw lyrics text is preserved in all cases)' })}</span>
                             </p>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                                 <button
@@ -768,7 +768,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                     disabled={isSaving}
                                     style={{
                                         padding: '10px',
-                                        backgroundColor: '#253525',
+                                        backgroundColor: 'var(--n-253525)',
                                         border: '1px solid #3b553b',
                                         borderRadius: '6px',
                                         color: '#8be28b',
@@ -785,7 +785,7 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
                                 style={{
                                     background: 'transparent',
                                     border: 'none',
-                                    color: '#888',
+                                    color: 'var(--n-888888)',
                                     fontSize: '12px',
                                     cursor: 'pointer',
                                 }}
@@ -803,10 +803,10 @@ const EditSongDialog: React.FC<EditSongDialogProps> = ({ song, onClose }) => {
 
 const nudgeBtnStyle: React.CSSProperties = {
     padding: '4px 6px',
-    backgroundColor: '#333',
-    border: '1px solid #444',
+    backgroundColor: 'var(--n-333333)',
+    border: '1px solid var(--n-444444)',
     borderRadius: '4px',
-    color: '#ccc',
+    color: 'var(--n-cccccc)',
     fontSize: '11px',
     cursor: 'pointer',
 };
@@ -815,13 +815,13 @@ const miniPlayBtnStyle: React.CSSProperties = {
     width: '18px',
     height: '18px',
     borderRadius: '50%',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--n-ffffff)',
     border: 'none',
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
-    color: '#1e1e1e',
+    color: 'var(--n-1e1e1e)',
     padding: 0,
     flexShrink: 0,
     transition: 'transform 0.1s',
@@ -832,13 +832,13 @@ const mainPlayBtnStyle: React.CSSProperties = {
     width: '32px',
     height: '32px',
     borderRadius: '16px',
-    backgroundColor: '#fff',
+    backgroundColor: 'var(--n-ffffff)',
     border: 'none',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
     cursor: 'pointer',
-    color: '#1e1e1e',
+    color: 'var(--n-1e1e1e)',
     transition: 'transform 0.1s, box-shadow 0.1s',
     boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
     flexShrink: 0,

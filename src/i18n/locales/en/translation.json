@@ -37,7 +37,8 @@
       "privacy": "Privacy",
       "updates": "Updates",
       "bgm": "Intermission BGM",
-      "lyricsAlign": "Lyrics Auto-Align"
+      "lyricsAlign": "Lyrics Auto-Align",
+      "appearance": "Appearance"
     },
     "language": {
       "title": "Interface Language",
@@ -316,6 +317,42 @@
         "title": "Download the alignment model?",
         "body": "Smart Lyrics needs a one-time download of about {{size}}. It is saved next to the separation engine and can be removed in Settings.",
         "download": "Download"
+      }
+    },
+    "navGroups": {
+      "general": "General",
+      "audio": "Audio",
+      "stream": "Streaming",
+      "lyrics": "Lyrics",
+      "app": "App"
+    },
+    "appearance": {
+      "title": "Appearance",
+      "skin": "Skin",
+      "skins": {
+        "classic": "Classic",
+        "midnight": "Midnight",
+        "sakura": "Sakura",
+        "graphite": "Graphite",
+        "custom": "Custom"
+      },
+      "customHue": "Background tint",
+      "customTint": "Tint strength",
+      "customAccent": "Accent color",
+      "accentAdjusted": "Adjusted slightly so text on it stays readable.",
+      "overlayNote": "Skins change only the KHelper window. Your overlays and what your audience sees don't change.",
+      "motion": "Animations",
+      "motions": {
+        "system": "Follow Windows",
+        "full": "Full",
+        "reduced": "Reduced",
+        "off": "Off"
+      },
+      "motionHelp": {
+        "system": "Uses Windows' \"Animation effects\" setting: Full when it is on, Reduced when it is off.",
+        "full": "All animations and transitions.",
+        "reduced": "Keeps quick fades but stops sliding, pulsing and spinning animations. Loading indicators still move.",
+        "off": "No animations or transitions. Loading indicators still move. Overlay previews always show their animations."
       }
     }
   },

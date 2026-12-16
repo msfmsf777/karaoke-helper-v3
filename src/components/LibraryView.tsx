@@ -25,7 +25,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({ onOpenLyrics, onOpenAddSong }
             <img src={LibraryIcon} alt="" style={pageTitleIconStyle} />
             {t('songManagement.libraryTitle')}
           </h1>
-          <div style={{ fontSize: '14px', color: '#888' }}>
+          <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>
             {t('songManagement.libraryDescription')}
           </div>
         </div>
@@ -34,7 +34,7 @@ const LibraryView: React.FC<LibraryViewProps> = ({ onOpenLyrics, onOpenAddSong }
           style={{
             padding: '6px 16px',
             backgroundColor: 'var(--accent-color)',
-            color: '#000',
+            color: 'var(--n-000000)',
             border: 'none',
             borderRadius: '999px',
             fontWeight: 700,

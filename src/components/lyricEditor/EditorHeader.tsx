@@ -81,25 +81,25 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                             data-testid="review-dismiss-all"
                             onClick={onDismissAll}
                             className="lyric-editor-text-button"
-                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', color: '#bbb', cursor: 'pointer' }}
+                            style={{ padding: 0, background: 'none', border: 'none', fontSize: '12px', color: 'var(--n-bbbbbb)', cursor: 'pointer' }}
                         >
                             {t('lyrics.editor.review.dismissAll')}
                         </button>
                     </div>
                 ) : (
-                    <div style={{ fontSize: '12px', color: '#999' }}>{t('lyrics.editor.title')}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--n-999999)' }}>{t('lyrics.editor.title')}</div>
                 )}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0 }}>
                     <div
                         data-testid="editor-song-title"
                         title={song.title}
-                        style={{ color: '#fff', fontSize: '18px', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}
+                        style={{ color: 'var(--n-ffffff)', fontSize: '18px', fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}
                     >
                         {song.title}
                     </div>
                     <IconButton icon={EditIcon} size={14} title={t('songManagement.editDetails')} onClick={onEditSong} disabled={locked} />
                 </div>
-                <div title={details} style={{ color: '#aaa', fontSize: '12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div title={details} style={{ color: 'var(--n-aaaaaa)', fontSize: '12px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {details}
                 </div>
             </div>
@@ -122,7 +122,7 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                             ...saveButton,
                             background: 'var(--accent-color)',
                             border: '1px solid var(--accent-color)',
-                            color: '#000',
+                            color: 'var(--n-000000)',
                             cursor: locked ? 'default' : 'pointer',
                             boxShadow: '0 0 12px rgba(var(--accent-color-rgb), 0.35)',
                         }}
@@ -131,9 +131,9 @@ const EditorHeader: React.FC<EditorHeaderProps> = ({
                         {t('common.save')}
                     </button>
                 ) : (
-                    <button type="button" data-testid="editor-save" disabled title={saveTitle} style={{ ...saveButton, background: 'transparent', border: '1px solid #2a2a2a', color: '#888', cursor: 'default' }}>
+                    <button type="button" data-testid="editor-save" disabled title={saveTitle} style={{ ...saveButton, background: 'transparent', border: '1px solid var(--n-2a2a2a)', color: 'var(--n-888888)', cursor: 'default' }}>
                         {saveState === 'saving'
-                            ? <span className="lyric-editor-spinner" aria-hidden="true" />
+                            ? <span className="lyric-editor-spinner" data-spinner aria-hidden="true" />
                             : <img src={CheckIcon} alt="" style={{ width: '14px', height: '14px', opacity: 0.6 }} />}
                         {saveState === 'saving' ? t('lyrics.editor.saving') : t('lyrics.editor.saved')}
                     </button>

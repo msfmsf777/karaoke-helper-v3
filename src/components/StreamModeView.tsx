@@ -216,7 +216,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
       height: '100%',
       display: 'flex',
       flexDirection: 'column',
-      backgroundColor: '#000',
+      backgroundColor: 'var(--n-000000)',
       padding: '24px',
       position: 'relative',
       boxSizing: 'border-box',
@@ -231,7 +231,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
           transform: 'translateX(-50%)',
           backgroundColor: 'rgba(20, 20, 20, 0.9)',
           border: '1px solid var(--accent-color, #00e5ff)',
-          color: '#fff',
+          color: 'var(--n-ffffff)',
           padding: '8px 24px',
           borderRadius: '8px',
           fontSize: '14px',
@@ -274,24 +274,24 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
         onMouseEnter={(e) => e.currentTarget.style.opacity = '1'}
         onMouseLeave={(e) => e.currentTarget.style.opacity = '0'}
       >
-        <WindowControls iconColor="#fff" hoverColor="#fff" variant="stream" />
+        <WindowControls iconColor="var(--n-ffffff)" hoverColor="var(--n-ffffff)" variant="stream" />
       </div>
       <div style={{ display: 'flex', flex: 1, gap: '24px', overflow: 'hidden' }}>
         {/* Left: Setlist / Now Playing */}
         <div
           style={{
             width: '300px',
-            backgroundColor: '#111',
+            backgroundColor: 'var(--n-111111)',
             borderRadius: '12px',
             padding: '20px',
             display: 'flex',
             flexDirection: 'column',
-            border: '1px solid #222',
+            border: '1px solid var(--n-222222)',
             WebkitAppRegion: 'no-drag',
           } as React.CSSProperties}
         >
           <div style={{ marginBottom: '24px' }}>
-            <h3 style={{ color: '#666', fontSize: '12px', textTransform: 'uppercase', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h3 style={{ color: 'var(--n-666666)', fontSize: '12px', textTransform: 'uppercase', marginBottom: '8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span>{t('lyrics.stream.nowPlaying')}</span>
               <button
                 onClick={() => {
@@ -306,9 +306,9 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                 title={confirmReset ? t('lyrics.stream.confirmResetTitle') : t('lyrics.stream.resetProgressTitle')}
                 style={{
                   background: confirmReset ? '#ff4444' : 'transparent',
-                  border: '1px solid #444',
+                  border: '1px solid var(--n-444444)',
                   borderRadius: '4px',
-                  color: confirmReset ? '#fff' : '#666',
+                  color: confirmReset ? 'var(--n-ffffff)' : 'var(--n-666666)',
                   cursor: 'pointer',
                   fontSize: '11px',
                   padding: '2px 6px',
@@ -323,7 +323,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
             </h3>
             {currentSong ? (
               <div>
-                <div style={{ color: '#fff', fontSize: '24px', fontWeight: 'bold', lineHeight: 1.3, marginBottom: '4px' }}>
+                <div style={{ color: 'var(--n-ffffff)', fontSize: '24px', fontWeight: 'bold', lineHeight: 1.3, marginBottom: '4px' }}>
                   {currentSong.title}
                 </div>
                 <div style={{ color: 'var(--accent-color)', fontSize: '16px' }}>
@@ -331,7 +331,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div style={{ color: '#888' }}>{t('lyrics.stream.notPlaying')}</div>
+              <div style={{ color: 'var(--n-888888)' }}>{t('lyrics.stream.notPlaying')}</div>
             )}
           </div>
 
@@ -350,11 +350,11 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
           }}
           style={{
             flex: 1,
-            backgroundColor: '#111',
+            backgroundColor: 'var(--n-111111)',
             borderRadius: '12px',
             overflow: 'hidden',
             position: 'relative',
-            border: '1px solid #222',
+            border: '1px solid var(--n-222222)',
             WebkitAppRegion: 'no-drag',
           } as React.CSSProperties}
         >
@@ -380,7 +380,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                   width: '32px',
                   height: '32px',
                   backgroundColor: 'rgba(0,0,0,0.5)',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   border: '1px solid rgba(255,255,255,0.2)',
                   borderRadius: '6px',
                   cursor: 'pointer',
@@ -419,7 +419,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                 width: '32px',
                 height: '32px',
                 backgroundColor: showStylePopup ? 'var(--accent-color)' : 'rgba(0,0,0,0.5)',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 border: '1px solid rgba(255,255,255,0.2)',
                 borderRadius: '6px',
                 cursor: 'pointer',
@@ -471,7 +471,7 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#444',
+                color: 'var(--n-444444)',
                 fontSize: '14px',
               }}
             >

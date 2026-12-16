@@ -60,10 +60,11 @@ import ExportIcon from '../../assets/icons/file_export.svg';
 import DeleteIcon from '../../assets/icons/delete.svg';
 import FilterIcon from '../../assets/icons/filter.svg';
 import SelectAllIcon from '../../assets/icons/multi_select.svg';
+import { appConfirm } from '../AppDialog';
 
-const CONTROL_BG = '#2a2a2a';
-const PANEL_BG = '#252525';
-const BORDER = '1px solid #3a3a3a';
+const CONTROL_BG = 'var(--n-2a2a2a)';
+const PANEL_BG = 'var(--n-252525)';
+const BORDER = '1px solid var(--n-3a3a3a)';
 const AUTHOR_STORAGE_KEY = 'khelper_theme_author';
 
 const fileNameOf = (filePath: string) => filePath.split(/[\\/]/).pop() ?? filePath;
@@ -86,8 +87,8 @@ export const Modal: React.FC<{ title: string; onClose: () => void; children: Rea
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.55)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}
     >
-      <div role="dialog" aria-label={title} data-testid={testId} style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column', background: '#1f1f1f', border: BORDER, borderRadius: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}>
-        <div style={{ padding: headerExtra ? '8px 10px 8px 16px' : '14px 16px', borderBottom: BORDER, color: '#fff', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div role="dialog" aria-label={title} data-testid={testId} style={{ width: `min(${width}px, calc(100vw - 48px))`, maxHeight: 'calc(100vh - 80px)', display: 'flex', flexDirection: 'column', background: 'var(--n-1f1f1f)', border: BORDER, borderRadius: 14, boxShadow: '0 24px 60px rgba(0,0,0,0.5)' }}>
+        <div style={{ padding: headerExtra ? '8px 10px 8px 16px' : '14px 16px', borderBottom: BORDER, color: 'var(--n-ffffff)', fontSize: 15, fontWeight: 800, display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ marginRight: 'auto' }}>{title}</span>
           {headerExtra}
         </div>
@@ -108,7 +109,7 @@ export const Button: React.FC<{ children: React.ReactNode; onClick: () => void; 
     style={{
       border: primary ? 'none' : BORDER,
       background: primary ? 'var(--accent-color)' : PANEL_BG,
-      color: primary ? '#041014' : danger ? '#ff8b8b' : '#ddd',
+      color: primary ? 'var(--n-041014)' : danger ? '#ff8b8b' : 'var(--n-dddddd)',
       borderRadius: 8,
       padding: '7px 12px',
       fontWeight: primary ? 800 : 600,
@@ -122,8 +123,8 @@ export const Button: React.FC<{ children: React.ReactNode; onClick: () => void; 
   </button>
 );
 
-const inputStyle: React.CSSProperties = { background: '#161616', border: BORDER, borderRadius: 8, color: '#fff', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' };
-const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, color: '#aaa', fontSize: 12 };
+const inputStyle: React.CSSProperties = { background: 'var(--n-161616)', border: BORDER, borderRadius: 8, color: 'var(--n-ffffff)', padding: '8px 10px', fontSize: 13, width: '100%', boxSizing: 'border-box' };
+const labelStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--n-aaaaaa)', fontSize: 12 };
 
 /** Renders its snapshot only once scrolled into view, so a long library stays quick. */
 const LazySnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; playOnHover?: boolean }> = ({ kind, design, playOnHover }) => {
@@ -139,7 +140,7 @@ const LazySnapshot: React.FC<{ kind: OverlayKind; design: AnyOverlayDesign; play
     return () => observer.disconnect();
   }, [visible]);
   return (
-    <div ref={ref} style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: 8, background: '#1a1a1a' }}>
+    <div ref={ref} style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: 8, background: 'var(--n-1a1a1a)' }}>
       {visible && <FluidDesignSnapshot kind={kind} design={design} playOnHover={playOnHover} />}
     </div>
   );
@@ -154,7 +155,7 @@ const FieldList: React.FC<{ title: string; items: string[]; tone: string }> = ({
   return (
     <div>
       <div style={{ color: tone, fontSize: 12, fontWeight: 800, marginBottom: 4 }}>{title} ({items.length})</div>
-      <div style={{ color: '#ccc', fontSize: 12, lineHeight: 1.6 }}>
+      <div style={{ color: 'var(--n-cccccc)', fontSize: 12, lineHeight: 1.6 }}>
         {[
           ...Array.from(new Set(items.filter(hasFieldLabel).map((key) => fieldLabel(t, key)))),
           ...(items.some((key) => !hasFieldLabel(key)) ? [t('overlays.import.otherSettings', { count: items.filter((key) => !hasFieldLabel(key)).length })] : []),
@@ -170,7 +171,7 @@ export const ThemeChangeSummary: React.FC<{ preview: ThemeChangePreview }> = ({ 
   return (
     <div data-testid="theme-change-summary" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 10, border: BORDER, background: CONTROL_BG }}>
       {nothing
-        ? <div style={{ color: '#ccc', fontSize: 12 }}>{t('overlays.import.nothingAffected')}</div>
+        ? <div style={{ color: 'var(--n-cccccc)', fontSize: 12 }}>{t('overlays.import.nothingAffected')}</div>
         : (
           <>
             <FieldList title={t('overlays.import.kept')} items={preview.kept} tone="#8fd19e" />
@@ -179,7 +180,7 @@ export const ThemeChangeSummary: React.FC<{ preview: ThemeChangePreview }> = ({ 
           </>
         )}
       {(preview.replaced.length > 0 || preview.reset.length > 0) && (
-        <div style={{ color: '#aaa', fontSize: 12 }}>{t('overlays.import.recommendNew')}</div>
+        <div style={{ color: 'var(--n-aaaaaa)', fontSize: 12 }}>{t('overlays.import.recommendNew')}</div>
       )}
     </div>
   );
@@ -245,16 +246,16 @@ export const ImportResultDialog: React.FC<{
           <div key={result.path} data-testid="import-row" data-ok={result.ok} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 10, border: BORDER, background: CONTROL_BG }}>
             <span style={{ fontSize: 16, color: result.ok ? '#8fd19e' : '#ff9b9b' }}>{result.ok ? '✓' : '✕'}</span>
             <span style={{ minWidth: 0, flex: 1 }}>
-              <span style={{ display: 'block', color: '#fff', fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ display: 'block', color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {result.ok ? themeName(result.manifest, i18n.language) : fileNameOf(result.path)}
               </span>
-              <span style={{ display: 'block', color: '#aaa', fontSize: 12, marginTop: 2 }}>
+              <span style={{ display: 'block', color: 'var(--n-aaaaaa)', fontSize: 12, marginTop: 2 }}>
                 {result.ok
                   ? `${t(`overlays.import.type_${result.manifest.type}`)} · ${t('overlays.library.basedOn', { layout: layoutLabel(t, result.manifest.type, result.manifest.layout.id) })} · ${t('overlays.library.styleCount', { count: themeStyles(result.manifest).length })}${result.manifest.author?.name ? ` · ${t('overlays.library.by', { author: result.manifest.author.name })}` : ''} · ${statusText(result)}`
                   : importErrorText(t, result, expectedType)}
               </span>
               {result.ok && result.ignoredValues.length > 0 && (
-                <span style={{ display: 'block', color: '#888', fontSize: 11, marginTop: 2 }}>{t('overlays.import.ignoredValues', { count: result.ignoredValues.length })}</span>
+                <span style={{ display: 'block', color: 'var(--n-888888)', fontSize: 11, marginTop: 2 }}>{t('overlays.import.ignoredValues', { count: result.ignoredValues.length })}</span>
               )}
             </span>
             {!result.ok && result.code === 'wrong_type' && result.actualType && onAddAsOtherType && (
@@ -271,9 +272,9 @@ export const ImportResultDialog: React.FC<{
 
       {single && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>{t('overlays.import.whatNext')}</div>
+          <div style={{ color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 800 }}>{t('overlays.import.whatNext')}</div>
           {(['new', 'existing', 'keep'] as const).map((option) => (
-            <label key={option} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, color: '#ddd', fontSize: 13, cursor: 'pointer' }}>
+            <label key={option} style={{ display: 'flex', alignItems: 'flex-start', gap: 8, color: 'var(--n-dddddd)', fontSize: 13, cursor: 'pointer' }}>
               <input type="radio" name="theme-import-action" data-testid={`import-action-${option}`} checked={action === option} onChange={() => setAction(option)} disabled={option === 'existing' && !designs.length} style={{ accentColor: 'var(--accent-color)', marginTop: 2 }} />
               <span>
                 {t(`overlays.import.action_${option}`)}
@@ -287,7 +288,7 @@ export const ImportResultDialog: React.FC<{
                 {designs.map((design) => <option key={design.id} value={design.id}>{displayOverlayDesignName(t, design)}</option>)}
               </select>
               {preview && <ThemeChangeSummary preview={preview} />}
-              <div style={{ color: '#888', fontSize: 12 }}>{t('overlays.import.reviewNote')}</div>
+              <div style={{ color: 'var(--n-888888)', fontSize: 12 }}>{t('overlays.import.reviewNote')}</div>
             </div>
           )}
         </div>
@@ -359,7 +360,7 @@ export const ExportDialog: React.FC<{ items: ExportItem[]; onClose: () => void; 
         </>
       )}
     >
-      <div style={{ color: '#aaa', fontSize: 12, lineHeight: 1.6 }}>{t('overlays.export.description')}</div>
+      <div style={{ color: 'var(--n-aaaaaa)', fontSize: 12, lineHeight: 1.6 }}>{t('overlays.export.description')}</div>
       {items.map((item, index) => (
         <label key={`${item.kind}:${item.design.id}`} style={labelStyle}>
           {items.length > 1 ? `${t(`overlays.import.type_${item.kind}`)} · ${displayOverlayDesignName(t, item.design)}` : t('overlays.export.name')}
@@ -532,7 +533,7 @@ export const ThemeLibraryTab: React.FC<{
       : used.length
         ? t('overlays.library.deleteManyUsedConfirm', { count: entries.length, used: used.length, designs: used.join(', ') })
         : t('overlays.library.deleteManyConfirm', { count: entries.length });
-    if (!window.confirm(message)) return;
+    if (!(await appConfirm(message, { confirmLabel: t('common.delete'), danger: true }))) return;
     for (const entry of entries) await removeTheme(entry.stored!.id);
     selection.clear();
     onMessage(entries.length === 1 ? t('overlays.library.deleted', { name: entries[0].name }) : t('overlays.library.deletedMany', { count: entries.length }));
@@ -630,13 +631,13 @@ export const ThemeLibraryTab: React.FC<{
   return (
     <div data-testid="theme-library" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', gap: 4, alignItems: 'center', justifyContent: 'flex-end' }}>
-        <span style={{ color: '#888', fontSize: 12, marginRight: 'auto' }}>{t('overlays.library.count', { count: visibleCustom.length + visibleBuiltIn.length })}</span>
+        <span style={{ color: 'var(--n-888888)', fontSize: 12, marginRight: 'auto' }}>{t('overlays.library.count', { count: visibleCustom.length + visibleBuiltIn.length })}</span>
         <SearchToggle value={query} onChange={setQuery} placeholder={t('overlays.library.searchPlaceholder')} title={t('overlays.library.search')} testId="library-search" />
         <div ref={filterRef} style={{ position: 'relative' }}>
           <OverlayIconButton icon={FilterIcon} title={t('overlays.library.filter')} active={filterOpen || filtersActive} showDot={filtersActive} onClick={() => setFilterOpen((open) => !open)} testId="library-filter" />
           {filterOpen && (
-            <div data-testid="library-filter-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, background: '#242424', border: BORDER, borderRadius: 12, padding: 10, boxShadow: '0 16px 38px rgba(0,0,0,0.42)', zIndex: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ color: '#fff', fontSize: 13, fontWeight: 800 }}>{t('overlays.library.filter')}</div>
+            <div data-testid="library-filter-menu" style={{ position: 'absolute', right: 0, top: 'calc(100% + 6px)', width: 260, background: 'var(--n-242424)', border: BORDER, borderRadius: 12, padding: 10, boxShadow: '0 16px 38px rgba(0,0,0,0.42)', zIndex: 30, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div style={{ color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 800 }}>{t('overlays.library.filter')}</div>
               <FilterSelect label={t('overlays.library.type')} testId="library-type" value={typeFilter} onChange={(value) => setTypeFilter(value as 'all' | OverlayKind)} options={[
                 ['all', t('overlays.library.allTypes')],
                 ['lyrics', t('overlays.import.type_lyrics')],
@@ -647,7 +648,7 @@ export const ThemeLibraryTab: React.FC<{
                 ['custom', t('overlays.library.custom')],
                 ['builtin', t('overlays.library.builtIn')],
               ]} />
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#ccc', fontSize: 12, cursor: 'pointer', padding: '2px 0' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--n-cccccc)', fontSize: 12, cursor: 'pointer', padding: '2px 0' }}>
                 <input type="checkbox" data-testid="library-starred" checked={starredOnly} onChange={(event) => setStarredOnly(event.target.checked)} style={{ accentColor: 'var(--accent-color)' }} />
                 {t('overlays.library.starredOnly')}
               </label>
@@ -681,8 +682,8 @@ export const ThemeLibraryTab: React.FC<{
 
 const FilterSelect: React.FC<{ label: string; value: string; options: [string, string][]; onChange: (value: string) => void; testId?: string }> = ({ label, value, options, onChange, testId }) => (
   <label style={{ display: 'grid', gridTemplateColumns: '64px minmax(0, 1fr)', alignItems: 'center', gap: 8 }}>
-    <span style={{ color: '#aaa', fontSize: 12 }}>{label}</span>
-    <select data-testid={testId} value={value} onChange={(event) => onChange(event.target.value)} style={{ background: '#202020', border: '1px solid #3f3f3f', borderRadius: 6, color: '#ddd', padding: '5px 8px', fontSize: 12 }}>
+    <span style={{ color: 'var(--n-aaaaaa)', fontSize: 12 }}>{label}</span>
+    <select data-testid={testId} value={value} onChange={(event) => onChange(event.target.value)} style={{ background: 'var(--n-202020)', border: '1px solid var(--n-3f3f3f)', borderRadius: 6, color: 'var(--n-dddddd)', padding: '5px 8px', fontSize: 12 }}>
       {options.map(([id, text]) => <option key={id} value={id}>{text}</option>)}
     </select>
   </label>
@@ -703,12 +704,12 @@ const ThemeDetails: React.FC<{ theme: StoredThemeInfo; onClose: () => void }> = 
   return (
     <Modal title={themeName(manifest, i18n.language)} onClose={onClose} footer={<Button onClick={onClose} primary>{t('overlays.cards.done')}</Button>} width={520}>
       <FluidDesignSnapshot kind={manifest.type} design={designFromManifest(manifest)} />
-      {description && <div style={{ color: '#ccc', fontSize: 13, lineHeight: 1.6 }}>{description}</div>}
+      {description && <div style={{ color: 'var(--n-cccccc)', fontSize: 13, lineHeight: 1.6 }}>{description}</div>}
       <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: '6px 14px', fontSize: 12 }}>
         {rows.map(([label, value]) => (
           <React.Fragment key={label}>
-            <span style={{ color: '#888' }}>{label}</span>
-            <span style={{ color: '#ddd' }}>{value}</span>
+            <span style={{ color: 'var(--n-888888)' }}>{label}</span>
+            <span style={{ color: 'var(--n-dddddd)' }}>{value}</span>
           </React.Fragment>
         ))}
       </div>
@@ -738,11 +739,11 @@ export const PickerImportArea: React.FC<{
     <div
       {...drop.props}
       data-testid="picker-import"
-      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 10, border: drop.over ? '1px dashed var(--accent-color)' : '1px dashed #444', background: drop.over ? 'rgba(var(--accent-color-rgb), 0.08)' : 'transparent' }}
+      style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: 10, borderRadius: 10, border: drop.over ? '1px dashed var(--accent-color)' : '1px dashed var(--n-444444)', background: drop.over ? 'rgba(var(--accent-color-rgb), 0.08)' : 'transparent' }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <Button onClick={() => { void run({ pick: true }); }} testId="picker-import-button">{t('overlays.import.button')}</Button>
-        <span style={{ color: '#888', fontSize: 12 }}>{t('overlays.import.dropHint')}</span>
+        <span style={{ color: 'var(--n-888888)', fontSize: 12 }}>{t('overlays.import.dropHint')}</span>
       </div>
       {failures.map((failure) => (
         <div key={failure.path} data-testid="picker-import-error" style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#ffb3b3', fontSize: 12, lineHeight: 1.5 }}>

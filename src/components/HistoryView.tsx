@@ -6,6 +6,7 @@ import SongList from './SongList';
 import { SongMeta } from '../../shared/songTypes';
 import HistoryIcon from '../assets/icons/history.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
+import { appConfirm } from './AppDialog';
 
 interface HistoryViewProps {
     onOpenLyrics?: (song: SongMeta) => void;
@@ -23,13 +24,13 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onOpenLyrics }) => {
     }, [history, getSongById]);
 
     return (
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#fff', padding: '32px' }}>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: 'var(--n-ffffff)', padding: '32px' }}>
             <div style={{ marginBottom: '20px', flexShrink: 0 }}>
                 <h1 style={{ margin: '0 0 10px 0', fontSize: '28px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <img src={HistoryIcon} alt="" style={pageTitleIconStyle} />
                     {t('songManagement.historyTitle')}
                 </h1>
-                <div style={{ fontSize: '14px', color: '#888' }}>
+                <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>
                     {t('songManagement.historyDescription')}
                 </div>
             </div>
@@ -48,9 +49,7 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onOpenLyrics }) => {
                             icon: DeleteIcon,
                             danger: true,
                             onClick: () => {
-                                if (confirm(t('songManagement.clearHistoryConfirm'))) {
-                                    clearHistory();
-                                }
+                                void appConfirm(t('songManagement.clearHistoryConfirm'), { danger: true }).then((ok) => { if (ok) clearHistory(); });
                             },
                         },
                     ]}

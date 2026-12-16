@@ -92,12 +92,12 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                 left: '50%',
                 transform: 'translateX(-50%)',
                 width: '200px',
-                backgroundColor: '#2b2b2b',
+                backgroundColor: 'var(--n-2b2b2b)',
                 borderRadius: '8px',
                 padding: '12px',
                 boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
                 zIndex: 1000,
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '12px',
@@ -116,7 +116,7 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                     baseFontSize={14}
                     minFontSize={10}
                     style={{
-                        color: '#aaa',
+                        color: 'var(--n-aaaaaa)',
                         fontWeight: 'bold',
                         lineHeight: 1.1,
                         flex: '1 1 auto',
@@ -136,10 +136,10 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                         onKeyDown={handleKeyDown}
                         style={{
                             width: '60px',
-                            background: '#1a1a1a',
-                            border: '1px solid #444',
+                            background: 'var(--n-1a1a1a)',
+                            border: '1px solid var(--n-444444)',
                             borderRadius: '4px',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             fontSize: '14px',
                             textAlign: 'center',
                             padding: '2px',
@@ -153,7 +153,7 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                             fontSize: '16px',
                             fontWeight: 'bold',
                             cursor: 'pointer',
-                            borderBottom: '1px dashed #666',
+                            borderBottom: '1px dashed var(--n-666666)',
                             justifySelf: 'center',
                         }}
                         title={t('playbackControl.clickToEdit')}
@@ -167,7 +167,7 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: '#888',
+                        color: 'var(--n-888888)',
                         cursor: 'pointer',
                         fontSize: '16px',
                         padding: '0 4px',
@@ -184,10 +184,10 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                 <button
                     onClick={() => onChange(Math.max(min, value - step))}
                     style={{
-                        background: '#333',
+                        background: 'var(--n-333333)',
                         border: 'none',
                         borderRadius: '4px',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         width: '24px',
                         height: '24px',
                         cursor: 'pointer',
@@ -208,7 +208,7 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                     onChange={(e) => onChange(parseFloat(e.target.value))}
                     style={{
                         flex: 1,
-                        accentColor: 'var(--accent-color, #1db954)',
+                        accentColor: 'var(--accent-color, var(--accent-color))',
                         height: '4px',
                     }}
                 />
@@ -216,10 +216,10 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
                 <button
                     onClick={() => onChange(Math.min(max, value + step))}
                     style={{
-                        background: '#333',
+                        background: 'var(--n-333333)',
                         border: 'none',
                         borderRadius: '4px',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         width: '24px',
                         height: '24px',
                         cursor: 'pointer',

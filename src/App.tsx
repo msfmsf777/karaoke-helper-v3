@@ -613,7 +613,7 @@ function AppContent() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: '#121212' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100vw', height: '100vh', overflow: 'hidden', backgroundColor: 'var(--n-121212)' }}>
 
       {/* Upper Area (Fading Content) */}
       <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
@@ -673,7 +673,7 @@ function AppContent() {
             transition: 'opacity 0.5s ease-in-out',
             pointerEvents: isStreamMode ? 'auto' : 'none',
             zIndex: 10,
-            backgroundColor: '#000' // Ensure opaque background
+            backgroundColor: 'var(--n-000000)' // Ensure opaque background
           }}
         >
           {renderStreamView && (
@@ -757,13 +757,13 @@ function AppContent() {
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            backgroundColor: '#192820',
-            border: '1px solid rgba(29, 185, 84, 0.45)',
+            backgroundColor: 'var(--n-192820)',
+            border: '1px solid rgba(var(--accent-color-rgb), 0.45)',
             borderRadius: '12px',
             padding: '12px 16px',
             boxShadow: '0 12px 32px rgba(0, 0, 0, 0.55)',
             backdropFilter: 'blur(8px)',
-            color: '#fff',
+            color: 'var(--n-ffffff)',
             fontSize: '13px',
             fontWeight: 500,
             maxWidth: 'calc(100vw - 48px)',
@@ -774,8 +774,8 @@ function AppContent() {
               width: '20px',
               height: '20px',
               borderRadius: '50%',
-              backgroundColor: 'rgba(29, 185, 84, 0.22)',
-              border: '1px solid rgba(29, 185, 84, 0.5)',
+              backgroundColor: 'rgba(var(--accent-color-rgb), 0.22)',
+              border: '1px solid rgba(var(--accent-color-rgb), 0.5)',
               color: '#4ade80',
               display: 'inline-flex',
               alignItems: 'center',
@@ -787,7 +787,7 @@ function AppContent() {
           >
             ✓
           </span>
-          <span style={{ color: '#f0fdf4' }}>
+          <span style={{ color: 'var(--n-f0fdf4)' }}>
             {t('updatesPopup.justUpdated', { version: updatedNoticeVersion })}
           </span>
           <button
@@ -798,8 +798,8 @@ function AppContent() {
             }}
             style={{
               padding: '5px 12px',
-              backgroundColor: 'rgba(29, 185, 84, 0.2)',
-              border: '1px solid rgba(29, 185, 84, 0.45)',
+              backgroundColor: 'rgba(var(--accent-color-rgb), 0.2)',
+              border: '1px solid rgba(var(--accent-color-rgb), 0.45)',
               borderRadius: '6px',
               color: '#86efac',
               fontSize: '12px',
@@ -809,10 +809,10 @@ function AppContent() {
               transition: 'background-color 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(29, 185, 84, 0.32)';
+              e.currentTarget.style.backgroundColor = 'rgba(var(--accent-color-rgb), 0.32)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(29, 185, 84, 0.2)';
+              e.currentTarget.style.backgroundColor = 'rgba(var(--accent-color-rgb), 0.2)';
             }}
           >
             {t('updatesPopup.viewChanges')}
@@ -832,7 +832,7 @@ function AppContent() {
               transition: 'color 0.15s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.color = '#fff';
+              e.currentTarget.style.color = 'var(--n-ffffff)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.color = '#9ca3af';

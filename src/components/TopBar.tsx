@@ -82,7 +82,7 @@ const SearchResultItem: React.FC<{
           whiteSpace: 'nowrap',
           overflow: 'hidden',
           textOverflow: 'ellipsis',
-          color: isActive ? 'var(--accent-color)' : '#fff'
+          color: isActive ? 'var(--accent-color)' : 'var(--n-ffffff)'
         }}>
           {song.title}
         </div>
@@ -223,8 +223,8 @@ const UpdateIndicator: React.FC = () => {
                 height: '13px',
                 borderRadius: '50%',
                 backgroundColor: 'var(--accent-color)',
-                border: '2px solid #111',
-                color: '#fff',
+                border: '2px solid var(--n-111111)',
+                color: 'var(--n-ffffff)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -244,8 +244,8 @@ const UpdateIndicator: React.FC = () => {
                 height: '13px',
                 borderRadius: '50%',
                 backgroundColor: '#f59e0b',
-                border: '2px solid #111',
-                color: '#111',
+                border: '2px solid var(--n-111111)',
+                color: 'var(--n-111111)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -513,11 +513,11 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
             onFocus={() => setIsFocused(true)}
             onKeyDown={handleKeyDown}
             style={{
-              backgroundColor: '#282828',
-              border: '1px solid #3e3e3e',
+              backgroundColor: 'var(--n-282828)',
+              border: '1px solid var(--n-3e3e3e)',
               borderRadius: '16px',
               padding: '6px 36px 6px 16px', // Right padding for icon
-              color: '#fff',
+              color: 'var(--n-ffffff)',
               fontSize: '13px',
               width: '100%',
               boxSizing: 'border-box', // Ensure padding doesn't affect width
@@ -535,7 +535,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
               top: '50%',
               transform: 'translateY(-50%)',
               cursor: 'pointer',
-              color: '#aaa',
+              color: 'var(--n-aaaaaa)',
               display: 'flex',
               alignItems: 'center'
             }}
@@ -553,8 +553,8 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
               top: '100%',
               left: 0,
               width: '100%',
-              backgroundColor: '#282828',
-              border: '1px solid #3e3e3e',
+              backgroundColor: 'var(--n-282828)',
+              border: '1px solid var(--n-3e3e3e)',
               borderRadius: '8px',
               marginTop: '4px',
               boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
@@ -567,7 +567,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                   <div style={{
                     padding: '8px 12px',
                     fontSize: '12px',
-                    color: '#aaa',
+                    color: 'var(--n-aaaaaa)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center'
@@ -576,7 +576,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                     {recentSearches.length > 0 && (
                       <span
                         onClick={(e) => { e.stopPropagation(); clearRecentSearches(); }}
-                        style={{ cursor: 'pointer', color: '#888' }}
+                        style={{ cursor: 'pointer', color: 'var(--n-888888)' }}
                       >
                         {t('shell.topBar.clear')}
                       </span>
@@ -601,12 +601,12 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                           padding: '8px 12px',
                           cursor: 'pointer',
                           fontSize: '13px',
-                          color: '#eee',
+                          color: 'var(--n-eeeeee)',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '8px'
                         }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#3e3e3e'}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3e3e3e)'}
                         onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                       >
                         <img src={HistoryIcon} alt="" style={{ width: '14px', height: '14px', opacity: 0.72, display: 'block' }} />
@@ -614,7 +614,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                       </div>
                     ))
                   ) : (
-                    <div style={{ padding: '12px', textAlign: 'center', color: '#666', fontSize: '13px' }}>
+                    <div style={{ padding: '12px', textAlign: 'center', color: 'var(--n-666666)', fontSize: '13px' }}>
                       {t('shell.topBar.noRecentSearches')}
                     </div>
                   )}
@@ -623,7 +623,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                 // Merged Results
                 <div style={{ maxHeight: '60vh', overflowY: 'auto' }}>
                   {/* Local Results */}
-                  <div style={{ padding: '8px 12px', fontSize: '12px', color: '#aaaaaa', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ padding: '8px 12px', fontSize: '12px', color: 'var(--n-aaaaaa)', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{t('shell.topBar.localMatches')}</span>
                     {liveResults.length > 3 && (
                       <span 
@@ -663,16 +663,16 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                       ))}
                     </>
                   ) : (
-                    <div style={{ padding: '8px 12px', color: '#666', fontSize: '13px' }}>{t('shell.topBar.noLocalMatches')}</div>
+                    <div style={{ padding: '8px 12px', color: 'var(--n-666666)', fontSize: '13px' }}>{t('shell.topBar.noLocalMatches')}</div>
                   )}
 
                   {/* YouTube Quick Results (Horizontal) */}
-                  <div style={{ padding: '8px 12px', fontSize: '12px', color: '#aaaaaa', borderTop: '1px solid #3e3e3e', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
+                  <div style={{ padding: '8px 12px', fontSize: '12px', color: 'var(--n-aaaaaa)', borderTop: '1px solid var(--n-3e3e3e)', marginTop: '4px', display: 'flex', justifyContent: 'space-between' }}>
                     <span>{t('shell.topBar.youtubeResults')}</span>
-                    {isSearchingOnline && <span style={{fontSize:'10px', color:'#666'}}>{t('shell.topBar.searching')}</span>}
+                    {isSearchingOnline && <span style={{fontSize:'10px', color:'var(--n-666666)'}}>{t('shell.topBar.searching')}</span>}
                   </div>
                   {!isSearchingOnline && youtubeResults.length === 0 && (
-                      <div style={{ padding: '8px 12px', color: '#666', fontSize: '13px' }}>{t('shell.topBar.noOnlineResults')}</div>
+                      <div style={{ padding: '8px 12px', color: 'var(--n-666666)', fontSize: '13px' }}>{t('shell.topBar.noOnlineResults')}</div>
                   )}
                   {youtubeResults.length > 0 && (
                     <div style={{ position: 'relative', width: '100%' }}>
@@ -693,7 +693,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.02)'}
                           >
                             <img src={yt.thumbnailUrl} alt="thumb" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: '4px', opacity: 0.8 }} />
-                            <div style={{ fontSize: '12px', fontWeight: 500, color: '#fff', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '16px', maxHeight: '32px' }}>
+                            <div style={{ fontSize: '12px', fontWeight: 500, color: 'var(--n-ffffff)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: '16px', maxHeight: '32px' }}>
                               {yt.title}
                             </div>
                             <div style={{ fontSize: '10px', color: 'rgba(255, 255, 255, 0.6)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -731,7 +731,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                             paddingLeft: '8px', cursor: 'pointer', zIndex: 10
                           }}
                         >
-                          <span style={{ fontSize: '16px', color: '#fff', opacity: 0.6 }}>❮</span>
+                          <span style={{ fontSize: '16px', color: 'var(--n-ffffff)', opacity: 0.6 }}>❮</span>
                         </div>
                       )}
 
@@ -746,7 +746,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                             paddingRight: '8px', cursor: 'pointer', zIndex: 10
                           }}
                         >
-                          <span style={{ fontSize: '16px', color: '#fff', opacity: 0.6 }}>❯</span>
+                          <span style={{ fontSize: '16px', color: 'var(--n-ffffff)', opacity: 0.6 }}>❯</span>
                         </div>
                       )}
                     </div>
@@ -755,7 +755,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                   {/* Query Suggestions */}
                   {querySuggestions.length > 0 && (
                     <>
-                      <div style={{ padding: '8px 12px', fontSize: '12px', color: '#aaaaaa', borderTop: '1px solid #3e3e3e', marginTop: '4px' }}>{t('shell.topBar.suggestions')}</div>
+                      <div style={{ padding: '8px 12px', fontSize: '12px', color: 'var(--n-aaaaaa)', borderTop: '1px solid var(--n-3e3e3e)', marginTop: '4px' }}>{t('shell.topBar.suggestions')}</div>
                       {querySuggestions.slice(0, 5).map((sug, i) => (
                         <div
                           key={i}
@@ -768,15 +768,15 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                             padding: '8px 12px',
                             cursor: 'pointer',
                             fontSize: '13px',
-                            color: '#eee',
+                            color: 'var(--n-eeeeee)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px'
                           }}
-                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#3e3e3e'}
+                          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3e3e3e)'}
                           onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         >
-                          <span style={{ color: '#aaa', display: 'flex', alignItems: 'center' }}>
+                          <span style={{ color: 'var(--n-aaaaaa)', display: 'flex', alignItems: 'center' }}>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                               <circle cx="11" cy="11" r="8"></circle>
                               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -847,7 +847,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
                   height: '12px',
                   borderRadius: '6px',
                   background: hasFailures ? '#ff5555' : showCompletionCheck ? '#8be28b' : '#e0a040',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   fontSize: '8px',
                   fontWeight: 700,
                   display: 'flex',
@@ -950,7 +950,7 @@ const TopBar: React.FC<TopBarProps> = ({ onOpenSettings, onOpenAbout, onSearch, 
           />
         </button>
 
-        <div style={{ width: '1px', height: '24px', backgroundColor: '#3e3e3e', margin: '0 8px' }}></div>
+        <div style={{ width: '1px', height: '24px', backgroundColor: 'var(--n-3e3e3e)', margin: '0 8px' }}></div>
 
         <WindowControls />
       </div>

@@ -359,7 +359,7 @@ const SongList: React.FC<SongListProps> = ({
                     height: '100%',
                     border: 'none',
                     background: 'transparent',
-                    color: active ? '#fff' : '#888',
+                    color: active ? 'var(--n-ffffff)' : 'var(--n-888888)',
                     cursor: key && enabled ? 'pointer' : 'default',
                     fontSize: '12px',
                     fontWeight: 700,
@@ -381,7 +381,7 @@ const SongList: React.FC<SongListProps> = ({
                     style={{ color: 'inherit', fontWeight: 700, textAlign: align, width: 'auto', flex: '0 1 auto' }}
                 />
                 {key && enabled && (
-                    <span style={{ flexShrink: 0, color: active ? '#fff' : '#555', fontSize: active ? '12px' : '11px' }}>
+                    <span style={{ flexShrink: 0, color: active ? 'var(--n-ffffff)' : 'var(--n-555555)', fontSize: active ? '12px' : '11px' }}>
                         {active ? (viewConfig.sortDirection === 'asc' ? '↑' : '↓') : '↕'}
                     </span>
                 )}
@@ -391,7 +391,7 @@ const SongList: React.FC<SongListProps> = ({
 
     if (songs.length === 0) {
         return (
-            <div style={{ padding: '40px', textAlign: 'center', color: '#666', fontSize: '14px' }}>
+            <div style={{ padding: '40px', textAlign: 'center', color: 'var(--n-666666)', fontSize: '14px' }}>
                 {resolvedEmptyMessage}
             </div>
         );
@@ -502,7 +502,7 @@ const SongList: React.FC<SongListProps> = ({
                     )}
 
                     <div style={{ flex: 1, minWidth: 0 }} />
-                    <span style={{ color: '#888', fontSize: '12px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                    <span style={{ color: 'var(--n-888888)', fontSize: '12px', whiteSpace: 'nowrap', flexShrink: 0 }}>
                         {isFiltered ? t('songList.filteredCount', { visible: visibleSongs.length, total: songs.length }) : t('songList.totalCount', { count: songs.length })}
                     </span>
 
@@ -545,7 +545,7 @@ const SongList: React.FC<SongListProps> = ({
                             />
                             {showFilterMenu && (
                                 <div style={menuPanelStyle('right', 292)}>
-                                    <div style={{ color: '#fff', fontSize: '13px', fontWeight: 800, padding: '4px 4px 10px' }}>{t('songList.filter')}</div>
+                                    <div style={{ color: 'var(--n-ffffff)', fontSize: '13px', fontWeight: 800, padding: '4px 4px 10px' }}>{t('songList.filter')}</div>
                                     {!isBgmContext && (
                                         <>
                                             <FilterSelect label={t('songList.columns.type')} value={filters.type} onChange={(value) => updateFilters({ type: value as SongListFilters['type'] })}>
@@ -606,7 +606,7 @@ const SongList: React.FC<SongListProps> = ({
             </div>
 
             {visibleSongs.length === 0 ? (
-                <div style={{ padding: '40px', textAlign: 'center', color: '#666', fontSize: '14px' }}>
+                <div style={{ padding: '40px', textAlign: 'center', color: 'var(--n-666666)', fontSize: '14px' }}>
                     {t('songList.noMatches')}
                     <div style={{ marginTop: '12px' }}>
                         <button type="button" onClick={resetView} style={chipResetStyle}>{t('songList.clearFilters')}</button>
@@ -661,7 +661,7 @@ const SongList: React.FC<SongListProps> = ({
                                 width: `${Math.max(40, dragState.containerWidth - 28)}px`,
                                 height: '2px',
                                 backgroundColor: 'var(--accent-color)',
-                                boxShadow: '0 0 8px rgba(29, 185, 84, 0.7)',
+                                boxShadow: '0 0 8px rgba(var(--accent-color-rgb), 0.7)',
                                 borderRadius: '999px',
                                 pointerEvents: 'none',
                                 zIndex: 10040,
@@ -691,7 +691,7 @@ const SongList: React.FC<SongListProps> = ({
                             backgroundColor: 'rgba(34, 34, 34, 0.94)',
                             border: '1px solid var(--accent-color)',
                             boxShadow: '0 10px 26px rgba(0,0,0,0.65)',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '10px',
@@ -773,7 +773,7 @@ const IconButton: React.FC<{ icon: string; title: string; active?: boolean; show
 
 const FilterSelect: React.FC<{ label: string; value: string; onChange: (value: string) => void; children: React.ReactNode }> = ({ label, value, onChange, children }) => (
     <label style={{ display: 'grid', gridTemplateColumns: '76px minmax(0, 1fr)', alignItems: 'center', gap: '10px', padding: '6px 4px' }}>
-        <span style={{ color: '#aaa', fontSize: '12px' }}>{label}</span>
+        <span style={{ color: 'var(--n-aaaaaa)', fontSize: '12px' }}>{label}</span>
         <select value={value} onChange={(event) => onChange(event.target.value)} style={selectStyle}>
             {children}
         </select>
@@ -785,8 +785,8 @@ const primaryButtonStyle = (enabled: boolean): React.CSSProperties => ({
     padding: '0 14px',
     borderRadius: '6px',
     border: 'none',
-    background: enabled ? 'var(--accent-color)' : '#333',
-    color: enabled ? '#000' : '#777',
+    background: enabled ? 'var(--accent-color)' : 'var(--n-333333)',
+    color: enabled ? 'var(--n-000000)' : 'var(--n-777777)',
     fontWeight: 800,
     cursor: enabled ? 'pointer' : 'not-allowed',
     display: 'flex',
@@ -800,9 +800,9 @@ const secondaryButtonStyle = (enabled: boolean): React.CSSProperties => ({
     height: '34px',
     padding: '0 12px',
     borderRadius: '6px',
-    border: '1px solid #444',
-    background: '#242424',
-    color: enabled ? '#fff' : '#777',
+    border: '1px solid var(--n-444444)',
+    background: 'var(--n-242424)',
+    color: enabled ? 'var(--n-ffffff)' : 'var(--n-777777)',
     cursor: enabled ? 'pointer' : 'not-allowed',
     display: 'flex',
     alignItems: 'center',
@@ -824,8 +824,8 @@ const iconButtonStyle = (active: boolean): React.CSSProperties => ({
     width: '34px',
     height: '34px',
     borderRadius: '8px',
-    border: `1px solid ${active ? 'var(--accent-color)' : '#444'}`,
-    background: active ? 'rgba(255,255,255,0.09)' : '#242424',
+    border: `1px solid ${active ? 'var(--accent-color)' : 'var(--n-444444)'}`,
+    background: active ? 'rgba(255,255,255,0.09)' : 'var(--n-242424)',
     cursor: 'pointer',
     display: 'flex',
     alignItems: 'center',
@@ -847,9 +847,9 @@ const searchInputStyle: React.CSSProperties = {
     width: '100%',
     height: '34px',
     borderRadius: '17px',
-    border: '1px solid #3f3f3f',
-    background: '#202020',
-    color: '#fff',
+    border: '1px solid var(--n-3f3f3f)',
+    background: 'var(--n-202020)',
+    color: 'var(--n-ffffff)',
     padding: '0 10px 0 34px',
     outline: 'none',
     boxSizing: 'border-box',
@@ -859,11 +859,11 @@ const headerStyle: React.CSSProperties = {
     display: 'grid',
     gridTemplateColumns: SONG_TABLE_GRID,
     padding: SONG_TABLE_HEADER_PADDING,
-    borderBottom: '1px solid #333',
-    color: '#888',
+    borderBottom: '1px solid var(--n-333333)',
+    color: 'var(--n-888888)',
     fontSize: '12px',
     fontWeight: 600,
-    backgroundColor: '#1a1a1a',
+    backgroundColor: 'var(--n-1a1a1a)',
     zIndex: 1,
     flexShrink: 0,
 };
@@ -878,9 +878,9 @@ const searchAnimationStyle = `
 const selectStyle: React.CSSProperties = {
     height: '30px',
     borderRadius: '6px',
-    border: '1px solid #3f3f3f',
-    background: '#202020',
-    color: '#ddd',
+    border: '1px solid var(--n-3f3f3f)',
+    background: 'var(--n-202020)',
+    color: 'var(--n-dddddd)',
     fontSize: '12px',
     padding: '0 8px',
     outline: 'none',
@@ -890,7 +890,7 @@ const selectStyle: React.CSSProperties = {
 const chipStyle: React.CSSProperties = {
     border: '1px solid rgba(255,255,255,0.14)',
     background: 'rgba(255,255,255,0.06)',
-    color: '#ddd',
+    color: 'var(--n-dddddd)',
     borderRadius: '999px',
     padding: '4px 9px',
     cursor: 'pointer',
@@ -903,9 +903,9 @@ const chipStyle: React.CSSProperties = {
 };
 
 const chipResetStyle: React.CSSProperties = {
-    border: '1px solid #444',
-    background: '#2b2b2b',
-    color: '#ccc',
+    border: '1px solid var(--n-444444)',
+    background: 'var(--n-2b2b2b)',
+    color: 'var(--n-cccccc)',
     borderRadius: '999px',
     padding: '4px 10px',
     cursor: 'pointer',
@@ -917,8 +917,8 @@ const menuPanelStyle = (align: 'left' | 'right', width = 190, autoWidth = false)
     top: '40px',
     ...(align === 'right' ? { right: 0 } : { left: 0 }),
     ...(autoWidth ? { minWidth: width, width: 'max-content' } : { width }),
-    background: '#282828',
-    border: '1px solid #444',
+    background: 'var(--n-282828)',
+    border: '1px solid var(--n-444444)',
     borderRadius: '8px',
     padding: '8px',
     boxShadow: '0 8px 24px rgba(0,0,0,0.45)',
@@ -929,7 +929,7 @@ const menuButtonStyle = (danger: boolean, disabled: boolean): React.CSSPropertie
     width: '100%',
     border: 'none',
     background: 'transparent',
-    color: disabled ? '#666' : danger ? '#ff8b8b' : '#ddd',
+    color: disabled ? 'var(--n-666666)' : danger ? '#ff8b8b' : 'var(--n-dddddd)',
     cursor: disabled ? 'not-allowed' : 'pointer',
     textAlign: 'left',
     borderRadius: '5px',

@@ -20,7 +20,7 @@ interface EditorSongListProps {
 const pillColors: Record<string, [string, string]> = {
     synced: ['rgba(var(--accent-color-rgb), 0.15)', 'var(--accent-color)'],
     text_only: ['rgba(240, 195, 107, 0.15)', '#f0c36b'],
-    none: ['#222', '#888'],
+    none: ['var(--n-222222)', 'var(--n-888888)'],
     separated: ['rgba(125, 170, 255, 0.15)', '#9bbcff'],
     separation_failed: ['rgba(255, 107, 107, 0.15)', '#ff8b8b'],
     error: ['rgba(255, 107, 107, 0.15)', '#ff8b8b'],
@@ -28,7 +28,7 @@ const pillColors: Record<string, [string, string]> = {
 };
 
 const Pill: React.FC<{ tone: string; children: React.ReactNode }> = ({ tone, children }) => {
-    const [bg, fg] = pillColors[tone] ?? ['#222', '#aaa'];
+    const [bg, fg] = pillColors[tone] ?? ['var(--n-222222)', 'var(--n-aaaaaa)'];
     return (
         <span style={{ padding: '1px 6px', borderRadius: '999px', background: bg, color: fg, fontSize: '10px', fontWeight: 600, whiteSpace: 'nowrap' }}>
             {children}
@@ -71,17 +71,17 @@ const EditorSongList: React.FC<EditorSongListProps> = ({ songs, loading, selecte
                 style={{
                     padding: '8px',
                     borderRadius: '8px',
-                    background: active ? '#1f1f1f' : '#161616',
-                    border: active ? '1px solid var(--accent-color)' : '1px solid #222',
+                    background: active ? 'var(--n-1f1f1f)' : 'var(--n-161616)',
+                    border: active ? '1px solid var(--accent-color)' : '1px solid var(--n-222222)',
                     cursor: locked ? 'not-allowed' : 'pointer',
                     overflow: 'hidden',
                     opacity: locked && !active ? 0.3 : 1,
                 }}
             >
-                <div title={song.title} style={{ color: '#fff', fontWeight: 700, marginBottom: '2px', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div title={song.title} style={{ color: 'var(--n-ffffff)', fontWeight: 700, marginBottom: '2px', fontSize: '13px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {song.title}
                 </div>
-                <div title={`${artist} ・ ${songTypeLabel}`} style={{ color: '#aaa', fontSize: '11px', marginBottom: '5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <div title={`${artist} ・ ${songTypeLabel}`} style={{ color: 'var(--n-aaaaaa)', fontSize: '11px', marginBottom: '5px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {artist} ・ {songTypeLabel}
                 </div>
                 <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
@@ -95,8 +95,8 @@ const EditorSongList: React.FC<EditorSongListProps> = ({ songs, loading, selecte
     return (
         <>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ margin: 0, color: '#fff', fontSize: '16px' }}>{t('lyrics.editor.songList')}</h2>
-                <span style={{ color: '#888', fontSize: '11px' }}>{loading ? '...' : `${songs.length}`}</span>
+                <h2 style={{ margin: 0, color: 'var(--n-ffffff)', fontSize: '16px' }}>{t('lyrics.editor.songList')}</h2>
+                <span style={{ color: 'var(--n-888888)', fontSize: '11px' }}>{loading ? '...' : `${songs.length}`}</span>
             </div>
 
             <input
@@ -104,11 +104,11 @@ const EditorSongList: React.FC<EditorSongListProps> = ({ songs, loading, selecte
                 placeholder={t('common.search')}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid #333', background: '#1a1a1a', color: '#fff', fontSize: '12px', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '6px 10px', borderRadius: '6px', border: '1px solid var(--n-333333)', background: 'var(--n-1a1a1a)', color: 'var(--n-ffffff)', fontSize: '12px', boxSizing: 'border-box' }}
             />
 
             {songs.length === 0 ? (
-                <div style={{ color: '#777', fontSize: '12px' }}>{t('songList.empty')}</div>
+                <div style={{ color: 'var(--n-777777)', fontSize: '12px' }}>{t('songList.empty')}</div>
             ) : (
                 (['local', 'online'] as Section[]).map((section) => {
                     const list = sections[section];
@@ -122,11 +122,11 @@ const EditorSongList: React.FC<EditorSongListProps> = ({ songs, loading, selecte
                                 aria-expanded={open}
                                 disabled={section === selectedSection || Boolean(q)}
                                 onClick={() => toggle(section)}
-                                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0', background: 'transparent', border: 'none', color: '#999', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: section === selectedSection || q ? 'default' : 'pointer' }}
+                                style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '2px 0', background: 'transparent', border: 'none', color: 'var(--n-999999)', fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', cursor: section === selectedSection || q ? 'default' : 'pointer' }}
                             >
                                 <span style={{ display: 'inline-block', width: '10px', transition: 'transform 0.15s', transform: open ? 'rotate(90deg)' : 'none' }}>▸</span>
                                 <span>{t(`lyrics.editor.songSections.${section}`)}</span>
-                                <span style={{ color: '#666', fontWeight: 600 }}>{list.length}</span>
+                                <span style={{ color: 'var(--n-666666)', fontWeight: 600 }}>{list.length}</span>
                             </button>
                             {open && list.map(renderSong)}
                         </div>

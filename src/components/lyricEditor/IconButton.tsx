@@ -22,7 +22,7 @@ interface IconButtonProps {
  * Borderless icon button with a tooltip, used across the Lyric Editor header, toolbar and rows. Like the top bar
  * icons it only changes transparency: dimmed at rest, full on hover, accent green when toggled on.
  */
-const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, color = '#fff', size = 16, boxSize = 30, children, ...rest }) => {
+const IconButton: React.FC<IconButtonProps> = ({ icon, title, onClick, disabled, active, danger, color = 'var(--n-ffffff)', size = 16, boxSize = 30, children, ...rest }) => {
     const mask = `url(${JSON.stringify(icon)}) center / contain no-repeat`;
     return (
         <button

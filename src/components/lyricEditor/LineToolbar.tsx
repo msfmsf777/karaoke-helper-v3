@@ -46,7 +46,7 @@ const textButton: React.CSSProperties = {
     background: 'transparent',
     border: 'none',
     borderRadius: '8px',
-    color: '#fff',
+    color: 'var(--n-ffffff)',
     cursor: 'pointer',
     fontSize: '12px',
     fontWeight: 600,
@@ -75,8 +75,8 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 10px',
-                background: '#141414',
-                border: '1px solid #222',
+                background: 'var(--n-141414)',
+                border: '1px solid var(--n-222222)',
                 borderRadius: '10px',
                 flexShrink: 0,
             }}
@@ -90,7 +90,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
             </span>
             <div style={{ flex: 1, minWidth: 0, margin: '0 6px' }}>
                 {multiSelect ? (
-                    <span style={{ display: 'block', padding: '0 8px', color: '#aaa', fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <span style={{ display: 'block', padding: '0 8px', color: 'var(--n-aaaaaa)', fontSize: '13px', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {t('lyrics.editor.multi.count', { count: selectedCount })}
                     </span>
                 ) : editing && !noLine ? (
@@ -105,7 +105,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                             if (e.key === 'Escape') finishEdit(null);
                         }}
                         onBlur={(e) => finishEdit(e.currentTarget.value.replace(/\r?\n/g, ''))}
-                        style={{ width: '100%', height: '30px', boxSizing: 'border-box', padding: '0 8px', background: '#101014', color: '#fff', border: '1px solid var(--accent-color)', borderRadius: '6px', fontSize: '13px', fontWeight: 600, outline: 'none' }}
+                        style={{ width: '100%', height: '30px', boxSizing: 'border-box', padding: '0 8px', background: 'var(--n-101014)', color: 'var(--n-ffffff)', border: '1px solid var(--accent-color)', borderRadius: '6px', fontSize: '13px', fontWeight: 600, outline: 'none' }}
                     />
                 ) : (
                     <button
@@ -123,7 +123,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                             textAlign: 'left',
                             background: 'transparent',
                             borderRadius: '6px',
-                            color: lineText ? '#eee' : '#666',
+                            color: lineText ? 'var(--n-eeeeee)' : 'var(--n-666666)',
                             fontSize: '13px',
                             fontWeight: 600,
                             whiteSpace: 'nowrap',
@@ -156,7 +156,7 @@ const LineToolbar: React.FC<LineToolbarProps> = ({
                 </>
             )}
 
-            <div style={{ width: '1px', height: '20px', background: '#2a2a2a', margin: '0 6px' }} />
+            <div style={{ width: '1px', height: '20px', background: 'var(--n-2a2a2a)', margin: '0 6px' }} />
 
             <IconButton icon={MultiSelectIcon} size={17} title={t('lyrics.editor.multi.toggle')} onClick={onToggleMultiSelect} disabled={disabled || !hasLines} active={multiSelect} data-testid="toolbar-multi-select" />
 

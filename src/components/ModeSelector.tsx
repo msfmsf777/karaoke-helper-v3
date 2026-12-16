@@ -42,8 +42,8 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, onSelect, onCl
                 left: '50%',
                 transform: 'translateX(-50%)',
                 marginBottom: '8px',
-                backgroundColor: '#1e1e1e', // Match theme
-                border: '1px solid #444',
+                backgroundColor: 'var(--n-1e1e1e)', // Match theme
+                border: '1px solid var(--n-444444)',
                 borderRadius: '8px',
                 padding: '0',
                 gap: '0',
@@ -70,7 +70,7 @@ const ModeSelector: React.FC<ModeSelectorProps> = ({ currentMode, onSelect, onCl
                         cursor: 'pointer',
                         borderRadius: '4px',
                         backgroundColor: currentMode === option.mode ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
-                        color: currentMode === option.mode ? '#fff' : '#ccc',
+                        color: currentMode === option.mode ? 'var(--n-ffffff)' : 'var(--n-cccccc)',
                         transition: 'background-color 0.2s',
                         fontSize: '13px',
                     }}

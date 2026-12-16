@@ -151,12 +151,12 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
             WebkitAppRegion: 'no-drag'
         } as React.CSSProperties}>
             <div style={{
-                backgroundColor: '#252525',
+                backgroundColor: 'var(--n-252525)',
                 borderRadius: '12px',
                 width: '450px',
                 maxWidth: '90%',
                 maxHeight: '90vh',
-                border: '1px solid #444',
+                border: '1px solid var(--n-444444)',
                 boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
                 display: 'flex',
                 flexDirection: 'column',
@@ -164,14 +164,14 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
             }}>
                 <div style={{
                     padding: '20px 24px',
-                    borderBottom: '1px solid #333',
+                    borderBottom: '1px solid var(--n-333333)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    backgroundColor: '#2a2a2a'
+                    backgroundColor: 'var(--n-2a2a2a)'
                 }}>
                     <div>
-                        <h2 style={{ margin: 0, fontSize: '18px', color: '#fff' }}>
+                        <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--n-ffffff)' }}>
                             {isReadOnlyChangelog
                                 ? t('updatesPopup.justUpdated', { version: displayVersion })
                                 : t('updatesPopup.title')}
@@ -188,7 +188,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                         style={{
                             background: 'none',
                             border: 'none',
-                            color: '#aaa',
+                            color: 'var(--n-aaaaaa)',
                             cursor: canClose ? 'pointer' : 'default',
                             fontSize: '24px',
                             padding: '0',
@@ -204,20 +204,20 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                     padding: '24px',
                     overflowY: 'auto',
                     flex: 1,
-                    color: '#ddd',
+                    color: 'var(--n-dddddd)',
                     fontSize: '14px',
                     lineHeight: '1.6'
                 }}>
                     {displayVersion && (
                         <div style={{
-                            backgroundColor: '#1f1f1f',
+                            backgroundColor: 'var(--n-1f1f1f)',
                             padding: '16px',
                             borderRadius: '8px',
-                            border: '1px solid #333',
+                            border: '1px solid var(--n-333333)',
                             maxHeight: '240px',
                             overflowY: 'auto',
                             whiteSpace: 'normal',
-                            color: '#ccc'
+                            color: 'var(--n-cccccc)'
                         }}>
                             {localizedNotes ? (
                                 <StructuredReleaseNotes notes={localizedNotes} />
@@ -251,8 +251,8 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                             marginTop: '16px',
                             padding: '10px 14px',
                             borderRadius: '8px',
-                            backgroundColor: 'rgba(29, 185, 84, 0.1)',
-                            border: '1px solid rgba(29, 185, 84, 0.3)',
+                            backgroundColor: 'rgba(var(--accent-color-rgb), 0.1)',
+                            border: '1px solid rgba(var(--accent-color-rgb), 0.3)',
                             color: '#86efac',
                             fontSize: '13px',
                             display: 'flex',
@@ -290,8 +290,8 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
 
                 <div style={{
                     padding: '20px 24px',
-                    borderTop: '1px solid #333',
-                    backgroundColor: '#2a2a2a',
+                    borderTop: '1px solid var(--n-333333)',
+                    backgroundColor: 'var(--n-2a2a2a)',
                     display: 'flex',
                     justifyContent: 'flex-end',
                     gap: '12px'
@@ -303,7 +303,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                             style={{
                                 padding: '8px 16px',
                                 backgroundColor: 'transparent',
-                                color: '#888',
+                                color: 'var(--n-888888)',
                                 border: '1px solid transparent',
                                 borderRadius: '6px',
                                 cursor: (!updateInfo || isBusy) ? 'default' : 'pointer',
@@ -321,8 +321,8 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                             style={{
                                 padding: '8px 16px',
                                 backgroundColor: 'transparent',
-                                color: '#aaa',
-                                border: '1px solid #444',
+                                color: 'var(--n-aaaaaa)',
+                                border: '1px solid var(--n-444444)',
                                 borderRadius: '6px',
                                 cursor: 'pointer',
                                 fontSize: '14px'
@@ -338,8 +338,8 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                             style={{
                                 padding: '8px 16px',
                                 backgroundColor: 'transparent',
-                                color: '#aaa',
-                                border: '1px solid #444',
+                                color: 'var(--n-aaaaaa)',
+                                border: '1px solid var(--n-444444)',
                                 borderRadius: '6px',
                                 cursor: canClose ? 'pointer' : 'default',
                                 fontSize: '14px',
@@ -355,7 +355,7 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                         style={{
                             padding: '8px 20px',
                             backgroundColor: 'var(--accent-color)',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             border: 'none',
                             borderRadius: '6px',
                             cursor: primaryDisabled ? 'wait' : 'pointer',
@@ -375,12 +375,12 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
 const StructuredReleaseNotes: React.FC<{ notes: ResolvedReleaseNotes }> = ({ notes }) => (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div>
-            <div style={{ color: '#fff', fontWeight: 700, fontSize: '15px' }}>{notes.title}</div>
-            {notes.summary && <div style={{ marginTop: '4px', color: '#aaa' }}>{notes.summary}</div>}
+            <div style={{ color: 'var(--n-ffffff)', fontWeight: 700, fontSize: '15px' }}>{notes.title}</div>
+            {notes.summary && <div style={{ marginTop: '4px', color: 'var(--n-aaaaaa)' }}>{notes.summary}</div>}
         </div>
         {notes.sections.map((section, index) => (
             <section key={`${section.title}-${index}`}>
-                <div style={{ color: '#fff', fontWeight: 600, marginBottom: '6px' }}>{section.title}</div>
+                <div style={{ color: 'var(--n-ffffff)', fontWeight: 600, marginBottom: '6px' }}>{section.title}</div>
                 {section.body && <div style={{ whiteSpace: 'pre-wrap' }}>{section.body}</div>}
                 {section.items && (
                     <ul style={{ margin: 0, paddingLeft: '18px' }}>

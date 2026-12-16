@@ -202,7 +202,7 @@ const MergedVolumeControl: React.FC<{
                             value={String(Math.round(sliderInstVal * 100))}
                             onChange={(e) => handleTextInput(e.target.value, handleInstChange)}
                             style={{
-                                width: '28px', background: 'transparent', border: 'none', color: '#fff',
+                                width: '28px', background: 'transparent', border: 'none', color: 'var(--n-ffffff)',
                                 textAlign: 'center', fontSize: '10px', marginBottom: '2px', outline: 'none',
                                 opacity: 0.8
                             }}
@@ -229,7 +229,7 @@ const MergedVolumeControl: React.FC<{
                         baseFontSize={10}
                         minFontSize={8}
                         style={{
-                            color: '#aaa',
+                            color: 'var(--n-aaaaaa)',
                             lineHeight: '1',
                             textAlign: 'center',
                             width: '32px',
@@ -244,7 +244,7 @@ const MergedVolumeControl: React.FC<{
                             value={String(Math.round(sliderVocalVal * 100))}
                             onChange={(e) => handleTextInput(e.target.value, handleVocalChange)}
                             style={{
-                                width: '28px', background: 'transparent', border: 'none', color: '#fff',
+                                width: '28px', background: 'transparent', border: 'none', color: 'var(--n-ffffff)',
                                 textAlign: 'center', fontSize: '10px', marginBottom: '2px', outline: 'none',
                                 opacity: 0.8
                             }}
@@ -271,7 +271,7 @@ const MergedVolumeControl: React.FC<{
                         baseFontSize={10}
                         minFontSize={8}
                         style={{
-                            color: '#aaa',
+                            color: 'var(--n-aaaaaa)',
                             lineHeight: '1',
                             textAlign: 'center',
                             width: '32px',
@@ -336,12 +336,12 @@ const MiniPlaybackControl: React.FC<{
             left: 0,
             marginBottom: '8px',
             width: '180px', // Scaled down from 200px (increased slightly from 160px to fit buttons)
-            backgroundColor: '#2b2b2b',
+            backgroundColor: 'var(--n-2b2b2b)',
             borderRadius: '8px',
             padding: '8px', // Scaled down padding
             boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
             zIndex: 100,
-            color: '#fff',
+            color: 'var(--n-ffffff)',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px',
@@ -360,7 +360,7 @@ const MiniPlaybackControl: React.FC<{
                     baseFontSize={12}
                     minFontSize={9}
                     style={{
-                        color: '#aaa',
+                        color: 'var(--n-aaaaaa)',
                         fontWeight: 'bold',
                         lineHeight: 1.1,
                         flex: '1 1 auto',
@@ -379,10 +379,10 @@ const MiniPlaybackControl: React.FC<{
                         onKeyDown={handleKeyDown}
                         style={{
                             width: '40px',
-                            background: '#1a1a1a',
-                            border: '1px solid #444',
+                            background: 'var(--n-1a1a1a)',
+                            border: '1px solid var(--n-444444)',
                             borderRadius: '4px',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             fontSize: '11px',
                             textAlign: 'center',
                             padding: '1px',
@@ -392,13 +392,13 @@ const MiniPlaybackControl: React.FC<{
                 ) : (
                     <span
                         onClick={handleStartEdit}
-                        style={{ fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', borderBottom: '1px dashed #666', justifySelf: 'center' }}
+                        style={{ fontSize: '12px', fontWeight: 'bold', cursor: 'pointer', borderBottom: '1px dashed var(--n-666666)', justifySelf: 'center' }}
                         title={t('common.edit')}
                     >
                         {formatLabel(value)}
                     </span>
                 )}
-                <button onClick={onReset} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '14px', padding: '0 2px', justifySelf: 'end' }} title={t('common.reset')}>
+                <button onClick={onReset} style={{ background: 'none', border: 'none', color: 'var(--n-888888)', cursor: 'pointer', fontSize: '14px', padding: '0 2px', justifySelf: 'end' }} title={t('common.reset')}>
                     ↺
                 </button>
             </div>
@@ -407,7 +407,7 @@ const MiniPlaybackControl: React.FC<{
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <button
                     onClick={() => onChange(Math.max(min, value - step))}
-                    style={{ background: '#333', border: 'none', borderRadius: '4px', color: '#fff', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ background: 'var(--n-333333)', border: 'none', borderRadius: '4px', color: 'var(--n-ffffff)', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                     -
                 </button>
@@ -418,11 +418,11 @@ const MiniPlaybackControl: React.FC<{
                     step={step}
                     value={value}
                     onChange={(e) => onChange(parseFloat(e.target.value))}
-                    style={{ flex: 1, accentColor: 'var(--accent-color, #1db954)', height: '4px', minWidth: 0 }}
+                    style={{ flex: 1, accentColor: 'var(--accent-color, var(--accent-color))', height: '4px', minWidth: 0 }}
                 />
                 <button
                     onClick={() => onChange(Math.min(max, value + step))}
-                    style={{ background: '#333', border: 'none', borderRadius: '4px', color: '#fff', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    style={{ background: 'var(--n-333333)', border: 'none', borderRadius: '4px', color: 'var(--n-ffffff)', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                     +
                 </button>
@@ -469,8 +469,8 @@ const QueueArtworkButton: React.FC<{
                 height: '30px',
                 borderRadius: '5px',
                 border: '1px solid rgba(255,255,255,0.12)',
-                background: '#252525',
-                color: '#aaa',
+                background: 'var(--n-252525)',
+                color: 'var(--n-aaaaaa)',
                 padding: 0,
                 overflow: 'hidden',
                 position: 'relative',
@@ -775,7 +775,7 @@ export default function MiniPlayerWindow() {
                     {/* Content */}
                     <div
                         style={{
-                            width: `${circleSize - 20}px`, height: `${circleSize - 20}px`, borderRadius: '50%', backgroundColor: '#222', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative',
+                            width: `${circleSize - 20}px`, height: `${circleSize - 20}px`, borderRadius: '50%', backgroundColor: 'var(--n-222222)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', position: 'relative',
                         }}
                     >
                         {thumbnailSrc ? (
@@ -914,7 +914,7 @@ export default function MiniPlayerWindow() {
                             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', maxWidth: '200px', paddingRight: '30px' }}>
                                 <ScrollingText
                                     text={state.displayTitle || t('lyrics.stream.notPlaying')}
-                                    style={{ fontSize: '14px', fontWeight: 600, color: '#fff', marginBottom: '2px', textAlign: 'center' }}
+                                    style={{ fontSize: '14px', fontWeight: 600, color: 'var(--n-ffffff)', marginBottom: '2px', textAlign: 'center' }}
                                 />
                                 <ScrollingText
                                     text={state.displayArtist || t('shell.topBar.miniPlayer')}
@@ -1015,7 +1015,7 @@ export default function MiniPlayerWindow() {
                                             title={state.isPlaybackLoading ? t('common.loading') : undefined}
                                             style={{
                                                 width: '28px', height: '28px', borderRadius: '50%',
-                                                backgroundColor: '#fff', border: 'none',
+                                                backgroundColor: 'var(--n-ffffff)', border: 'none',
                                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                 cursor: state.isPlaybackLoading ? 'wait' : 'pointer',
                                                 boxShadow: '0 2px 8px rgba(255,255,255,0.2)',
@@ -1076,7 +1076,7 @@ export default function MiniPlayerWindow() {
                             }}
                         >
                             {state.queue.length === 0 ? (
-                                <div style={{ color: '#888', textAlign: 'center', fontSize: '12px', paddingTop: '20px' }}>
+                                <div style={{ color: 'var(--n-888888)', textAlign: 'center', fontSize: '12px', paddingTop: '20px' }}>
                                     {t('shell.queue.empty')}
                                 </div>
                             ) : (
@@ -1117,18 +1117,18 @@ export default function MiniPlayerWindow() {
                                             />
                                             <div style={{ minWidth: 0, overflow: 'hidden' }}>
                                                 <div style={{
-                                                    color: isCurrent ? 'var(--accent-color, #646cff)' : '#eee',
+                                                    color: isCurrent ? 'var(--accent-color, #646cff)' : 'var(--n-eeeeee)',
                                                     fontWeight: isCurrent ? 600 : 400,
                                                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis'
                                                 }}>{item.title}</div>
-                                                <div style={{ color: '#888', fontSize: '10px', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.artist || t('songManagement.unknownArtist')}</div>
+                                                <div style={{ color: 'var(--n-888888)', fontSize: '10px', marginTop: '1px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.artist || t('songManagement.unknownArtist')}</div>
                                             </div>
                                             <button
                                                 className="remove-btn"
                                                 title={t('shell.queue.remove')}
                                                 onClick={(e) => { e.stopPropagation(); window.khelper?.miniPlayer?.sendCommand('removeFromQueue', idx); }}
                                                 style={{
-                                                    background: 'none', border: 'none', color: '#666', cursor: 'pointer',
+                                                    background: 'none', border: 'none', color: 'var(--n-666666)', cursor: 'pointer',
                                                     fontSize: '16px', opacity: 0, transition: 'opacity 0.2s', padding: '4px',
                                                     width: '24px',
                                                     height: '24px',

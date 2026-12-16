@@ -97,10 +97,10 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                 aria-labelledby="queue-switch-confirm-title"
                 onClick={(e) => e.stopPropagation()}
                 style={{
-                    background: '#2a2a2a',
+                    background: 'var(--n-2a2a2a)',
                     padding: '20px',
                     borderRadius: '12px',
-                    border: '1px solid #444',
+                    border: '1px solid var(--n-444444)',
                     minWidth: '340px',
                     maxWidth: '460px',
                     boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
@@ -117,7 +117,7 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                         right: '12px',
                         background: 'transparent',
                         border: 'none',
-                        color: '#888',
+                        color: 'var(--n-888888)',
                         fontSize: '16px',
                         cursor: 'pointer',
                         padding: '4px',
@@ -125,10 +125,10 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                 >
                     ✕
                 </button>
-                <h3 id="queue-switch-confirm-title" style={{ margin: '0 0 12px', color: '#fff', fontSize: '16px' }}>
+                <h3 id="queue-switch-confirm-title" style={{ margin: '0 0 12px', color: 'var(--n-ffffff)', fontSize: '16px' }}>
                     {t('songList.queueSwitchConfirm.title')}
                 </h3>
-                <p style={{ color: '#aaa', marginBottom: '20px', fontSize: '13px', lineHeight: 1.55 }}>
+                <p style={{ color: 'var(--n-aaaaaa)', marginBottom: '20px', fontSize: '13px', lineHeight: 1.55 }}>
                     {t(messageKey, { currentCount, name: targetName, nextCount })}
                 </p>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -138,8 +138,8 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                         style={{
                             padding: '6px 12px',
                             background: 'transparent',
-                            border: '1px solid #555',
-                            color: '#ccc',
+                            border: '1px solid var(--n-555555)',
+                            color: 'var(--n-cccccc)',
                             borderRadius: '6px',
                             cursor: 'pointer',
                             fontSize: '13px',
@@ -155,7 +155,7 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                             padding: '6px 14px',
                             background: 'var(--accent-color)',
                             border: 'none',
-                            color: '#000',
+                            color: 'var(--n-000000)',
                             fontWeight: 700,
                             borderRadius: '6px',
                             cursor: 'pointer',

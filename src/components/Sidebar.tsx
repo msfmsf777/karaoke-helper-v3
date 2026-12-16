@@ -13,6 +13,7 @@ import PlaylistItemIcon from '../assets/icons/playlist_item.svg';
 import CheckIcon from '../assets/icons/check.svg';
 import CancelIcon from '../assets/icons/cancel.svg';
 import PlaylistContextMenu from './PlaylistContextMenu';
+import { appConfirm } from './AppDialog';
 import QueueSwitchConfirmModal, {
   QueueSwitchAction,
   executeQueueSwitchAction,
@@ -50,8 +51,8 @@ const NavItem: React.FC<NavItemProps> = ({ isActive, onClick, onContextMenu, chi
       style={{
         padding: '10px 16px',
         cursor: 'pointer',
-        backgroundColor: isActive ? '#282828' : isHovered ? '#202020' : 'transparent',
-        color: isActive ? '#fff' : isHovered ? '#fff' : '#b3b3b3',
+        backgroundColor: isActive ? 'var(--n-282828)' : isHovered ? 'var(--n-202020)' : 'transparent',
+        color: isActive ? 'var(--n-ffffff)' : isHovered ? 'var(--n-ffffff)' : 'var(--n-b3b3b3)',
         borderRadius: '6px',
         marginBottom: '6px',
         display: 'flex',
@@ -68,7 +69,7 @@ const NavItem: React.FC<NavItemProps> = ({ isActive, onClick, onContextMenu, chi
           padding: '1px 6px',
           fontSize: '11px',
           fontWeight: 500,
-          color: badge === 0 ? '#555' : '#888',
+          color: badge === 0 ? 'var(--n-555555)' : 'var(--n-888888)',
           background: 'rgba(255, 255, 255, 0.06)',
           borderRadius: '10px',
           textAlign: 'center',
@@ -165,7 +166,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
 
   const sectionTitleStyle = {
     padding: '16px 16px 8px',
-    color: '#888',
+    color: 'var(--n-888888)',
     fontSize: '12px',
     fontWeight: 600,
     textTransform: 'uppercase' as const,
@@ -178,7 +179,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
   const addButtonStyle = {
     cursor: 'pointer',
     fontSize: '16px',
-    color: '#888',
+    color: 'var(--n-888888)',
     transition: 'color 0.2s',
   };
 
@@ -207,10 +208,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             border-radius: 3px;
           }
           .sidebar-container:hover .sidebar-content::-webkit-scrollbar-thumb {
-            background: #555;
+            background: var(--n-555555);
           }
           .sidebar-container:hover .sidebar-content::-webkit-scrollbar-thumb:hover {
-            background: #777;
+            background: var(--n-777777);
           }
         `}
       </style>
@@ -233,7 +234,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
           {t('shell.nav.overlays')}
         </NavItem>
 
-        <div style={{ height: '1px', backgroundColor: '#282828', margin: '16px 8px' }}></div>
+        <div style={{ height: '1px', backgroundColor: 'var(--n-282828)', margin: '16px 8px' }}></div>
 
         <div style={sectionTitleStyle}>{t('shell.nav.myMusic')}</div>
         <NavItem
@@ -271,7 +272,7 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
           {t('shell.nav.bgm')}
         </NavItem>
 
-        <div style={{ height: '1px', backgroundColor: '#282828', margin: '16px 8px' }}></div>
+        <div style={{ height: '1px', backgroundColor: 'var(--n-282828)', margin: '16px 8px' }}></div>
 
         <div style={sectionTitleStyle}>
           {t('shell.nav.playlists')}
@@ -300,10 +301,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
                 flex: 1,
                 width: '100%',
                 padding: '4px 8px',
-                backgroundColor: '#333',
-                border: '1px solid #555',
+                backgroundColor: 'var(--n-333333)',
+                border: '1px solid var(--n-555555)',
                 borderRadius: '4px',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 fontSize: '12px',
                 minWidth: 0
               }}
@@ -360,10 +361,10 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
                     flex: 1,
                     width: '100%',
                     padding: '4px 8px',
-                    backgroundColor: '#333',
-                    border: '1px solid #555',
+                    backgroundColor: 'var(--n-333333)',
+                    border: '1px solid var(--n-555555)',
                     borderRadius: '4px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '14px',
                     fontWeight: 500,
                     minWidth: 0
@@ -449,8 +450,8 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             onShufflePlay={() => requestQueueSwitch('shuffle', playableSongIds, targetName)}
             onReplaceQueue={() => requestQueueSwitch('replace', playableSongIds, targetName)}
             onRename={targetPlaylist ? () => handleRenameStart(targetPlaylist.id, targetPlaylist.name) : undefined}
-            onDelete={targetPlaylist ? () => {
-              if (window.confirm(t('shell.nav.deletePlaylistConfirm'))) {
+            onDelete={targetPlaylist ? async () => {
+              if (await appConfirm(t('shell.nav.deletePlaylistConfirm'), { confirmLabel: t('common.delete'), danger: true })) {
                 deletePlaylist(targetPlaylist.id);
                 if (currentView === `playlist:${targetPlaylist.id}`) {
                   onViewChange('library');

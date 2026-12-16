@@ -40,7 +40,7 @@ const actionButtonStyle: React.CSSProperties = {
     padding: 0,
     border: 'none',
     background: 'transparent',
-    color: '#d8d8d8',
+    color: 'var(--n-d8d8d8)',
     cursor: 'pointer',
     display: 'flex',
     flexDirection: 'column',

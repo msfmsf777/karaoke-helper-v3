@@ -85,7 +85,7 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
                 WebkitBackdropFilter: 'blur(20px) saturate(160%)',
                 border: warning ? '1px solid rgba(255, 107, 107, 0.35)' : '1px solid rgba(255, 255, 255, 0.08)',
                 boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
-                color: '#eee',
+                color: 'var(--n-eeeeee)',
                 fontSize: '13px',
             }}
         >
@@ -113,7 +113,7 @@ const NoticeBanner: React.FC<NoticeBannerProps> = ({ notice, onClose }) => {
                     <button
                         type="button"
                         onClick={current.onAction}
-                        style={{ flexShrink: 0, padding: '3px 10px', background: 'rgba(255,255,255,0.1)', color: '#fff', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}
+                        style={{ flexShrink: 0, padding: '3px 10px', background: 'rgba(255,255,255,0.1)', color: 'var(--n-ffffff)', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 600 }}
                     >
                         {current.actionLabel}
                     </button>

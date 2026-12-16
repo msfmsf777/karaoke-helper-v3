@@ -70,37 +70,37 @@ const RawTextPane: React.FC<RawTextPaneProps> = ({ text, onChange, onClose, onIm
                 bottom: 0,
                 right: 0,
                 width: '400px',
-                backgroundColor: '#1a1a1a',
-                borderLeft: '1px solid #333',
+                backgroundColor: 'var(--n-1a1a1a)',
+                borderLeft: '1px solid var(--n-333333)',
                 zIndex: 1000,
                 boxShadow: '-5px 0 30px rgba(0,0,0,0.5)',
                 display: 'flex',
                 flexDirection: 'column',
             }}
         >
-            <div style={{ padding: '14px 16px', borderBottom: '1px solid #333', backgroundColor: '#252525', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--n-333333)', backgroundColor: 'var(--n-252525)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ color: '#fff', fontWeight: 700 }}>{t('lyrics.editor.lyricsText')}</div>
-                    <div style={{ color: '#888', fontSize: '11px' }}>{saveNote}</div>
+                    <div style={{ color: 'var(--n-ffffff)', fontWeight: 700 }}>{t('lyrics.editor.lyricsText')}</div>
+                    <div style={{ color: 'var(--n-888888)', fontSize: '11px' }}>{saveNote}</div>
                 </div>
                 <button
                     type="button"
                     title={t('common.close')}
                     aria-label={t('common.close')}
                     onClick={onClose}
-                    style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '20px', padding: '4px' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--n-aaaaaa)', cursor: 'pointer', fontSize: '20px', padding: '4px' }}
                 >
                     ×
                 </button>
             </div>
-            <div style={{ display: 'flex', gap: '4px', padding: '8px 12px', borderBottom: '1px solid #2a2a2a', flexWrap: 'wrap' }}>
+            <div style={{ display: 'flex', gap: '4px', padding: '8px 12px', borderBottom: '1px solid var(--n-2a2a2a)', flexWrap: 'wrap' }}>
                 <IconButton icon={PasteIcon} title={t('lyrics.editor.rawPane.paste')} onClick={() => void paste()}>{t('lyrics.editor.rawPane.paste')}</IconButton>
                 <IconButton icon={ImportIcon} title={t('lyrics.editor.rawPane.importTitle')} onClick={() => fileRef.current?.click()}>{t('lyrics.editor.rawPane.import')}</IconButton>
                 <IconButton icon={SearchIcon} title={t('lyrics.search.title')} onClick={onSearch}>{t('common.search')}</IconButton>
                 <button
                     type="button"
                     onClick={onRemoveBlank}
-                    style={{ marginLeft: 'auto', padding: '4px 8px', background: '#2a2a2a', color: '#aaa', border: '1px solid #333', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
+                    style={{ marginLeft: 'auto', padding: '4px 8px', background: 'var(--n-2a2a2a)', color: 'var(--n-aaaaaa)', border: '1px solid var(--n-333333)', borderRadius: '6px', cursor: 'pointer', fontSize: '12px' }}
                 >
                     {t('lyrics.editor.clearBlank')}
                 </button>
@@ -124,9 +124,9 @@ const RawTextPane: React.FC<RawTextPaneProps> = ({ text, onChange, onClose, onIm
                 style={{
                     flex: 1,
                     margin: '12px',
-                    background: '#0f0f0f',
-                    border: '1px solid #222',
-                    color: '#fff',
+                    background: 'var(--n-0f0f0f)',
+                    border: '1px solid var(--n-222222)',
+                    color: 'var(--n-ffffff)',
                     borderRadius: '8px',
                     padding: '10px',
                     resize: 'none',

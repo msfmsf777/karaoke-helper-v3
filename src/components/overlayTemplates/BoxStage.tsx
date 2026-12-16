@@ -97,7 +97,7 @@ export const BoxStage: React.FC<{
   );
 
   return (
-    <div ref={frameRef} data-testid="box-stage" data-orientation={orientation} style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', overflow: 'hidden', position: 'relative' }}>
+    <div ref={frameRef} data-keep-motion data-testid="box-stage" data-orientation={orientation} style={{ width: '100%', height: '100%', display: 'grid', placeItems: 'center', overflow: 'hidden', position: 'relative' }}>
       {scale > 0 && (
         <div style={{ width: stage.width * scale, height: stage.height * scale, position: 'relative', flex: '0 0 auto', outline: '1px solid rgba(255,255,255,0.18)', overflow: 'hidden' }}>
           <div style={{ width: stage.width, height: stage.height, transform: `scale(${scale})`, transformOrigin: 'top left', position: 'absolute', inset: 0 }}>

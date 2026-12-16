@@ -8,6 +8,7 @@ import EditIcon from '../assets/icons/edit.svg';
 import DeleteIcon from '../assets/icons/delete.svg';
 import PlaylistIcon from '../assets/icons/playlist_item.svg';
 import { SongMeta } from '../../shared/songTypes';
+import { appConfirm } from './AppDialog';
 
 interface PlaylistViewProps {
     playlistId: string;
@@ -31,13 +32,11 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
     }, [playlist, getSongById]);
 
     if (!playlist) {
-        return <div style={{ padding: '20px', color: '#fff' }}>{t('songManagement.playlistNotFound')}</div>;
+        return <div style={{ padding: '20px', color: 'var(--n-ffffff)' }}>{t('songManagement.playlistNotFound')}</div>;
     }
 
     const handleDeletePlaylist = () => {
-        if (window.confirm(t('songManagement.deletePlaylistConfirm', { name: playlist.name }))) {
-            deletePlaylist(playlistId);
-        }
+        void appConfirm(t('songManagement.deletePlaylistConfirm', { name: playlist.name }), { confirmLabel: t('common.delete'), danger: true }).then((ok) => { if (ok) deletePlaylist(playlistId); });
     };
 
     const startRename = () => {
@@ -53,7 +52,7 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
     };
 
     return (
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#fff', padding: '32px' }}>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: 'var(--n-ffffff)', padding: '32px' }}>
             <div style={{ marginBottom: '20px', flexShrink: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '10px' }}>
                     <img src={PlaylistIcon} alt="" style={pageTitleIconStyle} />
@@ -70,9 +69,9 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
                             }}
                             style={{
                                 fontSize: '24px',
-                                backgroundColor: '#333',
-                                border: '1px solid #555',
-                                color: '#fff',
+                                backgroundColor: 'var(--n-333333)',
+                                border: '1px solid var(--n-555555)',
+                                color: 'var(--n-ffffff)',
                                 padding: '4px 8px',
                                 borderRadius: '4px'
                             }}
@@ -86,10 +85,10 @@ const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId, onOpenLyrics })
                             {playlist.name}
                         </h1>
                     )}
-                    <span style={{ fontSize: '16px', color: '#666', cursor: 'pointer' }} onClick={startRename}>✎</span>
+                    <span style={{ fontSize: '16px', color: 'var(--n-666666)', cursor: 'pointer' }} onClick={startRename}>✎</span>
                 </div>
 
-                <div style={{ fontSize: '14px', color: '#888' }}>
+                <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>
                     {t('songManagement.playlistDescription')}
                 </div>
             </div>

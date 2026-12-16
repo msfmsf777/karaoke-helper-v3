@@ -16,7 +16,7 @@ import RenameIcon from '../../assets/icons/rename.svg';
  * cards with a star and a hover checkbox, and the bar for what is selected.
  */
 
-const BORDER = '1px solid #3a3a3a';
+const BORDER = '1px solid var(--n-3a3a3a)';
 const ICON_FILTER = 'brightness(0) invert(1)';
 
 // ---------------------------------------------------------------------------------------------
@@ -108,9 +108,9 @@ export const ObsDragPill: React.FC<{ icon: string; title: string; dragUrl: strin
         height: 28,
         padding: '0 10px 0 6px',
         borderRadius: 999,
-        border: `1px solid ${hovered ? 'var(--accent-color)' : '#3a3a3a'}`,
-        background: hovered ? 'rgba(var(--accent-color-rgb), 0.12)' : '#232323',
-        color: '#e6e6e6',
+        border: `1px solid ${hovered ? 'var(--accent-color)' : 'var(--n-3a3a3a)'}`,
+        background: hovered ? 'rgba(var(--accent-color-rgb), 0.12)' : 'var(--n-232323)',
+        color: 'var(--n-e6e6e6)',
         fontSize: 12,
         fontWeight: 600,
         whiteSpace: 'nowrap',
@@ -147,8 +147,8 @@ export const TextIconButton: React.FC<{
       alignItems: 'center',
       gap: 7,
       border: primary ? 'none' : BORDER,
-      background: primary ? 'var(--accent-color)' : '#252525',
-      color: primary ? '#041014' : '#ddd',
+      background: primary ? 'var(--accent-color)' : 'var(--n-252525)',
+      color: primary ? 'var(--n-041014)' : 'var(--n-dddddd)',
       borderRadius: 8,
       padding: '7px 13px',
       fontWeight: 800,
@@ -211,7 +211,7 @@ export const SearchToggle: React.FC<{ value: string; onChange: (value: string) =
           else setOpen(false);
         }}
         placeholder={placeholder}
-        style={{ width: '100%', height: 31, borderRadius: 16, border: '1px solid #3f3f3f', background: '#202020', color: '#fff', padding: '0 10px 0 31px', outline: 'none', boxSizing: 'border-box', fontSize: 12 }}
+        style={{ width: '100%', height: 31, borderRadius: 16, border: '1px solid var(--n-3f3f3f)', background: 'var(--n-202020)', color: 'var(--n-ffffff)', padding: '0 10px 0 31px', outline: 'none', boxSizing: 'border-box', fontSize: 12 }}
       />
     </div>
   );
@@ -272,7 +272,7 @@ export const CardRow: React.FC<{ children: React.ReactNode; testId?: string }> =
     display: 'flex',
     alignItems: 'center',
     justifyContent: side === 'left' ? 'flex-start' : 'flex-end',
-    background: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, #2a2a2a 25%, rgba(42,42,42,0))`,
+    background: `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, var(--n-2a2a2a) 25%, rgba(42,42,42,0))`,
     pointerEvents: 'none',
     zIndex: 2,
   });
@@ -291,7 +291,7 @@ export const CardRow: React.FC<{ children: React.ReactNode; testId?: string }> =
           overflowY: 'hidden',
           paddingBottom: 6,
           scrollbarWidth: 'thin',
-          scrollbarColor: '#444 transparent',
+          scrollbarColor: 'var(--n-444444) transparent',
         }}
       >
         {/* Three cards fit across; narrow windows keep each card at least 260px and scroll. */}
@@ -335,15 +335,15 @@ export const SelectBar: React.FC<{ count: number; onClear: () => void; children:
         padding: '6px 8px 6px 14px',
         borderRadius: 12,
         border: BORDER,
-        background: '#1f1f1f',
+        background: 'var(--n-1f1f1f)',
         boxShadow: inline ? 'none' : '0 10px 30px rgba(0,0,0,0.4)',
         zIndex: 5,
         width: inline ? '100%' : undefined,
       }}
     >
-      <span style={{ color: '#ddd', fontSize: 13, fontWeight: 700, marginRight: 'auto' }}>{t('overlays.cards.selectedCount', { count })}</span>
+      <span style={{ color: 'var(--n-dddddd)', fontSize: 13, fontWeight: 700, marginRight: 'auto' }}>{t('overlays.cards.selectedCount', { count })}</span>
       {children}
-      <span style={{ width: 1, height: 20, background: '#3a3a3a', margin: '0 4px' }} />
+      <span style={{ width: 1, height: 20, background: 'var(--n-3a3a3a)', margin: '0 4px' }} />
       <OverlayIconButton icon={CloseIcon} title={t('overlays.cards.clearSelection')} onClick={onClear} size={14} testId="select-clear" />
     </div>
   );
@@ -398,7 +398,7 @@ export const CardMenu: React.FC<{ position: { x: number; y: number }; items: Car
       role="menu"
       data-testid="card-menu"
       onClick={(event) => event.stopPropagation()}
-      style={{ position: 'fixed', left: at.x, top: at.y, backgroundColor: '#2d2d2d', border: BORDER, borderRadius: 8, padding: '6px 0', zIndex: 10000, boxShadow: '0 4px 12px rgba(0,0,0,0.5)', minWidth: 185, color: '#fff', fontSize: 14 }}
+      style={{ position: 'fixed', left: at.x, top: at.y, backgroundColor: 'var(--n-2d2d2d)', border: BORDER, borderRadius: 8, padding: '6px 0', zIndex: 10000, boxShadow: '0 4px 12px rgba(0,0,0,0.5)', minWidth: 185, color: 'var(--n-ffffff)', fontSize: 14 }}
     >
       {items.map((item) => (
         <React.Fragment key={item.key}>
@@ -413,9 +413,9 @@ export const CardMenu: React.FC<{ position: { x: number; y: number }; items: Car
               onClose();
               item.onClick();
             }}
-            onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.backgroundColor = '#3d3d3d'; }}
+            onMouseEnter={(event) => { if (!item.disabled) event.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'; }}
             onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
-            style={{ width: '100%', border: 'none', background: 'transparent', color: item.danger ? '#ff8080' : '#fff', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, textAlign: 'left', opacity: item.disabled ? 0.4 : 1, cursor: item.disabled ? 'not-allowed' : 'pointer' }}
+            style={{ width: '100%', border: 'none', background: 'transparent', color: item.danger ? '#ff8080' : 'var(--n-ffffff)', padding: '8px 12px', display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, textAlign: 'left', opacity: item.disabled ? 0.4 : 1, cursor: item.disabled ? 'not-allowed' : 'pointer' }}
           >
             <img src={item.icon} alt="" style={{ width: 18, height: 18, filter: item.danger ? 'sepia(1) saturate(5) hue-rotate(-50deg)' : ICON_FILTER, opacity: 0.85, flexShrink: 0 }} />
             <span>{item.label}</span>
@@ -495,7 +495,7 @@ export const OverlayCard: React.FC<{
         borderRadius: 12,
         border: selected ? '2px solid var(--accent-color)' : BORDER,
         margin: selected ? 0 : 1,
-        background: selected ? 'rgba(var(--accent-color-rgb), 0.10)' : '#222',
+        background: selected ? 'rgba(var(--accent-color-rgb), 0.10)' : 'var(--n-222222)',
         minWidth: 0,
       }}
     >
@@ -546,20 +546,20 @@ export const OverlayCard: React.FC<{
               if (event.key === 'Escape') finishRename(null);
             }}
             onBlur={(event) => finishRename(event.currentTarget.value)}
-            style={{ width: '100%', boxSizing: 'border-box', margin: '-3px 0', padding: '2px 6px', borderRadius: 6, border: '1px solid var(--accent-color)', background: '#1b1b1b', color: '#fff', fontSize: 14, fontWeight: 800, outline: 'none' }}
+            style={{ width: '100%', boxSizing: 'border-box', margin: '-3px 0', padding: '2px 6px', borderRadius: 6, border: '1px solid var(--accent-color)', background: 'var(--n-1b1b1b)', color: 'var(--n-ffffff)', fontSize: 14, fontWeight: 800, outline: 'none' }}
           />
         ) : (
           <div
             data-testid="card-title"
             title={onRename ? t('overlays.cards.renameHint') : undefined}
             onDoubleClick={onRename ? startRename : undefined}
-            style={{ color: '#fff', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: onRename ? 'text' : undefined }}
+            style={{ color: 'var(--n-ffffff)', fontSize: 14, fontWeight: 800, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', cursor: onRename ? 'text' : undefined }}
           >
             {title}
           </div>
         )}
-        {subtitle && <div style={{ color: '#aaa', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtitle}</div>}
-        {meta && <div style={{ color: '#888', fontSize: 11, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</div>}
+        {subtitle && <div style={{ color: 'var(--n-aaaaaa)', fontSize: 12, marginTop: 4, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{subtitle}</div>}
+        {meta && <div style={{ color: 'var(--n-888888)', fontSize: 11, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{meta}</div>}
         {badges && <div style={{ display: 'flex', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>{badges}</div>}
       </div>
       {(actions || menuItems) && (
@@ -608,7 +608,7 @@ export const StyleDots: React.FC<{
           padding: 0,
           borderRadius: 999,
           background: style.color,
-          border: style.id === value ? '2px solid #fff' : '1px solid rgba(255,255,255,0.35)',
+          border: style.id === value ? '2px solid var(--n-ffffff)' : '1px solid rgba(255,255,255,0.35)',
           boxShadow: style.id === value ? '0 0 0 2px var(--accent-color)' : 'none',
           cursor: 'pointer',
         }}
@@ -621,11 +621,11 @@ export const StyleDots: React.FC<{
 export const RowHeader: React.FC<{ title: React.ReactNode; description?: string; count?: number; children?: React.ReactNode }> = ({ title, description, count, children }) => (
   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', marginBottom: 12 }}>
     <div style={{ minWidth: 0 }}>
-      <div style={{ color: '#fff', fontSize: 15, fontWeight: 800 }}>
+      <div style={{ color: 'var(--n-ffffff)', fontSize: 15, fontWeight: 800 }}>
         {title}
-        {count !== undefined && <span style={{ color: '#777', fontWeight: 600, marginLeft: 8, fontSize: 13 }}>{count}</span>}
+        {count !== undefined && <span style={{ color: 'var(--n-777777)', fontWeight: 600, marginLeft: 8, fontSize: 13 }}>{count}</span>}
       </div>
-      {description && <div style={{ color: '#888', fontSize: 12, marginTop: 4 }}>{description}</div>}
+      {description && <div style={{ color: 'var(--n-888888)', fontSize: 12, marginTop: 4 }}>{description}</div>}
     </div>
     <div style={{ display: 'flex', alignItems: 'center', gap: 2, flexShrink: 0 }}>{children}</div>
   </div>
@@ -638,9 +638,9 @@ export const SeeAllButton: React.FC<{ onClick: () => void; testId?: string }> = 
       type="button"
       onClick={onClick}
       data-testid={testId}
-      style={{ border: 'none', background: 'transparent', color: '#aaa', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '6px 8px', borderRadius: 8, whiteSpace: 'nowrap' }}
-      onMouseEnter={(event) => { event.currentTarget.style.color = '#fff'; }}
-      onMouseLeave={(event) => { event.currentTarget.style.color = '#aaa'; }}
+      style={{ border: 'none', background: 'transparent', color: 'var(--n-aaaaaa)', fontSize: 12, fontWeight: 700, cursor: 'pointer', padding: '6px 8px', borderRadius: 8, whiteSpace: 'nowrap' }}
+      onMouseEnter={(event) => { event.currentTarget.style.color = 'var(--n-ffffff)'; }}
+      onMouseLeave={(event) => { event.currentTarget.style.color = 'var(--n-aaaaaa)'; }}
     >
       {t('overlays.rows.seeAll')}
     </button>
@@ -648,7 +648,7 @@ export const SeeAllButton: React.FC<{ onClick: () => void; testId?: string }> = 
 };
 
 export const EmptyRow: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <div style={{ color: '#888', fontSize: 12, padding: '18px 12px', borderRadius: 10, border: '1px dashed #3d3d3d', textAlign: 'center' }}>{children}</div>
+  <div style={{ color: 'var(--n-888888)', fontSize: 12, padding: '18px 12px', borderRadius: 10, border: '1px dashed var(--n-3d3d3d)', textAlign: 'center' }}>{children}</div>
 );
 
 // ---------------------------------------------------------------------------------------------
@@ -672,7 +672,7 @@ export const TopNotice: React.FC<{ tone?: 'ok' | 'error'; testId?: string; child
     background: 'rgba(20, 20, 20, 0.92)',
     backdropFilter: 'blur(8px)',
     boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
-    color: '#fff',
+    color: 'var(--n-ffffff)',
     fontSize: 13,
     fontWeight: 500,
     maxWidth: 'calc(100vw - 48px)',
@@ -721,7 +721,7 @@ export const ObsCopiedToast: React.FC<{ message: string; width: number; height: 
       onMouseEnter={() => setHovered(which)}
       onMouseLeave={() => setHovered(null)}
       title={t(which === 'width' ? 'overlays.obs.copyWidth' : 'overlays.obs.copyHeight')}
-      style={{ cursor: 'pointer', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: copied === which ? 'var(--accent-color)' : '#fff', textDecoration: hovered === which ? 'underline' : 'none', textUnderlineOffset: 3 }}
+      style={{ cursor: 'pointer', fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: copied === which ? 'var(--accent-color)' : 'var(--n-ffffff)', textDecoration: hovered === which ? 'underline' : 'none', textUnderlineOffset: 3 }}
     >
       {number}
     </span>
@@ -729,7 +729,7 @@ export const ObsCopiedToast: React.FC<{ message: string; width: number; height: 
   return (
     <TopNotice testId="obs-copied">
       <span>{message}</span>
-      <span style={{ whiteSpace: 'nowrap' }}>{value('width', width)}<span style={{ color: '#999' }}> × </span>{value('height', height)}</span>
+      <span style={{ whiteSpace: 'nowrap' }}>{value('width', width)}<span style={{ color: 'var(--n-999999)' }}> × </span>{value('height', height)}</span>
       <OverlayIconButton icon={CloseIcon} title={t('common.close')} onClick={onClose} size={10} testId="obs-copied-close" />
     </TopNotice>
   );

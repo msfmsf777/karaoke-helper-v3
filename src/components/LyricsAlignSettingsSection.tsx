@@ -14,7 +14,7 @@ export const BetaBadge: React.FC = () => {
 };
 
 const buttonStyle: React.CSSProperties = {
-    padding: '7px 14px', background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '8px', cursor: 'pointer', fontSize: '13px',
+    padding: '7px 14px', background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '8px', cursor: 'pointer', fontSize: '13px',
 };
 
 export const LyricsAlignSettingsSection: React.FC = () => {
@@ -51,20 +51,20 @@ export const LyricsAlignSettingsSection: React.FC = () => {
 
     return (
         <section id="settings-lyrics-align" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
-            <h2 style={{ margin: '0 0 16px', fontSize: '18px', color: '#fff', borderLeft: '4px solid var(--accent-color)', paddingLeft: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h2 style={{ margin: '0 0 16px', fontSize: '18px', color: 'var(--n-ffffff)', borderLeft: '4px solid var(--accent-color)', paddingLeft: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <img src={LyricsIcon} alt="" aria-hidden="true" style={{ width: '18px', height: '18px', filter: 'brightness(0) invert(1)', opacity: 0.9, flexShrink: 0 }} />
                 <span>{t('settings.lyricsAlign.title')}</span>
                 <BetaBadge />
             </h2>
-            <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333', display: 'grid', gap: '18px' }}>
-                <p style={{ margin: 0, color: '#aaa', fontSize: '14px', lineHeight: 1.6 }}>{t('settings.lyricsAlign.description')}</p>
+            <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)', display: 'grid', gap: '18px' }}>
+                <p style={{ margin: 0, color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: 1.6 }}>{t('settings.lyricsAlign.description')}</p>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: '#232323', border: '1px solid #333', borderRadius: '8px', padding: '12px 14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'var(--n-232323)', border: '1px solid var(--n-333333)', borderRadius: '8px', padding: '12px 14px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: '14px', color: '#ddd', fontWeight: 600 }}>{t('settings.lyricsAlign.model')}</div>
-                        <div data-testid="lyrics-align-status" style={{ fontSize: '12px', color: status?.state === 'ready' ? '#8be28b' : '#aaa', marginTop: '3px' }}>{statusText}</div>
+                        <div style={{ fontSize: '14px', color: 'var(--n-dddddd)', fontWeight: 600 }}>{t('settings.lyricsAlign.model')}</div>
+                        <div data-testid="lyrics-align-status" style={{ fontSize: '12px', color: status?.state === 'ready' ? '#8be28b' : 'var(--n-aaaaaa)', marginTop: '3px' }}>{statusText}</div>
                         {installing && (
-                            <div style={{ height: '4px', background: '#3a3a3a', borderRadius: '2px', marginTop: '8px', overflow: 'hidden' }}>
+                            <div style={{ height: '4px', background: 'var(--n-3a3a3a)', borderRadius: '2px', marginTop: '8px', overflow: 'hidden' }}>
                                 <div style={{ width: `${progress?.stage === 'downloading' ? progress.percent ?? 0 : 100}%`, height: '100%', background: 'var(--accent-color)', transition: 'width 0.3s ease' }} />
                             </div>
                         )}
@@ -75,18 +75,18 @@ export const LyricsAlignSettingsSection: React.FC = () => {
                     {installing && <button type="button" onClick={() => void window.khelper?.lyricsAlign.cancelInstall()} style={buttonStyle}>{t('common.cancel')}</button>}
                 </div>
 
-                <label style={{ display: 'grid', gap: '8px', color: '#ddd', fontSize: '14px', fontWeight: 600 }}>
+                <label style={{ display: 'grid', gap: '8px', color: 'var(--n-dddddd)', fontSize: '14px', fontWeight: 600 }}>
                     {t('settings.lyricsAlign.device')}
                     <select
                         value={device}
                         onChange={(e) => void changeDevice(e.target.value === 'cpu' ? 'cpu' : 'auto')}
-                        style={{ width: '320px', maxWidth: '100%', padding: '10px 12px', background: '#252525', color: '#fff', border: '1px solid #3a3a3a', borderRadius: '8px', fontWeight: 400 }}
+                        style={{ width: '320px', maxWidth: '100%', padding: '10px 12px', background: 'var(--n-252525)', color: 'var(--n-ffffff)', border: '1px solid var(--n-3a3a3a)', borderRadius: '8px', fontWeight: 400 }}
                     >
                         <option value="auto">{t('settings.lyricsAlign.deviceAuto')}</option>
                         <option value="cpu">{t('settings.lyricsAlign.deviceCpu')}</option>
                     </select>
                 </label>
-                <div data-testid="lyrics-align-device" style={{ fontSize: '12px', color: '#aaa', marginTop: '-10px' }}>{deviceText}</div>
+                <div data-testid="lyrics-align-device" style={{ fontSize: '12px', color: 'var(--n-aaaaaa)', marginTop: '-10px' }}>{deviceText}</div>
             </div>
         </section>
     );

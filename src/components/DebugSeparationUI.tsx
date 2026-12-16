@@ -72,7 +72,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
           inline
             ? {
                 backgroundColor: 'rgba(99, 102, 241, 0.85)',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 padding: '3px 8px',
                 fontSize: '11px',
                 fontWeight: 600,
@@ -88,7 +88,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
                 bottom: '100px', // Placed above the footer player
                 right: '20px',
                 backgroundColor: 'rgba(99, 102, 241, 0.9)',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 padding: '6px 10px',
                 fontSize: '11px',
                 fontWeight: 600,
@@ -277,10 +277,10 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
 
   const btnStyle: React.CSSProperties = {
     padding: '5px 8px',
-    backgroundColor: '#27272a',
+    backgroundColor: 'var(--n-27272a)',
     border: '1px solid rgba(255, 255, 255, 0.15)',
     borderRadius: '4px',
-    color: '#e4e4e7',
+    color: 'var(--n-e4e4e7)',
     fontSize: '11px',
     textAlign: 'left',
     cursor: 'pointer',
@@ -296,7 +296,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
         width: '280px',
         maxHeight: 'calc(100vh - 120px)',
         overflowY: 'auto',
-        backgroundColor: '#18181b',
+        backgroundColor: 'var(--n-18181b)',
         border: '1px solid #4338ca',
         borderRadius: '10px',
         boxShadow: '0 16px 36px rgba(0, 0, 0, 0.75)',
@@ -305,7 +305,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
         display: 'flex',
         flexDirection: 'column',
         gap: '8px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         fontSize: '12px',
         userSelect: isDragging ? 'none' : 'auto',
         // @ts-ignore
@@ -318,7 +318,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          borderBottom: '1px solid #27272a',
+          borderBottom: '1px solid var(--n-27272a)',
           paddingBottom: '6px',
           cursor: isDragging ? 'grabbing' : 'grab',
           userSelect: 'none',
@@ -333,13 +333,13 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
             e.stopPropagation();
             setIsOpen(false);
           }}
-          style={{ cursor: 'pointer', color: '#a1a1aa', fontSize: '14px', padding: '0 4px' }}
+          style={{ cursor: 'pointer', color: 'var(--n-a1a1aa)', fontSize: '14px', padding: '0 4px' }}
         >
           ✕
         </span>
       </div>
 
-      <div style={{ fontSize: '11px', color: '#a1a1aa' }}>1. 顯卡與驅動狀態測試 (Settings / Modal)</div>
+      <div style={{ fontSize: '11px', color: 'var(--n-a1a1aa)' }}>1. 顯卡與驅動狀態測試 (Settings / Modal)</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <button style={btnStyle} onClick={mockOutdatedRtx40}>
           ⚠️ 模擬 RTX 4070 (驅動 &lt; 528.33)
@@ -355,7 +355,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
         </button>
       </div>
 
-      <div style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>2. 分離引擎狀態測試 (Settings)</div>
+      <div style={{ fontSize: '11px', color: 'var(--n-a1a1aa)', marginTop: '4px' }}>2. 分離引擎狀態測試 (Settings)</div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
         <button style={btnStyle} onClick={mockKernelError}>
           💥 模擬核心架構錯誤 (Exit 3)
@@ -371,7 +371,7 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
         </button>
       </div>
 
-      <div style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>3. 任務面板標籤測試 (Task Pane)</div>
+      <div style={{ fontSize: '11px', color: 'var(--n-a1a1aa)', marginTop: '4px' }}>3. 任務面板標籤測試 (Task Pane)</div>
       <button
         type="button"
         style={{
@@ -392,9 +392,9 @@ export const DebugSeparationUI: React.FC<DebugSeparationUIProps> = ({ inline }) 
         {injected && <span style={{ fontSize: '10px', color: '#a7f3d0' }}>已生效</span>}
       </button>
 
-      <div style={{ borderTop: '1px solid #27272a', paddingTop: '6px', marginTop: '4px' }}>
+      <div style={{ borderTop: '1px solid var(--n-27272a)', paddingTop: '6px', marginTop: '4px' }}>
         <button
-          style={{ ...btnStyle, width: '100%', backgroundColor: '#3f3f46', textAlign: 'center', fontWeight: 600 }}
+          style={{ ...btnStyle, width: '100%', backgroundColor: 'var(--n-3f3f46)', textAlign: 'center', fontWeight: 600 }}
           onClick={handleReset}
         >
           🔄 還原真實硬體狀態 (Reset)

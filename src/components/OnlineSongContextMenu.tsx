@@ -102,12 +102,12 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
 
     const separatorStyle: React.CSSProperties = {
         height: '1px',
-        backgroundColor: '#3a3a3a',
+        backgroundColor: 'var(--n-3a3a3a)',
         margin: '4px 0',
     };
 
     const hoverIn = (event: React.MouseEvent<HTMLDivElement>) => {
-        event.currentTarget.style.backgroundColor = '#3d3d3d';
+        event.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)';
     };
 
     const hoverOut = (event: React.MouseEvent<HTMLDivElement>) => {
@@ -140,14 +140,14 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                     position: 'fixed',
                     left: adjustedPosition.x,
                     top: adjustedPosition.y,
-                    backgroundColor: '#2d2d2d',
-                    border: '1px solid #3a3a3a',
+                    backgroundColor: 'var(--n-2d2d2d)',
+                    border: '1px solid var(--n-3a3a3a)',
                     borderRadius: '8px',
                     padding: '6px 0',
                     zIndex: 10000,
                     boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
                     minWidth: '220px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '14px',
                 }}
                 onClick={(e) => e.stopPropagation()}
@@ -195,7 +195,7 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                 <div style={separatorStyle} />
 
                 {isDownloading ? (
-                    <div style={{ ...itemStyle, color: '#777', cursor: 'not-allowed' }}>
+                    <div style={{ ...itemStyle, color: 'var(--n-777777)', cursor: 'not-allowed' }}>
                         <img src={DownloadIcon} alt="" style={{ ...iconStyle, opacity: 0.35 }} />
                         <span style={{ flex: 1 }}>{getActiveDownloadLabel()}</span>
                     </div>
@@ -226,8 +226,8 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                                         position: 'absolute',
                                         left: '100%',
                                         top: -4,
-                                        backgroundColor: '#2d2d2d',
-                                        border: '1px solid #3a3a3a',
+                                        backgroundColor: 'var(--n-2d2d2d)',
+                                        border: '1px solid var(--n-3a3a3a)',
                                         borderRadius: '8px',
                                         padding: '6px 0',
                                         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
@@ -256,10 +256,10 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                                                     }}
                                                     style={{
                                                         ...itemStyle,
-                                                        color: isDisabled ? '#666' : '#fff',
+                                                        color: isDisabled ? 'var(--n-666666)' : 'var(--n-ffffff)',
                                                         cursor: isDisabled ? 'not-allowed' : 'pointer',
                                                     }}
-                                                    onMouseOver={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = '#3d3d3d')}
+                                                    onMouseOver={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)')}
                                                     onMouseOut={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = 'transparent')}
                                                 >
                                                     {option.label}
@@ -290,8 +290,8 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                                     position: 'absolute',
                                     left: '100%',
                                     top: -4,
-                                    backgroundColor: '#2d2d2d',
-                                    border: '1px solid #3a3a3a',
+                                    backgroundColor: 'var(--n-2d2d2d)',
+                                    border: '1px solid var(--n-3a3a3a)',
                                     borderRadius: '8px',
                                     padding: '6px 0',
                                     boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
@@ -337,9 +337,9 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                         }}
                         title={t('songManagement.openInBrowser')}
                         style={{
-                            border: '1px solid #555',
-                            background: '#333',
-                            color: '#ddd',
+                            border: '1px solid var(--n-555555)',
+                            background: 'var(--n-333333)',
+                            color: 'var(--n-dddddd)',
                             borderRadius: '4px',
                             cursor: 'pointer',
                             padding: '2px',

@@ -52,8 +52,8 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
         <div
             data-testid="editor-bottom-bar"
             style={{
-                background: '#121212',
-                border: '1px solid #1f1f1f',
+                background: 'var(--n-121212)',
+                border: '1px solid var(--n-1f1f1f)',
                 borderRadius: '12px',
                 padding: '8px 16px',
                 display: 'grid',
@@ -64,7 +64,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
             }}
         >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <div data-testid="editor-clock" style={{ color: '#fff', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
+                <div data-testid="editor-clock" style={{ color: 'var(--n-ffffff)', fontSize: '16px', fontFamily: 'monospace', fontWeight: 700 }}>
                     {formatPlayTime(currentTime)}
                 </div>
                 <button
@@ -75,10 +75,10 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                     data-testid="waveform-toggle"
                     style={{
                         background: 'transparent',
-                        border: showWaveform ? '1px solid var(--accent-color)' : '1px solid #333',
+                        border: showWaveform ? '1px solid var(--accent-color)' : '1px solid var(--n-333333)',
                         borderRadius: '8px',
                         padding: '2px 10px',
-                        color: showWaveform ? 'var(--accent-color)' : '#aaa',
+                        color: showWaveform ? 'var(--accent-color)' : 'var(--n-aaaaaa)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',
@@ -102,7 +102,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                             className="lyric-editor-icon-button"
                             style={{
                                 cursor: locked ? 'not-allowed' : 'pointer',
-                                color: tapMode ? 'var(--accent-color)' : '#aaa',
+                                color: tapMode ? 'var(--accent-color)' : 'var(--n-aaaaaa)',
                                 display: 'flex',
                                 flexDirection: 'column',
                                 alignItems: 'center',
@@ -122,8 +122,8 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                             disabled={locked || !tapMode || !canTap}
                             style={{
                                 ...bigButton,
-                                background: tapMode && !locked ? 'var(--accent-color)' : '#333',
-                                color: tapMode && !locked ? '#000' : '#888',
+                                background: tapMode && !locked ? 'var(--accent-color)' : 'var(--n-333333)',
+                                color: tapMode && !locked ? 'var(--n-000000)' : 'var(--n-888888)',
                                 cursor: tapMode ? 'pointer' : 'not-allowed',
                                 opacity: tapMode && !locked ? 1 : 0.5,
                             }}
@@ -136,7 +136,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                     <button
                         type="button"
                         onClick={onConfirmSmartAlign}
-                        style={{ ...bigButton, background: 'var(--accent-color)', color: '#000', cursor: 'pointer', boxShadow: '0 0 15px rgba(var(--accent-color-rgb), 0.4)' }}
+                        style={{ ...bigButton, background: 'var(--accent-color)', color: 'var(--n-000000)', cursor: 'pointer', boxShadow: '0 0 15px rgba(var(--accent-color-rgb), 0.4)' }}
                     >
                         {smartAlignStep === 1 ? t('lyrics.editor.smartAlign.setStart') : t('lyrics.editor.smartAlign.setEnd')}
                     </button>
@@ -153,11 +153,11 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                         title={t('lyrics.editor.smartLyrics.tooltip')}
                         style={{
                             background: 'transparent',
-                            border: smartAlignOpen ? '1px solid var(--accent-color)' : '1px solid #333',
+                            border: smartAlignOpen ? '1px solid var(--accent-color)' : '1px solid var(--n-333333)',
                             borderRadius: '8px',
                             padding: '2px 12px',
                             minWidth: '60px',
-                            color: '#aaa',
+                            color: 'var(--n-aaaaaa)',
                             cursor: canSmartAlign && !locked ? 'pointer' : 'not-allowed',
                             opacity: canSmartAlign && !locked ? 1 : 0.4,
                             display: 'flex',
@@ -178,7 +178,7 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                     <button
                         type="button"
                         onClick={onCancelSmartAlign}
-                        style={{ padding: '8px 16px', background: '#333', border: '1px solid #444', borderRadius: '8px', color: '#fff', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
+                        style={{ padding: '8px 16px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', borderRadius: '8px', color: 'var(--n-ffffff)', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
                     >
                         {t('common.cancel')}
                     </button>

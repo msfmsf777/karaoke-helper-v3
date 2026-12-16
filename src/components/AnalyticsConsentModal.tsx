@@ -46,8 +46,8 @@ const AnalyticsConsentModal = () => {
       <div style={{
         position: 'relative',
         width: 'min(560px, 100%)',
-        background: '#242424',
-        border: '1px solid #424242',
+        background: 'var(--n-242424)',
+        border: '1px solid var(--n-424242)',
         borderRadius: '10px',
         padding: '28px',
         boxShadow: '0 16px 42px rgba(0, 0, 0, 0.45)',
@@ -66,7 +66,7 @@ const AnalyticsConsentModal = () => {
             border: 0,
             borderRadius: '5px',
             background: 'transparent',
-            color: '#bdbdbd',
+            color: 'var(--n-bdbdbd)',
             fontSize: '20px',
             cursor: 'pointer',
             lineHeight: 1,
@@ -74,10 +74,10 @@ const AnalyticsConsentModal = () => {
         >
           &times;
         </button>
-        <h2 id="analytics-consent-title" style={{ margin: '0 0 10px', fontSize: '22px', color: '#fff' }}>
+        <h2 id="analytics-consent-title" style={{ margin: '0 0 10px', fontSize: '22px', color: 'var(--n-ffffff)' }}>
           {t('analyticsConsent.title')}
         </h2>
-        <p style={{ margin: '0 0 22px', color: '#d0d0d0', fontSize: '14px', lineHeight: 1.6 }}>
+        <p style={{ margin: '0 0 22px', color: 'var(--n-d0d0d0)', fontSize: '14px', lineHeight: 1.6 }}>
           {t('analyticsConsent.description')}
         </p>
         <Disclosure title={t('analyticsConsent.collectedTitle')} text={t('analyticsConsent.collected')} />
@@ -118,8 +118,8 @@ const AnalyticsConsentModal = () => {
 
 const Disclosure = ({ title, text }: { title: string; text: string }) => (
   <div style={{ marginBottom: '15px' }}>
-    <div style={{ color: '#fff', fontWeight: 600, fontSize: '13px', marginBottom: '4px' }}>{title}</div>
-    <div style={{ color: '#b5b5b5', fontSize: '13px', lineHeight: 1.55 }}>{text}</div>
+    <div style={{ color: 'var(--n-ffffff)', fontWeight: 600, fontSize: '13px', marginBottom: '4px' }}>{title}</div>
+    <div style={{ color: 'var(--n-b5b5b5)', fontSize: '13px', lineHeight: 1.55 }}>{text}</div>
   </div>
 );
 
@@ -134,10 +134,10 @@ const ChoiceButton = ({ children, disabled, onClick }: {
     onClick={onClick}
     style={{
       height: '44px',
-      border: '1px solid #5a5a5a',
+      border: '1px solid var(--n-5a5a5a)',
       borderRadius: '7px',
-      background: '#313131',
-      color: '#f2f2f2',
+      background: 'var(--n-313131)',
+      color: 'var(--n-f2f2f2)',
       fontSize: '14px',
       fontWeight: 600,
       cursor: disabled ? 'wait' : 'pointer',

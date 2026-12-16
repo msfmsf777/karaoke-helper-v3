@@ -57,7 +57,7 @@ export const StorageSettingsSection: React.FC = () => {
       <h2 style={{
         margin: '0 0 16px 0',
         fontSize: '18px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         borderLeft: '4px solid var(--accent-color)',
         paddingLeft: '12px',
         display: 'flex',
@@ -73,19 +73,19 @@ export const StorageSettingsSection: React.FC = () => {
         <span>{t('settings.storage.title', 'Song Library Storage')}</span>
       </h2>
 
-      <div style={{ background: '#2a2a2a', padding: '24px', borderRadius: '12px', border: '1px solid #333' }}>
-        <p style={{ margin: '0 0 20px', color: '#aaa', fontSize: '14px', lineHeight: 1.6 }}>
+      <div style={{ background: 'var(--n-2a2a2a)', padding: '24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+        <p style={{ margin: '0 0 20px', color: 'var(--n-aaaaaa)', fontSize: '14px', lineHeight: 1.6 }}>
           {t('settings.storage.description', 'Manage where your songs, AI vocal separation stems, and lyrics are stored on your computer.')}
         </p>
 
         {loading ? (
-          <div style={{ color: '#888', fontSize: '13px' }}>{t('settings.storage.loading', 'Loading storage details...')}</div>
+          <div style={{ color: 'var(--n-888888)', fontSize: '13px' }}>{t('settings.storage.loading', 'Loading storage details...')}</div>
         ) : storageInfo ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Main Path Card */}
             <div style={{
-              background: '#1f1f1f',
-              border: '1px solid #383838',
+              background: 'var(--n-1f1f1f)',
+              border: '1px solid var(--n-383838)',
               borderRadius: '8px',
               padding: '16px',
               display: 'flex',
@@ -95,15 +95,15 @@ export const StorageSettingsSection: React.FC = () => {
               <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                    <span style={{ fontSize: '13px', color: '#888' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--n-888888)' }}>
                       {t('settings.storage.currentFolder', 'Current Storage Path')}:
                     </span>
                     <span style={{
                       fontSize: '11px',
                       padding: '2px 8px',
                       borderRadius: '10px',
-                      backgroundColor: storageInfo.isDefault ? '#333' : 'rgba(100, 180, 255, 0.15)',
-                      color: storageInfo.isDefault ? '#aaa' : '#70bbff',
+                      backgroundColor: storageInfo.isDefault ? 'var(--n-333333)' : 'rgba(100, 180, 255, 0.15)',
+                      color: storageInfo.isDefault ? 'var(--n-aaaaaa)' : '#70bbff',
                       fontWeight: 600,
                     }}>
                       {storageInfo.isDefault ? t('settings.storage.defaultBadge', 'Default AppData (C: Drive)') : t('settings.storage.customBadge', 'Custom Directory')}
@@ -112,12 +112,12 @@ export const StorageSettingsSection: React.FC = () => {
                   <div style={{
                     fontFamily: 'Consolas, monospace',
                     fontSize: '13px',
-                    color: '#eee',
+                    color: 'var(--n-eeeeee)',
                     wordBreak: 'break-all',
-                    background: '#181818',
+                    background: 'var(--n-181818)',
                     padding: '8px 12px',
                     borderRadius: '6px',
-                    border: '1px solid #2d2d2d',
+                    border: '1px solid var(--n-2d2d2d)',
                   }}>
                     {storageInfo.currentPath}
                   </div>
@@ -128,11 +128,11 @@ export const StorageSettingsSection: React.FC = () => {
                   onClick={handleOpenFolder}
                   title={t('settings.storage.openFolder', 'Open Folder in File Explorer')}
                   style={{
-                    background: '#282828',
-                    border: '1px solid #3a3a3a',
+                    background: 'var(--n-282828)',
+                    border: '1px solid var(--n-3a3a3a)',
                     borderRadius: '6px',
                     padding: '8px 12px',
-                    color: '#ccc',
+                    color: 'var(--n-cccccc)',
                     fontSize: '12px',
                     cursor: 'pointer',
                     display: 'flex',
@@ -152,21 +152,21 @@ export const StorageSettingsSection: React.FC = () => {
                 display: 'flex',
                 gap: '24px',
                 paddingTop: '10px',
-                borderTop: '1px solid #2a2a2a',
+                borderTop: '1px solid var(--n-2a2a2a)',
                 fontSize: '13px',
-                color: '#aaa',
+                color: 'var(--n-aaaaaa)',
                 flexWrap: 'wrap',
               }}>
                 <div>
-                  <span style={{ color: '#777' }}>{t('settings.storage.totalSongs', 'Total Songs')}: </span>
-                  <span style={{ color: '#fff', fontWeight: 600 }}>{storageInfo.totalSongs}</span>
+                  <span style={{ color: 'var(--n-777777)' }}>{t('settings.storage.totalSongs', 'Total Songs')}: </span>
+                  <span style={{ color: 'var(--n-ffffff)', fontWeight: 600 }}>{storageInfo.totalSongs}</span>
                 </div>
                 <div>
-                  <span style={{ color: '#777' }}>{t('settings.storage.usedSpace', 'Used Space')}: </span>
-                  <span style={{ color: '#fff', fontWeight: 600 }}>{formatBytes(storageInfo.totalBytes)}</span>
+                  <span style={{ color: 'var(--n-777777)' }}>{t('settings.storage.usedSpace', 'Used Space')}: </span>
+                  <span style={{ color: 'var(--n-ffffff)', fontWeight: 600 }}>{formatBytes(storageInfo.totalBytes)}</span>
                 </div>
                 <div>
-                  <span style={{ color: '#777' }}>{t('settings.storage.freeDriveSpace', 'Drive Free Space')}: </span>
+                  <span style={{ color: 'var(--n-777777)' }}>{t('settings.storage.freeDriveSpace', 'Drive Free Space')}: </span>
                   <span style={{ color: '#8be28b', fontWeight: 600 }}>{formatBytes(storageInfo.freeBytes)}</span>
                 </div>
               </div>
@@ -190,11 +190,11 @@ export const StorageSettingsSection: React.FC = () => {
                   </div>
                   <span style={{ fontSize: '13px', fontWeight: 600, color: '#e0a040' }}>{migration.percent}%</span>
                 </div>
-                <div style={{ width: '100%', height: '6px', background: '#333', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ width: '100%', height: '6px', background: 'var(--n-333333)', borderRadius: '3px', overflow: 'hidden' }}>
                   <div style={{ width: `${migration.percent}%`, height: '100%', background: '#e0a040', transition: 'width 0.3s ease' }} />
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '12px', color: '#aaa' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--n-aaaaaa)' }}>
                     {migration.currentSongTitle ? `[${migration.copiedSongs}/${migration.totalSongs}] ${migration.currentSongTitle}` : `${migration.copiedSongs}/${migration.totalSongs}`}
                   </span>
                   <button
@@ -225,7 +225,7 @@ export const StorageSettingsSection: React.FC = () => {
                     background: 'var(--accent-color, #ff5577)',
                     border: 'none',
                     borderRadius: '8px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     padding: '10px 20px',
                     fontSize: '14px',
                     fontWeight: 600,

@@ -140,11 +140,11 @@ const SongRow: React.FC<SongRowProps> = ({
                             ? PLAYLIST_SONG_TABLE_GRID
                             : SONG_TABLE_GRID,
                     padding: SONG_TABLE_ROW_PADDING,
-                    borderBottom: '1px solid #252525',
-                    color: '#fff',
+                    borderBottom: '1px solid var(--n-252525)',
+                    color: 'var(--n-ffffff)',
                     fontSize: '14px',
                     alignItems: 'center',
-                    backgroundColor: isActive ? '#262626' : isHovered && !isAnyDragging ? '#202020' : 'transparent',
+                    backgroundColor: isActive ? 'var(--n-262626)' : isHovered && !isAnyDragging ? 'var(--n-202020)' : 'transparent',
                     opacity: isDraggingSource ? 0.35 : 1,
                     cursor: 'pointer',
                     transition: 'background-color 0.1s, opacity 0.12s',
@@ -172,7 +172,7 @@ const SongRow: React.FC<SongRowProps> = ({
                             justifyContent: 'center',
                             height: '100%',
                             cursor: canReorder ? (isDraggingSource ? 'grabbing' : 'grab') : 'default',
-                            color: isActive ? 'var(--accent-color)' : '#888',
+                            color: isActive ? 'var(--accent-color)' : 'var(--n-888888)',
                             fontSize: '12.5px',
                             fontWeight: isActive ? 700 : 500,
                             fontVariantNumeric: 'tabular-nums',
@@ -203,7 +203,7 @@ const SongRow: React.FC<SongRowProps> = ({
                         title={t('common.play', { defaultValue: '播放' })}
                         onClick={handleArtworkClick}
                         overlay={<img src={PlayIcon} alt="" style={{ width: '16px', height: '16px', display: 'block', filter: 'brightness(0) invert(1)' }} />}
-                        style={{ borderColor: isActive ? 'rgba(255, 255, 255, 0.32)' : '#3a3a3a' }}
+                        style={{ borderColor: isActive ? 'rgba(255, 255, 255, 0.32)' : 'var(--n-3a3a3a)' }}
                     />
                 </div>
 
@@ -214,7 +214,7 @@ const SongRow: React.FC<SongRowProps> = ({
                             title={song.title}
                             style={{
                                 fontWeight: isActive ? 700 : 500,
-                                color: isActive ? 'var(--accent-color)' : '#fff',
+                                color: isActive ? 'var(--accent-color)' : 'var(--n-ffffff)',
                                 whiteSpace: 'nowrap',
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
@@ -229,7 +229,7 @@ const SongRow: React.FC<SongRowProps> = ({
                         title={song.artist || t('songManagement.unknownArtist')}
                         style={{
                             fontSize: '12px',
-                            color: '#888',
+                            color: 'var(--n-888888)',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis'
@@ -310,7 +310,7 @@ const SongRow: React.FC<SongRowProps> = ({
 
                 {/* Type */}
                 {!isCompactBgmTable && (
-                    <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center', minWidth: 0 }}>
+                    <div style={{ color: 'var(--n-b3b3b3)', fontSize: '13px', textAlign: 'center', minWidth: 0 }}>
                         {showType && (
                             <FitText
                                 text={typeLabel}
@@ -324,7 +324,7 @@ const SongRow: React.FC<SongRowProps> = ({
 
                 {/* Audio Status */}
                 {!isCompactBgmTable && (
-                    <div style={{ color: song.type === 'BGM' || song.type === '伴奏' ? '#b3b3b3' : audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={song.type === 'BGM' || song.type === '伴奏' ? undefined : audioStatusTitle}>
+                    <div style={{ color: song.type === 'BGM' || song.type === '伴奏' ? 'var(--n-b3b3b3)' : audioColor, fontSize: '13px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px', minWidth: 0, overflow: 'hidden' }} title={song.type === 'BGM' || song.type === '伴奏' ? undefined : audioStatusTitle}>
                         {showAudioStatus && (
                             isStreaming && youtubeId ? (
                                 <YouTubeDownloadControl
@@ -355,7 +355,7 @@ const SongRow: React.FC<SongRowProps> = ({
                                             padding: '1px 4px',
                                             borderRadius: '4px',
                                             backgroundColor: song.separation_quality === 'high' ? '#4caf50' : song.separation_quality === 'fast' ? '#ff9800' : '#2196f3',
-                                            color: '#fff',
+                                            color: 'var(--n-ffffff)',
                                             fontWeight: 'bold',
                                             marginLeft: '2px',
                                             flexShrink: 0
@@ -381,7 +381,7 @@ const SongRow: React.FC<SongRowProps> = ({
                                                 style={{
                                                     padding: '2px 6px',
                                                     backgroundColor: 'var(--accent-color)',
-                                                    color: '#000',
+                                                    color: 'var(--n-000000)',
                                                     border: 'none',
                                                     borderRadius: '4px',
                                                     cursor: 'pointer',
@@ -417,7 +417,7 @@ const SongRow: React.FC<SongRowProps> = ({
                 {/* Lyric Status */}
                 {!isCompactBgmTable && (
                     <div style={{
-                        color: song.type !== 'BGM' && song.lyrics_status === 'synced' ? '#4caf50' : '#b3b3b3',
+                        color: song.type !== 'BGM' && song.lyrics_status === 'synced' ? '#4caf50' : 'var(--n-b3b3b3)',
                         fontSize: '13px',
                         textAlign: 'center',
                         minWidth: 0
@@ -438,7 +438,7 @@ const SongRow: React.FC<SongRowProps> = ({
                 )}
 
                 {/* Duration */}
-                <div style={{ color: '#b3b3b3', fontSize: '13px', textAlign: 'center' }}>
+                <div style={{ color: 'var(--n-b3b3b3)', fontSize: '13px', textAlign: 'center' }}>
                     {showDuration && formatDuration(getEffectiveSongDuration(song))}
                 </div>
             </div>

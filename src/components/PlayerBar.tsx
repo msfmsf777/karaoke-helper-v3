@@ -414,7 +414,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
               padding: '1px 4px',
               borderRadius: '3px',
               background: 'rgba(255, 68, 68, 0.88)',
-              color: '#fff',
+              color: 'var(--n-ffffff)',
               fontSize: '9px',
               fontWeight: 800,
               letterSpacing: 0,
@@ -425,9 +425,9 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           placeholder={currentView === 'stream' && !isHovered ? <span>LIVE</span> : undefined}
           style={{
             marginRight: '12px',
-            backgroundColor: currentView === 'stream' ? '#330000' : '#333',
-            color: currentView === 'stream' ? '#ff4444' : '#ccc',
-            border: currentView === 'stream' ? '1px solid #ff4444' : '1px solid #444',
+            backgroundColor: currentView === 'stream' ? '#330000' : 'var(--n-333333)',
+            color: currentView === 'stream' ? '#ff4444' : 'var(--n-cccccc)',
+            border: currentView === 'stream' ? '1px solid #ff4444' : '1px solid var(--n-444444)',
             fontWeight: 700,
             fontSize: '14px',
             lineHeight: 1.2,
@@ -440,7 +440,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           <div style={{ marginBottom: '4px', width: '100%' }}>
             <ScrollingText
               text={displayText}
-              style={{ color: '#fff', fontSize: '14px', fontWeight: 600 }}
+              style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 600 }}
             />
           </div>
 
@@ -465,9 +465,9 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                   <div
                     style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      backgroundColor: 'rgba(29, 185, 84, 0.16)', color: 'var(--accent-color)',
+                      backgroundColor: 'rgba(var(--accent-color-rgb), 0.16)', color: 'var(--accent-color)',
                       fontSize: '10px', fontWeight: 700, padding: '2px 6px',
-                      borderRadius: '4px', border: '1px solid rgba(29, 185, 84, 0.35)'
+                      borderRadius: '4px', border: '1px solid rgba(var(--accent-color-rgb), 0.35)'
                     }}
                   >
                     {t('bgm.previewBadge')}
@@ -481,7 +481,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                       width: '20px',
                       height: '20px',
                       cursor: 'pointer',
-                      color: isFavorite(currentSongId) ? 'var(--primary-color)' : '#b3b3b3',
+                      color: isFavorite(currentSongId) ? 'var(--primary-color)' : 'var(--n-b3b3b3)',
                       opacity: 0.8,
                       transition: 'opacity 0.2s'
                     }}
@@ -535,7 +535,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                 </div>
               </>
             ) : (
-              <div style={{ fontSize: '12px', color: '#666' }}>
+              <div style={{ fontSize: '12px', color: 'var(--n-666666)' }}>
                 {currentView === 'stream' ? t('shell.player.stream') : t('shell.player.switchModeHint')}
               </div>
             )}
@@ -626,6 +626,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             <div style={{ position: 'relative', width: '44px', height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               {isPlaybackLoading && (
                 <div
+                  data-spinner
                   style={{
                     position: 'absolute',
                     inset: '1px',
@@ -646,13 +647,13 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                   width: '36px',
                   height: '36px',
                   borderRadius: '18px', // Circle
-                  backgroundColor: '#fff',
+                  backgroundColor: 'var(--n-ffffff)',
                   border: 'none',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   cursor: isPlaybackLoading ? 'wait' : 'pointer',
-                  color: '#1e1e1e', // Soft black (matches app bg)
+                  color: 'var(--n-1e1e1e)', // Soft black (matches app bg)
                   transition: 'transform 0.1s',
                   opacity: isPlaybackLoading ? 0.94 : 1,
                 }}
@@ -752,8 +753,8 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       boxSizing: 'border-box',
-                      backgroundColor: '#181818',
-                      boxShadow: bgmRuntime.isPlaying && isAuto ? '0 0 8px rgba(29, 185, 84, 0.5)' : 'none',
+                      backgroundColor: 'var(--n-181818)',
+                      boxShadow: bgmRuntime.isPlaying && isAuto ? '0 0 8px rgba(var(--accent-color-rgb), 0.5)' : 'none',
                       transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
                       animation: 'khelperBgmDiskSpin 4s linear infinite',
                       animationPlayState: bgmRuntime.isPlaying ? 'running' : 'paused',
@@ -834,7 +835,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
 
         </div>
         <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '11px', color: '#b3b3b3', minWidth: '42px', textAlign: 'right' }}>
+          <span style={{ fontSize: '11px', color: 'var(--n-b3b3b3)', minWidth: '42px', textAlign: 'right' }}>
             {formatTime(progressValue)}
           </span>
           <input
@@ -846,7 +847,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             onChange={handleSeekChange}
             style={{ flex: 1, accentColor: 'var(--accent-color)' }}
           />
-          <span style={{ fontSize: '11px', color: '#b3b3b3', minWidth: '42px' }}>
+          <span style={{ fontSize: '11px', color: 'var(--n-b3b3b3)', minWidth: '42px' }}>
             {formatTime(duration)}
           </span>
         </div>
@@ -861,10 +862,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             onClick={() => { setShowSpeedPopup(!showSpeedPopup); setShowPitchPopup(false); }}
             title={isStreaming ? t('shell.player.speedDisabledTooltip') : isBgmTrack ? t('bgm.transformDisabledTooltip') : t('shell.player.speedTooltip')}
             style={{
-              background: showSpeedPopup && !isTransformDisabled ? '#333' : 'transparent',
+              background: showSpeedPopup && !isTransformDisabled ? 'var(--n-333333)' : 'transparent',
               border: 'none',
               borderRadius: '4px',
-              color: '#ccc',
+              color: 'var(--n-cccccc)',
               cursor: isTransformDisabled ? 'not-allowed' : 'pointer',
               width: '48px', // Slightly wider for comfort
               height: '48px',
@@ -913,10 +914,10 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
             onClick={() => { setShowPitchPopup(!showPitchPopup); setShowSpeedPopup(false); }}
             title={isStreaming ? t('shell.player.pitchDisabledTooltip') : isBgmTrack ? t('bgm.transformDisabledTooltip') : t('shell.player.pitchTooltip')}
             style={{
-              background: showPitchPopup && !isTransformDisabled ? '#333' : 'transparent',
+              background: showPitchPopup && !isTransformDisabled ? 'var(--n-333333)' : 'transparent',
               border: 'none',
               borderRadius: '4px',
-              color: '#ccc',
+              color: 'var(--n-cccccc)',
               cursor: isTransformDisabled ? 'not-allowed' : 'pointer',
               width: '48px',
               height: '48px',
@@ -976,7 +977,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           style={{
             width: '1px',
             height: '32px',
-            backgroundColor: '#333',
+            backgroundColor: 'var(--n-333333)',
             margin: '0 8px'
           }}
         />
@@ -987,7 +988,7 @@ const PlayerBar: React.FC<PlayerBarProps> = ({
           style={{
             background: 'none',
             border: 'none',
-            color: '#b3b3b3',
+            color: 'var(--n-b3b3b3)',
             cursor: 'pointer',
             padding: '8px',
             display: 'flex',

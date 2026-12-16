@@ -57,14 +57,14 @@ const OverlaysView: React.FC<OverlaysViewProps> = ({ onBackToStream, onDirtyChan
   }
 
   return (
-    <div data-testid="overlays-view" style={{ height: '100%', overflowY: 'auto', boxSizing: 'border-box', padding: '32px', color: '#fff' }}>
+    <div data-testid="overlays-view" style={{ height: '100%', overflowY: 'auto', boxSizing: 'border-box', padding: '32px', color: 'var(--n-ffffff)' }}>
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ margin: '0 0 10px 0', fontSize: '28px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
           {onBackToStream && <OverlayIconButton icon={BackIcon} title={t('overlays.nav.backToStream')} onClick={onBackToStream} size={22} testId="overlays-back-stream" />}
           <img src={OverlaysIcon} alt="" style={{ width: 26, height: 26, opacity: 0.9, flexShrink: 0 }} />
           {t('overlays.nav.title')}
         </h1>
-        <div style={{ fontSize: '14px', color: '#888' }}>{t('overlays.nav.description')}</div>
+        <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>{t('overlays.nav.description')}</div>
       </div>
       <OverlayTemplateSettingsSection
         onOpenEditor={(kind, designId, mode, options) => setEditor({ kind, designId: designId ?? activeDesignId(kind), mode, options })}

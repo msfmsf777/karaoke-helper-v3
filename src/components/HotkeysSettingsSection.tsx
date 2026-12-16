@@ -138,12 +138,12 @@ const HotkeysSettingsSection: React.FC = () => {
             return <span style={{ color: '#ff7777' }}>{t('domain.hotkeys.failures.plainGlobal')}</span>;
         }
         if (localDuplicates.has(action)) return <span style={{ color: '#ffb86c' }}>{t('settings.hotkeys.status.duplicateLocal')}</span>;
-        if (!hotkeys.globalHotkeysEnabled && globalAccelerator) return <span style={{ color: '#888' }}>{t('settings.hotkeys.status.globalDisabled')}</span>;
+        if (!hotkeys.globalHotkeysEnabled && globalAccelerator) return <span style={{ color: 'var(--n-888888)' }}>{t('settings.hotkeys.status.globalDisabled')}</span>;
         if (status?.failed[action]) return <span style={{ color: '#ff7777' }}>{getHotkeyFailureLabel(t, status.failed[action])}</span>;
         if (hotkeys.globalHotkeysEnabled && globalAccelerator && status?.registered[action]) {
             return <span style={{ color: '#8be28b' }}>{t('settings.hotkeys.status.applied')}</span>;
         }
-        return <span style={{ color: '#777' }}>-</span>;
+        return <span style={{ color: 'var(--n-777777)' }}>-</span>;
     };
 
     const renderShortcutButton = (action: HotkeyAction, scope: HotkeyScope) => {
@@ -161,9 +161,9 @@ const HotkeysSettingsSection: React.FC = () => {
                     height: '32px',
                     padding: '0 10px',
                     borderRadius: '6px',
-                    border: `1px solid ${duplicate || invalidGlobal ? '#aa4444' : isRecording ? 'var(--accent-color)' : '#444'}`,
-                    background: isRecording ? 'rgba(255,255,255,0.1)' : '#1f1f1f',
-                    color: value ? '#fff' : '#888',
+                    border: `1px solid ${duplicate || invalidGlobal ? '#aa4444' : isRecording ? 'var(--accent-color)' : 'var(--n-444444)'}`,
+                    background: isRecording ? 'rgba(255,255,255,0.1)' : 'var(--n-1f1f1f)',
+                    color: value ? 'var(--n-ffffff)' : 'var(--n-888888)',
                     fontSize: '12px',
                     cursor: 'pointer',
                     textAlign: 'center',
@@ -188,8 +188,8 @@ const HotkeysSettingsSection: React.FC = () => {
             }}
         >
             <div style={{ minWidth: 0 }}>
-                <div style={{ color: '#fff', fontSize: '14px', fontWeight: 700 }}>{label}</div>
-                <div style={{ color: '#999', fontSize: '12px', marginTop: '2px' }}>{description}</div>
+                <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', fontWeight: 700 }}>{label}</div>
+                <div style={{ color: 'var(--n-999999)', fontSize: '12px', marginTop: '2px' }}>{description}</div>
             </div>
             {renderShortcutButton(action, 'local')}
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
@@ -202,9 +202,9 @@ const HotkeysSettingsSection: React.FC = () => {
                             height: '28px',
                             padding: '0 8px',
                             borderRadius: '5px',
-                            border: '1px solid #444',
-                            background: '#2b2b2b',
-                            color: '#bbb',
+                            border: '1px solid var(--n-444444)',
+                            background: 'var(--n-2b2b2b)',
+                            color: 'var(--n-bbbbbb)',
                             fontSize: '11px',
                             cursor: 'pointer',
                             whiteSpace: 'nowrap',
@@ -232,7 +232,7 @@ const HotkeysSettingsSection: React.FC = () => {
                     width: '32px',
                     height: '32px',
                     borderRadius: '6px',
-                    border: '1px solid #444',
+                    border: '1px solid var(--n-444444)',
                     background: 'transparent',
                     cursor: 'pointer',
                     display: 'inline-flex',
@@ -251,7 +251,7 @@ const HotkeysSettingsSection: React.FC = () => {
     return (
         <section id="settings-hotkeys" style={{ marginBottom: '40px', scrollMarginTop: 24 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                <h2 style={{ margin: 0, fontSize: '18px', color: '#fff', borderLeft: '4px solid var(--accent-color)', paddingLeft: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--n-ffffff)', borderLeft: '4px solid var(--accent-color)', paddingLeft: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <img
                         src={KeyboardIcon}
                         alt=""
@@ -266,9 +266,9 @@ const HotkeysSettingsSection: React.FC = () => {
                     title={t('settings.hotkeys.resetRecommendedTitle')}
                     style={{
                         padding: '6px 12px',
-                        backgroundColor: '#333',
-                        color: '#fff',
-                        border: '1px solid #444',
+                        backgroundColor: 'var(--n-333333)',
+                        color: 'var(--n-ffffff)',
+                        border: '1px solid var(--n-444444)',
                         borderRadius: '6px',
                         cursor: 'pointer',
                         fontSize: '13px',
@@ -278,8 +278,8 @@ const HotkeysSettingsSection: React.FC = () => {
                 </button>
             </div>
 
-            <div style={{ background: '#2a2a2a', padding: '20px 24px', borderRadius: '12px', border: '1px solid #333' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', cursor: 'pointer', color: '#ddd', fontSize: '14px' }}>
+            <div style={{ background: 'var(--n-2a2a2a)', padding: '20px 24px', borderRadius: '12px', border: '1px solid var(--n-333333)' }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px', cursor: 'pointer', color: 'var(--n-dddddd)', fontSize: '14px' }}>
                     <input
                         type="checkbox"
                         checked={hotkeys.globalHotkeysEnabled}
@@ -287,7 +287,7 @@ const HotkeysSettingsSection: React.FC = () => {
                         style={{ accentColor: 'var(--accent-color)', width: '16px', height: '16px' }}
                     />
                     {t('settings.hotkeys.enableGlobal')}
-                    <span style={{ color: '#888', fontSize: '12px' }}>{t('settings.hotkeys.globalDisabledDescription')}</span>
+                    <span style={{ color: 'var(--n-888888)', fontSize: '12px' }}>{t('settings.hotkeys.globalDisabledDescription')}</span>
                 </label>
 
                 <div
@@ -295,7 +295,7 @@ const HotkeysSettingsSection: React.FC = () => {
                         display: 'grid',
                         gridTemplateColumns: 'minmax(150px, 1fr) 128px 190px 128px 40px',
                         gap: '12px',
-                        color: '#888',
+                        color: 'var(--n-888888)',
                         fontSize: '12px',
                         fontWeight: 700,
                         paddingBottom: '8px',

@@ -37,7 +37,8 @@
       "privacy": "隐私改善",
       "updates": "软件更新",
       "bgm": "串场 BGM",
-      "lyricsAlign": "歌词自动对齐"
+      "lyricsAlign": "歌词自动对齐",
+      "appearance": "外观"
     },
     "language": {
       "title": "界面语言",
@@ -316,6 +317,42 @@
         "title": "要下载对齐模型吗？",
         "body": "智能歌词需要一次性下载约 {{size}}。文件会存放在分离引擎旁，可在设置中移除。",
         "download": "下载"
+      }
+    },
+    "navGroups": {
+      "general": "常规",
+      "audio": "音频",
+      "stream": "直播",
+      "lyrics": "歌词",
+      "app": "应用"
+    },
+    "appearance": {
+      "title": "外观",
+      "skin": "主题外观",
+      "skins": {
+        "classic": "经典",
+        "midnight": "午夜",
+        "sakura": "樱花",
+        "graphite": "石墨",
+        "custom": "自定义"
+      },
+      "customHue": "背景色调",
+      "customTint": "色调强度",
+      "customAccent": "强调色",
+      "accentAdjusted": "已稍作调整，让上面的文字保持清晰。",
+      "overlayNote": "主题外观只改变 KHelper 窗口。你的叠加画面和观众看到的内容不会改变。",
+      "motion": "动画",
+      "motions": {
+        "system": "跟随 Windows",
+        "full": "完整",
+        "reduced": "减少",
+        "off": "关闭"
+      },
+      "motionHelp": {
+        "system": "按照 Windows 的“动画效果”设置：开启时为完整，关闭时为减少。",
+        "full": "显示所有动画和过渡。",
+        "reduced": "保留快速淡入淡出，但停止滑动、闪烁和旋转动画。加载指示仍会转动。",
+        "off": "不显示动画和过渡。加载指示仍会转动。叠加画面预览始终显示其动画。"
       }
     }
   },

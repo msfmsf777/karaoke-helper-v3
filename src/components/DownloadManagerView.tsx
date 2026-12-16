@@ -4,6 +4,7 @@ import { DownloadJob, SongMeta } from '../../shared/songTypes';
 import SongList from './SongList';
 import { useLibrary } from '../contexts/LibraryContext';
 import DownloadIcon from '../assets/icons/download.svg';
+import { appConfirm, appAlert } from './AppDialog';
 
 interface DownloadManagerViewProps {
     onOpenLyrics?: (song: SongMeta) => void;
@@ -75,20 +76,20 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
             );
         } catch (err) {
             console.error('Retry failed', err);
-            alert(t('songManagement.download.retryFailed', { message: (err as Error).message }));
+            void appAlert(t('songManagement.download.retryFailed', { message: (err as Error).message }));
         }
     };
 
     const handleDeleteJob = async (id: string) => {
         if (!window.khelper?.downloads) return;
-        if (confirm(t('songManagement.download.removeConfirm'))) {
+        if (await appConfirm(t('songManagement.download.removeConfirm'), { danger: true })) {
             await window.khelper.downloads.removeJob(id);
         }
     };
 
     const handleCopyError = (error: string) => {
         navigator.clipboard.writeText(error);
-        alert(t('songManagement.download.errorCopied'));
+        void appAlert(t('songManagement.download.errorCopied'));
     };
 
     const getQualityLabel = (quality: DownloadJob['quality']) => {
@@ -98,7 +99,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
     };
 
     const renderProgressBar = (progress: number) => (
-        <div style={{ width: '100%', height: '4px', backgroundColor: '#333', borderRadius: '2px', marginTop: '8px', overflow: 'hidden' }}>
+        <div style={{ width: '100%', height: '4px', backgroundColor: 'var(--n-333333)', borderRadius: '2px', marginTop: '8px', overflow: 'hidden' }}>
             <div style={{ width: `${progress}%`, height: '100%', backgroundColor: 'var(--accent-color)', transition: 'width 0.2s' }} />
         </div>
     );
@@ -113,21 +114,21 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
 
                 {/* Active Downloads Section */}
                 <section style={{ marginBottom: '24px' }}>
-                    <h2 style={{ fontSize: '18px', color: '#fff', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        {t('songManagement.download.active')} <span style={{ fontSize: '12px', color: '#888', background: '#222', padding: '2px 8px', borderRadius: '12px' }}>{activeJobs.length}</span>
+                    <h2 style={{ fontSize: '18px', color: 'var(--n-ffffff)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        {t('songManagement.download.active')} <span style={{ fontSize: '12px', color: 'var(--n-888888)', background: 'var(--n-222222)', padding: '2px 8px', borderRadius: '12px' }}>{activeJobs.length}</span>
                     </h2>
 
                     {activeJobs.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '200px', overflowY: 'auto', paddingRight: '8px' }}>
                             {activeJobs.map(job => (
-                                <div key={job.id} style={{ background: '#1f1f1f', padding: '16px', borderRadius: '8px', border: '1px solid #2f2f2f' }}>
+                                <div key={job.id} style={{ background: 'var(--n-1f1f1f)', padding: '16px', borderRadius: '8px', border: '1px solid var(--n-2f2f2f)' }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-                                        <div style={{ fontWeight: 600, color: '#fff' }}>
-                                            {job.title} <span style={{ fontWeight: 'normal', color: '#888' }}>{job.artist ? `- ${job.artist}` : ''}</span>
+                                        <div style={{ fontWeight: 600, color: 'var(--n-ffffff)' }}>
+                                            {job.title} <span style={{ fontWeight: 'normal', color: 'var(--n-888888)' }}>{job.artist ? `- ${job.artist}` : ''}</span>
                                         </div>
-                                        <div style={{ fontSize: '12px', color: '#aaa' }}>{job.status === 'queued' ? t('songManagement.download.queuedEllipsis') : `${job.progress.toFixed(1)}%`}</div>
+                                        <div style={{ fontSize: '12px', color: 'var(--n-aaaaaa)' }}>{job.status === 'queued' ? t('songManagement.download.queuedEllipsis') : `${job.progress.toFixed(1)}%`}</div>
                                     </div>
-                                    <div style={{ fontSize: '12px', color: '#888' }}>
+                                    <div style={{ fontSize: '12px', color: 'var(--n-888888)' }}>
                                         {getQualityLabel(job.quality)} • YouTube ID: {job.youtubeId}
                                     </div>
                                     {renderProgressBar(job.progress)}
@@ -141,7 +142,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                 {failedJobs.length > 0 && (
                     <section style={{ marginBottom: '24px' }}>
                         <h2 style={{ fontSize: '18px', color: '#ff6b6b', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                            {t('songManagement.download.failed')} <span style={{ fontSize: '12px', color: '#fff', background: '#ff3b3b', padding: '2px 8px', borderRadius: '12px' }}>{failedJobs.length}</span>
+                            {t('songManagement.download.failed')} <span style={{ fontSize: '12px', color: 'var(--n-ffffff)', background: '#ff3b3b', padding: '2px 8px', borderRadius: '12px' }}>{failedJobs.length}</span>
                         </h2>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', maxHeight: '200px', overflowY: 'auto', paddingRight: '8px' }}>
                             {failedJobs.map(job => (
@@ -149,7 +150,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                                     display: 'grid',
                                     gridTemplateColumns: '1fr auto',
                                     gap: '16px',
-                                    background: '#2a1f1f',
+                                    background: 'var(--n-2a1f1f)',
                                     padding: '12px 16px',
                                     borderRadius: '8px',
                                     border: '1px solid #4a2f2f',
@@ -177,13 +178,13 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                                     <div style={{ display: 'flex', gap: '8px' }}>
                                         <button
                                             onClick={() => handleRetry(job)}
-                                            style={{ background: '#333', border: 'none', color: '#fff', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                            style={{ background: 'var(--n-333333)', border: 'none', color: 'var(--n-ffffff)', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                                         >
                                             {t('common.retry')}
                                         </button>
                                         <button
                                             onClick={() => handleCopyError(job.error || '')}
-                                            style={{ background: '#333', border: 'none', color: '#ccc', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                            style={{ background: 'var(--n-333333)', border: 'none', color: 'var(--n-cccccc)', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                                         >
                                             {t('songManagement.download.copyError')}
                                         </button>
@@ -203,7 +204,7 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
 
             {/* Completed / History Section - Using SongList */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, padding: '0 32px 32px' }}>
-                <h2 style={{ fontSize: '18px', color: '#fff', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>{t('songManagement.download.completed')} <span style={{ fontSize: '12px', color: '#888', background: '#222', padding: '2px 8px', borderRadius: '12px' }}>{historySongs.length}</span></h2>
+                <h2 style={{ fontSize: '18px', color: 'var(--n-ffffff)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>{t('songManagement.download.completed')} <span style={{ fontSize: '12px', color: 'var(--n-888888)', background: 'var(--n-222222)', padding: '2px 8px', borderRadius: '12px' }}>{historySongs.length}</span></h2>
 
                 <div style={{ flex: 1, position: 'relative', overflow: 'hidden' }}>
                     <SongList

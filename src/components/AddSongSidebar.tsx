@@ -8,6 +8,7 @@ import { getSongTypeLabel } from '../i18n/domainLabels';
 
 // Icons
 import DeleteIcon from '../assets/icons/delete.svg';
+import { appConfirm } from './AppDialog';
 // import SearchIcon from '../assets/icons/search.svg'; // Using inline SVG
 
 
@@ -325,9 +326,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
     const handleSafeClose = () => {
         const hasUnsavedContent = entries.length > 0 || youtubeInput.trim().length > 0;
         if (hasUnsavedContent) {
-            if (window.confirm(t('songManagement.addSong.unsavedConfirm'))) {
-                onClose();
-            }
+            void appConfirm(t('songManagement.addSong.unsavedConfirm')).then((ok) => { if (ok) onClose(); });
         } else {
             onClose();
         }
@@ -356,15 +355,15 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
 
             {/* Sidebar */}
             <div style={{
-                position: 'absolute', top: 0, right: 0, bottom: 0, width: '450px', backgroundColor: '#1f1f1f',
-                borderLeft: '1px solid #333', zIndex: 251, transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
+                position: 'absolute', top: 0, right: 0, bottom: 0, width: '450px', backgroundColor: 'var(--n-1f1f1f)',
+                borderLeft: '1px solid var(--n-333333)', zIndex: 251, transform: isOpen ? 'translateX(0)' : 'translateX(100%)',
                 transition: 'transform 0.3s cubic-bezier(0.16, 1, 0.3, 1)', boxShadow: '-5px 0 30px rgba(0,0,0,0.5)',
                 display: 'flex', flexDirection: 'column',
             }}>
                 {/* Header */}
-                <div style={{ padding: '20px', borderBottom: '1px solid #333', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: '#252525' }}>
-                    <h2 style={{ margin: 0, fontSize: '18px', color: '#fff' }}>{t('songManagement.addSong.title')}</h2>
-                    <button onClick={handleSafeClose} style={{ background: 'none', border: 'none', color: '#aaa', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>×</button>
+                <div style={{ padding: '20px', borderBottom: '1px solid var(--n-333333)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', backgroundColor: 'var(--n-252525)' }}>
+                    <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--n-ffffff)' }}>{t('songManagement.addSong.title')}</h2>
+                    <button onClick={handleSafeClose} style={{ background: 'none', border: 'none', color: 'var(--n-aaaaaa)', cursor: 'pointer', fontSize: '20px', padding: '4px' }}>×</button>
                 </div>
 
                 {/* Content */}
@@ -372,11 +371,11 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
 
                     {/* Source Selector */}
                     <div style={{ display: 'flex', gap: '12px', marginBottom: '24px' }}>
-                        <label style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', padding: '12px', backgroundColor: source === 'file' ? 'var(--accent-color)' : '#2a2a2a', color: source === 'file' ? '#000' : '#fff', borderRadius: '8px', fontWeight: source === 'file' ? 'bold' : 'normal', transition: 'all 0.2s' }}>
+                        <label style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', padding: '12px', backgroundColor: source === 'file' ? 'var(--accent-color)' : 'var(--n-2a2a2a)', color: source === 'file' ? 'var(--n-000000)' : 'var(--n-ffffff)', borderRadius: '8px', fontWeight: source === 'file' ? 'bold' : 'normal', transition: 'all 0.2s' }}>
                             <input type="radio" name="source" checked={source === 'file'} onChange={() => setSource('file')} style={{ display: 'none' }} />
                             <span>{t('songManagement.addSong.localFiles')}</span>
                         </label>
-                        <label style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', padding: '12px', backgroundColor: source === 'youtube' ? '#ff0000' : '#2a2a2a', color: '#fff', borderRadius: '8px', fontWeight: source === 'youtube' ? 'bold' : 'normal', transition: 'all 0.2s' }}>
+                        <label style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer', padding: '12px', backgroundColor: source === 'youtube' ? '#ff0000' : 'var(--n-2a2a2a)', color: 'var(--n-ffffff)', borderRadius: '8px', fontWeight: source === 'youtube' ? 'bold' : 'normal', transition: 'all 0.2s' }}>
                             <input type="radio" name="source" checked={source === 'youtube'} onChange={() => setSource('youtube')} style={{ display: 'none' }} />
                             <span>YouTube</span>
                         </label>
@@ -385,8 +384,8 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     {/* Controls */}
                     {source === 'file' && (
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-                            <label style={{ color: '#b3b3b3', fontSize: '13px' }}>{t('songManagement.addSong.audioFiles')}</label>
-                            <button onClick={handleAddFiles} style={{ padding: '6px 12px', background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
+                            <label style={{ color: 'var(--n-b3b3b3)', fontSize: '13px' }}>{t('songManagement.addSong.audioFiles')}</label>
+                            <button onClick={handleAddFiles} style={{ padding: '6px 12px', background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
                                 {t('songManagement.addSong.chooseFiles')}
                             </button>
                         </div>
@@ -395,8 +394,8 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     {source === 'youtube' && (
                         <div style={{ marginBottom: '20px' }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                <label style={{ color: '#b3b3b3', fontSize: '13px' }}>{t('songManagement.addSong.youtubeLinksLabel')}</label>
-                                <select value={youtubeQuality} onChange={(e) => setYoutubeQuality(e.target.value as 'best' | 'high' | 'normal')} style={{ padding: '4px 8px', background: '#252525', color: '#fff', border: '1px solid #3a3a3a', borderRadius: '4px', fontSize: '12px' }}>
+                                <label style={{ color: 'var(--n-b3b3b3)', fontSize: '13px' }}>{t('songManagement.addSong.youtubeLinksLabel')}</label>
+                                <select value={youtubeQuality} onChange={(e) => setYoutubeQuality(e.target.value as 'best' | 'high' | 'normal')} style={{ padding: '4px 8px', background: 'var(--n-252525)', color: 'var(--n-ffffff)', border: '1px solid var(--n-3a3a3a)', borderRadius: '4px', fontSize: '12px' }}>
                                     <option value="normal">{t('songManagement.onlineDownload.quality.normal')}</option>
                                     <option value="high">{t('songManagement.onlineDownload.quality.high')}</option>
                                     <option value="best">{t('songManagement.onlineDownload.quality.best')}</option>
@@ -408,7 +407,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                     onChange={handleYoutubeInputChange}
                                     placeholder={t('songManagement.addSong.youtubePlaceholder')}
                                     rows={5}
-                                    style={{ width: '100%', padding: '10px 12px', background: '#252525', color: getInputColor(), border: '1px solid #3a3a3a', borderRadius: '8px', resize: 'vertical', fontSize: '13px', lineHeight: '1.5', boxSizing: 'border-box', transition: 'color 0.2s' }}
+                                    style={{ width: '100%', padding: '10px 12px', background: 'var(--n-252525)', color: getInputColor(), border: '1px solid var(--n-3a3a3a)', borderRadius: '8px', resize: 'vertical', fontSize: '13px', lineHeight: '1.5', boxSizing: 'border-box', transition: 'color 0.2s' }}
                                 />
                                 <button
                                     onClick={async () => {
@@ -418,22 +417,22 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                             setValidationStatus('idle');
                                         }
                                     }}
-                                    style={{ position: 'absolute', top: '8px', right: '8px', padding: '4px 8px', background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '4px', cursor: 'pointer', fontSize: '11px' }}
+                                    style={{ position: 'absolute', top: '8px', right: '8px', padding: '4px 8px', background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '4px', cursor: 'pointer', fontSize: '11px' }}
                                 >
                                     {t('songManagement.addSong.paste')}
                                 </button>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '8px' }}>
-                                <span style={{ fontSize: '12px', color: '#666', display: 'flex', alignItems: 'center' }}>
+                                <span style={{ fontSize: '12px', color: 'var(--n-666666)', display: 'flex', alignItems: 'center' }}>
                                     {t('songManagement.addSong.linkCount', { count: youtubeInput.split('\n').filter(l => l.trim()).length })}
                                 </span>
                                 <div style={{ display: 'flex', gap: '8px' }}>
                                     {youtubeInput.length > 0 && (
-                                        <button onClick={handleClearYoutubeInput} style={{ padding: '6px 12px', background: '#333', color: '#ccc', border: '1px solid #444', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
+                                        <button onClick={handleClearYoutubeInput} style={{ padding: '6px 12px', background: 'var(--n-333333)', color: 'var(--n-cccccc)', border: '1px solid var(--n-444444)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
                                             {t('songManagement.addSong.clear')}
                                         </button>
                                     )}
-                                    <button onClick={handleCheckYoutube} disabled={validating} style={{ padding: '6px 12px', background: validating ? '#444' : 'var(--accent-color)', color: validating ? '#aaa' : '#000', border: 'none', borderRadius: '6px', cursor: validating ? 'wait' : 'pointer', fontSize: '13px', fontWeight: 'bold' }}>
+                                    <button onClick={handleCheckYoutube} disabled={validating} style={{ padding: '6px 12px', background: validating ? 'var(--n-444444)' : 'var(--accent-color)', color: validating ? 'var(--n-aaaaaa)' : 'var(--n-000000)', border: 'none', borderRadius: '6px', cursor: validating ? 'wait' : 'pointer', fontSize: '13px', fontWeight: 'bold' }}>
                                         {validating ? t('songManagement.addSong.parsing') : t('songManagement.addSong.checkAndImport')}
                                     </button>
                                 </div>
@@ -445,19 +444,19 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                         {entries.filter(e => e.sourceType === source).map((entry) => (
                             <div key={entry.id} style={{
-                                backgroundColor: '#252525', border: entry.status === 'error' ? '1px solid #ff4444' : '1px solid #333',
+                                backgroundColor: 'var(--n-252525)', border: entry.status === 'error' ? '1px solid #ff4444' : '1px solid var(--n-333333)',
                                 borderRadius: '8px', padding: '12px', position: 'relative'
                             }}>
                                 {/* Top Bar: Path & Controls */}
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                                    <div style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '11px', color: '#666', marginRight: '12px', background: '#1a1a1a', padding: '4px 8px', borderRadius: '4px' }}>
+                                    <div style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '11px', color: 'var(--n-666666)', marginRight: '12px', background: 'var(--n-1a1a1a)', padding: '4px 8px', borderRadius: '4px' }}>
                                         {entry.sourceType === 'file' ? entry.sourcePath : entry.youtubeUrl}
                                     </div>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                         <select
                                             value={entry.type}
                                             onChange={(e) => updateEntry(entry.id, { type: e.target.value as SongType })}
-                                            style={{ background: '#333', color: '#fff', border: 'none', borderRadius: '4px', padding: '2px 6px', fontSize: '11px' }}
+                                            style={{ background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: 'none', borderRadius: '4px', padding: '2px 6px', fontSize: '11px' }}
                                         >
                                             <option value="原曲">{getSongTypeLabel(t, '原曲')}</option>
                                             <option value="伴奏">{getSongTypeLabel(t, '伴奏')}</option>
@@ -474,13 +473,13 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                     <input
                                         type="text" value={entry.title} onChange={(e) => updateEntry(entry.id, { title: e.target.value })}
                                         placeholder={t('songManagement.onlineDownload.titlePlaceholder')}
-                                        style={{ width: '100%', padding: '8px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '4px', color: '#fff', fontSize: '13px', boxSizing: 'border-box' }}
+                                        style={{ width: '100%', padding: '8px', background: 'var(--n-1a1a1a)', border: '1px solid var(--n-333333)', borderRadius: '4px', color: 'var(--n-ffffff)', fontSize: '13px', boxSizing: 'border-box' }}
                                     />
                                     <div style={{ display: 'flex', gap: '8px' }}>
                                         <input
                                             type="text" value={entry.artist} onChange={(e) => updateEntry(entry.id, { artist: e.target.value })}
                                             placeholder={t('songManagement.onlineDownload.artistPlaceholder')}
-                                            style={{ flex: 1, padding: '6px 8px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '4px', color: '#fff', fontSize: '12px', boxSizing: 'border-box' }}
+                                            style={{ flex: 1, padding: '6px 8px', background: 'var(--n-1a1a1a)', border: '1px solid var(--n-333333)', borderRadius: '4px', color: 'var(--n-ffffff)', fontSize: '12px', boxSizing: 'border-box' }}
                                         />
 
                                         {/* Lyrics Controls (Compact - hidden for BGM) */}
@@ -489,7 +488,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                                 <select
                                                     value={entry.lyricsMode}
                                                     onChange={(e) => updateEntry(entry.id, { lyricsMode: e.target.value as BatchSongEntry['lyricsMode'] })}
-                                                    style={{ background: '#333', color: '#fff', border: '1px solid #444', borderRadius: '4px', padding: '0 4px', fontSize: '11px', width: '70px' }}
+                                                    style={{ background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '4px', padding: '0 4px', fontSize: '11px', width: '70px' }}
                                                 >
                                                     <option value="none">{t('songManagement.onlineDownload.lyricsMode.none')}</option>
                                                     <option value="paste">{t('songManagement.addSong.lyricsModePasteShort')}</option>
@@ -502,8 +501,8 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                                         onClick={() => toggleSearch(entry.id)}
                                                         style={{
                                                             padding: '0 6px',
-                                                            background: '#333',
-                                                            border: activeEntryId === entry.id ? '1px solid var(--accent-color)' : '1px solid #444',
+                                                            background: 'var(--n-333333)',
+                                                            border: activeEntryId === entry.id ? '1px solid var(--accent-color)' : '1px solid var(--n-444444)',
                                                             borderRadius: '4px',
                                                             cursor: 'pointer',
                                                             boxShadow: activeEntryId === entry.id ? '0 0 5px var(--accent-color)' : 'none',
@@ -527,20 +526,20 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                             value={entry.lyricsText} onChange={(e) => updateEntry(entry.id, { lyricsText: e.target.value })}
                                             placeholder={t('songManagement.onlineDownload.lyricsPlaceholder')}
                                             rows={2}
-                                            style={{ width: '100%', padding: '6px', background: '#1a1a1a', border: '1px solid #333', borderRadius: '4px', color: '#aaa', fontSize: '11px', resize: 'vertical', boxSizing: 'border-box' }}
+                                            style={{ width: '100%', padding: '6px', background: 'var(--n-1a1a1a)', border: '1px solid var(--n-333333)', borderRadius: '4px', color: 'var(--n-aaaaaa)', fontSize: '11px', resize: 'vertical', boxSizing: 'border-box' }}
                                         />
                                     )}
                                     {entry.type !== 'BGM' && entry.lyricsMode === 'import_search' && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#888', background: '#1a1a1a', padding: '4px', borderRadius: '4px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--n-888888)', background: 'var(--n-1a1a1a)', padding: '4px', borderRadius: '4px' }}>
                                             {entry.lyricsFilename ? (
                                                 <>
-                                                    <span style={{ background: entry.lyricsFormat === 'lrc' ? 'var(--accent-color)' : '#444', color: entry.lyricsFormat === 'lrc' ? '#000' : '#ccc', padding: '1px 3px', borderRadius: '2px', fontSize: '9px' }}>{entry.lyricsFormat?.toUpperCase()}</span>
+                                                    <span style={{ background: entry.lyricsFormat === 'lrc' ? 'var(--accent-color)' : 'var(--n-444444)', color: entry.lyricsFormat === 'lrc' ? 'var(--n-000000)' : 'var(--n-cccccc)', padding: '1px 3px', borderRadius: '2px', fontSize: '9px' }}>{entry.lyricsFormat?.toUpperCase()}</span>
                                                     <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{entry.lyricsFilename}</span>
                                                 </>
                                             ) : (
                                                 <div style={{ flex: 1, fontStyle: 'italic' }}>{t('songManagement.onlineDownload.noLyricsSelected')}</div>
                                             )}
-                                            <button onClick={() => { setActiveFileInputEntryId(entry.id); fileInputRef.current?.click(); }} style={{ fontSize: '10px', padding: '2px 6px', background: '#333', border: '1px solid #444', color: '#fff', borderRadius: '3px', cursor: 'pointer' }}>
+                                            <button onClick={() => { setActiveFileInputEntryId(entry.id); fileInputRef.current?.click(); }} style={{ fontSize: '10px', padding: '2px 6px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '3px', cursor: 'pointer' }}>
                                                 {t('songManagement.addSong.upload')}
                                             </button>
                                         </div>
@@ -556,7 +555,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                         ))}
 
                         {entries.filter(e => e.sourceType === source).length === 0 && (
-                            <div style={{ textAlign: 'center', color: '#555', padding: '40px 0', fontSize: '13px' }}>
+                            <div style={{ textAlign: 'center', color: 'var(--n-555555)', padding: '40px 0', fontSize: '13px' }}>
                                 {source === 'file' ? t('songManagement.addSong.emptyFiles') : t('songManagement.addSong.emptyLinks')}
                             </div>
                         )}
@@ -564,12 +563,12 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                 </div>
 
                 {/* Footer */}
-                <div style={{ padding: '20px', borderTop: '1px solid #333', backgroundColor: '#202020', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ padding: '20px', borderTop: '1px solid var(--n-333333)', backgroundColor: 'var(--n-202020)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     <button
                         onClick={handleConfirm}
                         disabled={busy || entries.filter(e => e.sourceType === source).length === 0}
                         style={{
-                            width: '100%', padding: '12px', backgroundColor: 'var(--accent-color)', color: '#000', border: 'none', borderRadius: '8px',
+                            width: '100%', padding: '12px', backgroundColor: 'var(--accent-color)', color: 'var(--n-000000)', border: 'none', borderRadius: '8px',
                             fontWeight: 'bold', fontSize: '16px', cursor: (busy || entries.filter(e => e.sourceType === source).length === 0) ? 'not-allowed' : 'pointer', opacity: (busy || entries.filter(e => e.sourceType === source).length === 0) ? 0.7 : 1
                         }}
                     >

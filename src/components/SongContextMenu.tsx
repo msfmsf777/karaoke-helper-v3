@@ -106,14 +106,14 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
         position: 'fixed',
         left: adjustedPosition.x,
         top: adjustedPosition.y,
-        backgroundColor: '#2d2d2d',
-        border: '1px solid #3a3a3a',
+        backgroundColor: 'var(--n-2d2d2d)',
+        border: '1px solid var(--n-3a3a3a)',
         borderRadius: '8px',
         padding: '6px 0',
         zIndex: 10000,
         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
         minWidth: '200px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         fontSize: '14px',
     };
 
@@ -135,7 +135,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
 
     const separatorStyle: React.CSSProperties = {
         height: '1px',
-        backgroundColor: '#3a3a3a',
+        backgroundColor: 'var(--n-3a3a3a)',
         margin: '4px 0',
     };
 
@@ -259,7 +259,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 style={itemStyle}
                 onClick={handlePlay}
                 onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={PlayMenuIcon} alt="" style={iconStyle} />
@@ -270,7 +270,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                     style={itemStyle}
                     onClick={handleAddToQueue}
                     onMouseEnter={clearSubmenu}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={QueueAddIcon} alt="" style={iconStyle} />
@@ -285,7 +285,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                     style={itemStyle}
                     onClick={handleToggleFavorite}
                     onMouseEnter={clearSubmenu}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={isFavorite(song.id) ? FavoritesFilledIcon : FavoritesIcon} alt="" style={{ ...iconStyle, color: isFavorite(song.id) ? 'var(--primary-color)' : undefined }} />
@@ -297,7 +297,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 ref={playlistItemRef}
                 style={itemStyle}
                 onMouseEnter={() => handleSubmenuEnter('playlist')}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={PlaylistItemIcon} alt="" style={iconStyle} />
@@ -343,7 +343,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                             <div
                                 style={itemStyle}
                                 onMouseEnter={() => handleSubmenuEnter('separation')}
-                                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                             >
                                 <img src={SeparateIcon} alt="" style={iconStyle} />
@@ -355,8 +355,8 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                                         position: 'absolute',
                                         left: '100%',
                                         top: -4,
-                                        backgroundColor: '#2d2d2d',
-                                        border: '1px solid #3a3a3a',
+                                        backgroundColor: 'var(--n-2d2d2d)',
+                                        border: '1px solid var(--n-3a3a3a)',
                                         borderRadius: '8px',
                                         padding: '6px 0',
                                         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
@@ -385,10 +385,10 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                                                     }}
                                                     style={{
                                                         ...itemStyle,
-                                                        color: isDisabled ? '#666' : '#fff',
+                                                        color: isDisabled ? 'var(--n-666666)' : 'var(--n-ffffff)',
                                                         cursor: isDisabled ? 'not-allowed' : 'pointer'
                                                     }}
-                                                    onMouseOver={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = '#3d3d3d')}
+                                                    onMouseOver={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)')}
                                                     onMouseOut={(e) => !isDisabled && (e.currentTarget.style.backgroundColor = 'transparent')}
                                                 >
                                                     {option.label}
@@ -413,7 +413,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                         }
                     }}
                     onMouseEnter={clearSubmenu}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
@@ -426,13 +426,13 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                     style={itemStyle}
                     onClick={() => void handleSmartLyrics()}
                     onMouseEnter={clearSubmenu}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>{t('songManagement.smartLyrics')} <BetaBadge /></span>
                     {smartMode !== undefined && (
-                        <span data-testid="song-menu-smart-lyrics-mode" style={{ marginLeft: 'auto', paddingLeft: '16px', fontSize: '12px', color: '#888', whiteSpace: 'nowrap' }}>
+                        <span data-testid="song-menu-smart-lyrics-mode" style={{ marginLeft: 'auto', paddingLeft: '16px', fontSize: '12px', color: 'var(--n-888888)', whiteSpace: 'nowrap' }}>
                             {t(smartMode === null ? 'lyrics.editor.smartLyrics.findSyncTitle'
                                 : smartMode === 'fix' ? 'lyrics.editor.smartLyrics.refineTitle' : 'lyrics.editor.smartLyrics.autoSyncTitle')}
                         </span>
@@ -445,7 +445,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                     style={itemStyle}
                     onClick={() => void handleSmartLyrics()}
                     onMouseEnter={clearSubmenu}
-                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                 >
                     <img src={LyricsIcon} alt="" style={iconStyle} />
@@ -456,7 +456,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 style={itemStyle}
                 onClick={handleEditDetails}
                 onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={EditIcon} alt="" style={iconStyle} />
@@ -469,7 +469,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                     onClose();
                 }}
                 onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={FolderOpenIcon} alt="" style={iconStyle} />
@@ -481,7 +481,7 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
                 aria-disabled={deleteDisabled}
                 onClick={deleteDisabled ? undefined : handleDeleteSong}
                 onMouseEnter={clearSubmenu}
-                onMouseOver={(e) => { if (!deleteDisabled) e.currentTarget.style.backgroundColor = '#3d3d3d'; }}
+                onMouseOver={(e) => { if (!deleteDisabled) e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'; }}
                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <img src={DeleteIcon} alt="" style={{ ...iconStyle, filter: 'sepia(1) saturate(5) hue-rotate(-50deg)' }} />

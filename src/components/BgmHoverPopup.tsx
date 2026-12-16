@@ -198,12 +198,12 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
             <div
                 style={{
                     width: '340px',
-                    backgroundColor: '#222222',
-                    border: '1px solid #3c3c3c',
+                    backgroundColor: 'var(--n-222222)',
+                    border: '1px solid var(--n-3c3c3c)',
                     borderRadius: '12px',
                     padding: '11px 12px 12px',
                     boxShadow: '0 10px 28px rgba(0,0,0,0.68)',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '12.5px',
                 }}
             >
@@ -256,9 +256,9 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                         title={t('bgm.popup.toggleModeHint')}
                         style={{
                             border: '1px solid',
-                            borderColor: isAuto ? 'rgba(29, 185, 84, 0.45)' : 'rgba(255,255,255,0.16)',
-                            background: isAuto ? 'rgba(29, 185, 84, 0.18)' : 'rgba(255,255,255,0.08)',
-                            color: isAuto ? 'var(--accent-color)' : '#c7c7cc',
+                            borderColor: isAuto ? 'rgba(var(--accent-color-rgb), 0.45)' : 'rgba(255,255,255,0.16)',
+                            background: isAuto ? 'rgba(var(--accent-color-rgb), 0.18)' : 'rgba(255,255,255,0.08)',
+                            color: isAuto ? 'var(--accent-color)' : 'var(--n-c7c7cc)',
                             borderRadius: '999px',
                             padding: '2px 10px',
                             fontSize: '11px',
@@ -274,8 +274,8 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                 {/* Song Card */}
                 <div
                     style={{
-                        background: '#191919',
-                        border: '1px solid #303030',
+                        background: 'var(--n-191919)',
+                        border: '1px solid var(--n-303030)',
                         borderRadius: '10px',
                         position: 'relative',
                     }}
@@ -294,21 +294,21 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                             size={38}
                             dimmed={false}
                             overlayVisible={false}
-                            style={{ borderColor: '#3a3a3a', borderRadius: '6px' }}
+                            style={{ borderColor: 'var(--n-3a3a3a)', borderRadius: '6px' }}
                         />
 
                         {/* Title + Artist / Status Cross-fade */}
                         <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
                             <ScrollingText
                                 text={cardSong ? cardSong.title : statusHint}
-                                style={{ fontSize: '13px', fontWeight: 600, color: cardSong ? '#fff' : '#a0a0a0', lineHeight: 1.3 }}
+                                style={{ fontSize: '13px', fontWeight: 600, color: cardSong ? 'var(--n-ffffff)' : 'var(--n-a0a0a0)', lineHeight: 1.3 }}
                             />
                             <div style={{ opacity: sublineOpacity, transition: 'opacity 0.22s ease' }}>
                                 <ScrollingText
                                     text={secondaryLineText}
                                     style={{
                                         fontSize: '11px',
-                                        color: shouldAlternateSubline && showHintPhase ? '#9ca3af' : '#8e8e93',
+                                        color: shouldAlternateSubline && showHintPhase ? '#9ca3af' : 'var(--n-8e8e93)',
                                         lineHeight: 1.3,
                                         marginTop: '2px',
                                     }}
@@ -374,7 +374,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                 gap: '6px',
                                             }}
                                         >
-                                            <span style={{ fontSize: '10px', fontWeight: 600, color: '#e5e5e5', fontVariantNumeric: 'tabular-nums' }}>
+                                            <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--n-e5e5e5)', fontVariantNumeric: 'tabular-nums' }}>
                                                 {volumePercent}%
                                             </span>
                                             <div style={{ height: '72px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -531,18 +531,18 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                     borderRadius: '6px',
                                     border: '1px solid rgba(255,255,255,0.1)',
                                     background: 'rgba(255,255,255,0.05)',
-                                    color: '#e5e5e5',
+                                    color: 'var(--n-e5e5e5)',
                                     fontSize: '11.5px',
                                     fontWeight: 600,
                                     cursor: 'pointer',
                                 }}
                                 onMouseEnter={(e) => {
                                     e.currentTarget.style.background = 'rgba(255,255,255,0.11)';
-                                    e.currentTarget.style.color = '#fff';
+                                    e.currentTarget.style.color = 'var(--n-ffffff)';
                                 }}
                                 onMouseLeave={(e) => {
                                     e.currentTarget.style.background = 'rgba(255,255,255,0.05)';
-                                    e.currentTarget.style.color = '#e5e5e5';
+                                    e.currentTarget.style.color = 'var(--n-e5e5e5)';
                                 }}
                             >
                                 <img
@@ -556,14 +556,14 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                 <span style={{ fontSize: '11px', opacity: 0.75, flexShrink: 0 }}>↗</span>
                             </button>
 
-                            <span style={{ fontSize: '11px', color: '#8e8e93', flexShrink: 0 }}>
+                            <span style={{ fontSize: '11px', color: 'var(--n-8e8e93)', flexShrink: 0 }}>
                                 {t('bgm.popup.trackCount', { count: activePool.length })}
                             </span>
                         </div>
 
                         {/* Max 4 Visible Rows Scrollable Track List (with # numbering & drag-reorder) */}
                         {activePool.length === 0 ? (
-                            <div style={{ padding: '16px 8px', textAlign: 'center', color: '#777', fontSize: '12px' }}>
+                            <div style={{ padding: '16px 8px', textAlign: 'center', color: 'var(--n-777777)', fontSize: '12px' }}>
                                 {t('bgm.popup.noTracksInList')}
                             </div>
                         ) : (
@@ -600,7 +600,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                 cursor: 'pointer',
                                                 opacity: isSource ? 0.35 : 1,
                                                 backgroundColor: isHighlighted
-                                                    ? 'rgba(29, 185, 84, 0.12)'
+                                                    ? 'rgba(var(--accent-color-rgb), 0.12)'
                                                     : hoveredDrawerIdx === idx && !drawerDragState
                                                         ? 'rgba(255,255,255,0.06)'
                                                         : 'transparent',
@@ -623,7 +623,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                     justifyContent: 'center',
                                                     height: '100%',
                                                     cursor: canReorderDrawer ? (isSource ? 'grabbing' : 'grab') : 'default',
-                                                    color: isHighlighted ? 'var(--accent-color)' : '#787878',
+                                                    color: isHighlighted ? 'var(--accent-color)' : 'var(--n-787878)',
                                                     fontSize: '11px',
                                                     fontVariantNumeric: 'tabular-nums',
                                                     userSelect: 'none',
@@ -659,7 +659,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                     />
                                                 }
                                                 style={{
-                                                    borderColor: isHighlighted ? 'rgba(29, 185, 84, 0.45)' : '#3a3a3a',
+                                                    borderColor: isHighlighted ? 'rgba(var(--accent-color-rgb), 0.45)' : 'var(--n-3a3a3a)',
                                                 }}
                                             />
 
@@ -668,7 +668,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                     style={{
                                                         fontSize: '12px',
                                                         fontWeight: isHighlighted ? 600 : 400,
-                                                        color: isHighlighted ? 'var(--accent-color)' : '#eee',
+                                                        color: isHighlighted ? 'var(--accent-color)' : 'var(--n-eeeeee)',
                                                         whiteSpace: 'nowrap',
                                                         overflow: 'hidden',
                                                         textOverflow: 'ellipsis',
@@ -679,7 +679,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                 <div
                                                     style={{
                                                         fontSize: '10px',
-                                                        color: '#888',
+                                                        color: 'var(--n-888888)',
                                                         whiteSpace: 'nowrap',
                                                         overflow: 'hidden',
                                                         textOverflow: 'ellipsis',
@@ -689,7 +689,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                                 </div>
                                             </div>
 
-                                            <span style={{ fontSize: '11px', color: isHighlighted ? 'var(--accent-color)' : '#787878', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
+                                            <span style={{ fontSize: '11px', color: isHighlighted ? 'var(--accent-color)' : 'var(--n-787878)', fontVariantNumeric: 'tabular-nums', flexShrink: 0 }}>
                                                 {isHighlighted && !isStreamWaiting
                                                     ? t('bgm.popup.upNextBadge')
                                                     : formatDuration(getEffectiveSongDuration(song))}
@@ -714,7 +714,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                                 width: `${Math.max(40, drawerDragState.containerWidth - 10)}px`,
                                 height: '2px',
                                 backgroundColor: 'var(--accent-color)',
-                                boxShadow: '0 0 8px rgba(29, 185, 84, 0.7)',
+                                boxShadow: '0 0 8px rgba(var(--accent-color-rgb), 0.7)',
                                 borderRadius: '999px',
                                 pointerEvents: 'none',
                                 zIndex: 10040,
@@ -732,7 +732,7 @@ const BgmHoverPopup: React.FC<BgmHoverPopupProps> = ({
                             backgroundColor: 'rgba(30, 30, 30, 0.96)',
                             border: '1px solid var(--accent-color)',
                             boxShadow: '0 8px 20px rgba(0,0,0,0.65)',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',

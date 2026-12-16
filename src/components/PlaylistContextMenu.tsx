@@ -78,14 +78,14 @@ const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({
         position: 'fixed',
         left: adjustedPosition.x,
         top: adjustedPosition.y,
-        backgroundColor: '#2d2d2d',
-        border: '1px solid #3a3a3a',
+        backgroundColor: 'var(--n-2d2d2d)',
+        border: '1px solid var(--n-3a3a3a)',
         borderRadius: '8px',
         padding: '6px 0',
         zIndex: 10000,
         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
         minWidth: '185px',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         fontSize: '14px',
     };
 
@@ -93,7 +93,7 @@ const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({
         width: '100%',
         border: 'none',
         background: 'transparent',
-        color: '#fff',
+        color: 'var(--n-ffffff)',
         padding: '8px 12px',
         display: 'flex',
         alignItems: 'center',
@@ -138,14 +138,14 @@ const PlaylistContextMenu: React.FC<PlaylistContextMenuProps> = ({
                     onClose();
                 }}
                 onMouseEnter={(e) => {
-                    if (!disabled) e.currentTarget.style.backgroundColor = '#3d3d3d';
+                    if (!disabled) e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)';
                 }}
                 onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'transparent';
                 }}
                 style={{
                     ...baseItemStyle,
-                    color: danger ? '#ff8080' : '#fff',
+                    color: danger ? '#ff8080' : 'var(--n-ffffff)',
                     opacity: disabled ? 0.4 : 1,
                     cursor: disabled ? 'not-allowed' : 'pointer',
                 }}

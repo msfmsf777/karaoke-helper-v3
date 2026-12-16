@@ -22,13 +22,13 @@ const FavoritesView: React.FC<FavoritesViewProps> = ({ onOpenLyrics }) => {
     }, [favorites, getSongById]);
 
     return (
-        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#fff', padding: '32px' }}>
+        <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: 'var(--n-ffffff)', padding: '32px' }}>
             <div style={{ marginBottom: '20px', flexShrink: 0 }}>
                 <h1 style={{ margin: '0 0 10px 0', fontSize: '28px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <img src={FavoritesIcon} alt="" style={pageTitleIconStyle} />
                     {t('songManagement.favoritesTitle')}
                 </h1>
-                <div style={{ fontSize: '14px', color: '#888' }}>
+                <div style={{ fontSize: '14px', color: 'var(--n-888888)' }}>
                     {t('songManagement.favoritesDescription')}
                 </div>
             </div>

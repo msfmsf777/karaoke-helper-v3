@@ -12,7 +12,7 @@ interface MultiSelectBadgeProps {
 const pillButton: React.CSSProperties = {
     padding: '4px 10px',
     background: 'rgba(255,255,255,0.08)',
-    color: '#eee',
+    color: 'var(--n-eeeeee)',
     border: '1px solid rgba(255,255,255,0.12)',
     borderRadius: '8px',
     cursor: 'pointer',
@@ -39,17 +39,17 @@ const MultiSelectBadge: React.FC<MultiSelectBadgeProps> = ({ count, total, onSel
                 WebkitBackdropFilter: 'blur(20px) saturate(160%)',
                 border: '1px solid rgba(var(--accent-color-rgb), 0.35)',
                 boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
-                color: '#eee',
+                color: 'var(--n-eeeeee)',
                 fontSize: '13px',
                 pointerEvents: 'auto',
             }}
         >
             <span style={{ fontWeight: 700, color: 'var(--accent-color)' }}>{t('lyrics.editor.multi.title')}</span>
-            <span style={{ color: '#888' }}>·</span>
+            <span style={{ color: 'var(--n-888888)' }}>·</span>
             <span data-testid="multi-select-count" style={{ marginRight: '6px' }}>{t('lyrics.editor.multi.count', { count })}</span>
             <button type="button" style={pillButton} onClick={onSelectAll} disabled={count === total}>{t('lyrics.editor.multi.selectAll')}</button>
             <button type="button" style={pillButton} onClick={onDeselectAll} disabled={count === 0}>{t('lyrics.editor.multi.deselectAll')}</button>
-            <button type="button" title={t('lyrics.editor.multi.doneTitle')} style={{ ...pillButton, background: 'var(--accent-color)', color: '#000', border: '1px solid var(--accent-color)' }} onClick={onDone}>
+            <button type="button" title={t('lyrics.editor.multi.doneTitle')} style={{ ...pillButton, background: 'var(--accent-color)', color: 'var(--n-000000)', border: '1px solid var(--accent-color)' }} onClick={onDone}>
                 {t('lyrics.editor.multi.done')}
             </button>
         </div>

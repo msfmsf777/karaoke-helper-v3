@@ -37,7 +37,8 @@
       "privacy": "개인정보 보호",
       "updates": "소프트웨어 업데이트",
       "bgm": "대기 BGM",
-      "lyricsAlign": "가사 자동 싱크"
+      "lyricsAlign": "가사 자동 싱크",
+      "appearance": "모양"
     },
     "language": {
       "title": "인터페이스 언어",
@@ -316,6 +317,42 @@
         "title": "싱크 모델을 다운로드할까요?",
         "body": "스마트 가사를 사용하려면 약 {{size}}를 한 번 다운로드해야 합니다. 분리 엔진 옆에 저장되며 설정에서 제거할 수 있습니다.",
         "download": "다운로드"
+      }
+    },
+    "navGroups": {
+      "general": "일반",
+      "audio": "오디오",
+      "stream": "방송",
+      "lyrics": "가사",
+      "app": "앱"
+    },
+    "appearance": {
+      "title": "모양",
+      "skin": "스킨",
+      "skins": {
+        "classic": "클래식",
+        "midnight": "미드나이트",
+        "sakura": "벚꽃",
+        "graphite": "그래파이트",
+        "custom": "사용자 지정"
+      },
+      "customHue": "배경 색조",
+      "customTint": "색조 강도",
+      "customAccent": "강조 색",
+      "accentAdjusted": "위의 글자가 잘 보이도록 조금 조정했습니다.",
+      "overlayNote": "스킨은 KHelper 창만 바꿉니다. 오버레이와 시청자가 보는 화면은 바뀌지 않습니다.",
+      "motion": "애니메이션",
+      "motions": {
+        "system": "Windows 설정 따르기",
+        "full": "전체",
+        "reduced": "줄이기",
+        "off": "끄기"
+      },
+      "motionHelp": {
+        "system": "Windows의 \"애니메이션 효과\" 설정을 따릅니다. 켜져 있으면 전체, 꺼져 있으면 줄이기입니다.",
+        "full": "모든 애니메이션과 전환 효과를 표시합니다.",
+        "reduced": "짧은 페이드는 유지하고 슬라이드, 깜빡임, 회전 애니메이션은 멈춥니다. 로딩 표시는 계속 움직입니다.",
+        "off": "애니메이션과 전환 효과를 표시하지 않습니다. 로딩 표시는 계속 움직입니다. 오버레이 미리보기는 항상 애니메이션을 표시합니다."
       }
     }
   },

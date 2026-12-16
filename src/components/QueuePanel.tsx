@@ -103,8 +103,8 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                 right: 0,
                 bottom: '90px', // Above player bar
                 width: '350px',
-                backgroundColor: '#181818',
-                borderLeft: '1px solid #333',
+                backgroundColor: 'var(--n-181818)',
+                borderLeft: '1px solid var(--n-333333)',
                 display: 'flex',
                 flexDirection: 'column',
                 zIndex: 200, // Higher than TopBar (100)
@@ -115,16 +115,16 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
             <div
                 style={{
                     padding: '16px',
-                    borderBottom: '1px solid #333',
+                    borderBottom: '1px solid var(--n-333333)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: '#202020',
+                    backgroundColor: 'var(--n-202020)',
                 }}
             >
                 <div>
-                    <h2 style={{ margin: 0, fontSize: '16px', color: '#fff' }}>{t('shell.queue.title')}</h2>
-                    <div style={{ fontSize: '12px', color: '#888' }}>{t('shell.queue.count', { count: queue.length })}</div>
+                    <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--n-ffffff)' }}>{t('shell.queue.title')}</h2>
+                    <div style={{ fontSize: '12px', color: 'var(--n-888888)' }}>{t('shell.queue.count', { count: queue.length })}</div>
                 </div>
                 <div style={{ display: 'flex', gap: '8px' }}>
                     <button
@@ -132,7 +132,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                         style={{
                             background: 'none',
                             border: 'none',
-                            color: confirmClear ? '#ff4444' : '#888',
+                            color: confirmClear ? '#ff4444' : 'var(--n-888888)',
                             cursor: 'pointer',
                             fontSize: '13px',
                             padding: '4px 8px',
@@ -145,7 +145,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                         style={{
                             background: 'none',
                             border: 'none',
-                            color: '#fff',
+                            color: 'var(--n-ffffff)',
                             cursor: 'pointer',
                             fontSize: '18px',
                             padding: '0 4px',
@@ -159,7 +159,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
             {/* List */}
             <div style={{ flex: 1, overflowY: 'auto', padding: '8px' }}>
                 {queue.length === 0 ? (
-                    <div style={{ padding: '20px', textAlign: 'center', color: '#666', fontSize: '14px' }}>
+                    <div style={{ padding: '20px', textAlign: 'center', color: 'var(--n-666666)', fontSize: '14px' }}>
                         {t('shell.queue.empty')}
                     </div>
                 ) : (
@@ -192,8 +192,8 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                                                             alignItems: 'center',
                                                             padding: '8px 12px',
                                                             backgroundColor: isCurrent
-                                                                ? '#2a2a2a'
-                                                                : snapshot.isDragging ? '#2a2a2a' : 'transparent',
+                                                                ? 'var(--n-2a2a2a)'
+                                                                : snapshot.isDragging ? 'var(--n-2a2a2a)' : 'transparent',
                                                             borderRadius: '6px',
                                                             borderLeft: isCurrent ? '3px solid var(--accent-color)' : '3px solid transparent',
                                                             gap: '8px',
@@ -202,7 +202,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                                                         }}
                                                         className="queue-item"
                                                         onMouseEnter={(e) => {
-                                                            if (!isCurrent) e.currentTarget.style.backgroundColor = '#1a1a1a';
+                                                            if (!isCurrent) e.currentTarget.style.backgroundColor = 'var(--n-1a1a1a)';
                                                             const handle = e.currentTarget.querySelector('.drag-handle') as HTMLElement;
                                                             if (handle) handle.style.opacity = '1';
                                                         }}
@@ -225,7 +225,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
 
                                                         <div style={{ flex: 1, minWidth: 0 }}>
                                                             <div style={{
-                                                                color: isCurrent ? 'var(--accent-color)' : '#ddd',
+                                                                color: isCurrent ? 'var(--accent-color)' : 'var(--n-dddddd)',
                                                                 fontWeight: isCurrent ? 'bold' : 'normal',
                                                                 fontSize: '14px',
                                                                 whiteSpace: 'nowrap',
@@ -234,7 +234,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                                                             }}>
                                                                 {song.title}
                                                             </div>
-                                                            <div style={{ color: '#666', fontSize: '12px' }}>
+                                                            <div style={{ color: 'var(--n-666666)', fontSize: '12px' }}>
                                                                 {song.artist || t('common.unknown')}
                                                             </div>
                                                         </div>
@@ -245,7 +245,7 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
                                                                 style={{
                                                                     background: 'none',
                                                                     border: 'none',
-                                                                    color: '#666',
+                                                                    color: 'var(--n-666666)',
                                                                     cursor: 'pointer',
                                                                     fontSize: '16px',
                                                                     padding: '0 4px',
@@ -271,11 +271,11 @@ const QueuePanel: React.FC<QueuePanelProps> = ({ isOpen, onClose }) => {
             {/* Footer Hint */}
             <div style={{
                 padding: '8px 16px',
-                borderTop: '1px solid #333',
+                borderTop: '1px solid var(--n-333333)',
                 fontSize: '11px',
-                color: '#555',
+                color: 'var(--n-555555)',
                 textAlign: 'center',
-                backgroundColor: '#1a1a1a'
+                backgroundColor: 'var(--n-1a1a1a)'
             }}>
                 {t('shell.queue.hint')}
             </div>

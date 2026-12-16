@@ -14,7 +14,7 @@ type OverlaySubmenu = 'lyrics' | 'setlist' | null;
 const menuButtonStyle: React.CSSProperties = {
     background: 'transparent',
     border: 'none',
-    color: '#eee',
+    color: 'var(--n-eeeeee)',
     padding: '8px 12px',
     textAlign: 'left',
     fontSize: '13px',
@@ -66,8 +66,8 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     position: 'absolute',
                     top: 0,
                     right: 'calc(100% + 6px)',
-                    backgroundColor: '#222',
-                    border: '1px solid #444',
+                    backgroundColor: 'var(--n-222222)',
+                    border: '1px solid var(--n-444444)',
                     borderRadius: '8px',
                     padding: '4px',
                     width: '220px',
@@ -88,7 +88,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                         }}
-                        onMouseEnter={(event) => event.currentTarget.style.backgroundColor = '#333'}
+                        onMouseEnter={(event) => event.currentTarget.style.backgroundColor = 'var(--n-333333)'}
                         onMouseLeave={(event) => event.currentTarget.style.backgroundColor = 'transparent'}
                         title={design.name}
                     >
@@ -112,7 +112,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     justifyContent: 'space-between',
                     gap: 16,
                 }}
-                onMouseEnter={(event) => event.currentTarget.style.backgroundColor = '#333'}
+                onMouseEnter={(event) => event.currentTarget.style.backgroundColor = 'var(--n-333333)'}
                 onMouseLeave={(event) => event.currentTarget.style.backgroundColor = 'transparent'}
             >
                 <span
@@ -126,7 +126,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                 >
                     {label}
                 </span>
-                <span style={{ color: '#aaa' }}>›</span>
+                <span style={{ color: 'var(--n-aaaaaa)' }}>›</span>
             </button>
             {activeSubmenu === kind && renderDesignSubmenu(kind)}
         </div>
@@ -144,7 +144,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     width: '32px',
                     height: '32px',
                     backgroundColor: isOpen ? 'var(--accent-color)' : 'rgba(0,0,0,0.5)',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     border: '1px solid rgba(255,255,255,0.2)',
                     borderRadius: '6px',
                     cursor: 'pointer',
@@ -164,8 +164,8 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     top: '100%',
                     right: 0,
                     marginTop: '8px',
-                    backgroundColor: '#222',
-                    border: '1px solid #444',
+                    backgroundColor: 'var(--n-222222)',
+                    border: '1px solid var(--n-444444)',
                     borderRadius: '8px',
                     padding: '4px',
                     minWidth: '210px',
@@ -178,7 +178,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                     {renderSubmenuTrigger('setlist', t('lyrics.stream.copySetlistObs'))}
                     {onOpenOverlaySettings && (
                         <>
-                            <div style={{ height: 1, background: '#3a3a3a', margin: '3px 4px' }} />
+                            <div style={{ height: 1, background: 'var(--n-3a3a3a)', margin: '3px 4px' }} />
                             <button
                                 onClick={() => {
                                     onOpenOverlaySettings();
@@ -188,7 +188,7 @@ const StreamControlDropdown: React.FC<StreamControlDropdownProps> = ({ onCopy, o
                                 style={menuButtonStyle}
                                 onMouseEnter={(event) => {
                                     setActiveSubmenu(null);
-                                    event.currentTarget.style.backgroundColor = '#333';
+                                    event.currentTarget.style.backgroundColor = 'var(--n-333333)';
                                 }}
                                 onMouseLeave={(event) => event.currentTarget.style.backgroundColor = 'transparent'}
                             >

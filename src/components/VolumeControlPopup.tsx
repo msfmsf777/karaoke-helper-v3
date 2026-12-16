@@ -93,7 +93,7 @@ const VolumeControlPopup: React.FC<VolumeControlPopupProps> = ({
                     bottom: 0,
                     left: 0,
                     width: '100%',
-                    backgroundColor: isHovered ? '#2b2b2b' : 'transparent',
+                    backgroundColor: isHovered ? 'var(--n-2b2b2b)' : 'transparent',
                     borderRadius: '8px',
                     boxShadow: isHovered ? '0 4px 12px rgba(0,0,0,0.5)' : 'none',
                     display: 'flex',
@@ -132,10 +132,10 @@ const VolumeControlPopup: React.FC<VolumeControlPopupProps> = ({
                                 onKeyDown={handleKeyDown}
                                 style={{
                                     width: '32px',
-                                    background: '#1a1a1a',
-                                    border: '1px solid #444',
+                                    background: 'var(--n-1a1a1a)',
+                                    border: '1px solid var(--n-444444)',
                                     borderRadius: '4px',
-                                    color: '#fff',
+                                    color: 'var(--n-ffffff)',
                                     fontSize: '12px',
                                     textAlign: 'center',
                                     padding: '2px',
@@ -146,10 +146,10 @@ const VolumeControlPopup: React.FC<VolumeControlPopupProps> = ({
                                 onClick={handleStartEdit}
                                 style={{
                                     fontSize: '12px',
-                                    color: '#fff',
+                                    color: 'var(--n-ffffff)',
                                     cursor: 'pointer',
                                     textAlign: 'center',
-                                    borderBottom: '1px dashed #666',
+                                    borderBottom: '1px dashed var(--n-666666)',
                                 }}
                                 title="Click to edit"
                             >
@@ -171,7 +171,7 @@ const VolumeControlPopup: React.FC<VolumeControlPopupProps> = ({
                                 WebkitAppearance: 'slider-vertical', /* WebKit */
                                 width: '8px',
                                 height: '100%',
-                                accentColor: 'var(--accent-color, #1db954)',
+                                accentColor: 'var(--accent-color, var(--accent-color))',
                                 cursor: 'pointer',
                             } as React.CSSProperties}
                         />
@@ -184,7 +184,7 @@ const VolumeControlPopup: React.FC<VolumeControlPopupProps> = ({
                     style={{
                         background: 'none',
                         border: 'none',
-                        color: isHovered ? '#fff' : '#ccc',
+                        color: isHovered ? 'var(--n-ffffff)' : 'var(--n-cccccc)',
                         cursor: 'pointer',
                         display: 'flex',
                         flexDirection: 'column',

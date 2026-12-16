@@ -68,11 +68,11 @@ const StreamSetlist: React.FC = () => {
             {/* Sticky Header / Tabs */}
             <div style={{
                 display: 'flex',
-                borderBottom: '1px solid #333',
+                borderBottom: '1px solid var(--n-333333)',
                 marginBottom: '8px',
                 position: 'sticky',
                 top: 0,
-                backgroundColor: '#111',
+                backgroundColor: 'var(--n-111111)',
                 zIndex: 10
             }}>
                 <button
@@ -83,7 +83,7 @@ const StreamSetlist: React.FC = () => {
                         background: 'none',
                         border: 'none',
                         borderBottom: activeTab === 'up_next' ? '2px solid var(--accent-color)' : '2px solid transparent',
-                        color: activeTab === 'up_next' ? '#fff' : '#666',
+                        color: activeTab === 'up_next' ? 'var(--n-ffffff)' : 'var(--n-666666)',
                         fontSize: '13px',
                         cursor: 'pointer',
                         fontWeight: activeTab === 'up_next' ? 'bold' : 'normal',
@@ -100,7 +100,7 @@ const StreamSetlist: React.FC = () => {
                         background: 'none',
                         border: 'none',
                         borderBottom: activeTab === 'played' ? '2px solid var(--accent-color)' : '2px solid transparent',
-                        color: activeTab === 'played' ? '#fff' : '#666',
+                        color: activeTab === 'played' ? 'var(--n-ffffff)' : 'var(--n-666666)',
                         fontSize: '13px',
                         cursor: 'pointer',
                         fontWeight: activeTab === 'played' ? 'bold' : 'normal',
@@ -117,7 +117,7 @@ const StreamSetlist: React.FC = () => {
                     // Played List (Static, no DND)
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         {playedSongs.length === 0 ? (
-                            <div style={{ padding: '12px', color: '#444', fontSize: '13px', fontStyle: 'italic', textAlign: 'center' }}>
+                            <div style={{ padding: '12px', color: 'var(--n-444444)', fontSize: '13px', fontStyle: 'italic', textAlign: 'center' }}>
                                 {t('lyrics.stream.noPlayedSongs')}
                             </div>
                         ) : (
@@ -145,15 +145,15 @@ const StreamSetlist: React.FC = () => {
                                             if (btn) btn.style.opacity = '0';
                                         }}
                                     >
-                                        <div style={{ color: '#666', fontSize: '12px', width: '20px', textAlign: 'center' }}>
+                                        <div style={{ color: 'var(--n-666666)', fontSize: '12px', width: '20px', textAlign: 'center' }}>
                                             {idx + 1}
                                         </div>
 
                                         <div style={{ flex: 1, minWidth: 0 }}>
-                                            <div style={{ color: '#fff', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            <div style={{ color: 'var(--n-ffffff)', fontSize: '14px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {song.title}
                                             </div>
-                                            <div style={{ color: '#888', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            <div style={{ color: 'var(--n-888888)', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {song.artist || t('songManagement.unknownArtist')}
                                             </div>
                                         </div>
@@ -165,7 +165,7 @@ const StreamSetlist: React.FC = () => {
                                                 opacity: 0,
                                                 background: 'none',
                                                 border: 'none',
-                                                color: '#fff',
+                                                color: 'var(--n-ffffff)',
                                                 cursor: 'pointer',
                                                 padding: '4px',
                                                 display: 'flex',
@@ -192,7 +192,7 @@ const StreamSetlist: React.FC = () => {
                                     style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
                                 >
                                     {upNextSongs.length === 0 ? (
-                                        <div style={{ padding: '12px', color: '#444', fontSize: '13px', fontStyle: 'italic', textAlign: 'center' }}>
+                                        <div style={{ padding: '12px', color: 'var(--n-444444)', fontSize: '13px', fontStyle: 'italic', textAlign: 'center' }}>
                                             {t('lyrics.stream.queueEmpty')}
                                         </div>
                                     ) : (
@@ -219,7 +219,7 @@ const StreamSetlist: React.FC = () => {
                                                             }}
                                                             style={{
                                                                 padding: '8px 12px',
-                                                                backgroundColor: snapshot.isDragging ? '#2a2a2a' : 'transparent',
+                                                                backgroundColor: snapshot.isDragging ? 'var(--n-2a2a2a)' : 'transparent',
                                                                 borderRadius: '8px',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
@@ -230,7 +230,7 @@ const StreamSetlist: React.FC = () => {
                                                             }}
                                                             className="stream-list-item"
                                                             onMouseEnter={(e) => {
-                                                                e.currentTarget.style.backgroundColor = '#1a1a1a';
+                                                                e.currentTarget.style.backgroundColor = 'var(--n-1a1a1a)';
                                                                 const handle = e.currentTarget.querySelector('.drag-handle') as HTMLElement;
                                                                 const num = e.currentTarget.querySelector('.item-number') as HTMLElement;
                                                                 const btn = e.currentTarget.querySelector('.delete-btn') as HTMLElement;
@@ -250,7 +250,7 @@ const StreamSetlist: React.FC = () => {
                                                         >
                                                             {/* Number (Default) */}
                                                             <div className="item-number" style={{
-                                                                color: '#666',
+                                                                color: 'var(--n-666666)',
                                                                 fontSize: '12px',
                                                                 width: '16px',
                                                                 textAlign: 'center',
@@ -273,7 +273,7 @@ const StreamSetlist: React.FC = () => {
                                                             {/* Content */}
                                                             <div style={{ flex: 1, minWidth: 0 }}>
                                                                 <div style={{
-                                                                    color: isWaitingSong(idx) ? 'var(--accent-color)' : '#ccc', // Highlight if waiting
+                                                                    color: isWaitingSong(idx) ? 'var(--accent-color)' : 'var(--n-cccccc)', // Highlight if waiting
                                                                     fontSize: '14px',
                                                                     overflow: 'hidden',
                                                                     textOverflow: 'ellipsis',
@@ -282,7 +282,7 @@ const StreamSetlist: React.FC = () => {
                                                                 }}>
                                                                     {song.title}
                                                                 </div>
-                                                                <div style={{ color: '#666', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                                                <div style={{ color: 'var(--n-666666)', fontSize: '12px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                                     {isWaitingSong(idx) ? (
                                                                         <span style={{ color: 'var(--accent-color)', fontWeight: 'bold', marginRight: '6px' }}>
                                                                             {t('lyrics.stream.nextSongBadge')}
@@ -305,7 +305,7 @@ const StreamSetlist: React.FC = () => {
                                                                     opacity: 0,
                                                                     background: 'none',
                                                                     border: 'none',
-                                                                    color: '#888',
+                                                                    color: 'var(--n-888888)',
                                                                     cursor: 'pointer',
                                                                     padding: '4px',
                                                                     display: 'flex',
@@ -314,7 +314,7 @@ const StreamSetlist: React.FC = () => {
                                                                 }}
                                                                 title={t('lyrics.stream.removeFromSetlist')}
                                                                 onMouseEnter={(e) => e.currentTarget.style.color = '#ff4444'}
-                                                                onMouseLeave={(e) => e.currentTarget.style.color = '#888'}
+                                                                onMouseLeave={(e) => e.currentTarget.style.color = 'var(--n-888888)'}
                                                             >
                                                                 <IconDelete />
                                                             </button>

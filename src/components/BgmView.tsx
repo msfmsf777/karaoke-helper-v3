@@ -22,6 +22,7 @@ import PlaylistIcon from '../assets/icons/playlist_item.svg';
 import RemoveIcon from '../assets/icons/remove.svg';
 import SearchIcon from '../assets/icons/search.svg';
 import SettingsIcon from '../assets/icons/settings.svg';
+import { appConfirm } from './AppDialog';
 
 interface BgmViewProps {
     onOpenAddBgm: (targetPlaylistId?: string, preloadedFiles?: string[]) => void;
@@ -179,9 +180,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
     };
 
     const handleDeletePlaylist = (playlistId: string, name: string) => {
-        if (window.confirm(t('bgm.playlists.deleteConfirm', { name }))) {
-            deleteBgmPlaylist(playlistId);
-        }
+        void appConfirm(t('bgm.playlists.deleteConfirm', { name }), { confirmLabel: t('common.delete'), danger: true }).then((ok) => { if (ok) deleteBgmPlaylist(playlistId); });
     };
 
     const handlePreviewList = (songIds: readonly string[]) => {
@@ -246,7 +245,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         border: 'none',
                         borderRadius: '999px',
                         background: '#e53935',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         fontSize: '9px',
                         fontWeight: 800,
                         letterSpacing: '0.04em',
@@ -309,8 +308,8 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
             style={{
                 display: 'flex',
                 height: '100%',
-                background: '#1a1a1a',
-                color: '#fff',
+                background: 'var(--n-1a1a1a)',
+                color: 'var(--n-ffffff)',
                 overflow: 'hidden',
                 position: 'relative',
             }}
@@ -342,8 +341,8 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                 style={{
                     width: '264px',
                     flexShrink: 0,
-                    background: '#131313',
-                    borderRight: '1px solid #282828',
+                    background: 'var(--n-131313)',
+                    borderRight: '1px solid var(--n-282828)',
                     display: 'flex',
                     flexDirection: 'column',
                     minHeight: 0,
@@ -356,7 +355,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px',
-                        borderBottom: '1px solid #222',
+                        borderBottom: '1px solid var(--n-222222)',
                     }}
                 >
                     <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
@@ -384,9 +383,9 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 width: '100%',
                                 height: '32px',
                                 borderRadius: '8px',
-                                border: '1px solid #303030',
-                                background: '#1c1c1c',
-                                color: '#fff',
+                                border: '1px solid var(--n-303030)',
+                                background: 'var(--n-1c1c1c)',
+                                color: 'var(--n-ffffff)',
                                 padding: searchQuery ? '0 26px 0 30px' : '0 10px 0 30px',
                                 fontSize: '12.5px',
                                 outline: 'none',
@@ -408,7 +407,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     borderRadius: '50%',
                                     border: 'none',
                                     background: 'transparent',
-                                    color: '#888',
+                                    color: 'var(--n-888888)',
                                     cursor: 'pointer',
                                     display: 'flex',
                                     alignItems: 'center',
@@ -430,8 +429,8 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                             width: '32px',
                             height: '32px',
                             borderRadius: '8px',
-                            border: '1px solid #2e2e2e',
-                            background: '#1c1c1c',
+                            border: '1px solid var(--n-2e2e2e)',
+                            background: 'var(--n-1c1c1c)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -448,7 +447,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                 </div>
 
                 {/* Visually Separated Top Section: All BGM */}
-                <div style={{ padding: '10px 10px 10px', borderBottom: '1px solid #242424' }}>
+                <div style={{ padding: '10px 10px 10px', borderBottom: '1px solid var(--n-242424)' }}>
                     <div
                         onClick={() => setSelectedListId(ALL_BGM_PLAYLIST_ID)}
                         onContextMenu={(e) => {
@@ -487,7 +486,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         >
                             {t('bgm.allBgm')}
                         </span>
-                        <span style={{ fontSize: '11.5px', color: '#888', flexShrink: 0 }}>
+                        <span style={{ fontSize: '11.5px', color: 'var(--n-888888)', flexShrink: 0 }}>
                             {bgmSongs.length}
                         </span>
                     </div>
@@ -509,7 +508,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                             fontWeight: 700,
                             letterSpacing: '0.06em',
                             textTransform: 'uppercase',
-                            color: '#888',
+                            color: 'var(--n-888888)',
                         }}
                     >
                         {t('bgm.sidebar.customLists')}
@@ -571,9 +570,9 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 minWidth: 0,
                                 height: '28px',
                                 borderRadius: '6px',
-                                border: '1px solid #444',
-                                background: '#1e1e1e',
-                                color: '#fff',
+                                border: '1px solid var(--n-444444)',
+                                background: 'var(--n-1e1e1e)',
+                                color: 'var(--n-ffffff)',
                                 padding: '0 8px',
                                 fontSize: '12.5px',
                                 outline: 'none',
@@ -609,7 +608,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 width: '26px',
                                 height: '26px',
                                 borderRadius: '6px',
-                                border: '1px solid #3a3a3a',
+                                border: '1px solid var(--n-3a3a3a)',
                                 background: 'transparent',
                                 display: 'flex',
                                 alignItems: 'center',
@@ -639,13 +638,13 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                     }}
                 >
                     {bgmSettings.playlists.length === 0 && !isCreatingList && (
-                        <div style={{ padding: '12px 6px', fontSize: '12px', color: '#6f6f6f', lineHeight: 1.5 }}>
+                        <div style={{ padding: '12px 6px', fontSize: '12px', color: 'var(--n-6f6f6f)', lineHeight: 1.5 }}>
                             {t('bgm.sidebar.noCustomLists')}
                         </div>
                     )}
 
                     {bgmSettings.playlists.length > 0 && rankedManualLists.length === 0 && (
-                        <div style={{ padding: '12px 6px', fontSize: '12px', color: '#6f6f6f' }}>
+                        <div style={{ padding: '12px 6px', fontSize: '12px', color: 'var(--n-6f6f6f)' }}>
                             {t('bgm.sidebar.noSearchMatches')}
                         </div>
                     )}
@@ -696,10 +695,10 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                             flex: 1,
                                             minWidth: 0,
                                             height: '24px',
-                                            background: '#202020',
-                                            border: '1px solid #555',
+                                            background: 'var(--n-202020)',
+                                            border: '1px solid var(--n-555555)',
                                             borderRadius: '4px',
-                                            color: '#fff',
+                                            color: 'var(--n-ffffff)',
                                             fontSize: '12.5px',
                                             padding: '0 6px',
                                             outline: 'none',
@@ -711,7 +710,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                             style={{
                                                 fontSize: '13px',
                                                 fontWeight: isSelected ? 600 : 500,
-                                                color: isSelected ? '#fff' : '#d8d8d8',
+                                                color: isSelected ? 'var(--n-ffffff)' : 'var(--n-d8d8d8)',
                                                 whiteSpace: 'nowrap',
                                                 overflow: 'hidden',
                                                 textOverflow: 'ellipsis',
@@ -721,7 +720,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                             {playlist.name}
                                         </div>
                                         {searchQuery.trim() && !matchedByName && matchedSongCount > 0 && (
-                                            <div style={{ fontSize: '11px', color: '#888' }}>
+                                            <div style={{ fontSize: '11px', color: 'var(--n-888888)' }}>
                                                 {t('bgm.sidebar.matchedSongsHint', { count: matchedSongCount })}
                                             </div>
                                         )}
@@ -729,7 +728,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 )}
 
                                 {!isRenamingThis && (
-                                    <span style={{ fontSize: '11.5px', color: '#7c7c7c', flexShrink: 0 }}>
+                                    <span style={{ fontSize: '11.5px', color: 'var(--n-7c7c7c)', flexShrink: 0 }}>
                                         {count}
                                     </span>
                                 )}
@@ -808,7 +807,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         padding: '3px 10px',
                                         borderRadius: '999px',
                                         background: 'rgba(255,255,255,0.06)',
-                                        color: '#a1a1aa',
+                                        color: 'var(--n-a1a1aa)',
                                         border: '1px solid rgba(255,255,255,0.12)',
                                         cursor: 'pointer',
                                     }}
@@ -831,7 +830,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 </span>
                             )}
                         </div>
-                        <div style={{ marginTop: '6px', fontSize: '13px', color: '#8d8d8d' }}>
+                        <div style={{ marginTop: '6px', fontSize: '13px', color: 'var(--n-8d8d8d)' }}>
                             {t('bgm.subtitle', { count: displayedSongs.length })}
                         </div>
                     </div>
@@ -845,9 +844,9 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     height: '36px',
                                     padding: '0 14px',
                                     borderRadius: '999px',
-                                    border: '1px solid #3d3d3d',
-                                    background: '#242424',
-                                    color: '#fff',
+                                    border: '1px solid var(--n-3d3d3d)',
+                                    background: 'var(--n-242424)',
+                                    color: 'var(--n-ffffff)',
                                     fontSize: '13px',
                                     fontWeight: 600,
                                     cursor: 'pointer',
@@ -865,7 +864,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 borderRadius: '999px',
                                 border: 'none',
                                 background: 'var(--accent-color)',
-                                color: '#000',
+                                color: 'var(--n-000000)',
                                 fontSize: '13.5px',
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -898,15 +897,15 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     width: '100%',
                                     padding: '28px',
                                     borderRadius: '14px',
-                                    background: '#212121',
-                                    border: '1px solid #303030',
+                                    background: 'var(--n-212121)',
+                                    border: '1px solid var(--n-303030)',
                                     textAlign: 'center',
                                 }}
                             >
                                 <h2 style={{ margin: '0 0 10px', fontSize: '18px', fontWeight: 700 }}>
                                     {t('bgm.empty.title')}
                                 </h2>
-                                <p style={{ margin: '0 0 20px', fontSize: '13.5px', color: '#a8a8a8', lineHeight: 1.6 }}>
+                                <p style={{ margin: '0 0 20px', fontSize: '13.5px', color: 'var(--n-a8a8a8)', lineHeight: 1.6 }}>
                                     {t('bgm.empty.description')}
                                 </p>
                                 <button
@@ -918,7 +917,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         borderRadius: '999px',
                                         border: 'none',
                                         background: 'var(--accent-color)',
-                                        color: '#000',
+                                        color: 'var(--n-000000)',
                                         fontSize: '14px',
                                         fontWeight: 700,
                                         cursor: 'pointer',
@@ -1001,14 +1000,14 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         position: 'fixed',
                         left: Math.min(contextMenu.x, window.innerWidth - 210),
                         top: Math.min(contextMenu.y, window.innerHeight - 180),
-                        backgroundColor: '#2d2d2d',
-                        border: '1px solid #3a3a3a',
+                        backgroundColor: 'var(--n-2d2d2d)',
+                        border: '1px solid var(--n-3a3a3a)',
                         borderRadius: '8px',
                         padding: '6px 0',
                         zIndex: 10000,
                         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
                         minWidth: '188px',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         fontSize: '13.5px',
                     }}
                     onClick={(e) => e.stopPropagation()}
@@ -1021,7 +1020,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 setNewListName('');
                             }}
                             style={ctxItemStyle}
-                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                            onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                             onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         >
                             <img src={AddIcon} alt="" style={ctxIconStyle} />
@@ -1038,7 +1037,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         handleRequestActivate(ALL_BGM_PLAYLIST_ID);
                                     }}
                                     style={ctxItemStyle}
-                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                 >
                                     <img src={CheckIcon} alt="" style={ctxIconStyle} />
@@ -1055,7 +1054,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     }).map((s) => s.id));
                                 }}
                                 style={ctxItemStyle}
-                                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                 onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                             >
                                 <img src={PlayMenuIcon} alt="" style={ctxIconStyle} />
@@ -1076,7 +1075,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                             handleRequestActivate(target.id);
                                         }}
                                         style={ctxItemStyle}
-                                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                        onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                         onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                     >
                                         <img src={CheckIcon} alt="" style={ctxIconStyle} />
@@ -1089,7 +1088,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         handlePreviewList(target.songIds);
                                     }}
                                     style={ctxItemStyle}
-                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                 >
                                     <img src={PlayMenuIcon} alt="" style={ctxIconStyle} />
@@ -1101,7 +1100,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         startRename(target.id, target.name);
                                     }}
                                     style={ctxItemStyle}
-                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                 >
                                     <img src={EditIcon} alt="" style={ctxIconStyle} />
@@ -1113,7 +1112,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                         handleDeletePlaylist(target.id, target.name);
                                     }}
                                     style={{ ...ctxItemStyle, color: '#ff8080' }}
-                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#3d3d3d'}
+                                    onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-3d3d3d)'}
                                     onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                 >
                                     <img src={DeleteIcon} alt="" style={{ ...ctxIconStyle, filter: 'sepia(1) saturate(5) hue-rotate(-50deg)' }} />
@@ -1146,10 +1145,10 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                     <div
                         onClick={(e) => e.stopPropagation()}
                         style={{
-                            background: '#2a2a2a',
+                            background: 'var(--n-2a2a2a)',
                             padding: '20px',
                             borderRadius: '12px',
-                            border: '1px solid #444',
+                            border: '1px solid var(--n-444444)',
                             minWidth: '340px',
                             maxWidth: '460px',
                             boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
@@ -1165,7 +1164,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 right: '12px',
                                 background: 'transparent',
                                 border: 'none',
-                                color: '#888',
+                                color: 'var(--n-888888)',
                                 fontSize: '16px',
                                 cursor: 'pointer',
                                 padding: '4px',
@@ -1173,10 +1172,10 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         >
                             ✕
                         </button>
-                        <h3 style={{ margin: '0 0 12px', color: '#fff', fontSize: '16px' }}>
+                        <h3 style={{ margin: '0 0 12px', color: 'var(--n-ffffff)', fontSize: '16px' }}>
                             {t('bgm.switchConfirm.title')}
                         </h3>
-                        <p style={{ color: '#aaa', marginBottom: '20px', fontSize: '13px', lineHeight: 1.55 }}>
+                        <p style={{ color: 'var(--n-aaaaaa)', marginBottom: '20px', fontSize: '13px', lineHeight: 1.55 }}>
                             {t('bgm.switchConfirm.message', { name: getListDisplayName(pendingActivatePlaylistId) })}
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1186,8 +1185,8 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 style={{
                                     padding: '6px 12px',
                                     background: 'transparent',
-                                    border: '1px solid #555',
-                                    color: '#ccc',
+                                    border: '1px solid var(--n-555555)',
+                                    color: 'var(--n-cccccc)',
                                     borderRadius: '6px',
                                     cursor: 'pointer',
                                     fontSize: '13px',
@@ -1206,7 +1205,7 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     padding: '6px 14px',
                                     background: 'var(--accent-color)',
                                     border: 'none',
-                                    color: '#000',
+                                    color: 'var(--n-000000)',
                                     fontWeight: 700,
                                     borderRadius: '6px',
                                     cursor: 'pointer',

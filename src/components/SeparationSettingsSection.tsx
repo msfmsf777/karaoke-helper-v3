@@ -8,6 +8,7 @@ import {
 } from '../jobs/separationJobs';
 import { SeparationMigrationModal } from './SeparationMigrationModal';
 import FolderOpenIcon from '../assets/icons/folder_open.svg';
+import { appConfirm } from './AppDialog';
 
 const DebugSeparationUI = React.lazy(() => import('./DebugSeparationUI'));
 
@@ -85,7 +86,7 @@ export const SeparationSettingsSection: React.FC = () => {
   };
 
   const handleUninstall = async () => {
-    if (!window.confirm(t('settings.separationEngine.confirmUninstall', '確定要移除分離引擎嗎？此操作將釋放磁碟空間，下次分離歌曲時需要重新安裝。'))) {
+    if (!(await appConfirm(t('settings.separationEngine.confirmUninstall', '確定要移除分離引擎嗎？此操作將釋放磁碟空間，下次分離歌曲時需要重新安裝。'), { danger: true }))) {
       return;
     }
     setIsUninstalling(true);
@@ -108,7 +109,7 @@ export const SeparationSettingsSection: React.FC = () => {
   return (
     <div style={{ marginBottom: '24px' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-        <label style={{ color: '#fff', fontSize: '15px', fontWeight: 'bold' }}>
+        <label style={{ color: 'var(--n-ffffff)', fontSize: '15px', fontWeight: 'bold' }}>
           {t('settings.separationEngine.title', 'AI 分離引擎與硬體加速')}
         </label>
         {import.meta.env.DEV && (
@@ -120,7 +121,7 @@ export const SeparationSettingsSection: React.FC = () => {
 
       <div
         style={{
-          backgroundColor: '#27272a',
+          backgroundColor: 'var(--n-27272a)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
           borderRadius: '12px',
           padding: '16px 20px',
@@ -136,7 +137,7 @@ export const SeparationSettingsSection: React.FC = () => {
               {isReady ? (envStatus.mode === 'gpu' ? '⚡' : '💻') : isInstalling ? '⏳' : '⚙️'}
             </span>
             <div>
-              <div style={{ fontSize: '14px', fontWeight: 600, color: '#f4f4f5' }}>
+              <div style={{ fontSize: '14px', fontWeight: 600, color: 'var(--n-f4f4f5)' }}>
                 {isReady
                   ? envStatus.mode === 'gpu'
                     ? t('settings.separationEngine.modeGpuActive', 'NVIDIA GPU 硬體加速 (CUDA)')
@@ -145,7 +146,7 @@ export const SeparationSettingsSection: React.FC = () => {
                   ? t('settings.separationEngine.installing', '正在安裝分離引擎...')
                   : t('settings.separationEngine.notInstalled', '尚未配置分離引擎')}
               </div>
-              <div style={{ fontSize: '12px', color: '#a1a1aa', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--n-a1a1aa)', marginTop: '2px' }}>
                 {gpuInfo?.modelName
                   ? `${gpuInfo.modelName}${gpuInfo.vramMb ? ` (${(gpuInfo.vramMb / 1024).toFixed(1)} GB VRAM)` : ''}`
                   : t('settings.separationEngine.hardwareUnknown', '硬體檢測完成')}
@@ -163,9 +164,9 @@ export const SeparationSettingsSection: React.FC = () => {
                   style={{
                     padding: '6px 14px',
                     borderRadius: '6px',
-                    backgroundColor: '#3f3f46',
+                    backgroundColor: 'var(--n-3f3f46)',
                     border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#f4f4f5',
+                    color: 'var(--n-f4f4f5)',
                     fontSize: '12px',
                     fontWeight: 500,
                     cursor: 'pointer',
@@ -200,7 +201,7 @@ export const SeparationSettingsSection: React.FC = () => {
                     borderRadius: '6px',
                     backgroundColor: '#6366f1',
                     border: 'none',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '12px',
                     fontWeight: 600,
                     cursor: 'pointer',
@@ -231,7 +232,7 @@ export const SeparationSettingsSection: React.FC = () => {
                   borderRadius: '6px',
                   backgroundColor: '#6366f1',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -252,16 +253,16 @@ export const SeparationSettingsSection: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'space-between',
               padding: '10px 14px',
-              backgroundColor: '#1f1f23',
+              backgroundColor: 'var(--n-1f1f23)',
               borderRadius: '8px',
               border: '1px solid rgba(255, 255, 255, 0.05)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ fontSize: '12px', color: '#a1a1aa' }}>
+              <span style={{ fontSize: '12px', color: 'var(--n-a1a1aa)' }}>
                 {t('settings.separationEngine.activeMode', '當前運算模式')}:
               </span>
-              <span style={{ fontSize: '12px', color: '#f4f4f5', fontWeight: 600 }}>
+              <span style={{ fontSize: '12px', color: 'var(--n-f4f4f5)', fontWeight: 600 }}>
                 {envStatus?.mode === 'gpu' ? '⚡ NVIDIA GPU (CUDA)' : '💻 CPU'}
               </span>
             </div>
@@ -274,9 +275,9 @@ export const SeparationSettingsSection: React.FC = () => {
                 style={{
                   padding: '5px 12px',
                   borderRadius: '6px',
-                  backgroundColor: envStatus?.mode === 'gpu' ? '#6366f1' : '#2c2c34',
-                  border: envStatus?.mode === 'gpu' ? '1px solid #818cf8' : '1px solid #444',
-                  color: envStatus?.mode === 'gpu' ? '#fff' : '#a1a1aa',
+                  backgroundColor: envStatus?.mode === 'gpu' ? '#6366f1' : 'var(--n-2c2c34)',
+                  border: envStatus?.mode === 'gpu' ? '1px solid #818cf8' : '1px solid var(--n-444444)',
+                  color: envStatus?.mode === 'gpu' ? 'var(--n-ffffff)' : 'var(--n-a1a1aa)',
                   fontSize: '12px',
                   fontWeight: envStatus?.mode === 'gpu' ? 600 : 400,
                   opacity: isGpuToggleDisabled ? 0.45 : 1,
@@ -292,9 +293,9 @@ export const SeparationSettingsSection: React.FC = () => {
                 style={{
                   padding: '5px 12px',
                   borderRadius: '6px',
-                  backgroundColor: envStatus?.mode === 'cpu' ? '#6366f1' : '#2c2c34',
-                  border: envStatus?.mode === 'cpu' ? '1px solid #818cf8' : '1px solid #444',
-                  color: envStatus?.mode === 'cpu' ? '#fff' : '#a1a1aa',
+                  backgroundColor: envStatus?.mode === 'cpu' ? '#6366f1' : 'var(--n-2c2c34)',
+                  border: envStatus?.mode === 'cpu' ? '1px solid #818cf8' : '1px solid var(--n-444444)',
+                  color: envStatus?.mode === 'cpu' ? 'var(--n-ffffff)' : 'var(--n-a1a1aa)',
                   fontSize: '12px',
                   fontWeight: envStatus?.mode === 'cpu' ? 600 : 400,
                   cursor: isSwitchingMode ? 'wait' : 'pointer',
@@ -338,7 +339,7 @@ export const SeparationSettingsSection: React.FC = () => {
                   borderRadius: '6px',
                   backgroundColor: '#d97706',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -376,9 +377,9 @@ export const SeparationSettingsSection: React.FC = () => {
                 style={{
                   padding: '5px 12px',
                   borderRadius: '6px',
-                  backgroundColor: '#27272a',
+                  backgroundColor: 'var(--n-27272a)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
-                  color: '#f4f4f5',
+                  color: 'var(--n-f4f4f5)',
                   fontSize: '12px',
                   cursor: 'pointer',
                 }}
@@ -392,7 +393,7 @@ export const SeparationSettingsSection: React.FC = () => {
                   borderRadius: '6px',
                   backgroundColor: '#ef4444',
                   border: 'none',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   fontSize: '12px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -430,7 +431,7 @@ export const SeparationSettingsSection: React.FC = () => {
                 borderRadius: '6px',
                 backgroundColor: '#6366f1',
                 border: 'none',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 fontSize: '12px',
                 fontWeight: 600,
                 cursor: 'pointer',
@@ -446,8 +447,8 @@ export const SeparationSettingsSection: React.FC = () => {
         {storageInfo && (
           <div
             style={{
-              background: '#1f1f23',
-              border: '1px solid #383842',
+              background: 'var(--n-1f1f23)',
+              border: '1px solid var(--n-383842)',
               borderRadius: '8px',
               padding: '14px 16px',
               display: 'flex',
@@ -458,7 +459,7 @@ export const SeparationSettingsSection: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <span style={{ fontSize: '12px', color: '#888' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--n-888888)' }}>
                     {t('settings.separationEngine.storageLocationTitle', '分離引擎儲存位置')}:
                   </span>
                   <span
@@ -466,8 +467,8 @@ export const SeparationSettingsSection: React.FC = () => {
                       fontSize: '11px',
                       padding: '2px 8px',
                       borderRadius: '10px',
-                      backgroundColor: storageInfo.isDefault ? '#333' : 'rgba(99, 102, 241, 0.15)',
-                      color: storageInfo.isDefault ? '#aaa' : '#818cf8',
+                      backgroundColor: storageInfo.isDefault ? 'var(--n-333333)' : 'rgba(99, 102, 241, 0.15)',
+                      color: storageInfo.isDefault ? 'var(--n-aaaaaa)' : '#818cf8',
                       fontWeight: 600,
                     }}
                   >
@@ -481,7 +482,7 @@ export const SeparationSettingsSection: React.FC = () => {
                   style={{
                     fontSize: '13px',
                     fontFamily: 'Consolas, monospace',
-                    color: '#e4e4e7',
+                    color: 'var(--n-e4e4e7)',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     whiteSpace: 'nowrap',
@@ -498,8 +499,8 @@ export const SeparationSettingsSection: React.FC = () => {
                   onClick={handleOpenFolder}
                   title={t('settings.separationEngine.openInExplorer', '在檔案總管中開啟')}
                   style={{
-                    background: '#2c2c34',
-                    border: '1px solid #444',
+                    background: 'var(--n-2c2c34)',
+                    border: '1px solid var(--n-444444)',
                     borderRadius: '6px',
                     padding: '6px 10px',
                     cursor: 'pointer',
@@ -518,9 +519,9 @@ export const SeparationSettingsSection: React.FC = () => {
                   style={{
                     padding: '6px 12px',
                     borderRadius: '6px',
-                    backgroundColor: '#2c2c34',
-                    border: '1px solid #444',
-                    color: '#d4d4d8',
+                    backgroundColor: 'var(--n-2c2c34)',
+                    border: '1px solid var(--n-444444)',
+                    color: 'var(--n-d4d4d8)',
                     fontSize: '12px',
                     cursor: isRescanning ? 'wait' : 'pointer',
                     whiteSpace: 'nowrap',
@@ -535,9 +536,9 @@ export const SeparationSettingsSection: React.FC = () => {
                   style={{
                     padding: '6px 14px',
                     borderRadius: '6px',
-                    backgroundColor: '#3f3f46',
+                    backgroundColor: 'var(--n-3f3f46)',
                     border: '1px solid rgba(255, 255, 255, 0.12)',
-                    color: '#f4f4f5',
+                    color: 'var(--n-f4f4f5)',
                     fontSize: '12px',
                     fontWeight: 500,
                     cursor: isInstalling ? 'not-allowed' : 'pointer',
@@ -549,7 +550,7 @@ export const SeparationSettingsSection: React.FC = () => {
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '11px', color: '#71717a' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '16px', fontSize: '11px', color: 'var(--n-71717a)' }}>
               <span>{t('settings.separationEngine.freeDriveSpace', '該磁碟剩餘空間')}: {formatBytes(storageInfo.freeDriveBytes)}</span>
             </div>
           </div>
@@ -558,11 +559,11 @@ export const SeparationSettingsSection: React.FC = () => {
         {/* Installing Progress bar if actively running */}
         {isInstalling && installProgress && (
           <div style={{ marginTop: '4px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#a1a1aa', marginBottom: '4px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--n-a1a1aa)', marginBottom: '4px' }}>
               <span>{installProgress.message}</span>
               <span>{installProgress.percent}%</span>
             </div>
-            <div style={{ height: '4px', backgroundColor: '#3f3f46', borderRadius: '2px', overflow: 'hidden' }}>
+            <div style={{ height: '4px', backgroundColor: 'var(--n-3f3f46)', borderRadius: '2px', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',

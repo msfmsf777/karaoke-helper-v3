@@ -105,9 +105,10 @@ import CloseIcon from '../assets/icons/cancel.svg';
 import InfoIcon from '../assets/icons/about.svg';
 import ResetIcon from '../assets/icons/reset_times.svg';
 import BackIcon from '../assets/icons/arrow_left.svg';
+import { appConfirm } from './AppDialog';
 
-const CONTROL_BG = '#2a2a2a';
-const BORDER = '1px solid #3a3a3a';
+const CONTROL_BG = 'var(--n-2a2a2a)';
+const BORDER = '1px solid var(--n-3a3a3a)';
 const DESIGN_STARS_KEY = 'khelper_overlay_starred_designs';
 
 interface OverlayTemplateSettingsSectionProps {
@@ -313,7 +314,7 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
                 border: 'none',
                 borderBottom: tab === item ? '2px solid var(--accent-color)' : '2px solid transparent',
                 background: 'transparent',
-                color: tab === item ? '#fff' : '#999',
+                color: tab === item ? 'var(--n-ffffff)' : 'var(--n-999999)',
                 fontWeight: tab === item ? 800 : 600,
                 fontSize: 14,
                 padding: '6px 10px',
@@ -322,11 +323,11 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
             >
               {t(item === 'designs' ? 'overlays.library.myDesigns' : 'overlays.library.title')}
               {/* Every theme counts: the imported ones, the lyrics theme and one per setlist layout. */}
-              {item === 'library' && <span style={{ color: '#888', marginLeft: 6 }}>{themeLibrary.length + 1 + listOverlayLayouts('setlist').length}</span>}
+              {item === 'library' && <span style={{ color: 'var(--n-888888)', marginLeft: 6 }}>{themeLibrary.length + 1 + listOverlayLayouts('setlist').length}</span>}
             </button>
           ))}
         </div>
-        <span style={{ color: '#888', fontSize: 12, marginLeft: 'auto' }}>{t('overlays.import.dropHint')}</span>
+        <span style={{ color: 'var(--n-888888)', fontSize: 12, marginLeft: 'auto' }}>{t('overlays.import.dropHint')}</span>
         <OverlayIconButton icon={ImportIcon} title={t('overlays.import.button')} onClick={() => { void runImport({ pick: true }); }} testId="import-button" />
       </div>
 
@@ -354,10 +355,10 @@ const OverlayTemplateSettingsSection: React.FC<OverlayTemplateSettingsSectionPro
       {tab === 'designs' && selectBar(false)}
 
       {undo && (
-        <div data-testid="undo-bar" style={{ position: 'sticky', bottom: 12, marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, border: BORDER, background: '#1f1f1f', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
-          <span style={{ color: '#ddd', fontSize: 13, marginRight: 'auto' }}>
+        <div data-testid="undo-bar" style={{ position: 'sticky', bottom: 12, marginTop: 12, display: 'flex', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 12, border: BORDER, background: 'var(--n-1f1f1f)', boxShadow: '0 10px 30px rgba(0,0,0,0.4)' }}>
+          <span style={{ color: 'var(--n-dddddd)', fontSize: 13, marginRight: 'auto' }}>
             {undo.message}
-            {undo.note && <span style={{ color: '#999' }}> · {undo.note}</span>}
+            {undo.note && <span style={{ color: 'var(--n-999999)' }}> · {undo.note}</span>}
           </span>
           <TextIconButton icon={UndoIcon} onClick={restore} primary>{t('overlays.cards.undo')}</TextIconButton>
         </div>
@@ -536,8 +537,8 @@ const Badge: React.FC<{ children: React.ReactNode; accent?: boolean; title?: str
       fontWeight: 700,
       padding: '2px 8px',
       borderRadius: 999,
-      border: accent ? '1px solid var(--accent-color)' : '1px solid #555',
-      color: accent ? 'var(--accent-color)' : '#bbb',
+      border: accent ? '1px solid var(--accent-color)' : '1px solid var(--n-555555)',
+      color: accent ? 'var(--accent-color)' : 'var(--n-bbbbbb)',
       background: accent ? 'rgba(var(--accent-color-rgb), 0.10)' : 'transparent',
       cursor: onClick ? 'pointer' : 'default',
       whiteSpace: 'nowrap',
@@ -881,7 +882,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
     leave(() => onSwitchEditor(otherKind, 'new', { choice: importedThemeChoice(added.manifest) }));
   };
 
-  const usePickedTheme = (choice: ThemeChoice, name: string) => {
+  const usePickedTheme = async (choice: ThemeChoice, name: string) => {
     if (picker === 'new') {
       const result = applyThemeChoice(kind, choice, null, themeLibrary);
       if (!result) return;
@@ -914,7 +915,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
       const lines = [t('overlays.picker.layoutSwitchConfirm', { layout: themeLabel(t, 'setlist', choice.themeId) })];
       if (result.replaced.length) lines.push(t('overlays.picker.themeReplaces', { count: result.replaced.length }));
       if (result.reset.length) lines.push(t('overlays.picker.layoutSwitchReset', { count: result.reset.length }));
-      if (!window.confirm(lines.join('\n\n'))) return;
+      if (!(await appConfirm(lines.join('\n\n')))) return;
     }
     if (kind === 'lyrics') updateLyricsDesign(design => ({ ...design, config: result.config as LyricsOverlayDesign['config'] }));
     else updateSetlistDesign(design => ({ ...design, config: result.config as SetlistOverlayDesign['config'] }));
@@ -1038,12 +1039,12 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
         flexWrap: 'wrap',
       }}>
         <div style={{ minWidth: 0, flex: '1 1 260px' }}>
-          <div style={{ color: '#888', fontSize: 13, marginBottom: 5, marginLeft: 38 }}>
+          <div style={{ color: 'var(--n-888888)', fontSize: 13, marginBottom: 5, marginLeft: 38 }}>
             {t('overlays.nav.title')} &gt; {kind === 'lyrics' ? t('overlays.ui.lyricsOverlay') : t('overlays.ui.setlistOverlay')} &gt; {picker === 'new' ? t('overlays.picker.newTitle') : displayOverlayDesignName(t, selectedDesign)}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0 }}>
             <OverlayIconButton icon={BackIcon} title={t('common.back')} onClick={() => leave(onClose)} size={28} testId="editor-back" />
-            <h2 style={{ color: '#fff', margin: 0, fontSize: 22, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <h2 style={{ color: 'var(--n-ffffff)', margin: 0, fontSize: 22, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {picker === 'new' ? t('overlays.picker.newTitle') : picker === 'switch' ? t('overlays.picker.changeTitle') : kind === 'lyrics' ? t('overlays.ui.lyricsEditor') : t('overlays.ui.setlistEditor')}
             </h2>
           </div>
@@ -1105,7 +1106,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexShrink: 0, alignItems: 'center', flexWrap: 'wrap' }}>
               {kind === 'lyrics' ? (
                 <>
-                  <div style={{ color: '#aaa', fontSize: 12 }}>{t('overlays.ui.sampleLyricsPreview')}</div>
+                  <div style={{ color: 'var(--n-aaaaaa)', fontSize: 12 }}>{t('overlays.ui.sampleLyricsPreview')}</div>
                   <LyricsPreviewControls
                     playing={lyricsPreviewPlaying}
                     onToggle={() => setLyricsPreviewPlaying(prev => !prev)}
@@ -1142,7 +1143,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               flex: 1,
               minHeight: 0,
               borderRadius: 12,
-              border: '1px solid #444',
+              border: '1px solid var(--n-444444)',
               ...STAGE_BACKGROUNDS[stageBackground],
               display: 'grid',
               placeItems: 'center',
@@ -1198,7 +1199,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
                   localStorage.setItem(STAGE_BACKGROUND_KEY, value);
                 }}
               />
-              <label title={t('overlays.look.safeAreaHint')} data-testid="stage-guides-label" style={{ display: 'flex', alignItems: 'center', gap: 6, color: '#bbb', fontSize: 12, cursor: 'pointer' }}>
+              <label title={t('overlays.look.safeAreaHint')} data-testid="stage-guides-label" style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--n-bbbbbb)', fontSize: 12, cursor: 'pointer' }}>
                 <input type="checkbox" data-testid="stage-guides" checked={showGuides} onChange={(event) => setShowGuides(event.target.checked)} style={{ accentColor: 'var(--accent-color)' }} />
                 {t('overlays.look.safeArea')}
                 <img src={InfoIcon} alt="" style={{ width: 13, height: 13, opacity: 0.6 }} />
@@ -1221,7 +1222,7 @@ export const OverlayTemplateEditor: React.FC<OverlayTemplateEditorProps> = ({ in
               />
             </div>
             {boxChangedSinceSave && (
-              <div data-testid="box-placed-hint" style={{ color: '#999', fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>{t('overlays.box.placedHint')}</div>
+              <div data-testid="box-placed-hint" style={{ color: 'var(--n-999999)', fontSize: 11, marginTop: 6, lineHeight: 1.5 }}>{t('overlays.box.placedHint')}</div>
             )}
           </div>
 
@@ -1888,7 +1889,7 @@ const SetlistInspector: React.FC<{
         )}
         <SelectControl field="changeAnimation" label="換歌動畫" value={config.changeAnimation} onChange={(changeAnimation) => updateConfig({ changeAnimation: changeAnimation as any })} options={[['none', '無'], ['fade', '淡入'], ['slide', '滑入']]} />
         <SelectControl field="emptyState" label="空狀態" value={config.emptyState} onChange={(emptyState) => updateConfig({ emptyState: emptyState as any })} options={[['waiting', '顯示等待文字'], ['hide', '隱藏']]} />
-        <div style={{ color: '#888', fontSize: 12, lineHeight: 1.5 }}>
+        <div style={{ color: 'var(--n-888888)', fontSize: 12, lineHeight: 1.5 }}>
           {t('overlays.ui.emptyStateDescription')}
         </div>
         {config.emptyState === 'waiting' && (
@@ -1908,13 +1909,13 @@ const STAGE_ORIENTATION_KEY = 'khelper_overlay_stage_orientation';
 const BOX_RATIO_KEY = 'khelper_overlay_box_ratio';
 const STAGE_BACKGROUNDS: Record<StageBackground, React.CSSProperties> = {
   checker: {
-    backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
+    backgroundImage: 'linear-gradient(45deg, var(--n-2a2a2a) 25%, transparent 25%), linear-gradient(-45deg, var(--n-2a2a2a) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--n-2a2a2a) 75%), linear-gradient(-45deg, transparent 75%, var(--n-2a2a2a) 75%)',
     backgroundSize: '20px 20px',
     backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-    backgroundColor: '#1b1b1b',
+    backgroundColor: 'var(--n-1b1b1b)',
   },
-  dark: { backgroundColor: '#0d0d10' },
-  light: { backgroundColor: '#e9e9ec' },
+  dark: { backgroundColor: 'var(--n-0d0d10)' },
+  light: { backgroundColor: 'var(--n-e9e9ec)' },
 };
 
 /** Broadcast safe areas: 5% (action safe) and 10% (title safe) in from each edge, plus the center lines. */
@@ -1955,6 +1956,7 @@ const PreviewStage: React.FC<{ children: React.ReactNode; guides?: boolean }> = 
   return (
     <div
       ref={frameRef}
+      data-keep-motion
       style={{
         width: '100%',
         height: '100%',
@@ -2015,7 +2017,7 @@ const SizeControls: React.FC<{
     if (!box) return null;
     const low = which === 'width' ? min.width : min.height;
     return (
-      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#999', fontSize: 12 }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--n-999999)', fontSize: 12 }}>
         {t(which === 'width' ? 'overlays.box.widthShort' : 'overlays.box.heightShort')}
         <SizeNumberInput
           testId={`box-${which}`}
@@ -2096,7 +2098,7 @@ const LyricsPreviewControls: React.FC<{
   <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: '1 1 230px' }}>
     <PreviewIconButton icon={playing ? PauseIcon : PlayIcon} title={playing ? '暫停預覽' : '播放預覽'} onClick={onToggle} />
     <input type="range" min={0} max={duration} step={0.1} value={Math.min(time, duration)} onChange={(event) => onTimeChange(Number(event.target.value))} style={{ flex: '1 1 120px', minWidth: 80, accentColor: 'var(--accent-color)' }} />
-    <span style={{ color: '#aaa', fontSize: 12, width: 40, textAlign: 'right' }}>{formatTime(time)}</span>
+    <span style={{ color: 'var(--n-aaaaaa)', fontSize: 12, width: 40, textAlign: 'right' }}>{formatTime(time)}</span>
   </div>
 );
 
@@ -2175,8 +2177,8 @@ const editorPanelStyle: React.CSSProperties = {
 const ControlGroup: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => {
   const { t } = useTranslation();
   return (
-    <div style={{ borderTop: '1px solid #3a3a3a', paddingTop: 12, marginTop: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
-      <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{overlayUiText(t, title)}</div>
+    <div style={{ borderTop: '1px solid var(--n-3a3a3a)', paddingTop: 12, marginTop: 12, display: 'flex', flexDirection: 'column', gap: 9 }}>
+      <div style={{ color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 700 }}>{overlayUiText(t, title)}</div>
       {children}
     </div>
   );
@@ -2196,21 +2198,21 @@ const UnsavedChangesDialog: React.FC<{ onCancel: () => void; onLeave: (save: boo
         aria-modal="true"
         data-testid="unsaved-dialog"
         onClick={(event) => event.stopPropagation()}
-        style={{ background: '#2a2a2a', padding: 20, borderRadius: 12, border: '1px solid #444', minWidth: 320, maxWidth: '90vw', boxShadow: '0 8px 32px rgba(0,0,0,0.5)', position: 'relative' }}
+        style={{ background: 'var(--n-2a2a2a)', padding: 20, borderRadius: 12, border: '1px solid var(--n-444444)', minWidth: 320, maxWidth: '90vw', boxShadow: '0 8px 32px rgba(0,0,0,0.5)', position: 'relative' }}
       >
         <span style={{ position: 'absolute', top: 8, right: 8 }}>
           <OverlayIconButton icon={CloseIcon} title={t('common.cancel')} onClick={onCancel} size={14} />
         </span>
-        <h3 style={{ margin: '0 0 12px', color: '#fff', fontSize: 16 }}>{t('lyrics.editor.unsaved.title')}</h3>
-        <p style={{ color: '#aaa', marginBottom: 20, fontSize: 13 }}>{t('lyrics.editor.unsaved.leavePageMessage')}</p>
+        <h3 style={{ margin: '0 0 12px', color: 'var(--n-ffffff)', fontSize: 16 }}>{t('lyrics.editor.unsaved.title')}</h3>
+        <p style={{ color: 'var(--n-aaaaaa)', marginBottom: 20, fontSize: 13 }}>{t('lyrics.editor.unsaved.leavePageMessage')}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button type="button" onClick={onCancel} style={{ ...buttonStyle, background: 'transparent', border: '1px solid #555', color: '#ccc', marginRight: 'auto' }}>
+          <button type="button" onClick={onCancel} style={{ ...buttonStyle, background: 'transparent', border: '1px solid var(--n-555555)', color: 'var(--n-cccccc)', marginRight: 'auto' }}>
             {t('common.cancel')}
           </button>
-          <button type="button" data-testid="unsaved-discard" onClick={() => onLeave(false)} style={{ ...buttonStyle, background: '#d32f2f', color: '#fff' }}>
+          <button type="button" data-testid="unsaved-discard" onClick={() => onLeave(false)} style={{ ...buttonStyle, background: '#d32f2f', color: 'var(--n-ffffff)' }}>
             {t('lyrics.editor.unsaved.discard')}
           </button>
-          <button type="button" data-testid="unsaved-save" onClick={() => onLeave(true)} style={{ ...buttonStyle, background: 'var(--accent-color)', color: '#000', fontWeight: 600 }}>
+          <button type="button" data-testid="unsaved-save" onClick={() => onLeave(true)} style={{ ...buttonStyle, background: 'var(--accent-color)', color: 'var(--n-000000)', fontWeight: 600 }}>
             {t('lyrics.editor.unsaved.saveAndContinue')}
           </button>
         </div>
@@ -2222,7 +2224,7 @@ const UnsavedChangesDialog: React.FC<{ onCancel: () => void; onLeave: (save: boo
 const SegmentedControl: React.FC<{ value: string; options: [string, string][]; onChange: (value: string) => void }> = ({ value, options, onChange }) => {
   const { t } = useTranslation();
   return (
-  <div style={{ display: 'flex', flexWrap: 'wrap', background: '#202020', borderRadius: 999, padding: 3, border: BORDER, minWidth: 0 }}>
+  <div style={{ display: 'flex', flexWrap: 'wrap', background: 'var(--n-202020)', borderRadius: 999, padding: 3, border: BORDER, minWidth: 0 }}>
     {options.map(([optionValue, label]) => (
       <button
         key={optionValue}
@@ -2231,7 +2233,7 @@ const SegmentedControl: React.FC<{ value: string; options: [string, string][]; o
           border: 'none',
           borderRadius: 999,
           background: value === optionValue ? 'var(--accent-color)' : 'transparent',
-          color: value === optionValue ? '#061014' : '#aaa',
+          color: value === optionValue ? 'var(--n-061014)' : 'var(--n-aaaaaa)',
           padding: '6px 10px',
           cursor: 'pointer',
           fontSize: 12,
@@ -2301,7 +2303,7 @@ const RangeControl: React.FC<{ label: string; field?: string; min: number; max: 
   if (rule.hidden) return null;
   const { min, max } = ruleRange(rule, baseMin, baseMax);
   return (
-  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, color: '#aaa', fontSize: 12, minWidth: 0 }}>
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, color: 'var(--n-aaaaaa)', fontSize: 12, minWidth: 0 }}>
     <span style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
       <span>{overlayUiText(t, label)}</span>
       {typedMax !== undefined ? (
@@ -2316,7 +2318,7 @@ const RangeControl: React.FC<{ label: string; field?: string; min: number; max: 
             const next = Number(event.target.value);
             if (Number.isFinite(next)) onChange(Math.max(min, Math.min(typedMax, next)));
           }}
-          style={{ width: 56, padding: '2px 4px', borderRadius: 6, border: '1px solid #444', background: '#1b1b1b', color: '#ddd', fontSize: 12, textAlign: 'right' }}
+          style={{ width: 56, padding: '2px 4px', borderRadius: 6, border: '1px solid var(--n-444444)', background: 'var(--n-1b1b1b)', color: 'var(--n-dddddd)', fontSize: 12, textAlign: 'right' }}
         />
       ) : <span>{displayValue ?? value}</span>}
     </span>
@@ -2347,7 +2349,7 @@ const ColorControl: React.FC<{ label: string; field?: string; value: string; all
   <div style={controlRowStyle}>
     <span>{overlayUiText(t, label)}</span>
     <span style={{ display: 'flex', alignItems: 'center', gap: 8, justifySelf: 'end' }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: '#999', fontSize: 12, cursor: 'pointer' }}>
+      <label style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--n-999999)', fontSize: 12, cursor: 'pointer' }}>
         <input type="checkbox" data-testid={field ? `none-${field}` : undefined} checked={none} onChange={(event) => onChange(event.target.checked ? 'transparent' : lastColor.current)} style={{ accentColor: 'var(--accent-color)' }} />
         {t('overlays.ui.colorNone')}
       </label>
@@ -2374,7 +2376,7 @@ const controlRowStyle: React.CSSProperties = {
   gridTemplateColumns: 'minmax(72px, 0.6fr) minmax(0, 1fr)',
   gap: 10,
   alignItems: 'center',
-  color: '#aaa',
+  color: 'var(--n-aaaaaa)',
   fontSize: 12,
   minWidth: 0,
 };
@@ -2383,8 +2385,8 @@ const fieldStyle: React.CSSProperties = {
   width: '100%',
   maxWidth: 190,
   minWidth: 0,
-  background: '#1d1d1d',
-  color: '#fff',
+  background: 'var(--n-1d1d1d)',
+  color: 'var(--n-ffffff)',
   border: BORDER,
   borderRadius: 7,
   padding: '6px 8px',

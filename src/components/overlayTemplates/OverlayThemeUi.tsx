@@ -20,15 +20,15 @@ import { getDesignBox, type OverlayBox } from '../../../shared/overlayBox';
 export const OVERLAY_CANVAS_WIDTH = 1920;
 export const OVERLAY_CANVAS_HEIGHT = 1080;
 
-const BORDER = '1px solid #3a3a3a';
-const PANEL_BG = '#252525';
-const CONTROL_BG = '#2a2a2a';
+const BORDER = '1px solid var(--n-3a3a3a)';
+const PANEL_BG = 'var(--n-252525)';
+const CONTROL_BG = 'var(--n-2a2a2a)';
 
 const CHECKER_BACKGROUND: React.CSSProperties = {
-  backgroundImage: 'linear-gradient(45deg, #2a2a2a 25%, transparent 25%), linear-gradient(-45deg, #2a2a2a 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #2a2a2a 75%), linear-gradient(-45deg, transparent 75%, #2a2a2a 75%)',
+  backgroundImage: 'linear-gradient(45deg, var(--n-2a2a2a) 25%, transparent 25%), linear-gradient(-45deg, var(--n-2a2a2a) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, var(--n-2a2a2a) 75%), linear-gradient(-45deg, transparent 75%, var(--n-2a2a2a) 75%)',
   backgroundSize: '20px 20px',
   backgroundPosition: '0 0, 0 10px, 10px -10px, -10px 0px',
-  backgroundColor: '#1b1b1b',
+  backgroundColor: 'var(--n-1b1b1b)',
 };
 
 const STILL_CSS = '.kh-still, .kh-still *, .kh-still *::before, .kh-still *::after { animation: none !important; transition: none !important; }';
@@ -164,7 +164,7 @@ export const ScaledOverlay: React.FC<{ width: number; still?: boolean; fit?: boo
       : `scale(${baseScale})`;
 
   return (
-    <div style={{ width, height, position: 'relative', overflow: 'hidden', borderRadius: 8, ...CHECKER_BACKGROUND }}>
+    <div data-keep-motion style={{ width, height, position: 'relative', overflow: 'hidden', borderRadius: 8, ...CHECKER_BACKGROUND }}>
       {still && <StillStyle />}
       <div
         ref={innerRef}
@@ -312,17 +312,17 @@ export const ThemeCard: React.FC<{
         borderRadius: 10,
         border: BORDER,
         background: PANEL_BG,
-        color: '#ddd',
+        color: 'var(--n-dddddd)',
         cursor: 'pointer',
         textAlign: 'left',
       }}
     >
       <DesignSnapshot kind={kind} design={design} width={96} />
       <span style={{ minWidth: 0 }}>
-        <span style={{ display: 'block', color: '#fff', fontWeight: 800, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ display: 'block', color: 'var(--n-ffffff)', fontWeight: 800, fontSize: 13, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {themeLabel(t, kind, choice.themeId)}
         </span>
-        <span style={{ display: 'block', color: '#aaa', fontSize: 12, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ display: 'block', color: 'var(--n-aaaaaa)', fontSize: 12, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {styleLabel(t, kind, choice.themeId, choice.styleId)}
           {` · ${edited ? t('overlays.cards.edited') : t('overlays.cards.designersLook')}`}
         </span>
@@ -405,7 +405,7 @@ export const ThemePicker: React.FC<{
           borderRadius: 10,
           border: selected ? '2px solid var(--accent-color)' : BORDER,
           background: selected ? 'rgba(var(--accent-color-rgb), 0.12)' : PANEL_BG,
-          color: selected ? '#fff' : '#ccc',
+          color: selected ? 'var(--n-ffffff)' : 'var(--n-cccccc)',
           cursor: 'pointer',
           textAlign: 'left',
           fontSize: 12,
@@ -415,7 +415,7 @@ export const ThemePicker: React.FC<{
       >
         <FluidDesignSnapshot kind={kind} design={previewDesign({ themeId: theme.id, styleId: sampleStyle })} playOnHover />
         <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{theme.label}</span>
-        <span style={{ color: '#888', fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span style={{ color: 'var(--n-888888)', fontSize: 11, fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {theme.base ? t('overlays.library.basedOn', { layout: theme.base }) : t('overlays.library.styleCount', { count: theme.styles.length })}
         </span>
       </button>
@@ -434,18 +434,18 @@ export const ThemePicker: React.FC<{
       }}
     >
       <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', minHeight: 0, minWidth: 0 }}>
-        <div style={{ flex: 1, minHeight: 0, borderRadius: 12, border: '1px solid #444', overflow: 'hidden', padding: 8, ...CHECKER_BACKGROUND }}>
+        <div style={{ flex: 1, minHeight: 0, borderRadius: 12, border: '1px solid var(--n-444444)', overflow: 'hidden', padding: 8, ...CHECKER_BACKGROUND }}>
           <FillScaledOverlay canvas={getDesignBox(preview.config)}>
             <PlayingSampleOverlay kind={kind} design={preview} />
           </FillScaledOverlay>
         </div>
         <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10, flexShrink: 0 }}>
-          <div style={{ color: '#fff', fontSize: 16, fontWeight: 800 }}>
+          <div style={{ color: 'var(--n-ffffff)', fontSize: 16, fontWeight: 800 }}>
             {selectedTheme?.label ?? themeLabel(t, kind, choice.themeId)} · {styleLabel(t, kind, choice.themeId, choice.styleId)}
-            {selectedTheme?.author && <span style={{ color: '#999', fontSize: 12, fontWeight: 600, marginLeft: 8 }}>{t('overlays.library.by', { author: selectedTheme.author })}</span>}
+            {selectedTheme?.author && <span style={{ color: 'var(--n-999999)', fontSize: 12, fontWeight: 600, marginLeft: 8 }}>{t('overlays.library.by', { author: selectedTheme.author })}</span>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ color: '#999', fontSize: 12, marginRight: 4 }}>{t('overlays.picker.styles')}</span>
+            <span style={{ color: 'var(--n-999999)', fontSize: 12, marginRight: 4 }}>{t('overlays.picker.styles')}</span>
             {styles.map((style) => {
               const selected = style.id === choice.styleId;
               return (
@@ -460,7 +460,7 @@ export const ThemePicker: React.FC<{
                     padding: '6px 12px',
                     border: selected ? '1px solid var(--accent-color)' : BORDER,
                     background: selected ? 'rgba(var(--accent-color-rgb), 0.18)' : PANEL_BG,
-                    color: selected ? '#fff' : '#ccc',
+                    color: selected ? 'var(--n-ffffff)' : 'var(--n-cccccc)',
                     fontSize: 12,
                     fontWeight: selected ? 800 : 600,
                     cursor: 'pointer',
@@ -488,25 +488,25 @@ export const ThemePicker: React.FC<{
       <div style={{ background: CONTROL_BG, border: BORDER, borderRadius: 12, padding: 14, display: 'flex', flexDirection: 'column', gap: 12, minHeight: 0, overflowY: 'auto' }}>
         {sideTop}
         {mode === 'new' && (
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, color: '#aaa', fontSize: 12 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, color: 'var(--n-aaaaaa)', fontSize: 12 }}>
             {t('overlays.picker.name')}
             <input
               value={name}
               placeholder={namePlaceholder}
               onChange={(event) => setName(event.target.value)}
-              style={{ background: '#1f1f1f', border: BORDER, borderRadius: 8, color: '#fff', padding: '8px 10px', fontSize: 13 }}
+              style={{ background: 'var(--n-1f1f1f)', border: BORDER, borderRadius: 8, color: 'var(--n-ffffff)', padding: '8px 10px', fontSize: 13 }}
             />
           </label>
         )}
         {customThemes.length > 0 && (
           <>
-            <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.custom')}</div>
+            <div style={{ color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.custom')}</div>
             <div data-testid="picker-custom" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
               {customThemes.map(tile)}
             </div>
           </>
         )}
-        <div style={{ color: '#fff', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.builtIn')}</div>
+        <div style={{ color: 'var(--n-ffffff)', fontSize: 13, fontWeight: 700 }}>{t('overlays.library.builtIn')}</div>
         <div data-testid="picker-builtin" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
           {builtIn.map(tile)}
         </div>
@@ -518,7 +518,7 @@ export const ThemePicker: React.FC<{
 const primaryButtonStyle: React.CSSProperties = {
   border: 'none',
   background: 'var(--accent-color)',
-  color: '#041014',
+  color: 'var(--n-041014)',
   borderRadius: 8,
   padding: '8px 14px',
   fontWeight: 800,
@@ -529,7 +529,7 @@ const primaryButtonStyle: React.CSSProperties = {
 const secondaryButtonStyle: React.CSSProperties = {
   border: BORDER,
   background: PANEL_BG,
-  color: '#ddd',
+  color: 'var(--n-dddddd)',
   borderRadius: 8,
   padding: '8px 12px',
   fontWeight: 600,

@@ -26,13 +26,13 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                 bottom: '60px',
                 right: '16px',
                 width: '300px',
-                backgroundColor: '#222',
+                backgroundColor: 'var(--n-222222)',
                 borderRadius: '12px',
-                border: '1px solid #333',
+                border: '1px solid var(--n-333333)',
                 padding: '16px',
                 zIndex: 100,
                 boxShadow: '0 4px 20px rgba(0,0,0,0.5)',
-                color: '#eee',
+                color: 'var(--n-eeeeee)',
                 fontSize: '14px',
             }}
         >
@@ -40,13 +40,13 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                 <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 600 }}>{t('lyrics.style.title')}</h3>
                 <button
                     onClick={onClose}
-                    style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', fontSize: '18px' }}
+                    style={{ background: 'none', border: 'none', color: 'var(--n-888888)', cursor: 'pointer', fontSize: '18px' }}
                 >
                     ✕
                 </button>
             </div>
 
-            <div style={{ color: '#999', fontSize: '12px', lineHeight: 1.5, marginBottom: '14px' }}>
+            <div style={{ color: 'var(--n-999999)', fontSize: '12px', lineHeight: 1.5, marginBottom: '14px' }}>
                 {t('lyrics.style.description')}
             </div>
 
@@ -54,7 +54,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
             <div style={{ marginBottom: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <label>{t('lyrics.style.fontSize')}</label>
-                    <span style={{ color: '#aaa' }}>{styles.fontSize}px</span>
+                    <span style={{ color: 'var(--n-aaaaaa)' }}>{styles.fontSize}px</span>
                 </div>
                 <input
                     type="range"
@@ -69,7 +69,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
             {/* Colors */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                 <div>
-                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#aaa' }}>{t('lyrics.style.inactiveColor')}</label>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--n-aaaaaa)' }}>{t('lyrics.style.inactiveColor')}</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
                             type="color"
@@ -77,11 +77,11 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                             onChange={(e) => handleChange('inactiveColor', e.target.value)}
                             style={{ width: '32px', height: '32px', border: 'none', padding: 0, borderRadius: '4px', cursor: 'pointer' }}
                         />
-                        <span style={{ fontSize: '12px', color: '#666' }}>{styles.inactiveColor}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--n-666666)' }}>{styles.inactiveColor}</span>
                     </div>
                 </div>
                 <div>
-                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#aaa' }}>{t('lyrics.style.activeColor')}</label>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--n-aaaaaa)' }}>{t('lyrics.style.activeColor')}</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
                             type="color"
@@ -89,7 +89,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                             onChange={(e) => handleChange('activeColor', e.target.value)}
                             style={{ width: '32px', height: '32px', border: 'none', padding: 0, borderRadius: '4px', cursor: 'pointer' }}
                         />
-                        <span style={{ fontSize: '12px', color: '#666' }}>{styles.activeColor}</span>
+                        <span style={{ fontSize: '12px', color: 'var(--n-666666)' }}>{styles.activeColor}</span>
                     </div>
                 </div>
             </div>
@@ -97,7 +97,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
             {/* Glow & Stroke */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
                 <div>
-                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#aaa' }}>{t('lyrics.style.glowColor')}</label>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--n-aaaaaa)' }}>{t('lyrics.style.glowColor')}</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
                             type="color"
@@ -108,7 +108,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                     </div>
                 </div>
                 <div>
-                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#aaa' }}>{t('lyrics.style.strokeColor')}</label>
+                    <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--n-aaaaaa)' }}>{t('lyrics.style.strokeColor')}</label>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <input
                             type="color"
@@ -124,7 +124,7 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
             <div style={{ marginBottom: '20px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
                     <label>{t('lyrics.style.strokeWidth')}</label>
-                    <span style={{ color: '#aaa' }}>{styles.strokeWidth}px</span>
+                    <span style={{ color: 'var(--n-aaaaaa)' }}>{styles.strokeWidth}px</span>
                 </div>
                 <input
                     type="range"
@@ -142,16 +142,16 @@ const LyricStylePopup: React.FC<LyricStylePopupProps> = ({ styles, onChange, onC
                 style={{
                     width: '100%',
                     padding: '8px',
-                    backgroundColor: '#333',
-                    color: '#ccc',
+                    backgroundColor: 'var(--n-333333)',
+                    color: 'var(--n-cccccc)',
                     border: 'none',
                     borderRadius: '6px',
                     cursor: 'pointer',
                     fontSize: '13px',
                     transition: 'background-color 0.2s'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = '#444'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = '#333'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = 'var(--n-444444)'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = 'var(--n-333333)'}
             >
                 {t('lyrics.style.resetDefault')}
             </button>

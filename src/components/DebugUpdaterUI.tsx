@@ -68,7 +68,7 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                 onClick={() => setIsOpen(true)}
                 style={inline ? {
                     backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     padding: '4px 8px',
                     fontSize: '11px',
                     fontWeight: 600,
@@ -83,7 +83,7 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                     bottom: '100px',
                     right: '20px',
                     backgroundColor: 'rgba(16, 185, 129, 0.9)',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     padding: '6px 10px',
                     fontSize: '11px',
                     fontWeight: 600,
@@ -194,10 +194,10 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
 
     const btnStyle: React.CSSProperties = {
         padding: '6px 8px',
-        backgroundColor: '#27272a',
+        backgroundColor: 'var(--n-27272a)',
         border: '1px solid rgba(255, 255, 255, 0.15)',
         borderRadius: '5px',
-        color: '#e4e4e7',
+        color: 'var(--n-e4e4e7)',
         fontSize: '11px',
         textAlign: 'left',
         cursor: 'pointer',
@@ -211,7 +211,7 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                 left: `${position.x}px`,
                 top: `${position.y}px`,
                 width: '260px',
-                backgroundColor: '#18181b',
+                backgroundColor: 'var(--n-18181b)',
                 border: '1px solid #10b981',
                 borderRadius: '10px',
                 boxShadow: '0 16px 36px rgba(0, 0, 0, 0.75)',
@@ -220,7 +220,7 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '6px',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 fontSize: '12px',
                 userSelect: isDragging ? 'none' : 'auto',
                 // @ts-ignore
@@ -233,7 +233,7 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    borderBottom: '1px solid #27272a',
+                    borderBottom: '1px solid var(--n-27272a)',
                     paddingBottom: '6px',
                     cursor: isDragging ? 'grabbing' : 'grab',
                     userSelect: 'none',
@@ -248,23 +248,23 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                         e.stopPropagation();
                         setIsOpen(false);
                     }}
-                    style={{ cursor: 'pointer', color: '#a1a1aa', fontSize: '14px', padding: '0 4px' }}
+                    style={{ cursor: 'pointer', color: 'var(--n-a1a1aa)', fontSize: '14px', padding: '0 4px' }}
                 >
                     ✕
                 </span>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#a1a1aa' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: 'var(--n-a1a1aa)' }}>
                 <span>模擬版本:</span>
                 <input
                     value={mockVersion}
                     onChange={e => setMockVersion(e.target.value)}
                     style={{
                         flex: 1,
-                        background: '#27272a',
-                        border: '1px solid #3f3f46',
+                        background: 'var(--n-27272a)',
+                        border: '1px solid var(--n-3f3f46)',
                         borderRadius: '4px',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         padding: '3px 6px',
                         fontSize: '11px',
                     }}
@@ -291,9 +291,9 @@ const DebugUpdaterUI: React.FC<DebugUpdaterUIProps> = ({ inline }) => {
                 ⏳ 4. 模擬背景靜默預載中 (顯示最新)
             </button>
 
-            <div style={{ borderTop: '1px solid #27272a', paddingTop: '6px', marginTop: '2px' }}>
+            <div style={{ borderTop: '1px solid var(--n-27272a)', paddingTop: '6px', marginTop: '2px' }}>
                 <button
-                    style={{ ...btnStyle, width: '100%', backgroundColor: '#3f3f46', textAlign: 'center', fontWeight: 600 }}
+                    style={{ ...btnStyle, width: '100%', backgroundColor: 'var(--n-3f3f46)', textAlign: 'center', fontWeight: 600 }}
                     onClick={reset}
                 >
                     🔄 還原預設狀態 (Reset)

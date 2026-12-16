@@ -29,7 +29,7 @@ const SOCIAL_LINKS = [
         labelKey: 'about.links.twitter.label',
         bgColor: '#000',
         iconSize: 20,
-        border: '1px solid #333',
+        border: '1px solid var(--n-333333)',
     },
     {
         id: 'discord',
@@ -131,7 +131,7 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                 style={{
                     position: 'relative',
                     width: '420px',
-                    backgroundColor: '#1f1f1f',
+                    backgroundColor: 'var(--n-1f1f1f)',
                     borderRadius: '16px',
                     padding: '24px',
                     boxShadow: '0 20px 60px rgba(0, 0, 0, 0.5)',
@@ -152,8 +152,8 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                         top: '12px',
                         left: '12px',
                         background: isReadyToInstall ? 'var(--accent-color)' : 'none',
-                        border: '1px solid ' + (isReadyToInstall ? 'var(--accent-color)' : '#444'),
-                        color: isReadyToInstall ? '#fff' : (checkedManually && !isUpdaterBusy ? '#76d394' : '#aaa'),
+                        border: '1px solid ' + (isReadyToInstall ? 'var(--accent-color)' : 'var(--n-444444)'),
+                        color: isReadyToInstall ? 'var(--n-ffffff)' : (checkedManually && !isUpdaterBusy ? '#76d394' : 'var(--n-aaaaaa)'),
                         cursor: isUpdaterBusy ? 'wait' : 'pointer',
                         padding: '4px 10px',
                         borderRadius: '6px',
@@ -167,13 +167,13 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                     onMouseEnter={(e) => {
                         if (!isUpdaterBusy && !isReadyToInstall) {
                             e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                            e.currentTarget.style.color = '#fff';
+                            e.currentTarget.style.color = 'var(--n-ffffff)';
                         }
                     }}
                     onMouseLeave={(e) => {
                         if (!isUpdaterBusy && !isReadyToInstall) {
                             e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.color = checkedManually ? '#76d394' : '#aaa';
+                            e.currentTarget.style.color = checkedManually ? '#76d394' : 'var(--n-aaaaaa)';
                         }
                     }}
                 >
@@ -189,7 +189,7 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                         right: '12px',
                         background: 'none',
                         border: 'none',
-                        color: '#888',
+                        color: 'var(--n-888888)',
                         cursor: 'pointer',
                         padding: '4px',
                         borderRadius: '50%',
@@ -202,11 +202,11 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                     }}
                     onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)';
-                        e.currentTarget.style.color = '#fff';
+                        e.currentTarget.style.color = 'var(--n-ffffff)';
                     }}
                     onMouseLeave={(e) => {
                         e.currentTarget.style.backgroundColor = 'transparent';
-                        e.currentTarget.style.color = '#888';
+                        e.currentTarget.style.color = 'var(--n-888888)';
                     }}
                 >
                     <span style={{ fontSize: '24px', lineHeight: '1' }}>×</span>
@@ -223,15 +223,15 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                         marginBottom: '-5px',
                     }}
                 />
-                <h2 style={{ margin: '0 0 4px', fontSize: '22px', fontWeight: 'bold', color: '#fff' }}>
+                <h2 style={{ margin: '0 0 4px', fontSize: '22px', fontWeight: 'bold', color: 'var(--n-ffffff)' }}>
                     KHelper V3
                 </h2>
-                <div style={{ fontSize: '13px', color: '#888', marginBottom: '20px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--n-888888)', marginBottom: '20px' }}>
                     V{pkg.version}
                 </div>
 
                 {/* Description */}
-                <p style={{ margin: '0 0 24px', fontSize: '13px', lineHeight: '1.6', color: '#ccc', maxWidth: '95%' }}>
+                <p style={{ margin: '0 0 24px', fontSize: '13px', lineHeight: '1.6', color: 'var(--n-cccccc)', maxWidth: '95%' }}>
                     {t('about.descriptionLine1')}
                     <br />
                     {t('about.descriptionLine2')}
@@ -254,7 +254,7 @@ const AboutPopup: React.FC<AboutPopupProps> = ({ open, onClose }) => {
                                 alignItems: 'center',
                                 gap: '6px',
                                 textDecoration: 'none',
-                                color: '#fff',
+                                color: 'var(--n-ffffff)',
                                 fontSize: '12px',
                                 transition: 'transform 0.2s',
                                 cursor: 'pointer',

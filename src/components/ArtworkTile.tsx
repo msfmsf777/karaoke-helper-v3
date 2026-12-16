@@ -70,9 +70,9 @@ const ArtworkTile: React.FC<ArtworkTileProps> = ({
                 width: `${size}px`,
                 height: `${size}px`,
                 borderRadius: '4px',
-                border: '1px solid #444',
-                background: '#2c2c2c',
-                color: '#cfcfcf',
+                border: '1px solid var(--n-444444)',
+                background: 'var(--n-2c2c2c)',
+                color: 'var(--n-cfcfcf)',
                 padding: 0,
                 overflow: 'hidden',
                 position: 'relative',
@@ -123,7 +123,7 @@ const ArtworkTile: React.FC<ArtworkTileProps> = ({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: '#fff',
+                        color: 'var(--n-ffffff)',
                         background: src ? 'rgba(0, 0, 0, 0.28)' : 'rgba(0, 0, 0, 0.12)',
                     }}
                 >

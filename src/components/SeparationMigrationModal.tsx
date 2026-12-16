@@ -132,13 +132,13 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
     >
       <div
         style={{
-          background: '#1a1a20',
-          border: '1px solid #333',
+          background: 'var(--n-1a1a20)',
+          border: '1px solid var(--n-333333)',
           borderRadius: '14px',
           width: '560px',
           maxWidth: '92vw',
           padding: '24px',
-          color: '#fff',
+          color: 'var(--n-ffffff)',
           boxShadow: '0 20px 48px rgba(0, 0, 0, 0.6)',
           display: 'flex',
           flexDirection: 'column',
@@ -146,7 +146,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
         }}
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #2a2a30', paddingBottom: '14px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid var(--n-2a2a30)', paddingBottom: '14px' }}>
           <div style={{ fontSize: '18px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span>📦</span>
             <span>{t('settings.separationEngine.migrationTitle', '變更 AI 分離引擎儲存目錄')}</span>
@@ -157,7 +157,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#888',
+                color: 'var(--n-888888)',
                 fontSize: '20px',
                 cursor: 'pointer',
                 lineHeight: 1,
@@ -172,21 +172,21 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
         {!isRunning && !isCompleted ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             {/* Current Source Info */}
-            <div style={{ background: '#24242c', padding: '14px 16px', borderRadius: '8px', border: '1px solid #32323e' }}>
-              <div style={{ fontSize: '12px', color: '#888', marginBottom: '4px' }}>
+            <div style={{ background: 'var(--n-24242c)', padding: '14px 16px', borderRadius: '8px', border: '1px solid var(--n-32323e)' }}>
+              <div style={{ fontSize: '12px', color: 'var(--n-888888)', marginBottom: '4px' }}>
                 {t('settings.separationEngine.currentFolder', '目前儲存目錄')}
               </div>
-              <div style={{ fontSize: '13px', fontFamily: 'monospace', wordBreak: 'break-all', color: '#e4e4e7' }}>
+              <div style={{ fontSize: '13px', fontFamily: 'monospace', wordBreak: 'break-all', color: 'var(--n-e4e4e7)' }}>
                 {currentStorage.currentPath}
               </div>
-              <div style={{ fontSize: '12px', color: '#a1a1aa', marginTop: '6px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--n-a1a1aa)', marginTop: '6px' }}>
                 {t('settings.separationEngine.diskUsage', '佔用空間')}: {formatBytes(currentStorage.totalBytes)}
               </div>
             </div>
 
             {/* Target Folder Selection */}
             <div>
-              <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '8px', color: '#ddd' }}>
+              <div style={{ fontSize: '13px', fontWeight: 500, marginBottom: '8px', color: 'var(--n-dddddd)' }}>
                 {t('settings.separationEngine.selectNewFolder', '選擇新儲存目錄')}
               </div>
               <div style={{ display: 'flex', gap: '10px' }}>
@@ -197,11 +197,11 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                   placeholder={t('settings.separationEngine.pickFolderPlaceholder', '請點擊瀏覽選擇新目錄...')}
                   style={{
                     flex: 1,
-                    background: '#121216',
-                    border: '1px solid #3a3a46',
+                    background: 'var(--n-121216)',
+                    border: '1px solid var(--n-3a3a46)',
                     borderRadius: '8px',
                     padding: '9px 12px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '13px',
                     fontFamily: 'monospace',
                   }}
@@ -211,10 +211,10 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                   disabled={checking}
                   style={{
                     padding: '9px 16px',
-                    backgroundColor: '#30303c',
-                    border: '1px solid #444',
+                    backgroundColor: 'var(--n-30303c)',
+                    border: '1px solid var(--n-444444)',
                     borderRadius: '8px',
-                    color: '#fff',
+                    color: 'var(--n-ffffff)',
                     fontSize: '13px',
                     cursor: 'pointer',
                     whiteSpace: 'nowrap',
@@ -266,7 +266,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
               </span>
             </div>
 
-            <div style={{ height: '8px', background: '#272730', borderRadius: '4px', overflow: 'hidden' }}>
+            <div style={{ height: '8px', background: 'var(--n-272730)', borderRadius: '4px', overflow: 'hidden' }}>
               <div
                 style={{
                   height: '100%',
@@ -278,7 +278,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: '#888' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--n-888888)' }}>
               <span>{migration ? formatBytes(migration.transferredBytes) : '0 B'} / {formatBytes(migration?.totalBytes || currentStorage.totalBytes)}</span>
               {migration?.currentFile && (
                 <span style={{ maxWidth: '240px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -294,14 +294,14 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
             <div style={{ fontSize: '16px', fontWeight: 600, color: '#4ade80' }}>
               {t('settings.separationEngine.migrationCompleted', '分離引擎目錄搬移完成！')}
             </div>
-            <p style={{ margin: 0, fontSize: '13px', color: '#a1a1aa', textAlign: 'center', lineHeight: 1.5 }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--n-a1a1aa)', textAlign: 'center', lineHeight: 1.5 }}>
               {t('settings.separationEngine.migrationCompletedDesc', '已成功將分離引擎搬移至新目錄，日後分離歌曲將直接自新位置調用。')}
             </p>
           </div>
         )}
 
         {/* Footer */}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid #2a2a30', paddingTop: '16px' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', borderTop: '1px solid var(--n-2a2a30)', paddingTop: '16px' }}>
           {!isRunning && !isCompleted && (
             <>
               <button
@@ -309,9 +309,9 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                 style={{
                   padding: '8px 16px',
                   background: 'transparent',
-                  border: '1px solid #444',
+                  border: '1px solid var(--n-444444)',
                   borderRadius: '8px',
-                  color: '#bbb',
+                  color: 'var(--n-bbbbbb)',
                   fontSize: '13px',
                   cursor: 'pointer',
                 }}
@@ -323,10 +323,10 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                 disabled={!selectedPath || !preflight?.valid || startLoading}
                 style={{
                   padding: '8px 20px',
-                  backgroundColor: (!selectedPath || !preflight?.valid || startLoading) ? '#444' : '#6366f1',
+                  backgroundColor: (!selectedPath || !preflight?.valid || startLoading) ? 'var(--n-444444)' : '#6366f1',
                   border: 'none',
                   borderRadius: '8px',
-                  color: '#fff',
+                  color: 'var(--n-ffffff)',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: (!selectedPath || !preflight?.valid || startLoading) ? 'not-allowed' : 'pointer',
@@ -358,10 +358,10 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                 onClick={onClose}
                 style={{
                   padding: '8px 20px',
-                  backgroundColor: '#27272a',
+                  backgroundColor: 'var(--n-27272a)',
                   border: '1px solid rgba(255, 255, 255, 0.15)',
                   borderRadius: '8px',
-                  color: '#f4f4f5',
+                  color: 'var(--n-f4f4f5)',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: 'pointer',
@@ -381,7 +381,7 @@ export const SeparationMigrationModal: React.FC<SeparationMigrationModalProps> =
                 backgroundColor: '#6366f1',
                 border: 'none',
                 borderRadius: '8px',
-                color: '#fff',
+                color: 'var(--n-ffffff)',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',
