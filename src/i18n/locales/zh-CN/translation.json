@@ -203,9 +203,6 @@
       "lastChecked": "最后检查：{{time}}",
       "upToDate": "已是最新版本"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "实时覆盖模板有未保存的更改。要离开编辑器吗？"
-    },
     "hotkeys": {
       "title": "热键",
       "resetRecommended": "恢复推荐的默认值",

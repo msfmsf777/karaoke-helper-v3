@@ -203,9 +203,6 @@
       "lastChecked": "Last checked: {{time}}",
       "upToDate": "Up to date"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "The live overlay template has unsaved changes. Leave the editor?"
-    },
     "hotkeys": {
       "title": "Hotkeys",
       "resetRecommended": "Restore Recommended Defaults",

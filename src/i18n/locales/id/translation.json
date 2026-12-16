@@ -150,9 +150,6 @@
       "lastChecked": "Terakhir diperiksa: {{time}}",
       "upToDate": "Sudah versi terbaru"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "Templat hamparan langsung memiliki perubahan yang belum disimpan. Keluar dari editor?"
-    },
     "hotkeys": {
       "title": "Tombol pintas",
       "resetRecommended": "Pulihkan default saran",

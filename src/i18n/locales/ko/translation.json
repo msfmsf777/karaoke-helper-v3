@@ -150,9 +150,6 @@
       "lastChecked": "마지막 확인: {{time}}",
       "upToDate": "최신 버전입니다"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "라이브 오버레이 템플릿에 저장되지 않은 변경사항이 있습니다. 편집자를 떠나시겠습니까?"
-    },
     "hotkeys": {
       "title": "단축키",
       "resetRecommended": "권장 기본값 복원",

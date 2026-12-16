@@ -203,9 +203,6 @@
       "lastChecked": "最終チェック日: {{time}}",
       "upToDate": "最新バージョンです"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "ライブ オーバーレイ テンプレートに未保存の変更があります。編集者を辞めますか?"
-    },
     "hotkeys": {
       "title": "ホットキー",
       "resetRecommended": "推奨されるデフォルト値に戻す",

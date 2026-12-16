@@ -203,9 +203,6 @@
       "lastChecked": "上次檢查時間：{{time}}",
       "upToDate": "已是最新版本"
     },
-    "overlay": {
-      "unsavedLeaveConfirm": "直播覆蓋模板有尚未儲存的變更，確定要離開編輯器嗎？"
-    },
     "hotkeys": {
       "title": "快捷鍵",
       "resetRecommended": "還原建議預設",
