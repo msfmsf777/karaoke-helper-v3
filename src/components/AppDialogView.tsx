@@ -42,8 +42,6 @@ const AppDialogView: React.FC<{ request: DialogRequest; onDone: (ok: boolean) =>
 
     const button: React.CSSProperties = {
         padding: '7px 14px',
-        borderRadius: '8px',
-        cursor: 'pointer',
         fontSize: '13px',
     };
 
@@ -89,7 +87,8 @@ const AppDialogView: React.FC<{ request: DialogRequest; onDone: (ok: boolean) =>
                             ref={cancelRef}
                             type="button"
                             onClick={() => onDone(false)}
-                            style={{ ...button, background: 'transparent', border: '1px solid var(--n-555555)', color: 'var(--n-cccccc)' }}
+                            className="kh-btn kh-btn-secondary"
+                            style={button}
                         >
                             {t('common.cancel')}
                         </button>
@@ -98,13 +97,8 @@ const AppDialogView: React.FC<{ request: DialogRequest; onDone: (ok: boolean) =>
                         ref={confirmRef}
                         type="button"
                         onClick={() => onDone(true)}
-                        style={{
-                            ...button,
-                            border: 'none',
-                            fontWeight: 700,
-                            background: options.danger ? '#e5484d' : 'var(--accent-color)',
-                            color: options.danger ? 'var(--n-ffffff)' : 'var(--n-000000)',
-                        }}
+                        className={options.danger ? 'kh-btn kh-btn-danger' : 'kh-btn kh-btn-primary'}
+                        style={{ ...button, border: 'none', fontWeight: 700 }}
                     >
                         {kind === 'alert' ? t('common.close') : options.confirmLabel ?? t('common.confirm')}
                     </button>

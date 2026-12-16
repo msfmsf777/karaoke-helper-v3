@@ -178,13 +178,15 @@ const DownloadManagerView: React.FC<DownloadManagerViewProps> = ({ onOpenLyrics 
                                     <div style={{ display: 'flex', gap: '8px' }}>
                                         <button
                                             onClick={() => handleRetry(job)}
-                                            style={{ background: 'var(--n-333333)', border: 'none', color: 'var(--n-ffffff)', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                            className="kh-btn kh-btn-secondary"
+                                            style={{ border: 'none', padding: '6px 12px', cursor: 'pointer', fontSize: '12px' }}
                                         >
                                             {t('common.retry')}
                                         </button>
                                         <button
                                             onClick={() => handleCopyError(job.error || '')}
-                                            style={{ background: 'var(--n-333333)', border: 'none', color: 'var(--n-cccccc)', padding: '6px 12px', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                            className="kh-btn kh-btn-secondary"
+                                            style={{ border: 'none', padding: '6px 12px', cursor: 'pointer', fontSize: '12px' }}
                                         >
                                             {t('songManagement.download.copyError')}
                                         </button>

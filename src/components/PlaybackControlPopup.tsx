@@ -183,11 +183,9 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <button
                     onClick={() => onChange(Math.max(min, value - step))}
+                    className="kh-btn kh-btn-secondary"
                     style={{
-                        background: 'var(--n-333333)',
                         border: 'none',
-                        borderRadius: '4px',
-                        color: 'var(--n-ffffff)',
                         width: '24px',
                         height: '24px',
                         cursor: 'pointer',
@@ -215,11 +213,9 @@ const PlaybackControlPopup: React.FC<PlaybackControlPopupProps> = ({
 
                 <button
                     onClick={() => onChange(Math.min(max, value + step))}
+                    className="kh-btn kh-btn-secondary"
                     style={{
-                        background: 'var(--n-333333)',
                         border: 'none',
-                        borderRadius: '4px',
-                        color: 'var(--n-ffffff)',
                         width: '24px',
                         height: '24px',
                         cursor: 'pointer',

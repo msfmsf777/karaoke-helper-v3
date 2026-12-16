@@ -378,12 +378,10 @@ const SongRow: React.FC<SongRowProps> = ({
                                                         console.error('Failed to request separation', err);
                                                     }
                                                 }}
+                                                className="kh-btn kh-btn-primary"
                                                 style={{
                                                     padding: '2px 6px',
-                                                    backgroundColor: 'var(--accent-color)',
-                                                    color: 'var(--n-000000)',
                                                     border: 'none',
-                                                    borderRadius: '4px',
                                                     cursor: 'pointer',
                                                     fontSize: '11px',
                                                     fontWeight: 700,

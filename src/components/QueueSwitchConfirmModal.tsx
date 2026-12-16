@@ -151,13 +151,11 @@ const QueueSwitchConfirmModal: React.FC<QueueSwitchConfirmModalProps> = ({
                     <button
                         type="button"
                         onClick={onConfirm}
+                        className="kh-btn kh-btn-primary"
                         style={{
                             padding: '6px 14px',
-                            background: 'var(--accent-color)',
                             border: 'none',
-                            color: 'var(--n-000000)',
                             fontWeight: 700,
-                            borderRadius: '6px',
                             cursor: 'pointer',
                             fontSize: '13px',
                         }}

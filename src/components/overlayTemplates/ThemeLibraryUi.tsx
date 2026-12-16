@@ -106,10 +106,11 @@ export const Button: React.FC<{ children: React.ReactNode; onClick: () => void; 
     disabled={disabled}
     title={title}
     data-testid={testId}
+    className={primary ? 'kh-btn kh-btn-primary' : undefined}
     style={{
       border: primary ? 'none' : BORDER,
-      background: primary ? 'var(--accent-color)' : PANEL_BG,
-      color: primary ? 'var(--n-041014)' : danger ? '#ff8b8b' : 'var(--n-dddddd)',
+      background: primary ? undefined : PANEL_BG,
+      color: primary ? undefined : danger ? '#ff8b8b' : 'var(--n-dddddd)',
       borderRadius: 8,
       padding: '7px 12px',
       fontWeight: primary ? 800 : 600,

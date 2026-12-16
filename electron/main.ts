@@ -882,24 +882,12 @@ ipcMain.handle('library:open-song-folder', async (_event, id: string) => {
   await shell.openPath(songDir)
 })
 
+// The window asks first, in its own dialog (SongContextMenu).
 ipcMain.handle('library:delete-song', async (_event, id: string) => {
-  if (!win) return
-  const result = await dialog.showMessageBox(win, {
-    type: 'warning',
-    title: tElectron('dialog.deleteSong.title'),
-    message: tElectron('dialog.deleteSong.message'),
-    buttons: [tElectron('dialog.cancel'), tElectron('dialog.delete')],
-    defaultId: 0,
-    cancelId: 0,
-  })
-
-  if (result.response === 1) {
-    await deleteSong(id)
-    // Also remove from download history if exists
-    downloadManager.removeJobBySongId(id)
-    return true
-  }
-  return false
+  await deleteSong(id)
+  // Also remove from download history if exists
+  downloadManager.removeJobBySongId(id)
+  return true
 })
 
 ipcMain.handle('library:update-song', async (_event, payload: { id: string; updates: any }) => {

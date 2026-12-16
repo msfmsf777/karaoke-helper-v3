@@ -241,11 +241,10 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         handleRequestActivate(listId);
                     }}
                     title={indicatorTitle}
+                    className="kh-btn kh-btn-danger"
                     style={{
                         border: 'none',
                         borderRadius: '999px',
-                        background: '#e53935',
-                        color: 'var(--n-ffffff)',
                         fontSize: '9px',
                         fontWeight: 800,
                         letterSpacing: '0.04em',
@@ -582,12 +581,11 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                             type="button"
                             onClick={handleConfirmCreateList}
                             title={t('common.confirm')}
+                            className="kh-btn kh-btn-primary"
                             style={{
                                 width: '26px',
                                 height: '26px',
-                                borderRadius: '6px',
                                 border: 'none',
-                                background: 'var(--accent-color)',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -858,13 +856,12 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                         <button
                             type="button"
                             onClick={() => onOpenAddBgm(selectedPlaylist?.id)}
+                            className="kh-btn kh-btn-primary"
                             style={{
                                 height: '36px',
                                 padding: '0 16px',
                                 borderRadius: '999px',
                                 border: 'none',
-                                background: 'var(--accent-color)',
-                                color: 'var(--n-000000)',
                                 fontSize: '13.5px',
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -911,13 +908,12 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                 <button
                                     type="button"
                                     onClick={() => onOpenAddBgm(selectedPlaylist?.id)}
+                                    className="kh-btn kh-btn-primary"
                                     style={{
                                         height: '38px',
                                         padding: '0 20px',
                                         borderRadius: '999px',
                                         border: 'none',
-                                        background: 'var(--accent-color)',
-                                        color: 'var(--n-000000)',
                                         fontSize: '14px',
                                         fontWeight: 700,
                                         cursor: 'pointer',
@@ -1201,13 +1197,11 @@ const BgmView: React.FC<BgmViewProps> = ({ onOpenAddBgm, onOpenBgmSettings, focu
                                     setActiveBgmPlaylistId(pendingActivatePlaylistId);
                                     setPendingActivatePlaylistId(null);
                                 }}
+                                className="kh-btn kh-btn-primary"
                                 style={{
                                     padding: '6px 14px',
-                                    background: 'var(--accent-color)',
                                     border: 'none',
-                                    color: 'var(--n-000000)',
                                     fontWeight: 700,
-                                    borderRadius: '6px',
                                     cursor: 'pointer',
                                     fontSize: '13px',
                                 }}

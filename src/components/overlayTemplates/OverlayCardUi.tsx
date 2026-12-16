@@ -142,13 +142,14 @@ export const TextIconButton: React.FC<{
     onClick={onClick}
     disabled={disabled}
     data-testid={testId}
+    className={primary ? 'kh-btn kh-btn-primary' : undefined}
     style={{
       display: 'flex',
       alignItems: 'center',
       gap: 7,
       border: primary ? 'none' : BORDER,
-      background: primary ? 'var(--accent-color)' : 'var(--n-252525)',
-      color: primary ? 'var(--n-041014)' : 'var(--n-dddddd)',
+      background: primary ? undefined : 'var(--n-252525)',
+      color: primary ? undefined : 'var(--n-dddddd)',
       borderRadius: 8,
       padding: '7px 13px',
       fontWeight: 800,

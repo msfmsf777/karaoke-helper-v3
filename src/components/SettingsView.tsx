@@ -1069,7 +1069,8 @@ const SettingsView: React.FC<SettingsViewProps> = ({
                                 type="button"
                                 data-testid="settings-open-overlays"
                                 onClick={onOpenOverlays}
-                                style={{ border: 'none', borderRadius: '8px', padding: '8px 14px', background: 'var(--accent-color)', color: 'var(--n-041014)', fontWeight: 800, fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
+                                className="kh-btn kh-btn-primary"
+                                style={{ border: 'none', padding: '8px 14px', fontWeight: 800, fontSize: '13px', cursor: 'pointer', whiteSpace: 'nowrap' }}
                             >
                                 {t('overlays.nav.open')}
                             </button>
@@ -1801,22 +1802,12 @@ const CheckForUpdatesButton: React.FC = () => {
         <button
             onClick={handleClick}
             disabled={isBusy}
+            className={isPrimary ? 'kh-btn kh-btn-primary' : 'kh-btn kh-btn-secondary'}
             style={{
-                background: isPrimary ? 'var(--accent-color)' : 'var(--n-333333)',
-                border: '1px solid ' + (isPrimary ? 'var(--accent-color)' : 'var(--n-444444)'),
-                color: 'var(--n-ffffff)',
-                borderRadius: '6px',
                 cursor: isBusy ? 'wait' : 'pointer',
                 fontSize: '13px',
                 fontWeight: isPrimary ? 600 : 500,
                 padding: '7px 18px',
-                transition: 'background-color 0.15s ease, border-color 0.15s ease',
-            }}
-            onMouseEnter={e => {
-                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = 'var(--n-3f3f3f)';
-            }}
-            onMouseLeave={e => {
-                if (!isBusy && !isPrimary) e.currentTarget.style.backgroundColor = 'var(--n-333333)';
             }}
         >
             {label}

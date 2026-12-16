@@ -178,7 +178,8 @@ const EditorBottomBar: React.FC<EditorBottomBarProps> = ({
                     <button
                         type="button"
                         onClick={onCancelSmartAlign}
-                        style={{ padding: '8px 16px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', borderRadius: '8px', color: 'var(--n-ffffff)', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
+                        className="kh-btn kh-btn-secondary"
+                        style={{ padding: '8px 16px', cursor: 'pointer', fontSize: '13px', fontWeight: 600 }}
                     >
                         {t('common.cancel')}
                     </button>

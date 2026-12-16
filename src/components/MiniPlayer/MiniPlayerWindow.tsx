@@ -407,7 +407,8 @@ const MiniPlaybackControl: React.FC<{
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
                 <button
                     onClick={() => onChange(Math.max(min, value - step))}
-                    style={{ background: 'var(--n-333333)', border: 'none', borderRadius: '4px', color: 'var(--n-ffffff)', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    className="kh-btn kh-btn-secondary"
+                    style={{ border: 'none', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                     -
                 </button>
@@ -422,7 +423,8 @@ const MiniPlaybackControl: React.FC<{
                 />
                 <button
                     onClick={() => onChange(Math.min(max, value + step))}
-                    style={{ background: 'var(--n-333333)', border: 'none', borderRadius: '4px', color: 'var(--n-ffffff)', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+                    className="kh-btn kh-btn-secondary"
+                    style={{ border: 'none', width: '20px', height: '20px', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
                 >
                     +
                 </button>

@@ -22,6 +22,7 @@ import SeparateIcon from '../assets/icons/separate.svg';
 import FolderOpenIcon from '../assets/icons/folder_open.svg';
 import { useSeparationEnv } from '../contexts/SeparationEnvContext';
 import LyricsAlignDownloadPrompt from './LyricsAlignDownloadPrompt';
+import { appConfirm } from './AppDialog';
 import { BetaBadge } from './LyricsAlignSettingsSection';
 import { recommendedTimingMode } from '../../shared/lyricsAlign';
 import type { LyricsAlignMode } from '../../shared/lyricsAlignTypes';
@@ -165,9 +166,10 @@ const SongContextMenu: React.FC<SongContextMenuProps> = ({ song, position, onClo
     const handleDeleteSong = async () => {
         // Close menu immediately so it doesn't block the confirmation dialog
         onClose();
+        const confirmed = await appConfirm(t('electron.dialog.deleteSong.message'), { confirmLabel: t('electron.dialog.delete'), danger: true });
+        if (!confirmed) return;
 
         try {
-            // Confirm and delete in library
             const success = await deleteSong(song.id);
 
             // Only cleanup if deletion was confirmed and successful

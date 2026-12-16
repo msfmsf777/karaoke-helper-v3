@@ -452,11 +452,9 @@ export const StorageMigrationModal: React.FC<StorageMigrationModalProps> = ({
               <button
                 type="button"
                 onClick={handleCancel}
+                className="kh-btn kh-btn-danger"
                 style={{
-                  background: '#ff4444',
                   border: 'none',
-                  borderRadius: '6px',
-                  color: 'var(--n-ffffff)',
                   padding: '8px 16px',
                   fontSize: '13px',
                   fontWeight: 600,

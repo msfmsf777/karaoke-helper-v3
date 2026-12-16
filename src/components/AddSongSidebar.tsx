@@ -385,7 +385,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     {source === 'file' && (
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
                             <label style={{ color: 'var(--n-b3b3b3)', fontSize: '13px' }}>{t('songManagement.addSong.audioFiles')}</label>
-                            <button onClick={handleAddFiles} style={{ padding: '6px 12px', background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
+                            <button onClick={handleAddFiles} className="kh-btn kh-btn-secondary" style={{ padding: '6px 12px', cursor: 'pointer', fontSize: '13px' }}>
                                 {t('songManagement.addSong.chooseFiles')}
                             </button>
                         </div>
@@ -417,7 +417,8 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                             setValidationStatus('idle');
                                         }
                                     }}
-                                    style={{ position: 'absolute', top: '8px', right: '8px', padding: '4px 8px', background: 'var(--n-333333)', color: 'var(--n-ffffff)', border: '1px solid var(--n-444444)', borderRadius: '4px', cursor: 'pointer', fontSize: '11px' }}
+                                    className="kh-btn kh-btn-secondary"
+                                    style={{ position: 'absolute', top: '8px', right: '8px', padding: '4px 8px', cursor: 'pointer', fontSize: '11px' }}
                                 >
                                     {t('songManagement.addSong.paste')}
                                 </button>
@@ -428,7 +429,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                 </span>
                                 <div style={{ display: 'flex', gap: '8px' }}>
                                     {youtubeInput.length > 0 && (
-                                        <button onClick={handleClearYoutubeInput} style={{ padding: '6px 12px', background: 'var(--n-333333)', color: 'var(--n-cccccc)', border: '1px solid var(--n-444444)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
+                                        <button onClick={handleClearYoutubeInput} className="kh-btn kh-btn-secondary" style={{ padding: '6px 12px', cursor: 'pointer', fontSize: '13px' }}>
                                             {t('songManagement.addSong.clear')}
                                         </button>
                                     )}
@@ -539,7 +540,7 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                                             ) : (
                                                 <div style={{ flex: 1, fontStyle: 'italic' }}>{t('songManagement.onlineDownload.noLyricsSelected')}</div>
                                             )}
-                                            <button onClick={() => { setActiveFileInputEntryId(entry.id); fileInputRef.current?.click(); }} style={{ fontSize: '10px', padding: '2px 6px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '3px', cursor: 'pointer' }}>
+                                            <button onClick={() => { setActiveFileInputEntryId(entry.id); fileInputRef.current?.click(); }} className="kh-btn kh-btn-secondary" style={{ fontSize: '10px', padding: '2px 6px', cursor: 'pointer' }}>
                                                 {t('songManagement.addSong.upload')}
                                             </button>
                                         </div>
@@ -567,8 +568,9 @@ const AddSongSidebar: React.FC<AddSongSidebarProps> = ({
                     <button
                         onClick={handleConfirm}
                         disabled={busy || entries.filter(e => e.sourceType === source).length === 0}
+                        className="kh-btn kh-btn-primary"
                         style={{
-                            width: '100%', padding: '12px', backgroundColor: 'var(--accent-color)', color: 'var(--n-000000)', border: 'none', borderRadius: '8px',
+                            width: '100%', padding: '12px', border: 'none', 
                             fontWeight: 'bold', fontSize: '16px', cursor: (busy || entries.filter(e => e.sourceType === source).length === 0) ? 'not-allowed' : 'pointer', opacity: (busy || entries.filter(e => e.sourceType === source).length === 0) ? 0.7 : 1
                         }}
                     >

@@ -1700,10 +1700,11 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                         onSeek(line.timeSeconds ?? 0);
                                                         if (!isPlaying) onPlayPause();
                                                     }}
+                                                    className="kh-btn kh-btn-primary"
                                                     style={{
                                                         width: '48px', height: '48px', borderRadius: '50%',
-                                                        background: 'var(--accent-color)', border: 'none',
-                                                        color: 'var(--n-000000)', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                                                        border: 'none',
+                                                        display: 'flex', alignItems: 'center', justifyContent: 'center',
                                                         cursor: 'pointer'
                                                     }}
                                                 >
@@ -1716,19 +1717,22 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                                         <button
                                                             onClick={() => adjustLineTime(idx, -0.1)}
-                                                            style={{ padding: '4px 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer' }}
+                                                            className="kh-btn kh-btn-secondary"
+                                                            style={{ padding: '4px 10px', cursor: 'pointer' }}
                                                         >
                                                             -0.1s
                                                         </button>
                                                         <button
                                                             onClick={() => updateLineTime(idx, currentTime)}
-                                                            style={{ padding: '4px 12px', background: 'var(--accent-color)', border: 'none', color: 'var(--n-000000)', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
+                                                            className="kh-btn kh-btn-primary"
+                                                            style={{ padding: '4px 12px', border: 'none', cursor: 'pointer', fontWeight: 600 }}
                                                         >
                                                             {t('lyrics.editor.setToCurrentTime')}
                                                         </button>
                                                         <button
                                                             onClick={() => adjustLineTime(idx, 0.1)}
-                                                            style={{ padding: '4px 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer' }}
+                                                            className="kh-btn kh-btn-secondary"
+                                                            style={{ padding: '4px 10px', cursor: 'pointer' }}
                                                         >
                                                             +0.1s
                                                         </button>
@@ -2394,9 +2398,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                         onConfirmLeave(); // App.tsx handles clearing dirty
                                     }
                                 }}
+                                className="kh-btn kh-btn-danger"
                                 style={{
-                                    padding: '6px 12px', background: '#d32f2f', border: 'none',
-                                    color: 'var(--n-ffffff)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px'
+                                    padding: '6px 12px', border: 'none',
+                                    cursor: 'pointer', fontSize: '13px'
                                 }}
                             >
                                 {t('lyrics.editor.unsaved.discard')}
@@ -2420,9 +2425,10 @@ const LyricEditorView: React.FC<LyricEditorViewProps> = ({
                                         }
                                     });
                                 }}
+                                className="kh-btn kh-btn-primary"
                                 style={{
-                                    padding: '6px 12px', background: 'var(--accent-color)', border: 'none',
-                                    color: 'var(--n-000000)', borderRadius: '6px', cursor: 'pointer', fontWeight: 600, fontSize: '13px'
+                                    padding: '6px 12px', border: 'none',
+                                    cursor: 'pointer', fontWeight: 600, fontSize: '13px'
                                 }}
                             >
                                 {t('lyrics.editor.unsaved.saveAndContinue')}

@@ -352,12 +352,10 @@ const UpdatePopup: React.FC<UpdatePopupProps> = ({ onClose, releaseNotesOnly }) 
                     <button
                         onClick={handlePrimaryAction}
                         disabled={primaryDisabled}
+                        className="kh-btn kh-btn-primary"
                         style={{
                             padding: '8px 20px',
-                            backgroundColor: 'var(--accent-color)',
-                            color: 'var(--n-ffffff)',
                             border: 'none',
-                            borderRadius: '6px',
                             cursor: primaryDisabled ? 'wait' : 'pointer',
                             fontSize: '14px',
                             fontWeight: 'bold',

@@ -262,3 +262,22 @@ input[type='range']:focus-visible {
   outline: 2px solid var(--accent-color);
   outline-offset: 2px;
 }
+
+/* Buttons: four kinds sharing one shape and one set of states (see design notes). Size, padding and font stay with
+   each button; a button that had no border keeps border: none inline, so no button changes size. */
+.kh-btn {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 120ms ease-out, border-color 120ms ease-out, filter 120ms ease-out;
+}
+.kh-btn:active:not(:disabled) { filter: brightness(0.9); }
+.kh-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.kh-btn-primary { background-color: var(--accent-color); color: var(--n-000000); }
+.kh-btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
+.kh-btn-secondary { background-color: var(--n-333333); color: var(--n-ffffff); border-color: var(--n-444444); }
+.kh-btn-secondary:hover:not(:disabled) { background-color: var(--n-3d3d3d); border-color: var(--n-555555); }
+.kh-btn-quiet { background-color: transparent; color: var(--n-ffffff); }
+.kh-btn-quiet:hover:not(:disabled) { background-color: rgba(255, 255, 255, 0.08); }
+.kh-btn-danger { background-color: #e5484d; color: #ffffff; }
+.kh-btn-danger:hover:not(:disabled) { background-color: #ec5d62; }

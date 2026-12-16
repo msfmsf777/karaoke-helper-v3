@@ -336,11 +336,8 @@ const OnlineSongContextMenu: React.FC<OnlineSongContextMenuProps> = ({
                             onClose();
                         }}
                         title={t('songManagement.openInBrowser')}
+                        className="kh-btn kh-btn-secondary"
                         style={{
-                            border: '1px solid var(--n-555555)',
-                            background: 'var(--n-333333)',
-                            color: 'var(--n-dddddd)',
-                            borderRadius: '4px',
                             cursor: 'pointer',
                             padding: '2px',
                             display: 'inline-flex',

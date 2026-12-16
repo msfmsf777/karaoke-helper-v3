@@ -38,7 +38,7 @@ const LyricsAlignDownloadPrompt: React.FC<Props> = ({ bytes, onDownload, onCance
                     <button type="button" onClick={onCancel} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid var(--n-555555)', color: 'var(--n-cccccc)', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', marginRight: 'auto' }}>
                         {t('common.cancel')}
                     </button>
-                    <button type="button" autoFocus onClick={onDownload} style={{ padding: '6px 14px', background: 'var(--accent-color)', border: 'none', color: 'var(--n-000000)', fontWeight: 700, borderRadius: '6px', cursor: 'pointer', fontSize: '13px' }}>
+                    <button type="button" autoFocus onClick={onDownload} className="kh-btn kh-btn-primary" style={{ padding: '6px 14px', border: 'none', fontWeight: 700, cursor: 'pointer', fontSize: '13px' }}>
                         {t('settings.lyricsAlign.prompt.download')}
                     </button>
                 </div>

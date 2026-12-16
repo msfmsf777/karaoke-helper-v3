@@ -264,12 +264,9 @@ const HotkeysSettingsSection: React.FC = () => {
                     type="button"
                     onClick={resetRecommendedDefaults}
                     title={t('settings.hotkeys.resetRecommendedTitle')}
+                    className="kh-btn kh-btn-secondary"
                     style={{
                         padding: '6px 12px',
-                        backgroundColor: 'var(--n-333333)',
-                        color: 'var(--n-ffffff)',
-                        border: '1px solid var(--n-444444)',
-                        borderRadius: '6px',
                         cursor: 'pointer',
                         fontSize: '13px',
                     }}

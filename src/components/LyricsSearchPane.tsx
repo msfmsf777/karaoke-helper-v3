@@ -137,12 +137,10 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                 <button
                     onClick={() => handleSearch(query)}
                     disabled={searching}
+                    className="kh-btn kh-btn-primary"
                     style={{
                         padding: '8px 16px',
-                        background: 'var(--accent-color)',
-                        color: 'var(--n-000000)',
                         border: 'none',
-                        borderRadius: '6px',
                         cursor: searching ? 'wait' : 'pointer',
                         fontWeight: 'bold',
                         fontSize: '13px'
@@ -212,13 +210,10 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                             <div style={{ display: 'flex', gap: '8px' }}>
                                 <button
                                     onClick={() => setPreviewId(previewId === track.id ? null : track.id)}
+                                    className="kh-btn kh-btn-secondary"
                                     style={{
                                         flex: 1,
                                         padding: '6px',
-                                        background: 'var(--n-333333)',
-                                        color: 'var(--n-ffffff)',
-                                        border: '1px solid var(--n-444444)',
-                                        borderRadius: '4px',
                                         cursor: 'pointer',
                                         fontSize: '12px'
                                     }}
@@ -230,13 +225,12 @@ const LyricsSearchPane: React.FC<LyricsSearchPaneProps> = ({ isOpen, onClose, so
                                         if (track.syncedLyrics) onSelect(track.syncedLyrics, 'lrc', track.name, track.artistName);
                                         else if (track.plainLyrics) onSelect(track.plainLyrics, 'txt', track.name, track.artistName);
                                     }}
+                                    className="kh-btn kh-btn-primary"
                                     style={{
                                         flex: 2,
                                         padding: '6px',
-                                        background: 'var(--accent-color)', // Highlight primary action
-                                        color: 'var(--n-000000)',
+                                        // Highlight primary action
                                         border: 'none',
-                                        borderRadius: '4px',
                                         cursor: 'pointer',
                                         fontSize: '12px',
                                         fontWeight: 'bold'

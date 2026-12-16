@@ -31,10 +31,9 @@ const LibraryView: React.FC<LibraryViewProps> = ({ onOpenLyrics, onOpenAddSong }
         </div>
         <button
           onClick={onOpenAddSong}
+          className="kh-btn kh-btn-primary"
           style={{
             padding: '6px 16px',
-            backgroundColor: 'var(--accent-color)',
-            color: 'var(--n-000000)',
             border: 'none',
             borderRadius: '999px',
             fontWeight: 700,

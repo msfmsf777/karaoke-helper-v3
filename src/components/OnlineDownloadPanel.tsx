@@ -213,7 +213,8 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                             </div>
                             <button
                                 onClick={() => fileInputRef.current?.click()}
-                                style={{ padding: '0 10px', background: 'var(--n-333333)', border: '1px solid var(--n-444444)', color: 'var(--n-ffffff)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                className="kh-btn kh-btn-secondary"
+                                style={{ padding: '0 10px', cursor: 'pointer', fontSize: '12px' }}
                             >
                                 {t('songManagement.onlineDownload.import')}
                             </button>
@@ -231,7 +232,8 @@ const OnlineDownloadPanel: React.FC<OnlineDownloadPanelProps> = ({ target, onClo
                 <div style={{ padding: '20px', borderTop: '1px solid var(--n-333333)', backgroundColor: 'var(--n-202020)', display: 'flex', gap: '10px' }}>
                     <button
                         onClick={onClose}
-                        style={{ flex: 1, padding: '11px', background: 'var(--n-333333)', color: 'var(--n-dddddd)', border: '1px solid var(--n-444444)', borderRadius: '8px', cursor: 'pointer', fontSize: '14px' }}
+                        className="kh-btn kh-btn-secondary"
+                        style={{ flex: 1, padding: '11px', cursor: 'pointer', fontSize: '14px' }}
                     >
                         {t('common.cancel')}
                     </button>

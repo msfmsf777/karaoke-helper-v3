@@ -311,10 +311,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             />
             <button
               onClick={handleCreateConfirm}
+              className="kh-btn kh-btn-primary"
               style={{
-                background: 'var(--accent-color)',
                 border: 'none',
-                borderRadius: '4px',
                 padding: '4px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -327,10 +326,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
             </button>
             <button
               onClick={handleCreateCancel}
+              className="kh-btn kh-btn-danger"
               style={{
-                background: '#ff4444',
                 border: 'none',
-                borderRadius: '4px',
                 padding: '4px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -372,10 +370,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
                 />
                 <button
                   onClick={handleRenameConfirm}
+                  className="kh-btn kh-btn-primary"
                   style={{
-                    background: 'var(--accent-color)',
                     border: 'none',
-                    borderRadius: '4px',
                     padding: '4px',
                     cursor: 'pointer',
                     display: 'flex',
@@ -388,10 +385,9 @@ const Sidebar: React.FC<SidebarProps> = ({ currentView, onViewChange }) => {
                 </button>
                 <button
                   onClick={handleRenameCancel}
+                  className="kh-btn kh-btn-danger"
                   style={{
-                    background: '#ff4444',
                     border: 'none',
-                    borderRadius: '4px',
                     padding: '4px',
                     cursor: 'pointer',
                     display: 'flex',

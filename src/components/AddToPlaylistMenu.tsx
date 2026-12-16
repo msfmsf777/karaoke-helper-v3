@@ -191,10 +191,9 @@ const AddToPlaylistMenu: React.FC<AddToPlaylistMenuProps> = ({ songId, position,
                             e.stopPropagation();
                             handleCreateConfirm();
                         }}
+                        className="kh-btn kh-btn-primary"
                         style={{
-                            background: 'var(--accent-color)',
                             border: 'none',
-                            borderRadius: '4px',
                             padding: '4px',
                             cursor: 'pointer',
                             display: 'flex',
