@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyRuntimeToUnpacked } from './runtime-pack.mjs';
 
 export const rootDir = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 export const productName = 'KHelperV3';
@@ -140,6 +141,7 @@ export function runBuildPipeline({ signed }) {
   runPackageBinary('tsc', [], { env });
   runPackageBinary('vite', ['build'], { env });
   runPackageBinary('electron-builder', ['--win', '--config', 'electron-builder.config.mjs', '--publish', 'never'], { env });
+  copyRuntimeToUnpacked(path.join(getReleaseDir(), 'win-unpacked'));
   runNodeScript('scripts/generate-release-notes.mjs', [], { env });
   runNodeScript('scripts/validate-release-artifacts.mjs', [], { env });
 }

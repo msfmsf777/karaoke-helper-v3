@@ -227,6 +227,7 @@ const OverlayWindow: React.FC = () => {
             prevTrackIdRef.current = currentTrackId;
             setExternalScrollTop(0);
             setExternalScrollAnchor(null);
+            setEnrichedLines(null);
         }
         if (!currentTrackId) {
             setLines([]);
@@ -272,7 +273,10 @@ const OverlayWindow: React.FC = () => {
                             .then(enriched => {
                                 if (active) setEnrichedLines(alignEnrichedLyricLines(parsedLines, enriched));
                             })
-                            .catch(e => console.error('[Overlay] Enrichment failed', e));
+                            .catch(e => {
+                                console.error('[Overlay] Enrichment failed', e);
+                                if (active) setEnrichedLines(null);
+                            });
                     } else {
                         setEnrichedLines(null);
                     }

@@ -35,6 +35,18 @@ function runtimeId(resourcesDir) {
   return hash.digest('hex').slice(0, 16);
 }
 
+// win-unpacked is packed without the runtime (it ships only in the archive above). Once the installer is built, copy
+// the runtime in so the unpacked test build finds Python and the tools like an installed app does.
+export function copyRuntimeToUnpacked(unpackedDir) {
+  if (!fs.existsSync(unpackedDir)) return;
+  for (const dir of RUNTIME_DIRS) {
+    const target = path.join(unpackedDir, 'resources', dir);
+    fs.rmSync(target, { recursive: true, force: true });
+    fs.cpSync(path.join(root, 'resources', dir), target, { recursive: true });
+  }
+  console.log(`[runtime-pack] Copied ${RUNTIME_DIRS.join(' and ')} into ${path.relative(root, unpackedDir)}`);
+}
+
 export default async function runtimePack(context) {
   if (context?.electronPlatformName && context.electronPlatformName !== 'win32') return;
   const resourcesDir = path.join(root, 'resources');

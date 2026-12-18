@@ -140,6 +140,11 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
     });
   }, [currentSongId]);
 
+  // Readings belong to one song: drop them on a song change so the last song's never show over this one.
+  useEffect(() => {
+    setEnrichedLines(null);
+  }, [currentSongId]);
+
   useEffect(() => {
     if (!currentSongId) {
       setLines([]);
@@ -185,7 +190,10 @@ const StreamModeView: React.FC<StreamModeViewProps> = ({
               .then(enriched => {
                 if (active) setEnrichedLines(alignEnrichedLyricLines(parsedLines, enriched));
               })
-              .catch(e => console.error('[StreamMode] Enrichment failed', e));
+              .catch(e => {
+                console.error('[StreamMode] Enrichment failed', e);
+                if (active) setEnrichedLines(null);
+              });
           } else {
             setEnrichedLines(null);
           }
